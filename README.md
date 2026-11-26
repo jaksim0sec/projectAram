@@ -20,4 +20,4 @@
 - [TRACE 명세](docs/core/INFRASTRUCTURE_SPEC.md)
 - [작업 색인](docs/tasks/INDEX.md)
 
-검증: `node tools/check-infra.mjs` (Node.js 22+, 외부 패키지 불필요).
+검증: `node tools/check-infra.mjs` (Node.js 22.x, 외부 패키지 불필요).
