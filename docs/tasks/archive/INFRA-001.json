@@ -1,0 +1,24 @@
+{
+  "id": "INFRA-001",
+  "status": "done",
+  "baseline": "1267577204424c5255837dafe058fddf155e062c",
+  "detail": "docs/tasks/archive/INFRA-001.md",
+  "scope": [
+    "AGENTS.md",
+    "docs/core",
+    "docs/architecture",
+    "docs/workflows",
+    "docs/tasks",
+    "docs/validation",
+    "docs/knowledge",
+    "tools",
+    "tests",
+    ".github/workflows/trace-check.yml"
+  ],
+  "contracts": [
+    "docs/core/INFRASTRUCTURE_SPEC.md",
+    "docs/validation/VALIDATION_POLICY.md"
+  ],
+  "dependencies": [],
+  "next": "none; 후속 계획은 docs/core/TODO.md 확인"
+}

@@ -1,0 +1,27 @@
+# 작업 상태 및 주소 색인
+
+프로젝트 전체의 다음 할 일은 [전역 TODO](../core/TODO.md), 세부 진행·검증은 이 작업 기록이 원본이다.
+
+## 작업 주소 규약
+
+- 작업 ID: `AREA-NNN` (예: `MODEL-001`). 단계 ID: `AREA-NNN/Tn` (예: `MODEL-001/T2`). ID는 재사용하지 않는다.
+- 새 다단계·병렬 작업은 [Markdown 양식](templates/task.md)과 [JSON 양식](templates/task.json)을 복제하여 `active/AREA-NNN.md` 및 같은 ID의 `.json`으로 저장한다.
+- 재개 순서: 최신 main → [AGENTS](../../AGENTS.md) → 이 색인 → 작업 JSON의 `detail` → 해당 Markdown의 마지막 검증/미완료 단계 → 실제 코드.
+- 완료 후 결과와 근거를 보존하고 양쪽 파일을 `archive/`로 이동한다. 부분 완료나 검증 미실행을 완료로 표기하지 않는다.
+- 구현 상태 `PROPOSED / DESIGNED / PROTOTYPED / REGISTERED / INTEGRATED`와 검증 `PASS / FAIL / PARTIAL / NOT RUN`, 승인 `APPROVED`를 분리한다.
+- S(간단 수정)는 작업 파일을 강제하지 않는다. M은 1~3T, L은 2~4T가 기본이고, XL은 의존성·위험이 근거일 때만 확대한다. T는 결과 단위이며 조사·코드·시험·커밋을 절차별로 분할하지 않는다.
+- 각 T에서 관련 필수 검증만 직접 통과하면 종결 가능하다. 전체 통합/실기기 검증은 필요 시 최종 게이트에 모으고 미실행 항목은 그대로 남긴다.
+
+## 병렬 작업의 기계 검사
+
+JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, `scope` (상대경로 배열), `contracts` (상대경로 배열), `dependencies` (작업 ID 배열), `next`. 상태는 `planned / in_progress / blocked / done`. `in_progress`·`blocked`만 `scope`를 점유하며, 같은 파일 또는 부모/하위 경로 중복은 검사 실패다. 경로는 실제 Git 충돌까지 보장하지 않는다.
+
+`node tools/check-infra.mjs`가 JSON 규격, 동일 ID 중복, 파일 링크, 경로 점유 충돌을 검사한다.
+
+## 보관된 작업
+
+- [INFRA-001: TRACE 기본 틀 적용](archive/INFRA-001.md) (초기 스캐폴드, 추가 실전 검증은 TODO)
+
+## 진행 중인 작업
+
+현재 등록된 활성 작업 없음. 작업 시작 시 여기에 링크를 추가한다.

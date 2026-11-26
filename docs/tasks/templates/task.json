@@ -1,0 +1,12 @@
+{
+  "id": "AREA-000",
+  "status": "planned",
+  "baseline": "0123456789abcdef0123456789abcdef01234567",
+  "detail": "docs/tasks/active/AREA-000.md",
+  "scope": [
+    "example/path"
+  ],
+  "contracts": [],
+  "dependencies": [],
+  "next": "AREA-000/T1: 작업 착수"
+}
