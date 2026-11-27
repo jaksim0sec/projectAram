@@ -36,6 +36,24 @@ const LAWS = {
             0.4 * Math.sin(x[1] - 0.8 * q * z[0] + 0.4 * m[1] + 0.25 * q) - 0.25 * z[1] + 0.1 * q * x[0] * m[1]];
   },
 };
+// T3.1 held-out families (designed before any T3.1 run; never used for model or hyperparameter choice).
+LAWS.rotary = (z, x, m, q) => { // q- and memory-dependent rotation mixes the two state dims (not diagonal)
+  const th = 0.9 * q + 0.5 * q * m[0], c = Math.cos(th), s = Math.sin(th);
+  const b = [0.5 * tanh(x[0] + 0.4 * z[1]), 0.45 * tanh(x[1] - 0.3 * z[0] + 0.5 * m[1])];
+  return [c * b[0] - s * b[1] - 0.28 * z[0] + 0.12 * Math.sin(2 * q) * (1 - 0.5 * z[1] * z[1]),
+          s * b[0] + c * b[1] - 0.28 * z[1] + 0.096 * q * Math.cos(1.2 * z[0])];
+};
+LAWS.gated = (z, x, m, q) => { // dead zone |q|<0.35, memory-dependent sign of modulation, q-squared damping
+  const sg = Math.sign(q) * Math.max(0, Math.abs(q) - 0.35) / 0.65;
+  return [-0.3 * z[0] + 0.5 * tanh(x[0]) * (1 + 0.8 * sg * tanh(3 * m[0])) + 0.15 * sg * (1 - 0.5 * z[0] * z[0]),
+          -0.25 * z[1] + 0.4 * Math.sin(1.3 * x[1] + 0.6 * sg * z[0]) + 0.12 * sg * m[1] - 0.1 * sg * sg * z[1]];
+};
+// T3.1b fresh held-out family, written after T3.1 results and before any T3.1b run: q-gated shear coupling + memory.
+LAWS.shear = (z, x, m, q) => {
+  const b = [0.45 * tanh(x[0] - 0.3 * z[1]), 0.4 * Math.sin(1.2 * x[1] + 0.4 * m[1])];
+  return [b[0] + 0.35 * q * b[1] * Math.cos(m[0]) - 0.27 * z[0] + 0.1 * tanh(2 * q) * Math.cos(z[1]),
+          b[1] - 0.25 * q * b[0] - 0.24 * z[1] + 0.1 * tanh(2 * q) * Math.sin(z[0] + 0.5) * (1 - 0.3 * m[0])];
+};
 const NOISE = 0.003;
 const inQ = (q, lim) => Math.abs(q) <= lim;
 const inRegion = s => s.z[0] > 0.3 && s.x[1] < -0.3 && s.q > 0.2; // held-out combination for T2
@@ -91,12 +109,22 @@ function mlpF(p, L, inp) {
   for (let i = 0; i < L.nOut; i++) y[i] += p[k++];
   return { h, y };
 }
-function mlpB(p, g, L, inp, c, dy) {
+function mlpB(p, g, L, inp, c, dy, extraDh = null, dInp = null) { // extraDh: upstream grad on hidden h; dInp: receives grad on inputs
   const b1 = L.o + L.nH * L.nIn, w2 = b1 + L.nH, b2 = w2 + L.nOut * L.nH, dh = new Float64Array(L.nH);
   for (let i = 0; i < L.nOut; i++) { g[b2 + i] += dy[i]; for (let j = 0; j < L.nH; j++) { g[w2 + i * L.nH + j] += dy[i] * c.h[j]; dh[j] += dy[i] * p[w2 + i * L.nH + j]; } }
-  for (let j = 0; j < L.nH; j++) { const a = dh[j] * (1 - c.h[j] * c.h[j]); g[b1 + j] += a; for (let k = 0; k < L.nIn; k++) g[L.o + j * L.nIn + k] += a * inp[k]; }
+  if (extraDh) for (let j = 0; j < L.nH; j++) dh[j] += extraDh[j];
+  for (let j = 0; j < L.nH; j++) { const a = dh[j] * (1 - c.h[j] * c.h[j]); g[b1 + j] += a; for (let k = 0; k < L.nIn; k++) { g[L.o + j * L.nIn + k] += a * inp[k]; if (dInp) dInp[k] += a * p[L.o + j * L.nIn + k]; } }
 }
 const HS = 0.5; // generation term bound: |H| <= 0.5 per dim; modulation gain G = 2 sigmoid in (0,2)
+// T3.1 ablation kinds. icd_context = (ctx, neutral, H). ctx_fact re-implements it through the factorial path (code check only).
+const T31_FACTORIAL = {
+  ctx_fact:   { ctx: true,  neutral: true,  useH: true,  gH: 8,  hH: 9 }, // 320 params, must equal icd_context
+  ctx_free:   { ctx: true,  neutral: false, useH: true,  gH: 8,  hH: 9 }, // 320: context, no q=0 neutrality (G=2sig, H=0.5tanh)
+  zq_neutral: { ctx: false, neutral: true,  useH: true,  gH: 8,  hH: 8 }, // 318: neutrality without context (G,H see z,q)
+  ctx_noH:    { ctx: true,  neutral: true,  useH: false, gH: 17 },        // 318: context + neutrality, generation term removed
+};
+const T31_SHARED = ['shared', 'frozen_icd', 'frozen_adapter', 'base', 'mix', 'mix_noH', 'frozen_mix'];
+const MIXK = new Set(['mix', 'mix_noH', 'frozen_mix']);
 function makeModel(kind) {
   const spec = { size: 0, kind };
   if (kind === 'noq') spec.F = mlp(spec, 6, 35, 2);
@@ -106,6 +134,19 @@ function makeModel(kind) {
     spec.F = mlp(spec, 6, 16, 2);
     spec.G = mlp(spec, 7, 8, 2);
     spec.H = mlp(spec, 7, 9, 2);
+  }
+  else if (T31_FACTORIAL[kind]) { // T3.1 factorial ablations of icd_context: context input x q=0 neutrality x generation term
+    const f = T31_FACTORIAL[kind]; Object.assign(spec, f, { t31: 'factorial' });
+    spec.F = mlp(spec, 6, f.ctx ? 16 : 24, 2);
+    spec.G = mlp(spec, f.ctx ? 7 : 3, f.gH, 2);
+    if (f.useH) spec.H = mlp(spec, f.ctx ? 7 : 3, f.hH, 2);
+  }
+  else if (T31_SHARED.includes(kind)) { // T3.1 shared-representation candidate: F hidden layer e(c) is the context read by G/H heads
+    spec.t31 = 'shared'; spec.F = mlp(spec, 6, 16, 2);
+    if (kind === 'frozen_adapter') spec.A = mlp(spec, 17, 9, 2);
+    else if (kind === 'mix' || kind === 'frozen_mix') { spec.mix = true; spec.useH = true; spec.Mod = mlp(spec, 17, 7, 6); }
+    else if (kind === 'mix_noH') { spec.mix = true; spec.useH = false; spec.Mod = mlp(spec, 17, 8, 4); }
+    else if (kind !== 'base') spec.Mod = mlp(spec, 17, 8, 4);
   }
   else {
     spec.useG = kind !== 'icd_noG'; spec.useH = kind !== 'icd_noH';
@@ -128,6 +169,27 @@ function forward(M, p, s) {
     const G = u.map(a => 1 + s.q * a), H = v.map(a => 0.75 * s.q * a);
     return { y: G.map((a,i) => a*cf.y[i]+H[i]), cf,cg,ch,u,v,G,H };
   }
+  if (M.t31 === 'factorial') {
+    const cf = mlpF(p, M.F, inZXM(s)), inp = M.ctx ? inZXMQ(s) : inZQ(s);
+    const cg = mlpF(p, M.G, inp), ch = M.useH ? mlpF(p, M.H, inp) : null;
+    const u = Array.from(cg.y, M.neutral ? tanh : sig), v = ch ? Array.from(ch.y, tanh) : [0, 0];
+    const G = M.neutral ? u.map(a => 1 + s.q * a) : u.map(a => 2 * a), H = M.neutral ? v.map(a => 0.75 * s.q * a) : v.map(a => HS * a);
+    return { y: G.map((a, i) => a * cf.y[i] + H[i]), cf, cg, ch, inp, u, v, G, H };
+  }
+  if (M.t31 === 'shared') {
+    const cf = mlpF(p, M.F, inZXM(s));
+    if (M.kind === 'base') return { y: cf.y, cf };
+    const inp = [...cf.h, s.q];
+    if (M.A) { const ca = mlpF(p, M.A, inp); return { y: [cf.y[0] + ca.y[0], cf.y[1] + ca.y[1]], cf, ca, inp }; }
+    if (M.mix) { // T3.1b: G = I + q*T, T = 0.5 tanh(U) full 2x2 (||qT||_F <= |q|), H = 0.75 q tanh(V); exact q=0 neutrality
+      const cm = mlpF(p, M.Mod, inp), t = [0, 1, 2, 3].map(i => 0.5 * tanh(cm.y[i])), v = M.useH ? [tanh(cm.y[4]), tanh(cm.y[5])] : [0, 0], F = cf.y;
+      const y = [F[0] + s.q * (t[0] * F[0] + t[1] * F[1]) + 0.75 * s.q * v[0], F[1] + s.q * (t[2] * F[0] + t[3] * F[1]) + 0.75 * s.q * v[1]];
+      return { y, cf, cm, inp, t, v };
+    }
+    const cm = mlpF(p, M.Mod, inp), u = [tanh(cm.y[0]), tanh(cm.y[1])], v = [tanh(cm.y[2]), tanh(cm.y[3])];
+    const G = u.map(a => 1 + s.q * a), H = v.map(a => 0.75 * s.q * a);
+    return { y: G.map((a, i) => a * cf.y[i] + H[i]), cf, cm, inp, u, v, G, H };
+  }
   const cf = mlpF(p, M.F, inZXM(s)), zq = inZQ(s);
   const cg = M.useG ? mlpF(p, M.G, zq) : null, ch = M.useH ? mlpF(p, M.H, zq) : null;
   const G = cg ? [2 * sig(cg.y[0]), 2 * sig(cg.y[1])] : [1, 1];
@@ -143,6 +205,28 @@ function backward(M, p, g, s, f, dy) {
     mlpB(p,g,M.H,inZXMQ(s),f.ch,dy.map((a,i)=>a*0.75*s.q*(1-f.v[i]**2)));
     return;
   }
+  if (M.t31 === 'factorial') {
+    mlpB(p, g, M.F, inZXM(s), f.cf, dy.map((a, i) => a * f.G[i]));
+    mlpB(p, g, M.G, f.inp, f.cg, dy.map((a, i) => a * f.cf.y[i] * (M.neutral ? s.q * (1 - f.u[i] ** 2) : 2 * f.u[i] * (1 - f.u[i]))));
+    if (M.useH) mlpB(p, g, M.H, f.inp, f.ch, dy.map((a, i) => a * (M.neutral ? 0.75 * s.q : HS) * (1 - f.v[i] ** 2)));
+    return;
+  }
+  if (M.t31 === 'shared') {
+    if (M.kind === 'base') return mlpB(p, g, M.F, inZXM(s), f.cf, dy);
+    const dInp = new Float64Array(17);
+    if (M.A) { mlpB(p, g, M.A, f.inp, f.ca, dy, null, dInp); return mlpB(p, g, M.F, inZXM(s), f.cf, dy, dInp.subarray(0, 16)); }
+    if (M.mix) {
+      const F = f.cf.y, q = s.q, dt = [dy[0] * q * F[0], dy[0] * q * F[1], dy[1] * q * F[0], dy[1] * q * F[1]];
+      const dm = dt.map((a, i) => a * (0.5 - 2 * f.t[i] * f.t[i])); // d(0.5 tanh u)/du = 0.5 (1 - tanh^2) = 0.5 - 2 t^2
+      if (M.useH) dm.push(...[0, 1].map(i => dy[i] * 0.75 * q * (1 - f.v[i] ** 2)));
+      const dF = [dy[0] * (1 + q * f.t[0]) + dy[1] * q * f.t[2], dy[0] * q * f.t[1] + dy[1] * (1 + q * f.t[3])];
+      mlpB(p, g, M.Mod, f.inp, f.cm, dm, null, dInp);
+      return mlpB(p, g, M.F, inZXM(s), f.cf, dF, dInp.subarray(0, 16));
+    }
+    const dm = [0, 1].map(i => dy[i] * f.cf.y[i] * s.q * (1 - f.u[i] ** 2)).concat([0, 1].map(i => dy[i] * 0.75 * s.q * (1 - f.v[i] ** 2)));
+    mlpB(p, g, M.Mod, f.inp, f.cm, dm, null, dInp);
+    return mlpB(p, g, M.F, inZXM(s), f.cf, dy.map((a, i) => a * f.G[i]), dInp.subarray(0, 16));
+  }
   mlpB(p, g, M.F, inZXM(s), f.cf, [dy[0] * f.G[0], dy[1] * f.G[1]]);
   if (M.useG) mlpB(p, g, M.G, inZQ(s), f.cg, [0, 1].map(i => dy[i] * f.cf.y[i] * f.G[i] * (1 - f.G[i] / 2)));
   if (M.useH) mlpB(p, g, M.H, inZQ(s), f.ch, [0, 1].map(i => dy[i] * (HS - f.H[i] * f.H[i] / HS)));
@@ -150,7 +234,7 @@ function backward(M, p, g, s, f, dy) {
 const predict = (M, p, s) => forward(M, p, s).y;
 function init(M, seed) {
   const r = rng(seed * 7919 + 13), p = new Float64Array(M.size);
-  for (const L of [M.F, M.G, M.H].filter(Boolean)) {
+  for (const L of [M.F, M.G, M.H, M.Mod, M.A].filter(Boolean)) {
     let k = L.o; const a1 = Math.sqrt(6 / (L.nIn + L.nH)), a2 = Math.sqrt(6 / (L.nH + L.nOut));
     for (let i = 0; i < L.nH * L.nIn; i++) p[k++] = uni(r, -a1, a1); k += L.nH;
     for (let i = 0; i < L.nOut * L.nH; i++) p[k++] = uni(r, -a2, a2);
@@ -168,8 +252,8 @@ function lossGrad(M, p, batch, g) {
   return L / batch.length; // = MSE averaged over samples and both dims
 }
 const finiteArr = a => { for (const v of a) if (!Number.isFinite(v)) return false; return true; };
-function train(M, data, seed) {
-  const p = init(M, seed), g = new Float64Array(M.size), m1 = new Float64Array(M.size), m2 = new Float64Array(M.size);
+function train(M, data, seed, opts = {}) { // opts.p0: start params; opts.freeze: params [0, freeze) are not updated
+  const fz = opts.freeze || 0, p = opts.p0 ? Float64Array.from(opts.p0) : init(M, seed), g = new Float64Array(M.size), m1 = new Float64Array(M.size), m2 = new Float64Array(M.size);
   const r = rng(seed * 104729 + 7), idx = data.map((_, i) => i);
   let step = 0, maxGrad = 0, lastGrad = 0, nonFinite = 0, curve = [];
   for (let ep = 0; ep < BUDGET.epochs; ep++) {
@@ -177,11 +261,11 @@ function train(M, data, seed) {
     const lr = BUDGET.lr * (ep >= BUDGET.epochs * BUDGET.lrDecayAt ? BUDGET.lrDecay : 1);
     for (let b = 0; b < idx.length; b += BUDGET.batch) {
       const L = lossGrad(M, p, idx.slice(b, b + BUDGET.batch).map(i => data[i]), g);
-      let n2 = 0; for (const v of g) n2 += v * v; const gn = Math.sqrt(n2);
+      let n2 = 0; for (let k = fz; k < M.size; k++) n2 += g[k] * g[k]; const gn = Math.sqrt(n2);
       if (!Number.isFinite(L) || !Number.isFinite(gn)) { nonFinite++; continue; }
       maxGrad = Math.max(maxGrad, gn); lastGrad = gn; step++;
       const c1 = 1 - BUDGET.b1 ** step, c2 = 1 - BUDGET.b2 ** step;
-      for (let k = 0; k < M.size; k++) { m1[k] = BUDGET.b1 * m1[k] + (1 - BUDGET.b1) * g[k]; m2[k] = BUDGET.b2 * m2[k] + (1 - BUDGET.b2) * g[k] * g[k]; p[k] -= lr * (m1[k] / c1) / (Math.sqrt(m2[k] / c2) + BUDGET.eps); }
+      for (let k = fz; k < M.size; k++) { m1[k] = BUDGET.b1 * m1[k] + (1 - BUDGET.b1) * g[k]; m2[k] = BUDGET.b2 * m2[k] + (1 - BUDGET.b2) * g[k] * g[k]; p[k] -= lr * (m1[k] / c1) / (Math.sqrt(m2[k] / c2) + BUDGET.eps); }
     }
     if (ep === 0 || (ep + 1) % 30 === 0) curve.push(lossGrad(M, p, data));
   }
@@ -322,8 +406,152 @@ function runContextScreen() {
   return out;
 }
 
+// ---------- ICD-001 T3.1: full-budget revalidation, factorial ablations, held-out families, frozen-base test ----------
+// Pre-registered before the first T3.1 run (see ICD-001.md T3.1-R). Budget = original BUDGET (120 epochs), seeds 1-5.
+//   R1 gradcheck < 1e-5 for every T3.1 kind; ctx_fact reproduces icd_context exactly.
+//   R2 no non-finite step/parameter; 1000-step stress |z| < 10; 300-step rollouts finite.
+//   R3 neutral kinds: |y(q=0) - F(c)| = 0; frozen_icd: prediction at q=0 equals the frozen base exactly.
+//   A-ctx / A-neu: effect present when |mean difference| > std sum (idMSE, oneStepB, rollB50) per env.
+//   A-gen (axiom B): ctx_noH generationRMSE > 2 x icd_context in every env.
+//   J1 idMSE and oneStepA <= 1.5 x concat in all 4 envs. J2 held-out envs (rotary, gated): oodqMSE, regionMSE,
+//   rollB50, long300B <= 1.5 x concat. J3 qInterventionRMSE <= 1.5 x concat in all envs. J4 = A-gen. J5 = R2 and R3.
+//   J6 frozen_icd idMSE and oneStepA <= 1.5 x frozen_adapter in all envs.
+//   Verdict per candidate (icd_context, shared): all J pass -> conditional yes; J1-J5 pass, J6 fail -> conditional no; else no.
+// Rationale for 1.5x parity rather than superiority: the claimed value of ICD is structural (exact q=0 preservation of the
+// base dynamics, bounded modulation, separable generation), so it must be competitive, not necessarily more accurate.
+const T31_ENVS = ['structured', 'entangled', 'rotary', 'gated'];
+const T31_MODELS = ['noq', 'concat', 'concat2x', 'icd', 'icd_context', 'ctx_free', 'zq_neutral', 'ctx_noH', 'shared', 'frozen_icd', 'frozen_adapter'];
+const NEUTRAL = new Set(['icd_context', 'zq_neutral', 'ctx_noH', 'shared', 'frozen_icd', 'mix', 'mix_noH', 'frozen_mix']);
+// T3.1b (exploratory follow-up, registered after T3.1 results, before its own run): candidate 'mix' targets the diagonal-
+// modulation weakness seen on rotary. Same J1-J6 thresholds; envs = 4 T3.1 envs + fresh 'shear' (held-out set = rotary,
+// gated, shear). Change disclosed in advance: J5 is evaluated on the candidate and its frozen variant only (T3.1 J5 failed
+// because an ablation model, zq_neutral, exceeded the stress bound). Reference models are retrained with identical seeds.
+const T31B_ENVS = ['structured', 'entangled', 'rotary', 'gated', 'shear'];
+const T31B_MODELS = ['noq', 'concat', 'concat2x', 'icd', 'icd_context', 'shared', 'mix', 'mix_noH', 'frozen_adapter', 'frozen_icd', 'frozen_mix'];
+function q0Deviation(M, p, rows) { // exact neutrality: y(q=0) - F(c)
+  let w = 0; for (const s of rows) { const f = forward(M, p, { ...s, q: 0 }); for (let i = 0; i < 2; i++) w = Math.max(w, Math.abs(f.y[i] - f.cf.y[i])); } return w;
+}
+function t31bGates(res, checks) {
+  const get = (law, task) => res.find(r => r.law === law && r.task === task), m = (law, task, kind, k) => get(law, task).models[kind].metrics[k];
+  const le = (law, task, a, b, k, f = 1.5) => m(law, task, a, k).mean <= f * m(law, task, b, k).mean;
+  const all = f => T31B_ENVS.every(f), held = ['rotary', 'gated', 'shear'];
+  const stable = kind => res.every(r => r.models[kind].stability.every(s => s.nonFiniteSteps === 0 && s.paramsFinite && s.stress.finite && s.stress.maxAbsZ < 10 && s.longFinite !== false));
+  const neutralOK = kind => res.every(r => r.models[kind].perSeed.every(x => x.q0Deviation === 0));
+  const out = { gradOK: Object.values(checks.gradcheck).every(v => v < 1e-5) };
+  for (const [c, cH, cF] of [['icd_context', null, 'frozen_icd'], ['shared', null, 'frozen_icd'], ['mix', 'mix_noH', 'frozen_mix']]) {
+    const J1 = all(l => le(l, 't2', c, 'concat', 'idMSE') && le(l, 't3', c, 'concat', 'oneStepA'));
+    const J2 = held.every(l => le(l, 't2', c, 'concat', 'oodqMSE') && le(l, 't2', c, 'concat', 'regionMSE') && le(l, 't3', c, 'concat', 'rollB50') && le(l, 't3', c, 'concat', 'long300B'));
+    const J3 = all(l => le(l, 't2', c, 'concat', 'qInterventionRMSE'));
+    const genRatio = cH ? Object.fromEntries(T31B_ENVS.map(l => [l, m(l, 't2', cH, 'generationRMSE').mean / m(l, 't2', c, 'generationRMSE').mean])) : null;
+    const J4 = genRatio ? Object.values(genRatio).every(v => v > 2) : 'see T3.1 (ctx_noH)';
+    const J5 = out.gradOK && stable(c) && stable(cF) && neutralOK(c) && neutralOK(cF) && res.every(r => r.models[cF].perSeed.every(x => x.baseDrift === 0));
+    const J6 = all(l => le(l, 't2', cF, 'frozen_adapter', 'idMSE') && le(l, 't3', cF, 'frozen_adapter', 'oneStepA'));
+    const J = { J1, J2, J3, J4, J5, J6 }, ok = v => v === true;
+    out[c] = { ...J, genRatio, verdict: [J1, J2, J3, J5, J6].every(ok) && J4 !== false ? 'conditional yes' : [J1, J2, J3, J5].every(ok) && J4 !== false ? 'conditional no' : 'no' };
+  }
+  return out;
+}
+function baseDrift(M, p, B, pb, rows) { // MSE between model at q=0 and the frozen base model
+  let e = 0; for (const s of rows) { const a = predict(M, p, { ...s, q: 0 }), b = predict(B, pb, s); e += ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) / 2; } return e / rows.length;
+}
+function jacobianStats(M, p, rows) { // spectral norm of d z'/d z (z' = z + dz) by central differences
+  const norms = rows.map(s => { const h = 1e-5, J = [[0, 0], [0, 0]];
+    for (let j = 0; j < 2; j++) { const zp = s.z.slice(), zm = s.z.slice(); zp[j] += h; zm[j] -= h;
+      const a = predict(M, p, { ...s, z: zp }), b = predict(M, p, { ...s, z: zm });
+      for (let i = 0; i < 2; i++) J[i][j] = (i === j ? 1 : 0) + (a[i] - b[i]) / (2 * h); }
+    const A = J[0][0] ** 2 + J[1][0] ** 2, Bv = J[0][0] * J[0][1] + J[1][0] * J[1][1], C = J[0][1] ** 2 + J[1][1] ** 2;
+    return Math.sqrt((A + C) / 2 + Math.sqrt(((A - C) / 2) ** 2 + Bv * Bv)); });
+  return { mean: norms.reduce((a, v) => a + v, 0) / norms.length, max: Math.max(...norms), fracAbove1: norms.filter(v => v > 1).length / norms.length };
+}
+function longRollout(M, p, trajs) { // mean per-step MSE over the whole horizon and at the final step
+  let tot = 0, cnt = 0, fin = 0, finite = true;
+  for (const tr of trajs) { const e = rollout(M, p, tr, tr.length); for (const v of e) { if (!Number.isFinite(v)) finite = false; tot += v; cnt++; } fin += e[e.length - 1]; }
+  return { mean: tot / cnt, final: fin / trajs.length, finite };
+}
+function withQ0Targets(rows, seed, law) { const r = rng(seed); return rows.map(s => { const d = LAWS[law](s.z, s.x, s.m, 0); return { ...s, q: 0, dz: [d[0] + NOISE * gauss(r), d[1] + NOISE * gauss(r)] }; }); }
+function runT31(law, task, models = T31_MODELS) {
+  const t0 = Date.now();
+  let trainRows, ev;
+  if (task === 't2') {
+    trainRows = t2Data(law, DATA.t2Train, 4000, 'id');
+    ev = { id: t2Data(law, DATA.t2Test, 2000, 'id'), oodq: t2Data(law, DATA.t2Test + 1, 2000, 'oodq'), region: t2Data(law, DATA.t2Test + 2, 1000, 'region') };
+  } else {
+    trainRows = t3Trajs(law, DATA.t3Train, 80, 60, 'setpoint').flat();
+    ev = { A: t3Trajs(law, DATA.t3Test, 30, 60, 'setpoint'), B: t3Trajs(law, DATA.t3Test + 1, 30, 60, 'directional'),
+      LA: t3Trajs(law, DATA.t3Test + 2, 20, 301, 'setpoint'), LB: t3Trajs(law, DATA.t3Test + 3, 20, 301, 'directional') };
+  }
+  const probeRows = task === 't2' ? ev.id : ev.A.flat(), base0 = withQ0Targets(trainRows, 1606, law), B = makeModel('base');
+  const out = { law, task, trainN: trainRows.length, models: {} };
+  for (const kind of models) {
+    const M = makeModel(kind), runs = [], stab = [];
+    for (const seed of SEEDS) {
+      let p, stats, pb = null, frozen = kind.startsWith('frozen');
+      if (frozen) { const bt = train(B, base0, seed); pb = bt.p; const p0 = init(M, seed); p0.set(pb); ({ p, stats } = train(M, trainRows, seed, { p0, freeze: B.size })); stats.baseStats = bt.stats; }
+      else ({ p, stats } = train(M, trainRows, seed));
+      const r = task === 't2'
+        ? { idMSE: mse(M, p, ev.id), oodqMSE: mse(M, p, ev.oodq), regionMSE: mse(M, p, ev.region), qInterventionRMSE: qIntervention(M, p, law, ev.id), generationRMSE: generationProbe(M, p, law) }
+        : (() => { const rA = rolloutMSE(M, p, ev.A, [10, 50]), rB = rolloutMSE(M, p, ev.B, [10, 50]), lA = longRollout(M, p, ev.LA), lB = longRollout(M, p, ev.LB);
+            stats.longFinite = lA.finite && lB.finite;
+            return { oneStepA: mse(M, p, ev.A.flat()), oneStepB: mse(M, p, ev.B.flat()), rollA10: rA.h10, rollA50: rA.h50, rollB10: rB.h10, rollB50: rB.h50,
+              long300A: lA.mean, long300B: lB.mean, long300Bfinal: lB.final, experienceDiffRMSE: experienceDivergence(M, p, law).diffRMSE }; })();
+      r.ablateQ = ablation(M, p, probeRows, 'q'); r.ablateM = ablation(M, p, probeRows, 'm');
+      const jac = jacobianStats(M, p, probeRows.slice(0, 300)); r.jacMean = jac.mean; r.jacMax = jac.max; r.jacFracAbove1 = jac.fracAbove1;
+      if (NEUTRAL.has(kind)) r.q0Deviation = q0Deviation(M, p, probeRows);
+      if (frozen) r.baseDrift = baseDrift(M, p, B, pb, probeRows);
+      runs.push(r); stab.push({ seed, ...stats, stress: stress(M, p) });
+    }
+    out.models[kind] = { params: M.size, trainable: kind.startsWith('frozen') ? M.size - B.size : M.size, metrics: summarize(runs), perSeed: runs, stability: stab };
+  }
+  out.elapsedSec = (Date.now() - t0) / 1000;
+  return out;
+}
+function t31Checks() {
+  const kinds = [...T31_MODELS, 'ctx_fact', 'base'], grad = Object.fromEntries(kinds.map(k => [k, gradcheck(k)]));
+  const A = makeModel('icd_context'), Bm = makeModel('ctx_fact'), p = init(A, 3), rows = t2Data('entangled', 777, 200, 'id');
+  let d = 0; if (A.size !== Bm.size) d = Infinity; else for (const s of rows) { const a = predict(A, p, s), b = predict(Bm, p, s); d = Math.max(d, Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); }
+  return { gradcheck: grad, ctxFactMaxDiff: d, params: Object.fromEntries(kinds.map(k => [k, makeModel(k).size])) };
+}
+function t31Gates(res, checks) {
+  const get = (law, task) => res.find(r => r.law === law && r.task === task), m = (law, task, kind, k) => get(law, task).models[kind].metrics[k];
+  const le = (law, task, a, b, k, f = 1.5) => m(law, task, a, k).mean <= f * m(law, task, b, k).mean;
+  const eff = (law, task, a, b, k) => { const x = m(law, task, a, k), y = m(law, task, b, k), d = x.mean - y.mean; return { diff: d, ratio: x.mean / y.mean, present: Math.abs(d) > x.std + y.std }; };
+  const all = (f) => T31_ENVS.every(f), held = ['rotary', 'gated'];
+  const stab = res.every(r => Object.values(r.models).every(mm => mm.stability.every(s => s.nonFiniteSteps === 0 && s.paramsFinite && s.stress.finite && s.stress.maxAbsZ < 10 && s.longFinite !== false)));
+  const neutral = res.every(r => Object.entries(r.models).every(([k, mm]) => !NEUTRAL.has(k) || mm.perSeed.every(x => x.q0Deviation === 0)) && r.models.frozen_icd.perSeed.every(x => x.baseDrift === 0));
+  const R1 = Object.values(checks.gradcheck).every(v => v < 1e-5) && checks.ctxFactMaxDiff === 0;
+  const ablations = {};
+  for (const law of T31_ENVS) ablations[law] = {
+    context_neutral: Object.fromEntries([['t2', 'idMSE'], ['t3', 'oneStepB'], ['t3', 'rollB50']].map(([t, k]) => [k, eff(law, t, 'icd_context', 'zq_neutral', k)])),
+    context_free: Object.fromEntries([['t2', 'idMSE'], ['t3', 'oneStepB'], ['t3', 'rollB50']].map(([t, k]) => [k, eff(law, t, 'ctx_free', 'icd', k)])),
+    neutrality_ctx: Object.fromEntries([['t2', 'idMSE'], ['t3', 'oneStepB'], ['t3', 'rollB50']].map(([t, k]) => [k, eff(law, t, 'icd_context', 'ctx_free', k)])),
+    neutrality_zq: Object.fromEntries([['t2', 'idMSE'], ['t3', 'oneStepB'], ['t3', 'rollB50']].map(([t, k]) => [k, eff(law, t, 'zq_neutral', 'icd', k)])),
+    generation: { ratio: m(law, 't2', 'ctx_noH', 'generationRMSE').mean / m(law, 't2', 'icd_context', 'generationRMSE').mean, idRatio: eff(law, 't2', 'ctx_noH', 'icd_context', 'idMSE') },
+  };
+  const verdict = {};
+  for (const c of ['icd_context', 'shared']) {
+    const J1 = all(l => le(l, 't2', c, 'concat', 'idMSE') && le(l, 't3', c, 'concat', 'oneStepA'));
+    const J2 = held.every(l => le(l, 't2', c, 'concat', 'oodqMSE') && le(l, 't2', c, 'concat', 'regionMSE') && le(l, 't3', c, 'concat', 'rollB50') && le(l, 't3', c, 'concat', 'long300B'));
+    const J3 = all(l => le(l, 't2', c, 'concat', 'qInterventionRMSE'));
+    const J4 = all(l => ablations[l].generation.ratio > 2);
+    const J5 = stab && neutral && R1;
+    const J6 = all(l => le(l, 't2', 'frozen_icd', 'frozen_adapter', 'idMSE') && le(l, 't3', 'frozen_icd', 'frozen_adapter', 'oneStepA'));
+    const J = { J1, J2, J3, J4, J5, J6 };
+    verdict[c] = { ...J, verdict: Object.values(J).every(Boolean) ? 'conditional yes' : (J1 && J2 && J3 && J4 && J5) ? 'conditional no' : 'no' };
+  }
+  return { R1, R2: stab, R3: neutral, ablations, verdict };
+}
+
 const only = process.argv[2];
-if (only === 'context') { console.log(JSON.stringify(runContextScreen(), null, 2)); } else {
+if (only === 't31b-checks') { const kinds = [...T31B_MODELS, 'base']; console.log(JSON.stringify({ gradcheck: Object.fromEntries(kinds.map(k => [k, gradcheck(k)])), params: Object.fromEntries(kinds.map(k => [k, makeModel(k).size])) }, null, 1)); }
+else if (only === 't31b-run') console.log(JSON.stringify(runT31(process.argv[3], process.argv[4], T31B_MODELS)));
+else if (only === 't31b-gates') { const { readFileSync } = await import('node:fs'); const files = process.argv.slice(3);
+  console.log(JSON.stringify(t31bGates(files.slice(1).map(f => JSON.parse(readFileSync(f, 'utf8'))), JSON.parse(readFileSync(files[0], 'utf8'))), null, 1)); }
+else if (only === 't31-checks') console.log(JSON.stringify(t31Checks(), null, 1));
+else if (only === 't31-run') console.log(JSON.stringify(runT31(process.argv[3], process.argv[4])));
+else if (only === 't31-gates') { const { readFileSync } = await import('node:fs'); const files = process.argv.slice(3);
+  const checks = JSON.parse(readFileSync(files[0], 'utf8')), res = files.slice(1).map(f => JSON.parse(readFileSync(f, 'utf8')));
+  console.log(JSON.stringify(t31Gates(res, checks), null, 1)); }
+else if (only === 'context') { console.log(JSON.stringify(runContextScreen(), null, 2)); } else {
 const t0 = Date.now();
 const result = { seeds: SEEDS, dataSeeds: DATA, budget: BUDGET, noise: NOISE, node: process.version };
 result.gradcheck = Object.fromEntries(MODELS.map(k => [k, gradcheck(k)]));
