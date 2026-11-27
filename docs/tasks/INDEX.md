@@ -24,4 +24,4 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## 진행 중인 작업
 
-- [ICD-001: ICD-0 최소 기술 검증](active/ICD-001.md) (T1–T3 완료·결과 혼합, T4 아키텍처 결정 대기로 blocked)
+- [ICD-001: ICD-0 최소 기술 검증](active/ICD-001.md) (T1–T3 완료·결과 혼합, T3.1 단기 스크리닝 통과·재검증 필요, T4 blocked)

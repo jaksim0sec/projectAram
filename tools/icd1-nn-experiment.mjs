@@ -102,6 +102,11 @@ function makeModel(kind) {
   if (kind === 'noq') spec.F = mlp(spec, 6, 35, 2);
   else if (kind === 'concat') spec.F = mlp(spec, 7, 32, 2);
   else if (kind === 'concat2x') spec.F = mlp(spec, 7, 64, 2);
+  else if (kind === 'icd_context') {
+    spec.F = mlp(spec, 6, 16, 2);
+    spec.G = mlp(spec, 7, 8, 2);
+    spec.H = mlp(spec, 7, 9, 2);
+  }
   else {
     spec.useG = kind !== 'icd_noG'; spec.useH = kind !== 'icd_noH';
     spec.F = mlp(spec, 6, 24, 2);
@@ -116,6 +121,13 @@ const inZQ = s => [s.z[0], s.z[1], s.q];
 function forward(M, p, s) {
   if (M.kind === 'noq') { const c = mlpF(p, M.F, inZXM(s)); return { y: c.y, c }; }
   if (M.kind.startsWith('concat')) { const c = mlpF(p, M.F, inZXMQ(s)); return { y: c.y, c }; }
+  if (M.kind === 'icd_context') {
+    const cf = mlpF(p, M.F, inZXM(s)), inp = inZXMQ(s);
+    const cg = mlpF(p, M.G, inp), ch = mlpF(p, M.H, inp);
+    const u = Array.from(cg.y, tanh), v = Array.from(ch.y, tanh);
+    const G = u.map(a => 1 + s.q * a), H = v.map(a => 0.75 * s.q * a);
+    return { y: G.map((a,i) => a*cf.y[i]+H[i]), cf,cg,ch,u,v,G,H };
+  }
   const cf = mlpF(p, M.F, inZXM(s)), zq = inZQ(s);
   const cg = M.useG ? mlpF(p, M.G, zq) : null, ch = M.useH ? mlpF(p, M.H, zq) : null;
   const G = cg ? [2 * sig(cg.y[0]), 2 * sig(cg.y[1])] : [1, 1];
@@ -125,6 +137,12 @@ function forward(M, p, s) {
 function backward(M, p, g, s, f, dy) {
   if (M.kind === 'noq') return mlpB(p, g, M.F, inZXM(s), f.c, dy);
   if (M.kind.startsWith('concat')) return mlpB(p, g, M.F, inZXMQ(s), f.c, dy);
+  if (M.kind === 'icd_context') {
+    mlpB(p,g,M.F,inZXM(s),f.cf,dy.map((a,i)=>a*f.G[i]));
+    mlpB(p,g,M.G,inZXMQ(s),f.cg,dy.map((a,i)=>a*f.cf.y[i]*s.q*(1-f.u[i]**2)));
+    mlpB(p,g,M.H,inZXMQ(s),f.ch,dy.map((a,i)=>a*0.75*s.q*(1-f.v[i]**2)));
+    return;
+  }
   mlpB(p, g, M.F, inZXM(s), f.cf, [dy[0] * f.G[0], dy[1] * f.G[1]]);
   if (M.useG) mlpB(p, g, M.G, inZQ(s), f.cg, [0, 1].map(i => dy[i] * f.cf.y[i] * f.G[i] * (1 - f.G[i] / 2)));
   if (M.useH) mlpB(p, g, M.H, inZQ(s), f.ch, [0, 1].map(i => dy[i] * (HS - f.H[i] * f.H[i] / HS)));
@@ -273,7 +291,39 @@ function runT3(law) {
   return { law, trainTransitions: train_.length, data: { qRangeA: qr(testA.flat()), qRangeB: qr(testB.flat()), corrQX0_A: corr(testA.flat()), corrQX0_B: corr(testB.flat()), maxAbsTrueZ: zmax([...train_, ...testA.flat(), ...testB.flat()]) }, models: out };
 }
 
+// ICD-001 T3.1: predeclared short screening, original two laws and fixed held-out splits.
+// Success gate: contextual model must reduce original ICD entangled ID and intervention
+// errors by >= 50%, be within 2x concat ID on both laws, preserve q=0 neutrality,
+// finite parameters/predictions and stress |z| < 10. Not a deployment or generality claim.
+function runContextScreen() {
+  const kinds=['concat','icd','icd_context'], seeds=[1,2,3];
+  const grad=Object.fromEntries(kinds.map(k=>[k,gradcheck(k)]));
+  if(Object.values(grad).some(v=>!(v<1e-5))) throw Error('gradient check');
+  BUDGET.epochs=70;
+  const out={seeds,epochs:BUDGET.epochs,trainN:1500,grad,results:{}};
+  for(const law of ['structured','entangled']){
+    const data=t2Data(law,DATA.t2Train,1500,'id');
+    const id=t2Data(law,DATA.t2Test,600,'id'), ood=t2Data(law,DATA.t2Test+1,600,'oodq'), region=t2Data(law,DATA.t2Test+2,400,'region');
+    const models={};
+    for(const kind of kinds){
+      const M=makeModel(kind), runs=[];
+      for(const seed of seeds){
+        const {p,stats}=train(M,data,seed);
+        const st=stress(M,p);
+        const neutral=kind==='icd_context'?Math.max(...id.map(s=>{const z={...s,q:0}, f=forward(M,p,z);return Math.max(...f.y.map((v,i)=>Math.abs(v-f.cf.y[i])))})):null;
+        runs.push({id:mse(M,p,id),ood:mse(M,p,ood),region:mse(M,p,region),intervention:qIntervention(M,p,law,id),generation:generationProbe(M,p,law),stress:st.maxAbsZ,finite:st.finite&&stats.paramsFinite&&stats.nonFiniteSteps===0,neutral});
+      }
+      models[kind]={params:M.size,metrics:summarize(runs),finite:runs.every(r=>r.finite),perSeed:runs};
+    }
+    out.results[law]=models;
+  }
+  const e=out.results.entangled,s=out.results.structured,c='icd_context',mean=(o,k,m)=>o[k].metrics[m].mean;
+  out.gates={entangledID:mean(e,c,'id')<=.5*mean(e,'icd','id'),entangledIntervention:mean(e,c,'intervention')<=.5*mean(e,'icd','intervention'),relativeID:[s,e].every(o=>mean(o,c,'id')<=2*mean(o,'concat','id')),neutral:[s,e].every(o=>o[c].perSeed.every(r=>r.neutral===0)),stability:[s,e].every(o=>Object.values(o).every(m=>m.finite&&m.perSeed.every(r=>r.stress<10)))};
+  return out;
+}
+
 const only = process.argv[2];
+if (only === 'context') { console.log(JSON.stringify(runContextScreen(), null, 2)); } else {
 const t0 = Date.now();
 const result = { seeds: SEEDS, dataSeeds: DATA, budget: BUDGET, noise: NOISE, node: process.version };
 result.gradcheck = Object.fromEntries(MODELS.map(k => [k, gradcheck(k)]));
@@ -281,3 +331,5 @@ if (!only || only === 't2') result.T2 = { structured: runT2('structured'), entan
 if (!only || only === 't3') result.T3 = { structured: runT3('structured'), entangled: runT3('entangled') };
 result.elapsedSec = (Date.now() - t0) / 1000;
 console.log(JSON.stringify(result, null, 1));
+
+}

@@ -13,5 +13,5 @@
     "docs/architecture/INDEX.md"
   ],
   "dependencies": [],
-  "next": "ICD-001/T4: BLOCKED — LLM 결합 지점·G/H 입력 범위에 대한 아키텍처 결정 및 사용자 승인 후 착수"
+  "next": "ICD-001/T3.1: 문맥 결합 후보의 전체 예산·절제·연속 궤적 재검증; T4 BLOCKED"
 }
