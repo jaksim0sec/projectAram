@@ -1,10 +1,11 @@
 {
   "id": "ICD-001",
-  "status": "in_progress",
+  "status": "blocked",
   "baseline": "5b08d312bea978f095c4d299de0540551143f451",
   "detail": "docs/tasks/active/ICD-001.md",
   "scope": [
     "tools/icd0-experiment.mjs",
+    "tools/icd1-nn-experiment.mjs",
     "docs/tasks/active/ICD-001.md",
     "docs/tasks/active/ICD-001.json"
   ],
@@ -12,5 +13,5 @@
     "docs/architecture/INDEX.md"
   ],
   "dependencies": [],
-  "next": "ICD-001/T2: 소형 비선형 신경망과 동일 규모 대조 모델 검증"
+  "next": "ICD-001/T4: BLOCKED — LLM 결합 지점·G/H 입력 범위에 대한 아키텍처 결정 및 사용자 승인 후 착수"
 }
