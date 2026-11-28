@@ -123,7 +123,7 @@ const T31_FACTORIAL = {
   zq_neutral: { ctx: false, neutral: true,  useH: true,  gH: 8,  hH: 8 }, // 318: neutrality without context (G,H see z,q)
   ctx_noH:    { ctx: true,  neutral: true,  useH: false, gH: 17 },        // 318: context + neutrality, generation term removed
 };
-const T31_SHARED = ['shared', 'frozen_icd', 'frozen_adapter', 'base', 'mix', 'mix_noH', 'frozen_mix'];
+const T31_SHARED = ['shared', 'frozen_icd', 'frozen_adapter', 'base', 'mix', 'mix_noH', 'frozen_mix', 'frozen_neutral', 'frozen_neutral_bounded'];
 const MIXK = new Set(['mix', 'mix_noH', 'frozen_mix']);
 function makeModel(kind) {
   const spec = { size: 0, kind };
@@ -143,7 +143,7 @@ function makeModel(kind) {
   }
   else if (T31_SHARED.includes(kind)) { // T3.1 shared-representation candidate: F hidden layer e(c) is the context read by G/H heads
     spec.t31 = 'shared'; spec.F = mlp(spec, 6, 16, 2);
-    if (kind === 'frozen_adapter') spec.A = mlp(spec, 17, 9, 2);
+    if (['frozen_adapter','frozen_neutral','frozen_neutral_bounded'].includes(kind)) spec.A = mlp(spec, 17, 9, 2);
     else if (kind === 'mix' || kind === 'frozen_mix') { spec.mix = true; spec.useH = true; spec.Mod = mlp(spec, 17, 7, 6); }
     else if (kind === 'mix_noH') { spec.mix = true; spec.useH = false; spec.Mod = mlp(spec, 17, 8, 4); }
     else if (kind !== 'base') spec.Mod = mlp(spec, 17, 8, 4);
@@ -180,7 +180,12 @@ function forward(M, p, s) {
     const cf = mlpF(p, M.F, inZXM(s));
     if (M.kind === 'base') return { y: cf.y, cf };
     const inp = [...cf.h, s.q];
-    if (M.A) { const ca = mlpF(p, M.A, inp); return { y: [cf.y[0] + ca.y[0], cf.y[1] + ca.y[1]], cf, ca, inp }; }
+    if (M.A) {
+      const ca = mlpF(p, M.A, inp);
+      const neutral = M.kind !== 'frozen_adapter', bounded = M.kind === 'frozen_neutral_bounded';
+      const delta = Array.from(ca.y, a => bounded ? 0.75*s.q*tanh(a) : neutral ? s.q*a : a);
+      return { y: delta.map((v,i)=>cf.y[i]+v), cf, ca, inp, neutral, bounded };
+    }
     if (M.mix) { // T3.1b: G = I + q*T, T = 0.5 tanh(U) full 2x2 (||qT||_F <= |q|), H = 0.75 q tanh(V); exact q=0 neutrality
       const cm = mlpF(p, M.Mod, inp), t = [0, 1, 2, 3].map(i => 0.5 * tanh(cm.y[i])), v = M.useH ? [tanh(cm.y[4]), tanh(cm.y[5])] : [0, 0], F = cf.y;
       const y = [F[0] + s.q * (t[0] * F[0] + t[1] * F[1]) + 0.75 * s.q * v[0], F[1] + s.q * (t[2] * F[0] + t[3] * F[1]) + 0.75 * s.q * v[1]];
@@ -214,7 +219,11 @@ function backward(M, p, g, s, f, dy) {
   if (M.t31 === 'shared') {
     if (M.kind === 'base') return mlpB(p, g, M.F, inZXM(s), f.cf, dy);
     const dInp = new Float64Array(17);
-    if (M.A) { mlpB(p, g, M.A, f.inp, f.ca, dy, null, dInp); return mlpB(p, g, M.F, inZXM(s), f.cf, dy, dInp.subarray(0, 16)); }
+    if (M.A) {
+      const da = dy.map((a,i)=>a*(f.bounded?0.75*s.q*(1-tanh(f.ca.y[i])**2):f.neutral?s.q:1));
+      mlpB(p, g, M.A, f.inp, f.ca, da, null, dInp);
+      return mlpB(p, g, M.F, inZXM(s), f.cf, dy, dInp.subarray(0, 16));
+    }
     if (M.mix) {
       const F = f.cf.y, q = s.q, dt = [dy[0] * q * F[0], dy[0] * q * F[1], dy[1] * q * F[0], dy[1] * q * F[1]];
       const dm = dt.map((a, i) => a * (0.5 - 2 * f.t[i] * f.t[i])); // d(0.5 tanh u)/du = 0.5 (1 - tanh^2) = 0.5 - 2 t^2
@@ -541,8 +550,36 @@ function t31Gates(res, checks) {
   return { R1, R2: stab, R3: neutral, ablations, verdict };
 }
 
+// T3.2: passive frozen-base comparison; J2 and J6 unchanged.
+// Full budget by default. Optional short diagnostic (800 rows, 45 epochs, 2 seeds).
+function runT32(law, short=false) {
+  const kinds=['frozen_adapter','frozen_neutral','frozen_neutral_bounded','frozen_icd','frozen_mix'];
+  const seeds=short?[1,2]:SEEDS, oldEpochs=BUDGET.epochs;
+  if(short)BUDGET.epochs=45;
+  try {
+    const n=short?800:4000, rows=t2Data(law,DATA.t2Train,n,'id'), base0=withQ0Targets(rows,1606,law);
+    const id=t2Data(law,DATA.t2Test,short?400:2000,'id'), ood=t2Data(law,DATA.t2Test+1,short?400:2000,'oodq'), region=t2Data(law,DATA.t2Test+2,short?300:1000,'region');
+    const B=makeModel('base'), models={}, gradients=Object.fromEntries(kinds.map(k=>[k,gradcheck(k)]));
+    if(Object.values(gradients).some(v=>!(v<1e-5)))throw Error('gradient check');
+    const bases=seeds.map(seed=>train(B,base0,seed).p);
+    const baseError=seeds.map((seed,i)=>({id:mse(B,bases[i],withQ0Targets(id,1801,law)),region:mse(B,bases[i],withQ0Targets(region,1802,law))}));
+    for(const kind of kinds){
+      const M=makeModel(kind), runs=[];
+      for(let j=0;j<seeds.length;j++){
+        const seed=seeds[j], pb=bases[j], p0=init(M,seed);p0.set(pb);
+        const {p,stats}=train(M,rows,seed,{p0,freeze:B.size}), st=stress(M,p);
+        runs.push({id:mse(M,p,id),ood:mse(M,p,ood),region:mse(M,p,region),intervention:qIntervention(M,p,law,id),generation:generationProbe(M,p,law),drift:baseDrift(M,p,B,pb,id),stress:st.maxAbsZ,finite:st.finite&&stats.paramsFinite&&stats.nonFiniteSteps===0,frozen:pb.every((v,i)=>p[i]===v)});
+      }
+      models[kind]={trainable:M.size-B.size,metrics:summarize(runs),runs};
+    }
+    const pass=Object.entries(models).every(([k,m])=>m.runs.every(r=>r.finite&&r.frozen&&r.stress<10&&(k==='frozen_adapter'||r.drift===0)));
+    return {law,seeds,epochs:BUDGET.epochs,trainN:n,gradients,baseError:summarize(baseError),models,pass};
+  } finally { BUDGET.epochs=oldEpochs; }
+}
+
 const only = process.argv[2];
-if (only === 't31b-checks') { const kinds = [...T31B_MODELS, 'base']; console.log(JSON.stringify({ gradcheck: Object.fromEntries(kinds.map(k => [k, gradcheck(k)])), params: Object.fromEntries(kinds.map(k => [k, makeModel(k).size])) }, null, 1)); }
+if (only === 't32') console.log(JSON.stringify(runT32(process.argv[3],process.argv[4]==='short'),null,2));
+else if (only === 't31b-checks') { const kinds = [...T31B_MODELS, 'base']; console.log(JSON.stringify({ gradcheck: Object.fromEntries(kinds.map(k => [k, gradcheck(k)])), params: Object.fromEntries(kinds.map(k => [k, makeModel(k).size])) }, null, 1)); }
 else if (only === 't31b-run') console.log(JSON.stringify(runT31(process.argv[3], process.argv[4], T31B_MODELS)));
 else if (only === 't31b-gates') { const { readFileSync } = await import('node:fs'); const files = process.argv.slice(3);
   console.log(JSON.stringify(t31bGates(files.slice(1).map(f => JSON.parse(readFileSync(f, 'utf8'))), JSON.parse(readFileSync(files[0], 'utf8'))), null, 1)); }

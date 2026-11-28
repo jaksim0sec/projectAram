@@ -13,5 +13,5 @@
     "docs/architecture/INDEX.md"
   ],
   "dependencies": [],
-  "next": "ICD-001: 사용자 결정 대기 — T3.1 사전 기준 J2(held-out 조합 일반화) FAIL로 LLM 결합 미정당화; T3.2(중립 가산 어댑터 대조·조합 약점) 또는 기준 변경 선택. T4 BLOCKED"
+  "next": "ICD-001/T3.2: 동일 동결 기반 중립 가산 대조 전체 예산 및 보류 조합 원인 분석; T4 BLOCKED"
 }
