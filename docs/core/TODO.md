@@ -39,4 +39,4 @@
 
 - [ ] [감정 동역학 후속 설계](../architecture/EMOTION_DYNAMICS_REVIEW.md): 본능 및 결과/기대/시간 단위·관찰 경계 계약 검토, 독립 궤적 실험과 상태 개입 평가. RUNTIME-001/T3 기준선 연계, ICD-001/T4 BLOCKED 유지.
 
-- [ ] [통합 인지 동역학 설계 후보](../architecture/COGNITION_DYNAMICS_CONSOLIDATED.md): 공유 trajectory/삭제 의존 계약 검토, 사용자 런타임과 GPT 독립 과업 환경 병렬 설계, q 정보 가치 사전 검증 후 공정 대조. 기존 T3/T4 승인 게이트 유지.
+- [ ] [통합 인지 동역학 설계 후보](../architecture/COGNITION_DYNAMICS_CONSOLIDATED.md): 공유 trajectory/삭제 의존 계약 검토, GPT의 런타임 및 독립 과업 환경 병렬 설계·개발(사용자는 구성 협의·지원), q 정보 가치 사전 검증 후 공정 대조. 기존 T3/T4 승인 게이트 유지.
