@@ -90,8 +90,10 @@ class V1BoundaryTests(unittest.TestCase):
         self.run_ob(turn)
         self.assertEqual(self.c.trajectory()["steps"][-1]["input"]["target"][-1],"novel")
         self.c.revoke_kind("novel")
-        self.assertEqual(self.c.trajectory()["steps"],[])
-        self.assertEqual(self.c.other_candidates(),{})
+        self.assertEqual(len(self.c.trajectory()["steps"]),6)
+        self.assertEqual(self.c.trajectory()["steps"][-1]["effectiveTarget"][-1],"other")
+        self.assertEqual(self.c.trajectory()["kindReviews"],[])
+        self.assertEqual(self.c.other_candidates()["novel"]["sessionCount"],6)
 
     def test_trajectory_replay_correction_and_reset(self):
         sid,eid,_=self.run_ob(self.measured(1.))
@@ -118,5 +120,40 @@ class V1BoundaryTests(unittest.TestCase):
         self.s.db.execute("UPDATE cognition_meta SET config=?",(dump({"version":1,"drives":[asdict(x) for x in self.drives]}),))
         self.c=CognitionV1(self.s,self.drives)
         self.assertEqual(self.c.trajectory()["config"]["version"],2)
+
+
+    def test_review_deletion_and_reapproval_do_not_restore_old_classification(self):
+        turn=ObservedTurn(proposal("other","novel"),1,Measurement("fixture",progress=.4))
+        origins=[self.run_ob(turn) for _ in range(5)]
+        self.c.review_kind("novel",review="distinct",heldout_evidence="operator fixture")
+        self.run_ob(turn)
+        self.assertEqual(self.c.trajectory()["steps"][-1]["effectiveTarget"][-1],"novel")
+        self.s.purge_session(origins[0][0])
+        self.assertEqual(self.c.trajectory()["kindReviews"],[])
+        self.assertTrue(all(row["effectiveTarget"][-1]=="other" for row in self.c.trajectory()["steps"]))
+        self.c.review_kind("novel",review="new review",heldout_evidence="operator fixture")
+        self.run_ob(turn)
+        targets=[row["effectiveTarget"][-1] for row in self.c.trajectory()["steps"]]
+        self.assertEqual(targets,["other"]*5+["novel"])
+
+    def test_observer_adapter_to_runtime(self):
+        from aram_runtime.model_adapter import FlatTransformersAdapter
+        class Tokenizer:
+            def apply_chat_template(self, messages, **kw):
+                self.messages=messages
+                return [1,2,3]
+            def encode(self, value, **kw):
+                return [1,2,3]
+        class Observer(FlatTransformersAdapter):
+            def _generate_ids(self, ids):
+                return proposal()
+        tok=Tokenizer()
+        a=Observer(None,tok,max_new_tokens=32)
+        with self.assertRaises(ContractError): a.observe("result",elapsed=1,input_budget=2)
+        turn=a.observe("result",elapsed=1,measurement=Measurement("world fixture",progress=.5))
+        self.assertEqual(tok.messages[1]["content"],"result")
+        _,_,r=self.run_ob(turn)
+        self.assertEqual(r["status"],"ok")
+        self.assertEqual(self.c.snapshot().outcome,.5)
 
 if __name__=="__main__": unittest.main()
