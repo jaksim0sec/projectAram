@@ -36,3 +36,5 @@
 - [x] RUNTIME-001/T2: CPU 선택적 실행 경계·학습 진입점 구현, 20/20 PASS. 실제 모델 미검증.
 - [ ] RUNTIME-001/T3: 실제 tokenizer/Kanana 로드 및 GPU 비용·통로 선택 기준선, 최소 LoRA 전후 비교 후 쌍둥이 축소 실험. 기존 평가와 구분.
 - [ ] RUNTIME-001/T4: 실패 원인에 따른 최소 개선. 학습 및 ICD 결합은 별도 판단.
+
+- [ ] [감정 동역학 후속 설계](../architecture/EMOTION_DYNAMICS_REVIEW.md): 본능 및 결과/기대/시간 단위·관찰 경계 계약 검토, 독립 궤적 실험과 상태 개입 평가. RUNTIME-001/T3 기준선 연계, ICD-001/T4 BLOCKED 유지.

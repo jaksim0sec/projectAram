@@ -25,3 +25,5 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-01 [RUNTIME-001/T1](../tasks/active/RUNTIME-001.md): Python/SQLite 데이터·맥락 계층 구현(운영자 전용, 실제 LLM 없음). 한국어 검색, 경험 해석 버전, 근거 기반 Self, 수동 Goals, 원문·WorkingContext·발췌 digest, revision/중복/삭제 테스트 9/9 PASS. 구현 범위 및 제한은 [런타임 사용법](../../aram_runtime/README.md). T2 실행 경계 및 모델 연결 준비 미착수. 실제 GPU/학습/능동적 인지 검증 없음.
 
 2026-12-01 [RUNTIME-001/T2](../tasks/active/RUNTIME-001.md): 배타적 read/update/finish, 실제 observation 재진입, 다중/명시 무응답 발화, 제한된 상태 변경 및 원자적 finalize, 선택적 Transformers 어댑터, 프로토콜 SFT 생성기 및 LoRA 진입점 등록. CPU 20/20 PASS, synthetic train 56/validation 28. 실제 Kanana 추론/학습 및 품질 NOT RUN. 다음 T3 기준선/최소 실험. 기존 T1 기록은 당시 상태를 보존한다.
+
+2026-12-01 [감정 동역학 후속 검토](../architecture/EMOTION_DYNAMICS_REVIEW.md): 본질적 인지 인과 구조 방향 기록 및 독립 스칼라 기준선 산술 탐침(PARTIAL). 감정 런타임·ICD 잔차 학습·LLM 결합은 미구현; 기존 작업 상태와 가중치 변경 없음.
