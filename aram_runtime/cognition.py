@@ -6,7 +6,7 @@ from .store import dump, require, text
 from .observation import ObservedTurn, compile_observation
 from hashlib import sha256
 
-POLICY_VERSION = "affect-v1.3"
+POLICY_VERSION = "affect-v1.4"
 TRAJECTORY_VERSION = 1
 TIME_UNIT = "synthetic_tick"
 
@@ -101,14 +101,16 @@ class CognitionV1:
         legacy = dump({"version": 1, "drives": [asdict(d) for d in self.drives]})
         prior = dump({"version": 2, "policy": "affect-v1.2", "timeUnit": TIME_UNIT,
                       "drives": [asdict(d) for d in self.drives]})
+        previous = dump({"version": 2, "policy": "affect-v1.3", "timeUnit": TIME_UNIT,
+                         "drives": [asdict(d) for d in self.drives]})
         with store.transaction(write=True):
             for sql in SCHEMA:
                 store.db.execute(sql)
             row = store.db.execute("SELECT config FROM cognition_meta WHERE id=1").fetchone()
-            require(row is None or row[0] in (config, legacy, prior), "cognition configuration mismatch")
+            require(row is None or row[0] in (config, legacy, prior, previous), "cognition configuration mismatch")
             if row is None:
                 store.db.execute("INSERT INTO cognition_meta VALUES(1,?)", (config,))
-            elif row[0] in (legacy, prior):
+            elif row[0] in (legacy, prior, previous):
                 # Old approvals lack per-observation review provenance. Keep observations,
                 # conservatively discard predictions/approvals and affected selection history.
                 if row[0] == prior:
@@ -345,7 +347,9 @@ class CognitionV1:
             WHERE kind='observation' ORDER BY seq DESC LIMIT 3)""")}
         candidates = []
         for index, memory in enumerate(s.search(query, limit=8)):
-            if memory["id"] in recent:
+            # Knowledge uses the existing explicit, affect-independent read path.
+            # Do not turn a retrieved definition or claim into an affective replay.
+            if memory["id"] in recent or "knowledge" in memory["tags"]:
                 continue
             origin = s.db.execute("SELECT event_id FROM experience_versions WHERE experience_id=? AND version=1", (memory["id"],)).fetchone()
             trace = traces.get(origin[0]) if origin else None

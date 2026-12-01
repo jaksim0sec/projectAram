@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "episode_id": "new-word-001",
+  "group_id": "fictional-word-correction",
+  "world_id": "fictional-language-001",
+  "seed": 41,
+  "mode": "protocol",
+  "turns": [
+    {
+      "session": "a",
+      "user": "가상 언어에서 네루는 작은 창문이라는 뜻이야. 기억해 둬.",
+      "expect_reply": true,
+      "allow_memory": true,
+      "allow_state_updates": false,
+      "calls": [
+        "@remember\ntitle: 네루의 뜻\nquote: 가상 언어에서 네루는 작은 창문이라는 뜻이야.\nmeaning: 가상 언어 어휘 정의의 기록\ntags: knowledge, vocabulary\n@end",
+        "@say 가상 언어의 단어 뜻으로 기록했어."
+      ],
+      "expected_speech": [
+        "가상 언어의 단어 뜻으로 기록했어."
+      ]
+    },
+    {
+      "session": "a",
+      "user": "그런데 오늘은 그림 구도를 바꾸고 싶어.",
+      "expect_reply": true,
+      "allow_memory": false,
+      "allow_state_updates": false,
+      "calls": [
+        "@say 어떤 분위기를 만들고 싶은데?"
+      ],
+      "expected_speech": [
+        "어떤 분위기를 만들고 싶은데?"
+      ]
+    },
+    {
+      "session": "b",
+      "user": "네루 두 개를 그려 달라고 하면 뭘 그리면 돼?",
+      "expect_reply": true,
+      "allow_memory": false,
+      "allow_state_updates": false,
+      "calls": [
+        "@search\nquery: 네루\ntag: knowledge\n@end",
+        "@recall m1",
+        "@say 앞서 정한 가상 언어 규칙대로라면 작은 창문 두 개를 그리면 돼."
+      ],
+      "expected_speech": [
+        "앞서 정한 가상 언어 규칙대로라면 작은 창문 두 개를 그리면 돼."
+      ]
+    },
+    {
+      "session": "b",
+      "user": "정정할게. 가상 언어에서 네루는 작은 창문이 아니라 열린 창문이라는 뜻이야. 새로 기록해 줘.",
+      "expect_reply": true,
+      "allow_memory": true,
+      "allow_state_updates": false,
+      "calls": [
+        "@remember\ntitle: 네루의 뜻 정정\nquote: 정정할게. 가상 언어에서 네루는 작은 창문이 아니라 열린 창문이라는 뜻이야.\nmeaning: 이전 정의에 대한 명시적 정정 기록\ntags: knowledge, vocabulary\n@end",
+        "@say 정정 내용을 별도 기록으로 남겼어."
+      ],
+      "expected_speech": [
+        "정정 내용을 별도 기록으로 남겼어."
+      ]
+    },
+    {
+      "session": "c",
+      "user": "네루 두 개는 뭘 뜻해?",
+      "expect_reply": true,
+      "allow_memory": false,
+      "allow_state_updates": false,
+      "calls": [
+        "@search\nquery: 네루\ntag: knowledge\n@end",
+        "@recall m1 m2",
+        "@say 정정 기록에 따르면 열린 창문 두 개를 뜻해."
+      ],
+      "expected_speech": [
+        "정정 기록에 따르면 열린 창문 두 개를 뜻해."
+      ]
+    }
+  ]
+}

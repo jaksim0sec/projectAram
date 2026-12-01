@@ -27,5 +27,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: paired replay CPU 65/65 PASS; curriculum/content and independent review contract candidate registered (120 leaf topics, cross-axis quotas, OOD, quality gates). Implement allocator/semantic dedup/source/measurement authority and real tokenizer/model baseline before mass generation; ICD gate unchanged."
+  "next": "T7: minimal knowledge/experience tag distinction, affect-independent knowledge retrieval and new-word correction fixture; CI pending. Existing allocator/dedup/source/measurement and tokenizer/model gates remain."
 }

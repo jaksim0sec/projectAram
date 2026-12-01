@@ -43,4 +43,20 @@ class DatasetTests(unittest.TestCase):
         p["turns"][0]["allow_memory"]=True
         with self.assertRaises(ContractError):replay(p)
 
+
+    def test_new_knowledge_acquisition_transfer_and_correction_fixture(self):
+        import json
+        from pathlib import Path
+        path=Path(__file__).resolve().parents[1]/"docs/architecture/dataset-v1/knowledge-example.json"
+        p=json.loads(path.read_text(encoding="utf-8"))
+        result=replay(p)
+        self.assertEqual(len(result["rows"]),11)
+        self.assertEqual(result["metadata"]["review_status"],"unreviewed")
+        reads=[r for r in result["rows"] if r.get("canonical",{}).get("route")=="read"]
+        self.assertEqual(len(reads),4)
+        self.assertEqual(reads[0]["canonical"]["need"]["tag"],"knowledge")
+        self.assertEqual(len(reads[-1]["canonical"]["need"]["ids"]),2)
+        self.assertIn("열린 창문",result["rows"][-1]["flat"]["prompt"][1]["content"])
+        self.assertIn("작은 창문",result["rows"][-1]["flat"]["prompt"][1]["content"])
+
 if __name__=="__main__":unittest.main()

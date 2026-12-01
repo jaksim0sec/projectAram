@@ -13,8 +13,8 @@ INSTRUCTION = """Output flat commands only, not JSON or markdown.
 @remember
 title: ...
 quote: exact current user substring or @event for entire request
-meaning: subjective interpretation
-tags: optional comma-separated tags
+meaning: subjective interpretation or neutral learning note
+tags: optional comma-separated tags; knowledge for learned claims, experience for subjective events (separate records)
 @end
 @working field
 quote: exact current user substring or @event

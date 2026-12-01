@@ -38,14 +38,14 @@ class CognitionTests(unittest.TestCase):
         r = Runtime(self.store,a,policy,cognition=self.c).run(sid,eid,observation=observation,recall_query=query)
         return r,a
 
-    def memory(self, title, progress=1., observation="measured result"):
+    def memory(self, title, progress=1., observation="measured result", tags=()):
         sid = self.store.session()
         eid = self.store.append(sid,"user",observation)
         ob = Observation(eid,1,progress=progress)
         result,_ = self.run_event(sid,eid,ob)
         self.assertEqual(result['status'],'ok')
         mid = self.store.commit(sid,eid,self.store.revision(),[{"kind":"experience.add","localKey":"m","payload":{
-            "title":title,"observation":observation,"interpretation":"recorded","tags":[]}}])[0]["id"]
+            "title":title,"observation":observation,"interpretation":"recorded","tags":list(tags)}}])[0]["id"]
         return sid,eid,mid,ob
 
     def event(self, sid=None, query=None, scripts=None, progress=None, policy=Policy()):
@@ -213,6 +213,48 @@ class CognitionTests(unittest.TestCase):
         a=StaleCapture([finish("ok")])
         r=Runtime(store,a,cognition=self.c).run(sid,eid,observation=Observation(eid,1))
         self.assertEqual((r["status"],r["calls"],len(a.bundles)),("failed",0,0))
+
+
+
+    def test_knowledge_explicit_read_never_adds_affect_recall(self):
+        _,_,mid,old=self.memory("invented term",tags=("Knowledge","vocabulary"))
+        self.assertIn("knowledge",self.store.get([mid])[0]["tags"])
+        _,_,ob,r,a=self.event(query="invented term",scripts=[
+            {"route":"read","need":{"kind":"experience.search","query":"invented term","tag":"knowledge"}},
+            {"route":"read","need":{"kind":"experience.get","ids":[mid]}},
+            finish("ok")])
+        self.assertEqual(r["status"],"ok")
+        self.assertEqual(a.bundles[2]["runtime"]["observations"][-1]["data"][0]["id"],mid)
+        self.assertTrue(all(b["runtime"]["cognition"]["recalled"] is None for b in a.bundles))
+        self.assertEqual(self.recalls(),[])
+        ref=Dynamics(self.drives);ref.apply(old);ref.apply(ob)
+        self.assertEqual(self.c.snapshot(),ref.state)
+
+    def test_knowledge_mixed_tags_rejected_and_experience_still_recalled(self):
+        sid=self.store.session()
+        eid=self.store.append(sid,"user","mixed source")
+        with self.assertRaises(ContractError):
+            self.store.commit(sid,eid,self.store.revision(),[{"kind":"experience.add","localKey":"m","payload":{
+                "title":"mixed","observation":"mixed source","interpretation":"mixed","tags":["knowledge","experience"]}}])
+        _,_,mid,_=self.memory("blue machine",tags=("experience",))
+        _,_,_,r,a=self.event(query="blue machine")
+        self.assertEqual(r["status"],"ok")
+        self.assertEqual(a.bundles[0]["runtime"]["cognition"]["recalled"]["id"],mid)
+        self.assertEqual(len(self.recalls()),1)
+
+    def test_v13_config_migration_preserves_existing_journal(self):
+        from aram_runtime.store import dump
+        from dataclasses import asdict
+        self.memory("blue machine")
+        self.event(query="blue machine")
+        before=self.c.snapshot()
+        prior=dump({"version":2,"policy":"affect-v1.3","timeUnit":"synthetic_tick",
+                    "drives":[asdict(d) for d in self.drives]})
+        self.store.db.execute("UPDATE cognition_meta SET config=?",(prior,))
+        self.c=CognitionV1(self.store,self.drives)
+        self.assertEqual(self.c.snapshot(),before)
+        self.assertEqual(len(self.recalls()),1)
+        self.assertEqual(self.c.trajectory()["policyVersion"],"affect-v1.4")
 
 
 if __name__=='__main__':unittest.main()

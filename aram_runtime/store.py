@@ -235,7 +235,8 @@ class Store:
             require(set(p) == {"title", "observation", "interpretation", "tags"}, "invalid experience fields")
             title, observation, interpretation = text(p["title"], 160), text(p["observation"]), text(p["interpretation"])
             require(isinstance(p["tags"], list) and len(p["tags"]) <= 12, "invalid tags")
-            tags = sorted(set(text(t, 48) for t in p["tags"]))
+            tags = sorted(set(text(t, 48).lower() if isinstance(t, str) and t.lower() in ("knowledge", "experience") else text(t, 48) for t in p["tags"]))
+            require(not {"knowledge", "experience"} <= set(tags), "separate knowledge and experience records")
             eid = uuid4().hex
             self.db.execute("INSERT INTO experiences VALUES(?,?,?,?,?,?,?,1)", (eid, title, observation, interpretation, interpretation, event["ts"], now()))
             self.db.execute("INSERT INTO experience_sources VALUES(?,?)", (eid, event["id"]))
