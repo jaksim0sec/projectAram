@@ -7,11 +7,14 @@
     "tools/icd0-experiment.mjs",
     "tools/icd1-nn-experiment.mjs",
     "docs/tasks/active/ICD-001.md",
-    "docs/tasks/active/ICD-001.json"
+    "docs/tasks/active/ICD-001.json",
+    "experiments/icd-001/t3.2-stageA.json",
+    "experiments/icd-001/t3.2-stageB.json",
+    "experiments/icd-001/t3.2-stageC-timescale.json"
   ],
   "contracts": [
     "docs/architecture/INDEX.md"
   ],
   "dependencies": [],
-  "next": "ICD-001/T3.2: 동일 동결 기반 중립 가산 대조 전체 예산 및 보류 조합 원인 분석; T4 BLOCKED"
+  "next": "ICD-001/T3.2 완료(곱셈 고유 이득 미확인, 원래 J2 FAIL 유지). 권고: 실제 소형 LM 은닉 표현 탐색 실험(사용자 결정 대기); T4 BLOCKED"
 }
