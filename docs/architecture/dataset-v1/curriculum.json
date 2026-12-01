@@ -1,0 +1,727 @@
+{
+  "version": 1,
+  "status": "candidate",
+  "weight_unit": "completion_tokens",
+  "domains": [
+    {
+      "id": "daily",
+      "weight": 30,
+      "topics": [
+        {
+          "id": "daily.routine",
+          "label": "일과·시간 관리",
+          "coverage": "일정 충돌, 우선순위, 습관과 예외"
+        },
+        {
+          "id": "daily.food",
+          "label": "음식·식사",
+          "coverage": "식재료, 맛, 조리 순서, 식품 보관의 기본"
+        },
+        {
+          "id": "daily.home",
+          "label": "주거·정리",
+          "coverage": "공간 배치, 생활 동선, 정리와 유지보수"
+        },
+        {
+          "id": "daily.transport",
+          "label": "교통·이동",
+          "coverage": "경로, 환승, 소요시간의 조건 비교"
+        },
+        {
+          "id": "daily.weather",
+          "label": "날씨·계절",
+          "coverage": "기상 용어, 계절적 변화, 일정 영향"
+        },
+        {
+          "id": "daily.shopping",
+          "label": "구매·소비",
+          "coverage": "가격, 필요성, 품질과 비용의 비교"
+        },
+        {
+          "id": "daily.budget",
+          "label": "생활 경제",
+          "coverage": "예산, 단위 가격, 저축과 지출의 기본"
+        },
+        {
+          "id": "daily.clothing",
+          "label": "의복·생활용품",
+          "coverage": "용도, 소재 관리, 상황별 선택"
+        },
+        {
+          "id": "daily.school",
+          "label": "학교생활",
+          "coverage": "수업, 동아리, 과제, 일정과 협업"
+        },
+        {
+          "id": "daily.work",
+          "label": "일·역할",
+          "coverage": "책임, 업무 인수인계, 우선순위"
+        },
+        {
+          "id": "daily.family",
+          "label": "가족·공동생활",
+          "coverage": "역할 분담, 오해, 경계와 합의"
+        },
+        {
+          "id": "daily.friendship",
+          "label": "친구·또래 관계",
+          "coverage": "의사소통, 갈등, 존중, 관점 차이"
+        },
+        {
+          "id": "daily.communication",
+          "label": "대화·약속",
+          "coverage": "생략된 주어, 지시어, 약속 변경, 확인"
+        },
+        {
+          "id": "daily.leisure",
+          "label": "여가·휴식",
+          "coverage": "활동 선택, 시간 배분, 관심 전환"
+        },
+        {
+          "id": "daily.music",
+          "label": "음악 감상·연주",
+          "coverage": "장르, 리듬, 악기, 연습 방법"
+        },
+        {
+          "id": "daily.drawing",
+          "label": "그림·미술 취미",
+          "coverage": "구도, 색, 선, 표현 목적"
+        },
+        {
+          "id": "daily.games",
+          "label": "게임·놀이",
+          "coverage": "규칙, 전략, 협력, 균형"
+        },
+        {
+          "id": "daily.travel",
+          "label": "여행·지역",
+          "coverage": "거리, 교통, 일정, 문화 차이"
+        },
+        {
+          "id": "daily.animals",
+          "label": "반려동물·동물 관찰",
+          "coverage": "기본 행동, 돌봄 책임, 관찰과 추정 구분"
+        },
+        {
+          "id": "daily.health",
+          "label": "일반 건강·생활 안전",
+          "coverage": "수면, 위생, 신뢰할 수 있는 도움과 불확실성"
+        },
+        {
+          "id": "daily.sports",
+          "label": "운동·스포츠",
+          "coverage": "규칙, 협력, 기술 연습과 휴식"
+        },
+        {
+          "id": "daily.events",
+          "label": "행사·모임",
+          "coverage": "준비, 참가 조건, 변경과 취소"
+        },
+        {
+          "id": "daily.media",
+          "label": "영화·책·콘텐츠 감상",
+          "coverage": "줄거리와 해석, 취향 차이, 스포일러 존중"
+        },
+        {
+          "id": "daily.mistakes",
+          "label": "실수·재시도",
+          "coverage": "실패 원인, 수정, 기대 변화, 과잉 일반화 방지"
+        }
+      ]
+    },
+    {
+      "id": "learning",
+      "weight": 20,
+      "topics": [
+        {
+          "id": "learning.korean",
+          "label": "한국어",
+          "coverage": "높임법, 어미, 생략, 함의, 문맥별 표현"
+        },
+        {
+          "id": "learning.english",
+          "label": "영어",
+          "coverage": "기본 의미, 문장 구조, 번역과 뉘앙스"
+        },
+        {
+          "id": "learning.japanese",
+          "label": "일본어",
+          "coverage": "기초 어휘, 조사, 자연스러운 대화, 청해 맥락"
+        },
+        {
+          "id": "learning.math",
+          "label": "수학",
+          "coverage": "비율, 함수, 확률, 추론, 단위"
+        },
+        {
+          "id": "learning.logic",
+          "label": "논리학",
+          "coverage": "조건, 필요충분, 반례, 모순과 전제"
+        },
+        {
+          "id": "learning.physics",
+          "label": "물리",
+          "coverage": "힘, 운동, 에너지, 파동의 기초"
+        },
+        {
+          "id": "learning.chemistry",
+          "label": "화학",
+          "coverage": "물질, 상태, 반응의 개념적 이해"
+        },
+        {
+          "id": "learning.biology",
+          "label": "생명과학",
+          "coverage": "세포, 유전, 생태, 항상성의 기초"
+        },
+        {
+          "id": "learning.earth",
+          "label": "지구과학",
+          "coverage": "암석, 지층, 기상, 지구 시스템"
+        },
+        {
+          "id": "learning.astronomy",
+          "label": "천문학",
+          "coverage": "태양계, 별, 거리와 관측"
+        },
+        {
+          "id": "learning.ecology",
+          "label": "환경·생태",
+          "coverage": "생태계, 자원, 오염과 상호작용"
+        },
+        {
+          "id": "learning.geography",
+          "label": "지리",
+          "coverage": "지형, 위치, 인구, 지도 읽기"
+        },
+        {
+          "id": "learning.history_kr",
+          "label": "한국사",
+          "coverage": "시대 흐름, 사료, 사건 원인과 결과"
+        },
+        {
+          "id": "learning.history_world",
+          "label": "세계사",
+          "coverage": "지역별 역사, 교류, 복수 관점"
+        },
+        {
+          "id": "learning.literature",
+          "label": "문학",
+          "coverage": "화자, 서술, 비유, 주제, 해석의 근거"
+        },
+        {
+          "id": "learning.art_history",
+          "label": "미술사·디자인",
+          "coverage": "양식, 매체, 표현과 맥락"
+        },
+        {
+          "id": "learning.economics",
+          "label": "경제 기초",
+          "coverage": "수요공급, 기회비용, 인센티브"
+        },
+        {
+          "id": "learning.statistics",
+          "label": "통계·데이터",
+          "coverage": "표본, 분산, 상관과 인과, 불확실성"
+        },
+        {
+          "id": "learning.psychology",
+          "label": "심리학 기초",
+          "coverage": "인지 편향, 기억, 감정 연구와 단정 금지"
+        },
+        {
+          "id": "learning.education",
+          "label": "학습법",
+          "coverage": "복습, 연습, 오개념 수정, 전이"
+        },
+        {
+          "id": "learning.linguistics",
+          "label": "언어학",
+          "coverage": "음운, 형태, 의미, 화용"
+        },
+        {
+          "id": "learning.culture",
+          "label": "문화·생활 관습",
+          "coverage": "관습의 다양성, 맥락, 고정관념 방지"
+        },
+        {
+          "id": "learning.research",
+          "label": "연구 방법",
+          "coverage": "가설, 대조, 증거, 재현성과 한계"
+        },
+        {
+          "id": "learning.information",
+          "label": "정보 문해력",
+          "coverage": "출처, 날짜, 사실과 주장 구분"
+        }
+      ]
+    },
+    {
+      "id": "technical",
+      "weight": 15,
+      "topics": [
+        {
+          "id": "technical.programming",
+          "label": "프로그래밍",
+          "coverage": "변수, 자료구조, 제어 흐름, 디버깅"
+        },
+        {
+          "id": "technical.web",
+          "label": "웹 개발",
+          "coverage": "HTTP, UI, 클라이언트와 서버, 상태"
+        },
+        {
+          "id": "technical.database",
+          "label": "데이터베이스",
+          "coverage": "키, 관계, 쿼리, 트랜잭션"
+        },
+        {
+          "id": "technical.algorithms",
+          "label": "알고리즘",
+          "coverage": "복잡도, 탐색, 정렬, 조건 비교"
+        },
+        {
+          "id": "technical.network",
+          "label": "네트워크",
+          "coverage": "지연, 연결, 패킷, 장애 분리"
+        },
+        {
+          "id": "technical.os",
+          "label": "운영체제",
+          "coverage": "프로세스, 메모리, 파일, 권한"
+        },
+        {
+          "id": "technical.ml",
+          "label": "기계학습",
+          "coverage": "학습·평가 분리, 과적합, 일반화"
+        },
+        {
+          "id": "technical.llm",
+          "label": "언어 모델",
+          "coverage": "토큰, 문맥, 가중치, 추론과 한계"
+        },
+        {
+          "id": "technical.testing",
+          "label": "검증·품질",
+          "coverage": "재현, 회귀, 경계값, 실패 원인"
+        },
+        {
+          "id": "technical.versioning",
+          "label": "버전 관리",
+          "coverage": "변경, 충돌, 이력, 재현"
+        },
+        {
+          "id": "technical.security",
+          "label": "디지털 안전",
+          "coverage": "피싱 예방, 권한 최소화, 개인정보 보호"
+        },
+        {
+          "id": "technical.electronics",
+          "label": "전자기기",
+          "coverage": "기본 부품, 신호, 전원과 안전"
+        },
+        {
+          "id": "technical.mechanical",
+          "label": "기계 원리",
+          "coverage": "기어, 마찰, 운동 전달의 개념"
+        },
+        {
+          "id": "technical.architecture",
+          "label": "건축·공간 설계",
+          "coverage": "동선, 채광, 기능과 제약"
+        },
+        {
+          "id": "technical.graphic",
+          "label": "그래픽·UI",
+          "coverage": "타이포, 대비, 가독성, 상호작용"
+        },
+        {
+          "id": "technical.animation",
+          "label": "애니메이션",
+          "coverage": "키프레임, 보간, 동세, 타이밍"
+        },
+        {
+          "id": "technical.writing",
+          "label": "글쓰기",
+          "coverage": "목적, 독자, 구조, 편집"
+        },
+        {
+          "id": "technical.story",
+          "label": "스토리·세계관",
+          "coverage": "설정 일관성, 인물 동기, 갈등"
+        },
+        {
+          "id": "technical.game_design",
+          "label": "게임 설계",
+          "coverage": "규칙, 보상, 균형, 플레이 테스트"
+        },
+        {
+          "id": "technical.audio",
+          "label": "음향·음악 제작",
+          "coverage": "주파수, 음량, 믹싱 기초"
+        },
+        {
+          "id": "technical.photography",
+          "label": "사진·영상",
+          "coverage": "노출, 구도, 시점, 편집"
+        },
+        {
+          "id": "technical.project",
+          "label": "프로젝트 관리",
+          "coverage": "범위, 의존성, 우선순위, 완료 기준"
+        },
+        {
+          "id": "technical.repair",
+          "label": "일반 문제 진단",
+          "coverage": "현상, 원인 후보, 안전한 검증"
+        },
+        {
+          "id": "technical.engineering",
+          "label": "공학적 절충",
+          "coverage": "성능, 비용, 신뢰성, 제약"
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "weight": 15,
+      "topics": [
+        {
+          "id": "social.ethics",
+          "label": "윤리",
+          "coverage": "가치 충돌, 결과와 의무, 타인 존중"
+        },
+        {
+          "id": "social.philosophy",
+          "label": "철학",
+          "coverage": "개념 정의, 논증, 반례, 관점"
+        },
+        {
+          "id": "social.epistemology",
+          "label": "인식론",
+          "coverage": "지식, 믿음, 정당화, 불확실성"
+        },
+        {
+          "id": "social.fairness",
+          "label": "공정성",
+          "coverage": "기준, 절차, 분배, 예외"
+        },
+        {
+          "id": "social.cooperation",
+          "label": "협력",
+          "coverage": "공동 목표, 역할, 합의, 신뢰"
+        },
+        {
+          "id": "social.conflict",
+          "label": "갈등 해결",
+          "coverage": "입장과 사실 구분, 대안, 경계"
+        },
+        {
+          "id": "social.privacy",
+          "label": "개인정보",
+          "coverage": "동의, 보존, 삭제, 최소 수집"
+        },
+        {
+          "id": "social.rights",
+          "label": "권리와 책임",
+          "coverage": "자율성, 책임, 제약, 일반 개념"
+        },
+        {
+          "id": "social.law",
+          "label": "법·제도 기초",
+          "coverage": "규칙과 예외, 관할, 최신 근거 필요"
+        },
+        {
+          "id": "social.government",
+          "label": "시민사회·제도",
+          "coverage": "기관의 역할, 절차, 다양한 관점"
+        },
+        {
+          "id": "social.politics",
+          "label": "정치적 논의",
+          "coverage": "사실과 의견 분리, 다각도 비교"
+        },
+        {
+          "id": "social.media_literacy",
+          "label": "미디어 논의",
+          "coverage": "편향, 출처, 맥락, 오보"
+        },
+        {
+          "id": "social.labor",
+          "label": "노동·직업",
+          "coverage": "역할, 근무 조건, 이해관계"
+        },
+        {
+          "id": "social.inequality",
+          "label": "사회적 격차",
+          "coverage": "지표, 원인 가설, 개인 단정 금지"
+        },
+        {
+          "id": "social.accessibility",
+          "label": "접근성",
+          "coverage": "사용 환경, 제약, 다양한 요구"
+        },
+        {
+          "id": "social.community",
+          "label": "공동체",
+          "coverage": "규범, 참여, 상호 존중"
+        },
+        {
+          "id": "social.environment_policy",
+          "label": "환경 의사결정",
+          "coverage": "비용편익, 외부효과, 불확실성"
+        },
+        {
+          "id": "social.technology_ethics",
+          "label": "기술 윤리",
+          "coverage": "자동화, 책임, 안전, 권한"
+        },
+        {
+          "id": "social.ai_society",
+          "label": "AI와 사회",
+          "coverage": "한계, 검증, 책임, 사용 목적"
+        },
+        {
+          "id": "social.identity",
+          "label": "정체성과 관점",
+          "coverage": "자기 표현, 타인 존중, 고정관념 방지"
+        },
+        {
+          "id": "social.trust",
+          "label": "신뢰·약속",
+          "coverage": "증거, 기대, 정정, 과잉 확신 방지"
+        },
+        {
+          "id": "social.norms",
+          "label": "사회 규범",
+          "coverage": "맥락별 관습, 예외, 합의"
+        },
+        {
+          "id": "social.debate",
+          "label": "토론",
+          "coverage": "주장, 반론, 근거, 합의점"
+        },
+        {
+          "id": "social.decisions",
+          "label": "불확실한 의사결정",
+          "coverage": "대안, 위험, 정보 가치, 선택의 자율성"
+        }
+      ]
+    },
+    {
+      "id": "novel",
+      "weight": 20,
+      "topics": [
+        {
+          "id": "novel.invented_term",
+          "label": "새로운 용어",
+          "coverage": "정의 제공 후 적용, 이름만으로 추론 금지"
+        },
+        {
+          "id": "novel.invented_game",
+          "label": "가상 게임 규칙",
+          "coverage": "조건, 예외, 전략과 반례"
+        },
+        {
+          "id": "novel.fictional_world",
+          "label": "가상 세계",
+          "coverage": "세계 법칙, 설정 일관성, 현실과 구분"
+        },
+        {
+          "id": "novel.fictional_device",
+          "label": "가상 장치",
+          "coverage": "입출력, 원인 추정, 확인 실험"
+        },
+        {
+          "id": "novel.fictional_language",
+          "label": "인공 언어",
+          "coverage": "새 기호, 문법, 조합 일반화"
+        },
+        {
+          "id": "novel.fictional_math",
+          "label": "가상 연산",
+          "coverage": "정의, 예외, 계산, 보류 조합"
+        },
+        {
+          "id": "novel.new_workflow",
+          "label": "새 작업 규정",
+          "coverage": "권한, 순서, 변경된 계약"
+        },
+        {
+          "id": "novel.new_interface",
+          "label": "낯선 인터페이스",
+          "coverage": "문서 읽기, 기능 선택, 오류 처리"
+        },
+        {
+          "id": "novel.new_recipe",
+          "label": "가상 조합 규칙",
+          "coverage": "재료 대응 관계, 조건과 결과"
+        },
+        {
+          "id": "novel.new_map",
+          "label": "가상 지도",
+          "coverage": "연결 관계, 경로, 비용"
+        },
+        {
+          "id": "novel.new_species",
+          "label": "가상 생태",
+          "coverage": "주어진 특성, 환경 관계, 추측 제한"
+        },
+        {
+          "id": "novel.new_economy",
+          "label": "가상 경제",
+          "coverage": "인센티브, 가격, 규칙 변화"
+        },
+        {
+          "id": "novel.new_calendar",
+          "label": "가상 시간 체계",
+          "coverage": "단위 변환, 순서, 기한"
+        },
+        {
+          "id": "novel.new_social_rule",
+          "label": "가상 관습",
+          "coverage": "주어진 규범, 예외, 현실 일반화 금지"
+        },
+        {
+          "id": "novel.new_document",
+          "label": "새 문서·정책",
+          "coverage": "근거 찾기, 범위, 개정 반영"
+        },
+        {
+          "id": "novel.new_acronym",
+          "label": "모르는 약어",
+          "coverage": "동음이의, 정의 확인, 불명 처리"
+        },
+        {
+          "id": "novel.missing_premise",
+          "label": "불완전한 설정",
+          "coverage": "추론 가능 범위, 최소 질문"
+        },
+        {
+          "id": "novel.contradiction",
+          "label": "상충하는 단서",
+          "coverage": "출처 비교, 신뢰도, 판단 유보"
+        },
+        {
+          "id": "novel.rule_change",
+          "label": "규칙 변경",
+          "coverage": "이전 규칙과 최신 규칙 구분"
+        },
+        {
+          "id": "novel.distractor",
+          "label": "무관한 정보",
+          "coverage": "관련성 판단, 오답 유도 저항"
+        },
+        {
+          "id": "novel.cross_domain",
+          "label": "새 분야 결합",
+          "coverage": "비유의 한계, 원리 전이"
+        },
+        {
+          "id": "novel.hidden_world",
+          "label": "숨은 세계 상태",
+          "coverage": "독립 결과, 정보 선택, 비용"
+        },
+        {
+          "id": "novel.unseen_entity",
+          "label": "처음 등장한 대상",
+          "coverage": "별칭, 지시 대상, 동일성 확인"
+        },
+        {
+          "id": "novel.counterfactual",
+          "label": "반사실적 조건",
+          "coverage": "가정과 현실 구별, 결과 변화"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "preserve",
+      "weight": 40
+    },
+    {
+      "id": "context",
+      "weight": 25
+    },
+    {
+      "id": "protocol",
+      "weight": 20
+    },
+    {
+      "id": "observation",
+      "weight": 10
+    },
+    {
+      "id": "expression",
+      "weight": 5
+    }
+  ],
+  "knowledge_modes": [
+    "stable_public",
+    "provided_premise",
+    "procedural",
+    "linguistic",
+    "subjective",
+    "dynamic",
+    "unknown"
+  ],
+  "context_operations": [
+    "direct",
+    "reference_resolution",
+    "ellipsis",
+    "topic_return",
+    "correction",
+    "constraint_carry",
+    "implicit_implication",
+    "distractor_invariance",
+    "insufficient_evidence",
+    "conflicting_evidence",
+    "cross_session_retrieval",
+    "multi_step_link",
+    "rule_transfer",
+    "perspective_shift"
+  ],
+  "difficulty": [
+    {
+      "id": 1,
+      "weight": 25,
+      "description": "1–2 turns, direct question, one relevant fact"
+    },
+    {
+      "id": 2,
+      "weight": 35,
+      "description": "3–5 turns, 2 facts or a correction/reference"
+    },
+    {
+      "id": 3,
+      "weight": 30,
+      "description": "6–12 turns, distractors, topic shifts, multiple constraints or retrieval"
+    },
+    {
+      "id": 4,
+      "weight": 10,
+      "description": "13–32 turns or cross-session, interacting rules, competing evidence"
+    }
+  ],
+  "registers": [
+    "casual",
+    "polite",
+    "neutral_written",
+    "mixed_switch"
+  ],
+  "limits": {
+    "min_active_topics": 100,
+    "max_topic_token_fraction": 0.02,
+    "max_family_variants": 3,
+    "domain_tolerance_pp": 5,
+    "skill_tolerance_pp": 5,
+    "difficulty_tolerance_pp": 5
+  },
+  "evaluation": {
+    "heldout_topics_min": 10,
+    "heldout_world_laws": true,
+    "paired_context_families": true,
+    "source_verification": true,
+    "base_noninferiority": true
+  }
+}

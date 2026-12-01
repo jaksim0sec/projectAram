@@ -213,3 +213,7 @@ MemGPT의 계층적 메모리 관리, Generative Agents의 경험 검색과 성�
 ## 2026-12-01 V1 구현 감사
 
 [50개 요구별 실제 구현/검증/잔여 범위](V1_IMPLEMENTATION_AUDIT.md). 전체 CPU 51/51 및 TRACE PASS, V1 PARTIAL. 기존 설계 방향 및 ICD 승인 게이트 보존.
+
+## T7 curriculum and production contract
+
+[Curriculum and data production](dataset-v1/CURRICULUM.md) defines content coverage and quality gates above existing episode replay. 120-topic registry plus content/review schemas; candidate, no actual training. Existing 50 requirements and ICD gate preserved.

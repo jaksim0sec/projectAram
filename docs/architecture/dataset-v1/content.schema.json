@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aram content sidecar v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "episode_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "group_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "world_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "assignment_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "producer_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "family_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "world_law_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "test"
+      ]
+    },
+    "topic": {
+      "enum": [
+        "daily.routine",
+        "daily.food",
+        "daily.home",
+        "daily.transport",
+        "daily.weather",
+        "daily.shopping",
+        "daily.budget",
+        "daily.clothing",
+        "daily.school",
+        "daily.work",
+        "daily.family",
+        "daily.friendship",
+        "daily.communication",
+        "daily.leisure",
+        "daily.music",
+        "daily.drawing",
+        "daily.games",
+        "daily.travel",
+        "daily.animals",
+        "daily.health",
+        "daily.sports",
+        "daily.events",
+        "daily.media",
+        "daily.mistakes",
+        "learning.korean",
+        "learning.english",
+        "learning.japanese",
+        "learning.math",
+        "learning.logic",
+        "learning.physics",
+        "learning.chemistry",
+        "learning.biology",
+        "learning.earth",
+        "learning.astronomy",
+        "learning.ecology",
+        "learning.geography",
+        "learning.history_kr",
+        "learning.history_world",
+        "learning.literature",
+        "learning.art_history",
+        "learning.economics",
+        "learning.statistics",
+        "learning.psychology",
+        "learning.education",
+        "learning.linguistics",
+        "learning.culture",
+        "learning.research",
+        "learning.information",
+        "technical.programming",
+        "technical.web",
+        "technical.database",
+        "technical.algorithms",
+        "technical.network",
+        "technical.os",
+        "technical.ml",
+        "technical.llm",
+        "technical.testing",
+        "technical.versioning",
+        "technical.security",
+        "technical.electronics",
+        "technical.mechanical",
+        "technical.architecture",
+        "technical.graphic",
+        "technical.animation",
+        "technical.writing",
+        "technical.story",
+        "technical.game_design",
+        "technical.audio",
+        "technical.photography",
+        "technical.project",
+        "technical.repair",
+        "technical.engineering",
+        "social.ethics",
+        "social.philosophy",
+        "social.epistemology",
+        "social.fairness",
+        "social.cooperation",
+        "social.conflict",
+        "social.privacy",
+        "social.rights",
+        "social.law",
+        "social.government",
+        "social.politics",
+        "social.media_literacy",
+        "social.labor",
+        "social.inequality",
+        "social.accessibility",
+        "social.community",
+        "social.environment_policy",
+        "social.technology_ethics",
+        "social.ai_society",
+        "social.identity",
+        "social.trust",
+        "social.norms",
+        "social.debate",
+        "social.decisions",
+        "novel.invented_term",
+        "novel.invented_game",
+        "novel.fictional_world",
+        "novel.fictional_device",
+        "novel.fictional_language",
+        "novel.fictional_math",
+        "novel.new_workflow",
+        "novel.new_interface",
+        "novel.new_recipe",
+        "novel.new_map",
+        "novel.new_species",
+        "novel.new_economy",
+        "novel.new_calendar",
+        "novel.new_social_rule",
+        "novel.new_document",
+        "novel.new_acronym",
+        "novel.missing_premise",
+        "novel.contradiction",
+        "novel.rule_change",
+        "novel.distractor",
+        "novel.cross_domain",
+        "novel.hidden_world",
+        "novel.unseen_entity",
+        "novel.counterfactual"
+      ]
+    },
+    "skill": {
+      "enum": [
+        "preserve",
+        "context",
+        "protocol",
+        "observation",
+        "expression"
+      ]
+    },
+    "difficulty": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "register": {
+      "enum": [
+        "casual",
+        "polite",
+        "neutral_written",
+        "mixed_switch"
+      ]
+    },
+    "knowledge_mode": {
+      "enum": [
+        "stable_public",
+        "provided_premise",
+        "procedural",
+        "linguistic",
+        "subjective",
+        "dynamic",
+        "unknown"
+      ]
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "direct",
+          "reference_resolution",
+          "ellipsis",
+          "topic_return",
+          "correction",
+          "constraint_carry",
+          "implicit_implication",
+          "distractor_invariance",
+          "insufficient_evidence",
+          "conflicting_evidence",
+          "cross_session_retrieval",
+          "multi_step_link",
+          "rule_transfer",
+          "perspective_shift"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true
+    },
+    "skeleton": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "dependency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "decision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "conflict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "goal",
+        "dependency",
+        "decision",
+        "conflict",
+        "outcome"
+      ]
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "mode": {
+            "enum": [
+              "stable_public",
+              "provided_premise",
+              "procedural",
+              "linguistic",
+              "subjective",
+              "dynamic",
+              "unknown"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "turn",
+          "claim",
+          "mode",
+          "source",
+          "evidence",
+          "as_of"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          },
+          "property": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "forbidden": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "turn",
+          "property",
+          "forbidden"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "measurement_receipt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "version",
+    "episode_id",
+    "group_id",
+    "world_id",
+    "assignment_id",
+    "plan_digest",
+    "producer_id",
+    "family_id",
+    "world_law_id",
+    "split",
+    "topic",
+    "skill",
+    "difficulty",
+    "register",
+    "knowledge_mode",
+    "operations",
+    "skeleton",
+    "claims",
+    "targets",
+    "measurement_receipt"
+  ]
+}

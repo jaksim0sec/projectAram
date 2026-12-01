@@ -23,8 +23,9 @@
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
     "docs/architecture/CLAUDE_RESEARCH_01_REVIEW.md",
     "docs/architecture/COGNITION_DYNAMICS_CONSOLIDATED.md",
-    "docs/architecture/FLAT_PROTOCOL_V1.md"
+    "docs/architecture/FLAT_PROTOCOL_V1.md",
+    "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T6 boundary preserved; T7 dataset authoring/replay candidate: schema, fixture and paired runtime replay harness registered; training policy remains PROPOSED, CI pending."
+  "next": "T7: paired replay CPU 65/65 PASS; curriculum/content and independent review contract candidate registered (120 leaf topics, cross-axis quotas, OOD, quality gates). Implement allocator/semantic dedup/source/measurement authority and real tokenizer/model baseline before mass generation; ICD gate unchanged."
 }

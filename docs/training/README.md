@@ -39,3 +39,7 @@ python -m aram_runtime.protocol_sft --model kakaocorp/kanana-2-3b-instruct --out
 ```
 
 훈련 56/검증 28 synthetic seed, 주제 분할, completion-only label mask 및 길이 초과 거절. 12 step 기본 FP16 LoRA 시험이며 GPU/토크나이저/모델 미검증. 학습 전후에 실제 route 정확도, 필요한 조회의 누락, 불필요한 조회, 응답 품질을 측정해야 한다(손실만으로 성공 선언 금지). 로컬 저장만 하며 자동 HF 업로드 없음. 모델이 정책을 학습하더라도 런타임 권한 검증을 제거하지 않는다.
+
+## T7 content curriculum (candidate)
+
+[Curriculum and production contract](../architecture/dataset-v1/CURRICULUM.md) supplements the earlier seed format. Use the versioned topic registry, content/review sidecars and actual runtime replay; unreviewed output is not training eligible. The old 20-row smoke minimum is not a production corpus gate. Actual tokenizer/LLM and large-scale generation NOT RUN.

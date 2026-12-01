@@ -49,3 +49,6 @@
 - [ ] V1 실제 입출력/궤적 기반 학습 데이터 구조 정형화 → 독립 과업/실제 모델·최소 학습 → 인과 대조·통합 평가 → V2. 기존 T3/T4/ICD 승인 게이트 유지.
 
 - [ ] [Flat-v1](../architecture/FLAT_PROTOCOL_V1.md): CPU 통합 회귀 47/47 및 TRACE PASS; 실제 tokenizer 길이·형식/의미 정확도 및 JSON과 paired SFT 데이터 정형화.
+
+- [x] T7 candidate content/knowledge curriculum, 120 leaf topics, independent axes, context contrast and review schema recorded ([contract](../architecture/dataset-v1/CURRICULUM.md)).
+- [ ] T7 implement allocation/accepted-token accounting, semantic dedup and independent claim/measurement verification, frozen split manifests, real tokenizer and baseline gates; pilot before full generation. No training until review and approval.

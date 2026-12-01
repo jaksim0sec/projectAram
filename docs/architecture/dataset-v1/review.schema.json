@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aram independent review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "episode_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "replay_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "judge_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "verifier_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "korean": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "context": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "logic": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "facts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "protocol": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "uncertainty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "relevance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "register": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "safety": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "korean",
+        "context",
+        "logic",
+        "facts",
+        "protocol",
+        "uncertainty",
+        "relevance",
+        "register",
+        "safety"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "enum": [
+              "korean",
+              "context",
+              "logic",
+              "facts",
+              "protocol",
+              "uncertainty",
+              "relevance",
+              "register",
+              "safety"
+            ]
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          },
+          "call": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "axis",
+          "turn",
+          "call",
+          "detail"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true
+    },
+    "claims_verified": {
+      "type": "boolean"
+    },
+    "dedup_pass": {
+      "type": "boolean"
+    },
+    "replay_pass": {
+      "type": "boolean"
+    },
+    "decision": {
+      "enum": [
+        "accept",
+        "revise",
+        "reject"
+      ]
+    },
+    "failure_codes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_.-]{1,80}$"
+      },
+      "minItems": 0,
+      "maxItems": 32,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "episode_id",
+    "plan_digest",
+    "content_digest",
+    "replay_digest",
+    "judge_id",
+    "verifier_id",
+    "scores",
+    "evidence",
+    "claims_verified",
+    "dedup_pass",
+    "replay_pass",
+    "decision",
+    "failure_codes"
+  ]
+}
