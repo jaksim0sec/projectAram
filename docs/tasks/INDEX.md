@@ -27,3 +27,4 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 - [ICD-001: ICD-0 최소 기술 검증](active/ICD-001.md) (T1–T3 완료·결과 혼합, T3.1 전체 재검증 FAIL(J2)·사용자 결정 대기, T4 blocked)
 
 ICD-001/T3.2: 중립 가산 대조 단기 측정 완료, 전체 예산 미검증; T4 blocked.
+ICD-001/T3.2 전체 예산 완료(2026-12-01): 곱셈 고유 이득 미확인, J2 FAIL 유지, 실제 LM 은닉 표현 탐색 권고; T4 blocked.
