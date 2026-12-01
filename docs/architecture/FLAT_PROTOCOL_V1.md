@@ -26,3 +26,7 @@ LLM 생성 문자열을 평면 문법으로 바꾼다. 입력은 JSON 데이터 
 - [flat_protocol.py](../../aram_runtime/flat_protocol.py), [model_adapter.py](../../aram_runtime/model_adapter.py), [loop.py](../../aram_runtime/loop.py).
 - [test_flat_protocol.py](../../tests/test_flat_protocol.py): SQLite/Runtime 기반 회기, 원문, 저장/receipt, 권한/공격/원문 예산, 버전, 맥락, 모델 template. 실행 결과는 CI 확인 후 기록.
 - 기존 protocol_data/SFT는 JSON 대조군 유지. 다음 데이터 정형화에서 paired completion 및 실제 토큰 비용/형식·의미 정확도 비교. 기존 ICD 차단 유지. 실제 모델/학습 미검증.
+
+## 검증 기록
+
+최신 코드 `ccd2b3b3aba90ffffabd8262d2fd530580b4b17b`의 [CI 실행 46578637351](https://github.com/jaksim0sec/projectAram/actions/runs/46578637351) 실제 로그 확인: Python 47/47 PASS (기존 35 + flat 12, 0.823s), TRACE CLI 및 Node 4/4 PASS. Self 독립 근거, Goal alias 및 종료, 다중 검색 참조 안정성과 턴 격리, 원래 해석 투영 추가 테스트 모두 통과. 실제 tokenizer/LLM/학습 NOT RUN.

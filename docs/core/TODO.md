@@ -47,4 +47,4 @@
 - [ ] RUNTIME-001/T6: 상태·기억 회상·SQLite/통로·삭제 재생 opt-in 기준선 구현, 직접 CPU 15/15 PASS(신규 9 + T5 6). 이전 20개 전체 회귀 및 남은 V1 계약(관찰 경계·pending prediction·기타 승격·궤적·파생 상태 삭제) 검증 필요.
 - [ ] V1 실제 입출력/궤적 기반 학습 데이터 구조 정형화 → 독립 과업/실제 모델·최소 학습 → 인과 대조·통합 평가 → V2. 기존 T3/T4/ICD 승인 게이트 유지.
 
-- [ ] [Flat-v1](../architecture/FLAT_PROTOCOL_V1.md): 최초 CPU 통합 회귀 44/44 및 TRACE PASS; 추가 회귀 확인, 실제 tokenizer 길이·형식/의미 정확도 및 JSON과 paired SFT 데이터 정형화.
+- [ ] [Flat-v1](../architecture/FLAT_PROTOCOL_V1.md): CPU 통합 회귀 47/47 및 TRACE PASS; 실제 tokenizer 길이·형식/의미 정확도 및 JSON과 paired SFT 데이터 정형화.
