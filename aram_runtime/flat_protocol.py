@@ -81,6 +81,7 @@ def flat_messages(bundle):
                             "tags": x.get("tags", [])} for x in obs["data"]]
         elif kind == "experience.get":
             obs["data"] = [{"ref": mr[x["id"]], "title": x["title"], "observation": x["observation"],
+                            "original_interpretation": x["original_interpretation"],
                             "interpretation": x["current_interpretation"], "tags": x.get("tags", []),
                             "occurred_at": x["occurred_at"]} for x in obs["data"]]
         elif kind == "context.get":

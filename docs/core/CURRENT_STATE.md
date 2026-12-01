@@ -37,3 +37,5 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-01 [RUNTIME-001/T5](../tasks/active/RUNTIME-001.md): V1 상태 동역학 독립 Python 모듈과 직접 CPU 6/6 PASS. 기존 SQLite/통로 통합, 기억 회상, 실제 모델 및 학습 NOT RUN. V1 실제 구현 이후 데이터 정형화→학습→평가 순서 채택.
 
 2026-12-01 [RUNTIME-001/T6](../tasks/active/RUNTIME-001.md): SQLite/기존 통로와 상태·선택적 기억 회상·삭제/재해석 재생 opt-in 기준선 구현. 실제 Store/Runtime CPU 직접 검증 15/15 PASS(신규 9+T5 6); 이전 20개 전체 회귀, TRACE CLI/CI, 실제 LLM/GPU/학습 NOT RUN. T6 PARTIAL, V1 전체 미완료. 기존 승인 게이트 유지.
+
+2026-12-01 RUNTIME-001/T6 flat-v1: 선택적 모델 출력 통역, 내부 v2/SQLite 보존. 최초 구현 [CI](https://github.com/jaksim0sec/projectAram/actions/runs/46578483958) Python 44/44, TRACE CLI·4/4 PASS. 추가 원래 해석 및 Self/Goal/alias 회귀 등록. 후속 검증·실제 tokenizer/LLM/학습 별도. [규격](../architecture/FLAT_PROTOCOL_V1.md).

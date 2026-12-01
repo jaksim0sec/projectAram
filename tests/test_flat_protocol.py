@@ -11,7 +11,8 @@ class FlatFixture(ScriptedAdapter):
         self.scripts, self.prompts = iter(scripts), []
     def generate(self, bundle):
         self.prompts.append(flat_messages(bundle))
-        return next(self.scripts)
+        script = next(self.scripts)
+        return script(bundle) if callable(script) else script
 
 class FlatTests(unittest.TestCase):
     def setUp(self):
@@ -104,6 +105,45 @@ class FlatTests(unittest.TestCase):
         bundle = {"core": "core", "runtime": {"observations": []}, "goals": []}
         self.assertEqual(adapter.measure(bundle), 2)
         self.assertEqual(adapter.tokenizer.data, flat_messages(bundle))
+
+    def test_self_independent_evidence(self):
+        old = self.store.session()
+        event = self.store.append(old, "user", "도서관 두 번째 관찰")
+        self.store.commit(old, event, self.store.revision(), [{
+            "kind": "experience.add", "localKey": "seed2", "payload": {
+                "title": "도서관", "observation": "도서관 두 번째 관찰", "interpretation": "새 경험", "tags": []}}])
+        r, _ = self.run_flat(["@search 도서관", "@recall m1 m2",
+            "@self perspective\nvalue: 독립 근거를 확인함\nevidence: m1 m2\n@end", "@say 변경 결과 확인"],
+            policy=Policy(allow_state_updates=True, max_calls=4))
+        self.assertEqual((r["status"], r["calls"]), ("ok", 4))
+        self.assertEqual(self.store.db.execute("SELECT value FROM self_state WHERE key='perspective'").fetchone()[0], "독립 근거를 확인함")
+
+    def test_goal_alias_and_close(self):
+        p = Policy(allow_state_updates=True)
+        r, _ = self.run_flat(["@goal 실험 검증", "@say 목표 기록 확인"], policy=p)
+        self.assertEqual(r["status"], "ok")
+        def close(bundle):
+            goal = json.loads(flat_messages(bundle)[1]["content"])["goals"][0]
+            self.assertTrue(goal["id"].startswith("g"))
+            self.assertNotIn("version", goal)
+            return "@close " + goal["id"]
+        r, _ = self.run_flat([close, "@say 목표 종료 확인"], request="실험 검증", policy=p)
+        self.assertEqual(r["status"], "ok")
+        self.assertEqual(self.store.db.execute("SELECT status FROM goals").fetchone()[0], "closed")
+
+    def test_reference_stability_and_original_interpretation(self):
+        old = self.store.session()
+        event = self.store.append(old, "user", "붉은 꽃")
+        self.store.commit(old, event, self.store.revision(), [{
+            "kind": "experience.add", "localKey": "seed2", "payload": {
+                "title": "온실", "observation": "붉은 꽃", "interpretation": "식물 경험", "tags": []}}])
+        r, a = self.run_flat(["@search 도서관", "@search 온실", "@recall m1 m2", "@say 확인"],
+                             policy=Policy(max_calls=4))
+        self.assertEqual(r["status"], "ok")
+        obs = json.loads(a.prompts[-1][1]["content"])["runtime"]["observations"]
+        self.assertEqual([x["ref"] for x in obs[-1]["data"]], ["m1", "m2"])
+        self.assertEqual([x["original_interpretation"] for x in obs[-1]["data"]], ["독서 경험", "식물 경험"])
+        self.assertEqual(self.run_flat(["@recall m1"])[0]["status"], "failed")
 
 if __name__ == "__main__":
     unittest.main()

@@ -88,3 +88,6 @@ PROTOTYPED / 해당 코드·직접 검증 PASS / 전체 T6 PARTIAL. [cognition.p
 ### T6 보강 · flat-v1 통역 계층
 
 PROTOTYPED / CPU 테스트 등록, CI 확인 전 NOT RUN. [설계 및 자체 공격](../../architecture/FLAT_PROTOCOL_V1.md). FlatTransformersAdapter 명시 선택, 참조/원문 근거/버전/권한/원문 출력 예산 검증. 기존 내부 v2/SQLite 및 인지 read-only 보존. 실제 모델·학습 미검증, paired 데이터 정형화 후속. TRACE CI에 Python 회귀 추가.
+
+
+최초 구현 `3f19ea4be5b93d6aac394abeb0054152e38c2fb5`: [GitHub Actions 46578483958](https://github.com/jaksim0sec/projectAram/actions/runs/46578483958) 실제 로그 확인. Python 전체 44/44 PASS (기존 35 + flat 9), TRACE CLI 및 Node 4/4 PASS. 이후 회상에서 원래 해석을 누락하지 않도록 투영에 추가하고 Self 독립 근거/Goal alias/다중 검색 alias·턴 격리의 3개 신규 회귀를 등록한다. 이 추가 변경의 CI는 별도 확인 전 NOT RUN. 실제 모델·토크나이저·flat SFT는 NOT RUN.

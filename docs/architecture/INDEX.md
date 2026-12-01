@@ -205,3 +205,7 @@ MemGPT의 계층적 메모리 관리, Generative Agents의 경험 검색과 성�
 [최신 통합 검토](COGNITION_DYNAMICS_CONSOLIDATED.md): 50개 보장 요구와 Claude 유의사항 16개 교차 매핑, 최초/후속 원문 보존, 학습 과업 선행·병렬 개발·z 삭제권·회상 대조군 보완. 설계 후보/구현 NOT RUN, 기존 승인 원칙 및 ICD-001/T4 BLOCKED 유지. 충돌하는 연구 제안은 이 문서의 최신 해석을 우선하되 구현 계약으로 자동 승격하지 않는다.
 
 - 역할 정정: 사용자는 런타임 구성 협의·지원, GPT는 런타임과 신경망 양쪽의 개발·검증 담당. [통합 문서 §16](COGNITION_DYNAMICS_CONSOLIDATED.md#16-역할-분담-정정-사용자-명시) 우선.
+
+## 2026-12-01 Flat-v1 출력 통역 계층
+
+[규격 및 자기 공격](FLAT_PROTOCOL_V1.md): 결정론적 컴파일러 및 명시적 모델 어댑터, SQLite/v2 보존. 최초 구현 CPU CI 44/44 PASS, 실제 모델·학습 미검증.
