@@ -5,6 +5,7 @@ from threading import Event, Lock
 from time import monotonic
 from .context import build_context
 from .protocol import parse_turn, PROTOCOL_VERSION
+from .flat_protocol import compile_flat, WIRE
 from .store import ContractError, dump, require
 
 READS = ("experience.search", "experience.get", "context.get")
@@ -162,7 +163,9 @@ class Runtime:
                 units = adapter.measure_output(output) if hasattr(adapter, "measure_output") else len(output.encode())
                 spent += units
                 require(units <= p.output_budget and spent <= p.total_budget, "output budget exhausted")
-                turn = parse_turn(raw, expect_reply=expect_reply)
+                wire = getattr(adapter, "wire_format", "json-v2")
+                require(wire in ("json-v2", WIRE), "unknown wire format")
+                turn = compile_flat(raw, bundle) if wire == WIRE else parse_turn(raw, expect_reply=expect_reply)
                 route = turn["route"]
                 proposals = turn.get("mutations", [])
                 visible_goals = {g["id"] for g in bundle["goals"]}

@@ -30,3 +30,12 @@ class TransformersAdapter:
             generated = self.model.generate(input_ids=inputs, attention_mask=torch.ones_like(inputs),
                                             do_sample=False, max_new_tokens=self.max_new_tokens)
         return self.tokenizer.decode(generated[0, len(ids):], skip_special_tokens=True)
+
+
+class FlatTransformersAdapter(TransformersAdapter):
+    """Flat-v1 wire with identical prompt for measurement and generation."""
+    from .flat_protocol import WIRE as wire_format
+
+    def encode(self, bundle):
+        from .flat_protocol import flat_messages
+        return self.tokenizer.apply_chat_template(flat_messages(bundle), tokenize=True, add_generation_prompt=True)

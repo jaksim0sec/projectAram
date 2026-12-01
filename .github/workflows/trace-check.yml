@@ -16,4 +16,4 @@ jobs:
           node-version: '22'
       - run: node tools/check-infra.mjs
       - run: node --test tests/trace-contract.mjs
-
+      - run: python -m unittest discover -s tests -p "test_*.py" -v

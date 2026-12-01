@@ -84,3 +84,7 @@ PROTOTYPED / 해당 코드·직접 검증 PASS / 전체 T6 PARTIAL. [cognition.p
 ### V1 이후 데이터·학습
 
 실제 V1 계약의 관찰/사건/상태/회상/선택/결과를 구조화한다. 표현 SFT, protocol SFT, 독립 과업 및 모델 의미 어댑터 학습을 분리. 데이터 구조 정형화 후 독립 세계·정보 이득 목표와 q의 실제 도달 궤적을 검증, 모델/학습 승인 후 진행. 기존 ICD-001/T4 차단 및 실제 GPU NOT RUN 유지. 단순 연결 진단은 학습 완료나 인지 검증이 아니다.
+
+### T6 보강 · flat-v1 통역 계층
+
+PROTOTYPED / CPU 테스트 등록, CI 확인 전 NOT RUN. [설계 및 자체 공격](../../architecture/FLAT_PROTOCOL_V1.md). FlatTransformersAdapter 명시 선택, 참조/원문 근거/버전/권한/원문 출력 예산 검증. 기존 내부 v2/SQLite 및 인지 read-only 보존. 실제 모델·학습 미검증, paired 데이터 정형화 후속. TRACE CI에 Python 회귀 추가.
