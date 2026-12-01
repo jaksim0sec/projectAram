@@ -167,3 +167,7 @@ MemGPT의 계층적 메모리 관리, Generative Agents의 경험 검색과 성�
 ## 2026-12-01 데이터·인지 런타임 상세 설계
 
 [구현 명세 후보 v0.1](DATA_COGNITION_RUNTIME_V0_1.md): 사용자 우선 능동성, 선택적 회기 통로, SQLite 계약, Ovll 단기 맥락 계승, 비용 프로파일과 검증·Claude 협업 계획. **DESIGNED / 승인 미확정 / 구현·실측 NOT RUN.** ICD-001 계약 및 T4 차단 상태 유지.
+
+## 2026-12-01 Claude 공동 연구 01 검토 기록
+
+[능동적 인지와 대화 공존 연구 검토](CLAUDE_RESEARCH_01_REVIEW.md): Claude의 U/g 및 쌍둥이 실험 제안, 호출 분리·검색·안정성 후보와 ChatGPT의 검토 및 보류 사항. **PROPOSED / 채택 미확정 / 실험 NOT RUN.** 기존 런타임 설계 및 ICD 계약 유지.
