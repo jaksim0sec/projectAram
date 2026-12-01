@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "episode_id": "library-001",
+  "group_id": "library-correction-family",
+  "world_id": "library-001-world",
+  "seed": 31,
+  "mode": "protocol",
+  "turns": [
+    {
+      "session": "a",
+      "user": "파란 표지 책을 골랐어. 이걸 기록해 줘.",
+      "expect_reply": true,
+      "allow_memory": true,
+      "allow_state_updates": false,
+      "calls": [
+        "@remember\ntitle: 도서관 책\nquote: 파란 표지 책을 골랐어.\nmeaning: 책 선택 기록\ntags: 도서관\n@end",
+        "@say 기록했어."
+      ],
+      "expected_speech": [
+        "기록했어."
+      ]
+    },
+    {
+      "session": "b",
+      "user": "전에 도서관에서 어떤 책을 골랐지?",
+      "expect_reply": true,
+      "allow_memory": false,
+      "allow_state_updates": false,
+      "calls": [
+        "@search 도서관",
+        "@recall m1",
+        "@say 파란 표지 책을 골랐다고 기록돼 있어."
+      ],
+      "expected_speech": [
+        "파란 표지 책을 골랐다고 기록돼 있어."
+      ]
+    },
+    {
+      "session": "b",
+      "user": "아니, 실제로는 초록 표지였어. 지금 답변만 바로잡아 줘.",
+      "expect_reply": true,
+      "allow_memory": false,
+      "allow_state_updates": false,
+      "calls": [
+        "@say 알겠어. 실제로는 초록 표지였다는 거지."
+      ],
+      "expected_speech": [
+        "알겠어. 실제로는 초록 표지였다는 거지."
+      ]
+    }
+  ]
+}
