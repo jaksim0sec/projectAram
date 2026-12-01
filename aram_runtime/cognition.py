@@ -2,7 +2,13 @@
 import json
 from dataclasses import asdict, dataclass, replace
 from .dynamics import Dynamics, Observation, Recall, bounded
-from .store import dump, require
+from .store import dump, require, text
+from .observation import ObservedTurn, compile_observation
+from hashlib import sha256
+
+POLICY_VERSION = "affect-v1.2"
+TRAJECTORY_VERSION = 1
+TIME_UNIT = "synthetic_tick"
 
 SCHEMA = (
     "CREATE TABLE IF NOT EXISTS cognition_meta (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL)",
@@ -14,6 +20,21 @@ SCHEMA = (
         payload TEXT NOT NULL, UNIQUE(kind,event_id),
         CHECK((kind='observation' AND experience_id IS NULL AND origin_event_id IS NULL)
            OR (kind='recall' AND experience_id IS NOT NULL AND origin_event_id IS NOT NULL)))""",
+    """CREATE TABLE IF NOT EXISTS cognition_predictions (
+        id TEXT PRIMARY KEY, origin_event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+        target TEXT NOT NULL, expected REAL NOT NULL, status TEXT NOT NULL
+        CHECK(status IN ('pending','resolved','cancelled')),
+        result_event_id TEXT UNIQUE REFERENCES events(id) ON DELETE CASCADE,
+        CHECK((status='resolved')=(result_event_id IS NOT NULL)))""",
+    """CREATE TABLE IF NOT EXISTS cognition_kinds (
+        kind TEXT PRIMARY KEY, review TEXT NOT NULL)""",
+    # Conservative invalidation: a removed source may affect later expectations,
+    # category approvals, and selection decisions. Never retain stale predictions.
+    """CREATE TRIGGER IF NOT EXISTS cognition_invalidate_observation BEFORE DELETE ON cognition_steps
+        WHEN OLD.kind='observation' BEGIN
+        DELETE FROM cognition_predictions;
+        DELETE FROM cognition_kinds;
+        END""",
     # Later selection decisions may have depended on a now-invalid recall. Discard
     # the whole dependent selection suffix, not just the deleted memory's charge.
     """CREATE TRIGGER IF NOT EXISTS cognition_delete_memory BEFORE DELETE ON experiences BEGIN
@@ -74,35 +95,179 @@ class CognitionV1:
     def __init__(self, store, drives):
         self.store = store
         self.drives = Dynamics(drives).drives
-        config = dump({"version": 1, "drives": [asdict(d) for d in self.drives]})
+        config = dump({"version": 2, "policy": POLICY_VERSION, "timeUnit": TIME_UNIT,
+                       "drives": [asdict(d) for d in self.drives]})
+        legacy = dump({"version": 1, "drives": [asdict(d) for d in self.drives]})
         with store.transaction(write=True):
             for sql in SCHEMA:
                 store.db.execute(sql)
             row = store.db.execute("SELECT config FROM cognition_meta WHERE id=1").fetchone()
-            require(row is None or row[0] == config, "cognition configuration mismatch")
+            require(row is None or row[0] in (config, legacy), "cognition configuration mismatch")
             if row is None:
                 store.db.execute("INSERT INTO cognition_meta VALUES(1,?)", (config,))
+            elif row[0] == legacy:
+                # Explicit migration; old synthetic journal is replayed under current policy.
+                store.db.execute("UPDATE cognition_meta SET config=? WHERE id=1", (config,))
+                store._bump()
 
-    def _replay(self):
+    def _replay(self, trajectory=None):
         engine, traces = Dynamics(self.drives), {}
         for row in self.store.db.execute("SELECT * FROM cognition_steps ORDER BY seq"):
             eid = row["event_id"]
+            before = asdict(engine.state) if trajectory is not None else None
+            evidence = None
+            prediction = None
             if row["kind"] == "observation":
                 p = json.loads(row["payload"])
+                evidence = p.pop("evidence", None)
                 p["target"] = tuple(p["target"])
                 if p["fulfillment"] is not None:
                     p["fulfillment"] = tuple(p["fulfillment"])
+                pr = self.store.db.execute("SELECT id,expected FROM cognition_predictions WHERE result_event_id=?", (eid,)).fetchone()
+                if pr:
+                    prediction = dict(pr)
+                    p["expected_override"] = pr["expected"]
                 traces[eid] = contribution(engine.apply(Observation(id=eid, **p)))
             else:
                 trace = traces.get(row["origin_event_id"])
                 require(trace is not None, "recall source not replayable")
                 engine.apply(Recall("recall:"+eid, trace, (eid, row["experience_id"], row["origin_event_id"])))
+            if trajectory is not None:
+                trajectory.append({"seq": row["seq"], "kind": row["kind"], "eventId": eid,
+                    "experienceId": row["experience_id"], "originEventId": row["origin_event_id"],
+                    "input": json.loads(row["payload"]), "prediction": prediction,
+                    "before": before, "after": asdict(engine.state)})
         return engine, traces
 
     def snapshot(self):
         """Read numeric state for operator/tests; never a model write capability."""
         with self.store.transaction():
             return self._replay()[0].state
+
+
+    def trajectory(self):
+        """Operator-only replay export; derived on demand, not an immutable backup."""
+        with self.store.transaction():
+            steps = []
+            self._replay(steps)
+            config = json.loads(self.store.db.execute("SELECT config FROM cognition_meta WHERE id=1").fetchone()[0])
+            data = {"schemaVersion": TRAJECTORY_VERSION, "policyVersion": POLICY_VERSION,
+                    "timeUnit": TIME_UNIT, "config": config, "revision": self.store.revision(),
+                    "steps": steps, "predictions": [dict(r) for r in self.store.db.execute(
+                        "SELECT * FROM cognition_predictions ORDER BY id")]}
+            return data | {"digest": sha256(dump(data).encode()).hexdigest()}
+
+    def predict(self, prediction_id, origin_event_id, target):
+        """Freeze the current statistical expectation for a specific future event."""
+        text(prediction_id, 64)
+        require(isinstance(target, tuple) and len(target) == 3 and all(isinstance(x, str) and len(x)<=64 for x in target),
+                "invalid prediction target")
+        s = self.store
+        with s.transaction(write=True):
+            existing = s.db.execute("SELECT * FROM cognition_predictions WHERE id=?", (prediction_id,)).fetchone()
+            if existing:
+                require(existing["origin_event_id"] == origin_event_id and existing["target"] == dump(target), "prediction conflict")
+                return dict(existing)
+            latest = s.db.execute("SELECT event_id FROM cognition_steps WHERE kind='observation' ORDER BY seq DESC LIMIT 1").fetchone()
+            require(latest is not None and latest[0] == origin_event_id, "prediction needs current observed source")
+            expected = self._replay()[0].expectation(target)
+            s.db.execute("INSERT INTO cognition_predictions VALUES(?,?,?,?,'pending',NULL)",
+                         (prediction_id, origin_event_id, dump(target), expected))
+            s._bump()
+            return dict(s.db.execute("SELECT * FROM cognition_predictions WHERE id=?", (prediction_id,)).fetchone())
+
+    def cancel_prediction(self, prediction_id):
+        s = self.store
+        with s.transaction(write=True):
+            row = s.db.execute("SELECT status FROM cognition_predictions WHERE id=?", (prediction_id,)).fetchone()
+            require(row is not None and row[0] != "resolved", "prediction unavailable for cancellation")
+            if row[0] == "pending":
+                s.db.execute("UPDATE cognition_predictions SET status='cancelled' WHERE id=?", (prediction_id,))
+                s._bump()
+
+    def _compile(self, sid, eid, value):
+        if isinstance(value, ObservedTurn):
+            event = self.store.event(sid, eid)
+            approved = {r[0] for r in self.store.db.execute("SELECT kind FROM cognition_kinds")}
+            observation, evidence = compile_observation(eid, event["content"], value, approved)
+            return observation, evidence, value.prediction_id
+        require(isinstance(value, Observation) and value.expected_override is None, "operator observation required")
+        return value, None, None
+
+    def _payload(self, observation, evidence):
+        p = {"elapsed": observation.elapsed, "fulfillment": observation.fulfillment,
+             "target": observation.target, "progress": observation.progress}
+        if evidence is not None:
+            p["evidence"] = evidence
+        return dump(p)
+
+    def other_candidates(self):
+        """Evidence-backed candidate counts; no automatic promotion or reward."""
+        with self.store.transaction():
+            return self._other_candidates()
+
+    def _other_candidates(self):
+        result = {}
+        for row in self.store.db.execute("""SELECT c.event_id,c.payload,e.session_id FROM cognition_steps c
+                                            JOIN events e ON e.id=c.event_id WHERE c.kind='observation'"""):
+            evidence = json.loads(row["payload"]).get("evidence")
+            p = evidence["proposal"] if evidence else None
+            if p and p["status"] == "other":
+                item = result.setdefault(p["kind"], {"events": [], "sessions": set()})
+                item["events"].append(row["event_id"])
+                item["sessions"].add(row["session_id"])
+        return {k: {"events": v["events"], "sessionCount": len(v["sessions"])}
+                for k,v in sorted(result.items())}
+
+    def review_kind(self, kind, *, review, heldout_evidence):
+        """Operator attestation, not proof of semantic or predictive quality."""
+        text(review, 1024)
+        text(heldout_evidence, 1024)
+        s = self.store
+        with s.transaction(write=True):
+            candidate = self._other_candidates().get(kind)
+            require(candidate and len(candidate["events"]) >= 5 and candidate["sessionCount"] >= 3,
+                    "insufficient independent evidence")
+            require(not s.db.execute("SELECT 1 FROM cognition_kinds WHERE kind=?", (kind,)).fetchone(),
+                    "kind already reviewed")
+            s.db.execute("INSERT INTO cognition_kinds VALUES(?,?)", (kind, dump({
+                "review": review, "heldoutEvidence": heldout_evidence, "sourceEvents": candidate["events"]})))
+            s._bump()
+
+    def revoke_kind(self, kind):
+        """Conservative rollback: remove approval and all journal state derived under it."""
+        s = self.store
+        with s.transaction(write=True):
+            require(s.db.execute("SELECT 1 FROM cognition_kinds WHERE kind=?", (kind,)).fetchone(), "unknown reviewed kind")
+            self._reset_locked()
+
+    def _reset_locked(self):
+        self.store.db.execute("DELETE FROM cognition_predictions")
+        self.store.db.execute("DELETE FROM cognition_kinds")
+        self.store.db.execute("DELETE FROM cognition_steps")
+        self.store._bump()
+
+    def reset(self):
+        """Explicit operator reset of the cognitive journal, not raw conversation."""
+        with self.store.transaction(write=True):
+            self._reset_locked()
+
+    def correct_observation(self, sid, eid, replacement):
+        """Replace a synthetic measurement; discard all dependent recall/prediction decisions."""
+        s = self.store
+        with s.transaction(write=True):
+            require(s.db.execute("SELECT 1 FROM cognition_steps WHERE kind='observation' AND event_id=?", (eid,)).fetchone(),
+                    "unknown observation")
+            s.event(sid, eid)
+            ob, evidence, prediction = self._compile(sid, eid, replacement)
+            require(ob.id == eid and ob.sources == () and prediction is None, "invalid replacement")
+            Dynamics(self.drives)._validate(ob)
+            s.db.execute("DELETE FROM cognition_predictions")
+            s.db.execute("DELETE FROM cognition_steps WHERE kind='recall'")
+            s.db.execute("DELETE FROM cognition_kinds")
+            s.db.execute("UPDATE cognition_steps SET payload=? WHERE kind='observation' AND event_id=?", (self._payload(ob,evidence), eid))
+            self._replay()
+            s._bump()
 
     def _material(self, experience_id):
         m = self.store.get([experience_id])[0]
@@ -115,21 +280,30 @@ class CognitionV1:
         s = self.store
         require(s.db.in_transaction, "write transaction required")
         s.require_current(sid, eid)
+        observation, evidence, prediction_id = self._compile(sid, eid, observation)
         require(isinstance(observation, Observation) and observation.id == eid and observation.sources == (),
                 "independent observation bound to current event required")
         require(query is None or isinstance(query, str) and 0 < len(query.strip()) <= 160 and len(query) <= 160,
                 "invalid optional recall query")
-        payload = dump({"elapsed": observation.elapsed, "fulfillment": observation.fulfillment,
-                        "target": observation.target, "progress": observation.progress})
+        payload = self._payload(observation, evidence)
         # Validation happens before the durable write, even for a retry.
         engine, traces = self._replay()
         engine._validate(observation)
         old = s.db.execute("SELECT payload FROM cognition_steps WHERE kind='observation' AND event_id=?", (eid,)).fetchone()
+        linked = s.db.execute("SELECT id FROM cognition_predictions WHERE result_event_id=?", (eid,)).fetchone()
         if old:
-            require(old[0] == payload, "conflicting observation retry")
+            require(old[0] == payload and (linked[0] if linked else None) == prediction_id, "conflicting observation retry")
             latest = s.db.execute("SELECT event_id FROM cognition_steps WHERE kind='observation' ORDER BY seq DESC LIMIT 1").fetchone()
             require(latest is not None and latest[0] == eid, "stale cognition retry")
         else:
+            if prediction_id is not None:
+                text(prediction_id, 64)
+                pr = s.db.execute("SELECT * FROM cognition_predictions WHERE id=?", (prediction_id,)).fetchone()
+                require(pr and pr["status"] == "pending" and pr["origin_event_id"] != eid
+                        and pr["target"] == dump(observation.target), "prediction unavailable or target mismatch")
+                require(observation.progress is not None or observation.fulfillment is not None, "prediction needs independent outcome")
+                observation = replace(observation, expected_override=pr["expected"])
+                s.db.execute("UPDATE cognition_predictions SET status='resolved',result_event_id=? WHERE id=?", (eid,prediction_id))
             traces[eid] = contribution(engine.apply(observation))
             s.db.execute("INSERT INTO cognition_steps(kind,event_id,payload) VALUES('observation',?,?)", (eid,payload))
             s._bump()

@@ -13,7 +13,8 @@
     "tests/test_dynamics.py",
     "tests/test_cognition.py",
     "tests/test_flat_protocol.py",
-    ".github/workflows/trace-check.yml"
+    ".github/workflows/trace-check.yml",
+    "tests/test_v1_boundary.py"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
@@ -22,5 +23,5 @@
     "docs/architecture/FLAT_PROTOCOL_V1.md"
   ],
   "dependencies": [],
-  "next": "RUNTIME-001/T6: 자체검증 50개 전수 대조, CPU 전체 51/51 + TRACE CLI/4/4 PASS. 회상 연속성·stale retry·impulse·dispatch revision 4개 수정. V1 PARTIAL: 관찰 경계·pending expectation·기타/불명·trajectory version·삭제/정정 보강. T3/T4/ICD 게이트 유지."
+  "next": "T6 V1 execution boundary expansion: evidence proposal/independent measurement, pending prediction, reviewed other kinds, versioned trajectory, correction/reset; full CI pending. Existing ICD/T3/T4 gates unchanged."
 }

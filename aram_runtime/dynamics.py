@@ -34,6 +34,7 @@ class Observation:
     target: tuple = ()  # (entity, topic, event_kind); synthetic stable IDs
     progress: float | None = None  # measured world outcome, not model emotion
     sources: tuple = ()
+    expected_override: float | None = None  # frozen pending prediction, runtime only
 
 
 @dataclass(frozen=True)
@@ -111,6 +112,9 @@ class Dynamics:
                 unit(x)
         if event.progress is not None and bounded(event.progress) != event.progress:
             raise ValueError("invalid measured progress")
+        if event.expected_override is not None:
+            if bounded(event.expected_override) != event.expected_override or (event.progress is None and event.fulfillment is None):
+                raise ValueError("invalid pending prediction outcome")
 
     def _step(self, event):
         s = self.state
@@ -128,7 +132,7 @@ class Dynamics:
         if event.fulfillment is not None or event.progress is not None:
             improvement = sum((x-d.setpoint)**2-y*y for x,d,y in zip(idle,self.drives,q))/len(q)
             outcome = bounded(improvement + (event.progress or 0.))
-            expected = self.expectation(event.target)
+            expected = self.expectation(event.target) if event.expected_override is None else event.expected_override
             error = outcome-expected
             v = bounded(.5*outcome+.5*error)
             a = bounded(.5*abs(error)+.5*sum(abs(x-y) for x,y in zip(q,s.q))/len(q),0.,1.)
