@@ -59,7 +59,7 @@ from aram_runtime.loop import Runtime
 store = Store(":memory:")
 cognition = CognitionV1(store, [Drive(.3, .1, .3)])
 sid = store.session()
-eid = store.append(sid, "synthetic observation")
+eid = store.append(sid, "user", "synthetic observation")
 result = Runtime(store, ScriptedAdapter([{"route": "finish", "speech": ["ok"]}]),
                  cognition=cognition).run(sid, eid, observation=Observation(eid, 1, progress=.5))
 print(result, cognition.snapshot())
