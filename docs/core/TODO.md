@@ -33,6 +33,6 @@
 ## P1 · 데이터 및 인지 런타임
 
 - [x] [RUNTIME-001/T1](../tasks/active/RUNTIME-001.md): CPU 데이터·맥락 프로토타입과 직접 테스트 9/9 PASS.
-- [ ] RUNTIME-001/T2: 선택적 실행 경계, 실제 tokenizer 및 소형 LM 연결 준비. 운영자 권한과 모델 제안 분리.
-- [ ] RUNTIME-001/T3: GPU 비용 측정 후 쌍둥이 실험 축소판 및 대화 품질 비교.
+- [x] RUNTIME-001/T2: CPU 선택적 실행 경계·학습 진입점 구현, 20/20 PASS. 실제 모델 미검증.
+- [ ] RUNTIME-001/T3: 실제 tokenizer/Kanana 로드 및 GPU 비용·통로 선택 기준선, 최소 LoRA 전후 비교 후 쌍둥이 축소 실험. 기존 평가와 구분.
 - [ ] RUNTIME-001/T4: 실패 원인에 따른 최소 개선. 학습 및 ICD 결합은 별도 판단.

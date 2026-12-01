@@ -177,24 +177,48 @@ class Store:
         return result
 
     def commit(self, session_id, event_id, expected_revision, proposals):
-        """Operator/test supplied proposals only; T2 must validate model-originated requests separately."""
+        """Operator/test supplied proposals; model requests must pass the runtime boundary."""
+        with self.transaction(write=True):
+            return self._commit_batch(session_id, event_id, expected_revision, proposals)
+
+    def _commit_batch(self, session_id, event_id, expected_revision, proposals):
+        """Caller owns the write transaction; never expose directly to a model."""
         require(type(expected_revision) is int and isinstance(proposals, list) and 1 <= len(proposals) <= 8, "invalid batch")
         require(all(isinstance(p, dict) and set(p) == {"kind", "localKey", "payload"} and isinstance(p["payload"], dict) for p in proposals), "invalid proposal")
         keys = [text(p["localKey"], 64) for p in proposals]
-        require(len(set(keys)) == len(keys), "duplicate local key")
+        require(len(set(keys)) == len(keys) and "__runtime_finish__" not in keys, "duplicate or reserved local key")
         fingerprint = hashlib.sha256(dump(proposals).encode()).hexdigest()
         require(len(dump(proposals).encode()) <= 32768, "batch too large")
+        event = self.event(session_id, event_id)
+        require(event["role"] == "user", "operator user event required")
+        receipts = [self.db.execute("SELECT * FROM receipts WHERE event_id=? AND local_key=?", (event_id, k)).fetchone() for k in keys]
+        if any(receipts):
+            require(all(r and r["batch_hash"] == fingerprint for r in receipts), "receipt conflict")
+            return [json.loads(r["result"]) for r in receipts]
+        require(self.revision() == expected_revision, "stale revision")
+        results = [self._apply(session_id, event, p) for p in proposals]
+        for key, result in zip(keys, results):
+            self.db.execute("INSERT INTO receipts VALUES(?,?,?,?)", (event_id, key, fingerprint, dump(result)))
+        self._bump()
+        return results
+
+    def require_current(self, session_id, event_id):
+        event = self.event(session_id, event_id)
+        latest = self.db.execute("SELECT MAX(seq) FROM events WHERE session_id=?", (session_id,)).fetchone()[0]
+        require(event["role"] == "user" and event["seq"] == latest, "event is no longer current")
+        require(not self.db.execute("SELECT 1 FROM receipts WHERE event_id=? AND local_key='__runtime_finish__'", (event_id,)).fetchone(), "turn already finished")
+        return event
+
+    def finish_turn(self, session_id, event_id, revision, speech, proposals=()):
+        """Atomically commit optional independent mutations and zero or more assistant events."""
         with self.transaction(write=True):
-            event = self.event(session_id, event_id)
-            require(event["role"] == "user", "operator user event required")
-            receipts = [self.db.execute("SELECT * FROM receipts WHERE event_id=? AND local_key=?", (event_id, k)).fetchone() for k in keys]
-            if any(receipts):
-                require(all(r and r["batch_hash"] == fingerprint for r in receipts), "receipt conflict")
-                return [json.loads(r["result"]) for r in receipts]
-            require(self.revision() == expected_revision, "stale revision")
-            results = [self._apply(session_id, event, p) for p in proposals]
-            for key, result in zip(keys, results):
-                self.db.execute("INSERT INTO receipts VALUES(?,?,?,?)", (event_id, key, fingerprint, dump(result)))
+            event = self.require_current(session_id, event_id)
+            require(self.revision() == revision, "stale revision")
+            results = self._commit_batch(session_id, event_id, revision, proposals) if proposals else []
+            require(not any(r.get("invalidated") for r in results), "invalidated mutation")
+            for offset, message in enumerate(speech, 1):
+                self.db.execute("INSERT INTO events VALUES(?,?,?,?,?,?)", (uuid4().hex, session_id, event["seq"]+offset, "assistant", text(message, 4096), now()))
+            self.db.execute("INSERT INTO receipts VALUES(?,?,?,?)", (event_id, "__runtime_finish__", "finish", dump({"kind": "finish"})))
             self._bump()
             return results
 

@@ -28,3 +28,14 @@
 - Colab T4에서 **FP16 LoRA**로 첫 실험. 이전 `bitsandbytes` 감지 오류를 피하려고 4비트 QLoRA는 사용하지 않음. 메모리 부족 시 시퀀스 길이를 조정하거나 작은 모델로 먼저 사전 점검.
 - 학습 중 HF Hub에 20 스텝마다 체크포인트를 업로드하도록 작성. 체크포인트 업로드 전에 Colab이 종료되면 중간 진행은 사라질 수 있음. 자동 재개는 아직 구현하지 않음.
 - 현재 코드 형식과 Hub 저장소 생성만 확인. **실제 Colab GPU 학습, 학습 데이터 적합성, HF 체크포인트 업로드는 NOT RUN**.
+
+## 프로토콜 학습 (RUNTIME-001/T2, 별도 실험)
+기존 자연어 채팅 SFT와 섞거나 기존 HF 데이터셋/어댑터를 덮어쓰지 않는다. [런타임](../../aram_runtime/README.md)에서 read/update/finish와 실제 관측에 따른 재진입을 학습 데이터에 포함한다.
+
+```sh
+python -m aram_runtime.protocol_data /tmp/aram-protocol-data
+# 실제 GPU 환경에서만 선택 실행 (별도 의존성 설치 필요)
+python -m aram_runtime.protocol_sft --model kakaocorp/kanana-2-3b-instruct --output /tmp/aram-protocol-adapter
+```
+
+훈련 56/검증 28 synthetic seed, 주제 분할, completion-only label mask 및 길이 초과 거절. 12 step 기본 FP16 LoRA 시험이며 GPU/토크나이저/모델 미검증. 학습 전후에 실제 route 정확도, 필요한 조회의 누락, 불필요한 조회, 응답 품질을 측정해야 한다(손실만으로 성공 선언 금지). 로컬 저장만 하며 자동 HF 업로드 없음. 모델이 정책을 학습하더라도 런타임 권한 검증을 제거하지 않는다.

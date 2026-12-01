@@ -8,12 +8,13 @@
     "tests/test_runtime.py",
     "docs/tasks/active/RUNTIME-001.md",
     "docs/tasks/active/RUNTIME-001.json",
-    ".gitignore"
+    ".gitignore",
+    "tests/test_protocol.py"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
     "docs/architecture/CLAUDE_RESEARCH_01_REVIEW.md"
   ],
   "dependencies": [],
-  "next": "RUNTIME-001/T2: 선택적 실행 경계·실제 모델 연결 준비. T1 CPU 데이터 테스트 9/9 PASS; 실제 LLM/Colab NOT RUN."
+  "next": "RUNTIME-001/T3: 실제 Kanana 로드·토큰·조회 판단 기준선, 소규모 LoRA 전후 비교 및 쌍둥이 축소 실험. T1/T2 CPU 20/20 PASS; GPU NOT RUN."
 }
