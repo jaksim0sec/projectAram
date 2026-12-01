@@ -171,3 +171,7 @@ MemGPT의 계층적 메모리 관리, Generative Agents의 경험 검색과 성�
 ## 2026-12-01 Claude 공동 연구 01 검토 기록
 
 [능동적 인지와 대화 공존 연구 검토](CLAUDE_RESEARCH_01_REVIEW.md): Claude의 U/g 및 쌍둥이 실험 제안, 호출 분리·검색·안정성 후보와 ChatGPT의 검토 및 보류 사항. **PROPOSED / 채택 미확정 / 실험 NOT RUN.** 기존 런타임 설계 및 ICD 계약 유지.
+
+## 2026-12-01 이벤트 루프 및 모델 출력 단순화 논의
+
+[발화 구조·이벤트 루프 검토](EVENT_LOOP_REVIEW.md): 사용자 문제 제기, Claude 제안 및 반론, 인지 상태와 표현 분리, 반증 가능한 비교 실험, **출력 구조적 부담 최소화** 사용자 설계 방향. 세부 실행 계약·문법 미확정, 구현·실측 NOT RUN. 기존 RUNTIME-001 및 ICD 계약 유지.
