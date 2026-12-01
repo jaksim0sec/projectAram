@@ -1,0 +1,10 @@
+# Local runtime state (may contain private conversation data)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*

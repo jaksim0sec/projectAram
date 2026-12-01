@@ -1,0 +1,19 @@
+{
+  "id": "RUNTIME-001",
+  "status": "in_progress",
+  "baseline": "ca1875b9fa0eaa2a0a8d1d6f601388ce8d10e68a",
+  "detail": "docs/tasks/active/RUNTIME-001.md",
+  "scope": [
+    "aram_runtime",
+    "tests/test_runtime.py",
+    "docs/tasks/active/RUNTIME-001.md",
+    "docs/tasks/active/RUNTIME-001.json",
+    ".gitignore"
+  ],
+  "contracts": [
+    "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
+    "docs/architecture/CLAUDE_RESEARCH_01_REVIEW.md"
+  ],
+  "dependencies": [],
+  "next": "RUNTIME-001/T2: 선택적 실행 경계·실제 모델 연결 준비. T1 CPU 데이터 테스트 9/9 PASS; 실제 LLM/Colab NOT RUN."
+}

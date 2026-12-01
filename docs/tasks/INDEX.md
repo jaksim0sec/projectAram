@@ -28,3 +28,5 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ICD-001/T3.2: 중립 가산 대조 단기 측정 완료, 전체 예산 미검증; T4 blocked.
 ICD-001/T3.2 전체 예산 완료(2026-12-01): 곱셈 고유 이득 미확인, J2 FAIL 유지, 실제 LM 은닉 표현 탐색 권고; T4 blocked.
+
+- [RUNTIME-001: 최소 인지 런타임](active/RUNTIME-001.md) (T1 CPU 데이터·맥락 프로토타입 9/9 PASS; T2 실행 경계 및 모델 연결 준비; 실제 LLM 미검증)
