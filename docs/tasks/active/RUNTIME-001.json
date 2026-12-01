@@ -10,7 +10,8 @@
     "docs/tasks/active/RUNTIME-001.json",
     ".gitignore",
     "tests/test_protocol.py",
-    "tests/test_dynamics.py"
+    "tests/test_dynamics.py",
+    "tests/test_cognition.py"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
@@ -18,5 +19,5 @@
     "docs/architecture/COGNITION_DYNAMICS_CONSOLIDATED.md"
   ],
   "dependencies": [],
-  "next": "RUNTIME-001/T5: V1 상태 엔진 첫 독립 검증 6/6 PASS; T6: 관찰·회상·SQLite/기존 통로 연결 및 삭제 회귀. T3/T4 기존 단계 유지; 데이터 정형화는 V1 실행 계약 검증 이후."
+  "next": "RUNTIME-001/T6: opt-in SQLite 상태·회상/기존 통로 통합 기준선 15/15 직접 CPU PASS(신규 9 + T5 6). 기존 20개 회귀 및 전체 V1 계약, pending prediction·관찰 경계·기타 승격·삭제의 모든 파생 상태 검증은 남음. T3/T4 및 데이터 정형화 순서 유지."
 }

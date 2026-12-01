@@ -35,3 +35,5 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-01 사용자 역할 정정: 런타임 구성 지원은 사용자 역할이나 전체 개발 전담은 아님. GPT가 양쪽 개발·검증을 진행하는 방향으로 통합 문서/추적표/TODO 갱신. 구현 및 기존 작업 상태 변화 없음.
 
 2026-12-01 [RUNTIME-001/T5](../tasks/active/RUNTIME-001.md): V1 상태 동역학 독립 Python 모듈과 직접 CPU 6/6 PASS. 기존 SQLite/통로 통합, 기억 회상, 실제 모델 및 학습 NOT RUN. V1 실제 구현 이후 데이터 정형화→학습→평가 순서 채택.
+
+2026-12-01 [RUNTIME-001/T6](../tasks/active/RUNTIME-001.md): SQLite/기존 통로와 상태·선택적 기억 회상·삭제/재해석 재생 opt-in 기준선 구현. 실제 Store/Runtime CPU 직접 검증 15/15 PASS(신규 9+T5 6); 이전 20개 전체 회귀, TRACE CLI/CI, 실제 LLM/GPU/학습 NOT RUN. T6 PARTIAL, V1 전체 미완료. 기존 승인 게이트 유지.

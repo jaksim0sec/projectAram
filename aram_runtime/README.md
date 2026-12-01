@@ -47,3 +47,23 @@ print(engine.apply(Observation('learn', 1, (1.,))))
 ```
 
 `python -m unittest discover -s tests -p test_dynamics.py -v` — 독립 CPU fixture 6/6 PASS. 합성 관찰만, 메모리 내 기준선. 기존 Runtime/Store, LLM/학습 또는 실제 사용자 데이터와 아직 연결하지 않음. 전체 통합 및 회상/삭제 정책은 T6에서 검증.
+
+## T6: V1 상태·회상 연결 (합성 관찰용 opt-in)
+
+```python
+from aram_runtime import Store, ScriptedAdapter
+from aram_runtime.dynamics import Drive, Observation
+from aram_runtime.cognition import CognitionV1
+from aram_runtime.loop import Runtime
+
+store = Store(":memory:")
+cognition = CognitionV1(store, [Drive(.3, .1, .3)])
+sid = store.session()
+eid = store.append(sid, "synthetic observation")
+result = Runtime(store, ScriptedAdapter([{"route": "finish", "speech": ["ok"]}]),
+                 cognition=cognition).run(sid, eid, observation=Observation(eid, 1, progress=.5))
+print(result, cognition.snapshot())
+store.close()
+```
+
+`recall_query`는 관련 기억의 선택적 활성화를 요청하는 운영자 입력. 일반 명시적 검색과 분리한다. 현재 상태는 읽기 전용 context hint이며 모델의 상태 변경 권한이나 학습된 은닉 상태가 아니다. V1에서 모델 쓰기는 제한된다. SQLite journal 재생 및 관련 원천 삭제/정정 시 이후 회상 선택 폐기. `python -m unittest discover -s tests -p test_cognition.py -v` 신규 9개 PASS, T5 6개 재실행 PASS. 실제 모델, 전체 기존 회귀와 사용자 데이터 삭제 전체 범위는 미검증. 합성 테스트만 사용.

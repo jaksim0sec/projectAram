@@ -1,5 +1,5 @@
 """Deterministic, operator-driven affect baseline; synthetic observations only."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import exp, isfinite
 
 
@@ -33,6 +33,13 @@ class Observation:
     fulfillment: tuple | None = None  # None = idle or unknown; never infer failure
     target: tuple = ()  # (entity, topic, event_kind); synthetic stable IDs
     progress: float | None = None  # measured world outcome, not model emotion
+    sources: tuple = ()
+
+
+@dataclass(frozen=True)
+class Recall:
+    id: str
+    trace: tuple  # event contribution, not the accumulated mood
     sources: tuple = ()
 
 
@@ -82,14 +89,20 @@ class Dynamics:
         return parent
 
     def _validate(self, event):
-        if not isinstance(event, Observation) or not isinstance(event.id, str) or not event.id:
+        if not isinstance(event, (Observation, Recall)) or not isinstance(event.id, str) or not event.id:
             raise ValueError("invalid event")
+        if not isinstance(event.sources, tuple) or not all(isinstance(x, str) and x for x in event.sources):
+            raise ValueError("invalid sources")
+        if isinstance(event, Recall):
+            if (not isinstance(event.trace, tuple) or len(event.trace) != 2
+                    or bounded(event.trace[0]) != event.trace[0]):
+                raise ValueError("invalid recall trace")
+            unit(event.trace[1])
+            return
         if bounded(event.elapsed, 0., 1000.) != event.elapsed or event.elapsed <= 0:
             raise ValueError("invalid elapsed simulation units")
         if not isinstance(event.target, tuple) or len(event.target) not in (0, 3) or not all(isinstance(x, str) for x in event.target):
             raise ValueError("invalid target")
-        if not isinstance(event.sources, tuple) or not all(isinstance(x, str) and x for x in event.sources):
-            raise ValueError("invalid sources")
         if event.fulfillment is not None:
             if not isinstance(event.fulfillment, tuple) or len(event.fulfillment) != len(self.drives):
                 raise ValueError("invalid fulfillment vector")
@@ -100,6 +113,12 @@ class Dynamics:
 
     def _step(self, event):
         s = self.state
+        if isinstance(event, Recall):
+            # No new external outcome, drive relief, prediction error or time tick.
+            # The slow state follows the fast state on subsequent observation ticks.
+            self._state = replace(s, e=(bounded(s.e[0] + .25*event.trace[0]),
+                                        bounded(s.e[1] + .25*event.trace[1], 0., 1.)))
+            return
         idle = tuple(bounded(x+d.drift*event.elapsed, 0., 1.) for x,d in zip(s.d,self.drives))
         current = idle if event.fulfillment is None else tuple(bounded(x-d.relief*r,0.,1.) for x,d,r in zip(idle,self.drives,event.fulfillment))
         q = tuple(x-d.setpoint for x,d in zip(current,self.drives))

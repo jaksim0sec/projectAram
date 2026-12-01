@@ -64,9 +64,22 @@ PROTOTYPED / 직접 독립 CPU 6/6 PASS. [dynamics.py](../../../aram_runtime/dyn
 
 검증: 독립 Linux Python namespace-package fixture에서 `python -m unittest discover -s tests -p test_dynamics.py -v` 6 tests / OK (0.018s); 기존 aram_runtime/store/protocol와 함께 실행한 통합 검증은 NOT RUN. 테스트: 초기 중립·idle/충족, 기대에 따른 실패 차이 및 빠른/느린 역전, 희소 키, 중복·비유한 입력 검증, 선언된 의존의 전이적 삭제/replay, 1000개 합성 이벤트 boundedness. 테스트한 Git blob SHA: source c58dc93afa5f81645e10645af781b20eec59b390, tests f10b73cf35e98cefcf57f59f612b623eba1b74cd. 실제 인지 변화, SQLite 지속성, 전체 사용자 삭제, 학습·GPU 미검증. 삭제 재생은 남은 합성 이벤트 단위 시간 기준; 실제 경과 시간·누락 원천 및 중복 raw source 처리 정책 필요. 메모리 내 운영자용 참조 엔진이며 production 개인 기록 사용 금지.
 
-### T6 · V1 런타임 통합 (다음)
+### T6 · V1 런타임 통합 (진행 중)
 
-미착수. 독립 상태 엔진을 SQLite/기존 read-update-finish 흐름과 연결할 명시적 observation/state/trajectory 계약 확정, 회상 활성화와 상태 전이 및 관련 기억 선택의 양방향 경로 구현, 삭제/정정의 원천 및 모든 파생 상태 재생/초기화, 실제 모델 전 상태 확정·재진입 중복 방지, 기존 20개 테스트 회귀. pending prediction, 사건 unknown/승격 후보, provenance/원자성 및 지속성 구현 범위를 검증하고 미완료는 명시. 자동 상주/외부 접근 없음. 기존 T3 실제 모델/비용 기준선은 별도 유지.
+전체 목표: 독립 상태 엔진을 SQLite/기존 read-update-finish 흐름과 연결할 명시적 observation/state/trajectory 계약 확정, 회상 활성화와 상태 전이 및 관련 기억 선택의 양방향 경로 구현, 삭제/정정의 원천 및 모든 파생 상태 재생/초기화, 실제 모델 전 상태 확정·재진입 중복 방지, 기존 20개 테스트 회귀. pending prediction, 사건 unknown/승격 후보, provenance/원자성 및 지속성 구현 범위를 검증하고 미완료는 명시. 자동 상주/외부 접근 없음. 기존 T3 실제 모델/비용 기준선은 별도 유지.
+
+#### 2026-12-01 통합 기준선 구현·직접 검증
+
+PROTOTYPED / 해당 코드·직접 검증 PASS / 전체 T6 PARTIAL. [cognition.py](../../../aram_runtime/cognition.py), [dynamics.py](../../../aram_runtime/dynamics.py), [loop.py](../../../aram_runtime/loop.py), [test_cognition.py](../../../tests/test_cognition.py).
+
+- 기존 Store/Runtime에 명시적 `cognition=CognitionV1(store, drives)` opt-in. 운영자 합성 관찰을 현재 사건 ID에 결합, SQLite journal 순서대로 재생해 q/e/mood/기대 상태를 복원. 동일 관찰 재시도 중복 억제, 충돌 거절, DB 설정 일치 검증. 일반 Runtime에는 변화된 상태 투영을 강제하지 않음.
+- 선택적 회상은 기존 의미 후보 검색 결과를 현재 상태에 따른 유계 점수로 재정렬한다. 실제 모델 입력에 선택된 경험을 넣기 직전에 activation을 저장하며 한 사건당 한 번만 허용. 최근 두 관찰의 동일 기억 회상은 제한. 일반 명시적 검색은 회상 전이와 분리. 입력 예산에 회상이 맞지 않으면 선택적 회상 생략.
+- 기억의 원래 관찰에서 계산한 contribution을 회상으로 빠른 상태에 반영(임시 계수 0.25); 새로운 시간 경과/기대 갱신/본능 충족으로 중복 처리하지 않음. 당시 총 기분을 기억 전하로 복사하지 않음. 느린 기분은 후속 시간 관찰에서 반영. 상태→기억 선택→내용 투영/빠른 상태 갱신 경로 연결. 학습 가능한 은닉 결합이나 의미적 효과 검증은 아님.
+- 삭제·정정 시 SQLite 트리거로 영향받은 회상과 그 이후 회상 선택을 보수적으로 폐기하고 남은 독립 관찰로 상태 재생. 경험 삭제 시 원래 원문 관찰은 기존 Store 의미대로 보존되며 세션 purge는 원천을 삭제. 이 범위에서는 원천 제거 재생과 참조 엔진 상태 일치 확인. 실제 개인 정보, 모델 생성 파생 상태/가중치, 전체 삭제권 보장은 범위 밖. V1 opt-in 경로에서 모델 쓰기는 명시적으로 제한하며 일반 런타임의 기존 기능은 유지.
+
+직접 로컬 Linux Python/SQLite 실행: `python -m unittest discover -s tests -p 'test_*.py' -v` (로컬에 복원한 T5/T6 관련 테스트 15개): 15/15 PASS. 신규 9개: 실제 Store/Runtime에 상태·기억 투영, 편향 점수 및 명시 검색 분리, 재시도·충돌, cooldown/관련성, 예산에 따른 회상 생략, 삭제 후 재생, 원천 purge 및 DB 재열기, 재해석/모델 쓰기 경계, 기본 Runtime/잘못된 원천. 기존 T5 6개 통과. 검증한 4개 변경 Python blob SHA: dynamics 0df198c9fd5ce32ac649eec3c4bd4f8f05e132c9; cognition b4ffcae6d1bd9221e4af1ac7f9142b6ab6a0ffd7; loop 24118e544ebba6be8d53ebab5da2f25c6c33ea66; test_cognition bae2b37bad62625eedaa6cf8b251fc221f26f252. 원격 tree에서 동일 blob을 대조함. 이전 T1/T2 20개 전체 회귀, TRACE CLI/CI, 실제 tokenizer/LLM/GPU/학습 NOT RUN. 따라서 전체 V1 종료나 인지 인과성 검증으로 해석하지 않는다.
+
+다음: 기존 20개 전체 회귀와 50개 요구사항 대비 실제 구현 경계 확인, 관찰/결과의 자동 의미 연결, pending prediction·기타 사건 승격 및 데이터 궤적/삭제 의존의 남은 범위를 확정하고 보강. 운영자 합성 관찰, 고정 계수, 어휘 후보 검색, 언어 상태 힌트는 검증용 기준선이다. 기존 T3/T4 승인·차단 상태 보존.
 
 ### V1 이후 데이터·학습
 

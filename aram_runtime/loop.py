@@ -75,24 +75,27 @@ def _validate_writes(proposals, allowed, request, detailed, goals):
 
 
 class Runtime:
-    def __init__(self, store, adapter, policy=Policy()):
+    def __init__(self, store, adapter, policy=Policy(), *, cognition=None):
         self.store, self.adapter, self.policy = store, adapter, policy
+        require(cognition is None or cognition.store is store, "cognition must use the runtime store")
+        require(cognition is None or not policy.writes, "V1 experimental context is read-only for model mutations")
+        self.cognition = cognition
         self._lock, self._cancel = Lock(), Event()
 
     def stop(self):
         """May be called during a generation. Its uncommitted output will be discarded."""
         self._cancel.set()
 
-    def run(self, session_id, event_id, *, expect_reply=True):
+    def run(self, session_id, event_id, *, expect_reply=True, observation=None, recall_query=None):
         if not self._lock.acquire(blocking=False):
             return {"status": "busy", "speech": [], "calls": 0, "receipts": []}
         self._cancel.clear()
         try:
-            return self._run(session_id, event_id, expect_reply)
+            return self._run(session_id, event_id, expect_reply, observation, recall_query)
         finally:
             self._lock.release()
 
-    def _run(self, sid, eid, expect_reply):
+    def _run(self, sid, eid, expect_reply, measured_observation, recall_query):
         p, store, adapter = self.policy, self.store, self.adapter
         calls, spent = 0, 0
         observations, receipts = [], []
@@ -105,8 +108,14 @@ class Runtime:
             return {"status": status, "speech": list(speech), "calls": calls, "spent": spent, "unit": adapter.unit, "receipts": receipts, "error": error}
         try:
             require(type(expect_reply) is bool, "invalid reply mode")
-            with store.transaction():
+            plan = None
+            require(self.cognition is not None or (measured_observation is None and recall_query is None),
+                    "cognition must be enabled for observations and recall")
+            with store.transaction(write=self.cognition is not None):
                 store.require_current(sid, eid)
+                if self.cognition is not None:
+                    check()
+                    plan = self.cognition._prepare(sid, eid, measured_observation, recall_query)
                 revision = store.revision()
             while calls < p.max_calls:
                 check()
@@ -115,10 +124,37 @@ class Runtime:
                 runtime = {"protocolVersion": PROTOCOL_VERSION, "expectReply": expect_reply,
                            "reads": list(READS), "writes": list(p.writes), "independentWrites": list(p.independent),
                            "callsRemaining": p.max_calls-calls, "observations": deepcopy(observations)}
-                view = BudgetView(adapter, runtime)
-                bundle = build_context(store, sid, eid, view, budget=limit) | {"runtime": runtime}
-                require(bundle["stateRevision"] == revision, "stale revision")
-                spent += adapter.measure(bundle)
+                def compose():
+                    if plan is not None:
+                        runtime["cognition"] = deepcopy(plan.projection)
+                    view = BudgetView(adapter, runtime)
+                    b = build_context(store, sid, eid, view, budget=limit) | {"runtime": runtime}
+                    require(b["stateRevision"] == revision, "stale revision")
+                    if plan is not None and plan.activation is not None:
+                        b["stateRevision"] = revision + 1
+                        require(adapter.measure(b) <= limit, "optional recall exceeds budget")
+                    return b
+                try:
+                    bundle = compose()
+                except ContractError as exc:
+                    if (plan is None or plan.projection.get("recalled") is None or str(exc) not in
+                            ("required context exceeds budget", "context budget exceeded", "optional recall exceeds budget")):
+                        raise
+                    plan = plan.omit()
+                    bundle = compose()
+                units_in = adapter.measure(bundle)
+                require(units_in <= limit, "input budget exhausted")
+                if plan is not None and plan.activation is not None:
+                    with store.transaction(write=True):
+                        store.require_current(sid, eid)
+                        require(store.revision() == revision, "stale revision")
+                        check()
+                        self.cognition._commit_recall(plan)
+                        revision += 1
+                        require(store.revision() == revision, "stale revision")
+                    plan = plan.committed()
+                check()
+                spent += units_in
                 calls += 1
                 raw = adapter.generate(bundle)
                 check()
