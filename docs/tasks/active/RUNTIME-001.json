@@ -9,12 +9,14 @@
     "docs/tasks/active/RUNTIME-001.md",
     "docs/tasks/active/RUNTIME-001.json",
     ".gitignore",
-    "tests/test_protocol.py"
+    "tests/test_protocol.py",
+    "tests/test_dynamics.py"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
-    "docs/architecture/CLAUDE_RESEARCH_01_REVIEW.md"
+    "docs/architecture/CLAUDE_RESEARCH_01_REVIEW.md",
+    "docs/architecture/COGNITION_DYNAMICS_CONSOLIDATED.md"
   ],
   "dependencies": [],
-  "next": "RUNTIME-001/T3: 실제 Kanana 로드·토큰·조회 판단 기준선, 소규모 LoRA 전후 비교 및 쌍둥이 축소 실험. T1/T2 CPU 20/20 PASS; GPU NOT RUN."
+  "next": "RUNTIME-001/T5: V1 상태 엔진 첫 독립 검증 6/6 PASS; T6: 관찰·회상·SQLite/기존 통로 연결 및 삭제 회귀. T3/T4 기존 단계 유지; 데이터 정형화는 V1 실행 계약 검증 이후."
 }

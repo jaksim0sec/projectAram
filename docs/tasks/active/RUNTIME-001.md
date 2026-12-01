@@ -53,3 +53,21 @@ T1은 최소 기반의 작동 검증이지 상세 설계 전체 구현이 아니
 ## T4 · 실측 기반 개선
 
 미착수. 대화/구조화 출력/기억 형성의 실패 원인에 따라 필요한 변경만 수행한다.
+
+## V1 실행 우선순위 (사용자 2026-12-01 방향)
+
+장기 논의를 반복하지 않고 V1 실행 아키텍처 → 실제 입출력/상태 궤적 기반 학습 데이터 정형화 → 최소 학습 → 비교·통합 평가 → V2 개선으로 진행한다. 기존 [50개 요구](../../architecture/COGNITION_DYNAMICS_CONSOLIDATED.md)는 보존한다. 미검증 후보를 최종 계약으로 승격하지 않는다. T3/T4 의미 및 ICD-001/T4 BLOCKED, J2 FAIL을 보존하며 독립 런타임 결과는 새 T5로 기록한다. GPT가 양쪽 개발을 맡고 사용자는 구성 협의/지원. V1은 구현 가능한 기준선이며 전체 인지 효과 및 학습 성공은 별도 검증한다.
+
+### T5 · V1 상태 동역학의 독립 CPU 기준선
+
+PROTOTYPED / 직접 독립 CPU 6/6 PASS. [dynamics.py](../../../aram_runtime/dynamics.py), [test_dynamics.py](../../../tests/test_dynamics.py). 운영자 제공 합성 Observation, 명시적 Drive 설정, 상태 d/q, 빠른 e/느린 mood, 측정된 결과/예상/예측 오차, 희소 주변·관측 조합 기대, 동일 이벤트 재시도 중복 억제/충돌 거절, 선언된 원천 의존 삭제 및 남은 이벤트 재생. 실제 세계 관찰로부터 fulfillment/progress 추정하는 부분은 아직 없음; 모델이 감정 수치를 쓰지 않음. 감정 라벨 없음. τ_fast=3, τ_slow=20, 기대 수축 4, 0.5 혼합은 초기 임시 설정. 기대 갱신은 관측 누적 평균을 쓰는 기준선으로 기존 EMA 후보를 폐기하지 않음. 희소 기대는 count/sum만, 분산/시간 가중/예약 기대는 미구현.
+
+검증: 독립 Linux Python namespace-package fixture에서 `python -m unittest discover -s tests -p test_dynamics.py -v` 6 tests / OK (0.018s); 기존 aram_runtime/store/protocol와 함께 실행한 통합 검증은 NOT RUN. 테스트: 초기 중립·idle/충족, 기대에 따른 실패 차이 및 빠른/느린 역전, 희소 키, 중복·비유한 입력 검증, 선언된 의존의 전이적 삭제/replay, 1000개 합성 이벤트 boundedness. 테스트한 Git blob SHA: source c58dc93afa5f81645e10645af781b20eec59b390, tests f10b73cf35e98cefcf57f59f612b623eba1b74cd. 실제 인지 변화, SQLite 지속성, 전체 사용자 삭제, 학습·GPU 미검증. 삭제 재생은 남은 합성 이벤트 단위 시간 기준; 실제 경과 시간·누락 원천 및 중복 raw source 처리 정책 필요. 메모리 내 운영자용 참조 엔진이며 production 개인 기록 사용 금지.
+
+### T6 · V1 런타임 통합 (다음)
+
+미착수. 독립 상태 엔진을 SQLite/기존 read-update-finish 흐름과 연결할 명시적 observation/state/trajectory 계약 확정, 회상 활성화와 상태 전이 및 관련 기억 선택의 양방향 경로 구현, 삭제/정정의 원천 및 모든 파생 상태 재생/초기화, 실제 모델 전 상태 확정·재진입 중복 방지, 기존 20개 테스트 회귀. pending prediction, 사건 unknown/승격 후보, provenance/원자성 및 지속성 구현 범위를 검증하고 미완료는 명시. 자동 상주/외부 접근 없음. 기존 T3 실제 모델/비용 기준선은 별도 유지.
+
+### V1 이후 데이터·학습
+
+실제 V1 계약의 관찰/사건/상태/회상/선택/결과를 구조화한다. 표현 SFT, protocol SFT, 독립 과업 및 모델 의미 어댑터 학습을 분리. 데이터 구조 정형화 후 독립 세계·정보 이득 목표와 q의 실제 도달 궤적을 검증, 모델/학습 승인 후 진행. 기존 ICD-001/T4 차단 및 실제 GPU NOT RUN 유지. 단순 연결 진단은 학습 완료나 인지 검증이 아니다.

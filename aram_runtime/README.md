@@ -36,3 +36,14 @@ python -m aram_runtime.protocol_sft --model kakaocorp/kanana-2-3b-instruct --out
 ```
 
 CPU 20/20 테스트 PASS, 합성 56/28 예제. 모델 토크나이저/추론/실제 LoRA 학습은 NOT RUN. 기존 T1 설명은 이전 단계의 기록이다. 실제 의미적 조회 판단과 대화 품질은 다음 평가에서 검증한다.
+
+## T5: V1 상태 동역학 독립 기준선
+
+```python
+from aram_runtime.dynamics import Dynamics, Drive, Observation
+engine = Dynamics([Drive(.3, .1, .3)])
+engine.apply(Observation('idle', 2))
+print(engine.apply(Observation('learn', 1, (1.,))))
+```
+
+`python -m unittest discover -s tests -p test_dynamics.py -v` — 독립 CPU fixture 6/6 PASS. 합성 관찰만, 메모리 내 기준선. 기존 Runtime/Store, LLM/학습 또는 실제 사용자 데이터와 아직 연결하지 않음. 전체 통합 및 회상/삭제 정책은 T6에서 검증.
