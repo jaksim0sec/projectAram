@@ -41,3 +41,5 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-01 RUNTIME-001/T6 flat-v1: 선택적 모델 출력 통역, 내부 v2/SQLite 보존. 최초 구현 [CI](https://github.com/jaksim0sec/projectAram/actions/runs/46578483958) Python 44/44, TRACE CLI·4/4 PASS. 추가 원래 해석 및 Self/Goal/alias 회귀 등록. 후속 검증·실제 tokenizer/LLM/학습 별도. [규격](../architecture/FLAT_PROTOCOL_V1.md).
 
 2026-12-01 최신 코드 `ccd2b3b3aba90ffffabd8262d2fd530580b4b17b`의 [CI 실행 46578637351](https://github.com/jaksim0sec/projectAram/actions/runs/46578637351) 실제 로그 확인: Python 47/47 PASS (기존 35 + flat 12, 0.823s), TRACE CLI 및 Node 4/4 PASS. Self 독립 근거, Goal alias 및 종료, 다중 검색 참조 안정성과 턴 격리, 원래 해석 투영 추가 테스트 모두 통과. 실제 tokenizer/LLM/학습 NOT RUN.
+
+2026-12-01 [V1 자체검증](../architecture/V1_IMPLEMENTATION_AUDIT.md): RUNTIME-001/T6 기존 전체 회귀 및 4개 결함 수정, 코드 869e97cebbd22bf6666476f24944487566c18d92 [CI](https://github.com/jaksim0sec/projectAram/actions/runs/46578972686) Python 51/51 PASS, TRACE CLI/4/4 PASS. 50개 요구 전수 감사 PASS 7/PARTIAL 27/NOT RUN 16. V1 전체 PARTIAL, 실제 모델·학습 NOT RUN. 이전 기록은 당시 상태.

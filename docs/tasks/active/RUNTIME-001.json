@@ -22,5 +22,5 @@
     "docs/architecture/FLAT_PROTOCOL_V1.md"
   ],
   "dependencies": [],
-  "next": "RUNTIME-001/T6: opt-in SQLite 상태·회상/기존 통로 통합 기준선 15/15 직접 CPU PASS(신규 9 + T5 6). 기존 20개 회귀 및 전체 V1 계약, pending prediction·관찰 경계·기타 승격·삭제의 모든 파생 상태 검증은 남음. T3/T4 및 데이터 정형화 순서 유지. Flat-v1 CPU 통합 CI 47/47 (신규 12) + TRACE CLI/4/4 PASS; 실제 tokenizer/flat SFT paired data 후속."
+  "next": "RUNTIME-001/T6: 자체검증 50개 전수 대조, CPU 전체 51/51 + TRACE CLI/4/4 PASS. 회상 연속성·stale retry·impulse·dispatch revision 4개 수정. V1 PARTIAL: 관찰 경계·pending expectation·기타/불명·trajectory version·삭제/정정 보강. T3/T4/ICD 게이트 유지."
 }

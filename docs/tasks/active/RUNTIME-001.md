@@ -93,3 +93,7 @@ PROTOTYPED / CPU 테스트 등록, CI 확인 전 NOT RUN. [설계 및 자체 공
 최초 구현 `3f19ea4be5b93d6aac394abeb0054152e38c2fb5`: [GitHub Actions 46578483958](https://github.com/jaksim0sec/projectAram/actions/runs/46578483958) 실제 로그 확인. Python 전체 44/44 PASS (기존 35 + flat 9), TRACE CLI 및 Node 4/4 PASS. 이후 회상에서 원래 해석을 누락하지 않도록 투영에 추가하고 Self 독립 근거/Goal alias/다중 검색 alias·턴 격리의 3개 신규 회귀를 등록한다. 이 추가 변경의 CI는 별도 확인 전 NOT RUN. 실제 모델·토크나이저·flat SFT는 NOT RUN.
 
 최신 코드 `ccd2b3b3aba90ffffabd8262d2fd530580b4b17b`의 [CI 실행 46578637351](https://github.com/jaksim0sec/projectAram/actions/runs/46578637351) 실제 로그 확인: Python 47/47 PASS (기존 35 + flat 12, 0.823s), TRACE CLI 및 Node 4/4 PASS. Self 독립 근거, Goal alias 및 종료, 다중 검색 참조 안정성과 턴 격리, 원래 해석 투영 추가 테스트 모두 통과. 실제 tokenizer/LLM/학습 NOT RUN.
+
+### T6 자체검증 (2026-12-01)
+
+[50개 항목 구현 감사](../../architecture/V1_IMPLEMENTATION_AUDIT.md): PASS 7, PARTIAL 27, NOT RUN 16. 최신 기준 전체 47/47 PASS. 2개 재현 결함 및 2개 추가 일관성 결함 수정; 수정 코드 869e97cebbd22bf6666476f24944487566c18d92 [CI 46578972686](https://github.com/jaksim0sec/projectAram/actions/runs/46578972686) 실제 로그 Python 51/51, TRACE CLI 및 Node 4/4 PASS. 기존 20개 회귀 해소. V1 전체 PARTIAL 유지, 실제 모델/학습 NOT RUN. 다음 관찰 경계·pending 기대·기타/불명·trajectory version·파생 삭제 정합성. 기존 ICD/T3/T4 게이트 보존.

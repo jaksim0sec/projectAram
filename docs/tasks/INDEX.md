@@ -32,3 +32,5 @@ ICD-001/T3.2 전체 예산 완료(2026-12-01): 곱셈 고유 이득 미확인, J
 - [RUNTIME-001: 최소 인지 런타임](active/RUNTIME-001.md) (T1/T2 CPU 데이터·통로·학습 진입점 20/20 PASS; T3 실제 모델 기준선 및 축소 실험; GPU NOT RUN)
 
 - RUNTIME-001/T5: V1 독립 상태 동역학 첫 기준선 6/6 CPU PASS; T6 상태·선택적 회상·SQLite/통로 연결 및 삭제 재생 기준선 구현; CPU 직접 15/15 PASS, 전체 T6 PARTIAL(기존 회귀 및 계약 미완). 기존 T3/T4 유지.
+
+- RUNTIME-001/T6 자체검증: 50개 감사 및 수정 후 전체 CPU 51/51·TRACE PASS. 전체 V1 PARTIAL, 관찰 경계/기대/사건/궤적/삭제 보강 남음. [상세 감사](../architecture/V1_IMPLEMENTATION_AUDIT.md).
