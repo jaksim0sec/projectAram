@@ -27,5 +27,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: minimal knowledge/experience tag distinction, affect-independent knowledge retrieval and new-word correction fixture; CI pending. Existing allocator/dedup/source/measurement and tokenizer/model gates remain."
+  "next": "T7: minimal semantic/episodic tag distinction implemented and 69/69 CPU + TRACE 4/4 PASS. Small manually allocated protocol-mode candidate pilot allowed (unreviewed, no training); mass production blocked until central allocation, semantic dedup, source/measurement verification, sealed splits and token accounting. Actual tokenizer/model baseline and preservation gates remain; ICD T4 BLOCKED."
 }

@@ -52,3 +52,6 @@
 
 - [x] T7 candidate content/knowledge curriculum, 120 leaf topics, independent axes, context contrast and review schema recorded ([contract](../architecture/dataset-v1/CURRICULUM.md)).
 - [ ] T7 implement allocation/accepted-token accounting, semantic dedup and independent claim/measurement verification, frozen split manifests, real tokenizer and baseline gates; pilot before full generation. No training until review and approval.
+
+- [x] T7 minimal knowledge/experience distinction and acquisition/application/correction fixture, CPU 69/69 + TRACE PASS.
+- [ ] T7 small manually allocated protocol-mode candidate pilot (20–30 calibration episodes, all unreviewed; independent review and replay before acceptance). Production-scale generation and training remain gated by allocator/dedup/source/split/tokenizer/model checks above.
