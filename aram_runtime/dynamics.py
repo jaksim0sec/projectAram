@@ -52,6 +52,7 @@ class Snapshot:
     expected: float | None = None
     outcome: float | None = None
     error: float | None = None
+    impulse: tuple | None = None  # unsmoothed event-specific (v,a), absent for idle
 
 
 class Dynamics:
@@ -137,7 +138,8 @@ class Dynamics:
         fast,slow = exp(-event.elapsed/3.),exp(-event.elapsed/20.)
         e = tuple(fast*x+(1-fast)*y for x,y in zip(s.e,(v,a)))
         mood = tuple(slow*x+(1-slow)*y for x,y in zip(s.mood,e))
-        self._state = Snapshot(current,q,e,mood,expected,outcome,error)
+        self._state = Snapshot(current,q,e,mood,expected,outcome,error,
+                               (v,a) if outcome is not None else None)
 
     def apply(self, event):
         self._validate(event)

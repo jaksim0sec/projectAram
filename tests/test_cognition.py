@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from aram_runtime import Store, ScriptedAdapter, ContractError
-from aram_runtime.cognition import CognitionV1, ranking_score
+from aram_runtime.cognition import CognitionV1, ranking_score, contribution
 from aram_runtime.dynamics import Drive, Dynamics, Observation, Snapshot
 from aram_runtime.loop import Runtime, Policy
 
@@ -159,6 +159,60 @@ class CognitionTests(unittest.TestCase):
         r,_=self.run_event(sid,eid,Observation(eid,1,sources=('untracked',)))
         self.assertEqual(r['status'],'failed')
         self.assertEqual(self.store.db.execute('SELECT count(*) FROM cognition_steps').fetchone()[0],0)
+
+
+    def test_stale_retry_after_other_session_observation(self):
+        self.memory("blue machine")
+        sid,eid,ob,r,_=self.event(query="blue machine",scripts=["invalid"])
+        self.assertEqual(r["status"],"failed")
+        self.event()
+        before=self.c.snapshot()
+        r,a=self.run_event(sid,eid,ob,"blue machine")
+        self.assertEqual((r["status"],r["calls"],len(a.bundles)),("failed",0,0))
+        self.assertEqual(self.c.snapshot(),before)
+
+    def test_committed_recall_never_omitted_on_reentry(self):
+        self.memory("blue machine")
+        sid=self.store.session()
+        eid=self.store.append(sid,"user","current synthetic test")
+        class BudgetCapture(Capture):
+            def measure(self,b):
+                r=b.get("runtime",{})
+                c=r.get("cognition",{})
+                if r.get("observations") and c.get("recalled"):
+                    return 10000
+                return super().measure(b)
+        a=BudgetCapture([{"route":"read","need":{"kind":"experience.search","query":"blue machine"}},finish("ok")])
+        r=Runtime(self.store,a,Policy(input_budget=4000,total_budget=20000,output_budget=1000),
+                  cognition=self.c).run(sid,eid,observation=Observation(eid,1),recall_query="blue machine")
+        self.assertEqual((r["status"],r["calls"],len(a.bundles)),("failed",1,1))
+        self.assertIsNotNone(a.bundles[0]["runtime"]["cognition"]["recalled"])
+        self.assertEqual(len(self.recalls()),1)
+
+    def test_event_trace_retains_drive_change_arousal(self):
+        engine=Dynamics([Drive(.3,.1,.3)])
+        state=engine.apply(Observation("measured",1,fulfillment=(0.,),progress=0.))
+        self.assertEqual(state.outcome,0.)
+        self.assertEqual(state.error,0.)
+        self.assertAlmostEqual(contribution(state)[0],0.)
+        self.assertAlmostEqual(contribution(state)[1],.05)
+        self.assertIsNone(contribution(engine.apply(Observation("idle",1))))
+
+    def test_revision_change_before_dispatch_rejected(self):
+        origin,_,_,_=self.memory("blue machine")
+        sid=self.store.session()
+        eid=self.store.append(sid,"user","current synthetic test")
+        store=self.store
+        class StaleCapture(Capture):
+            changed=False
+            def measure(self,b):
+                if not store.db.in_transaction and not self.changed:
+                    self.changed=True
+                    store.purge_session(origin)
+                return super().measure(b)
+        a=StaleCapture([finish("ok")])
+        r=Runtime(store,a,cognition=self.c).run(sid,eid,observation=Observation(eid,1))
+        self.assertEqual((r["status"],r["calls"],len(a.bundles)),("failed",0,0))
 
 
 if __name__=='__main__':unittest.main()

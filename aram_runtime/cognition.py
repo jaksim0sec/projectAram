@@ -33,9 +33,7 @@ SCHEMA = (
 
 
 def contribution(state):
-    if state.outcome is None:
-        return None
-    return (bounded(.5*state.outcome + .5*state.error), bounded(.5*abs(state.error), 0., 1.))
+    return state.impulse
 
 
 def ranking_score(index, state, trace):
@@ -129,6 +127,8 @@ class CognitionV1:
         old = s.db.execute("SELECT payload FROM cognition_steps WHERE kind='observation' AND event_id=?", (eid,)).fetchone()
         if old:
             require(old[0] == payload, "conflicting observation retry")
+            latest = s.db.execute("SELECT event_id FROM cognition_steps WHERE kind='observation' ORDER BY seq DESC LIMIT 1").fetchone()
+            require(latest is not None and latest[0] == eid, "stale cognition retry")
         else:
             traces[eid] = contribution(engine.apply(observation))
             s.db.execute("INSERT INTO cognition_steps(kind,event_id,payload) VALUES('observation',?,?)", (eid,payload))

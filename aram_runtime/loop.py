@@ -138,7 +138,9 @@ class Runtime:
                 try:
                     bundle = compose()
                 except ContractError as exc:
-                    if (plan is None or plan.projection.get("recalled") is None or str(exc) not in
+                    # Only an uncommitted selection may be omitted. Once delivered,
+                    # the recall and its state projection are required context.
+                    if (plan is None or plan.activation is None or str(exc) not in
                             ("required context exceeds budget", "context budget exceeded", "optional recall exceeds budget")):
                         raise
                     plan = plan.omit()
@@ -155,6 +157,7 @@ class Runtime:
                         require(store.revision() == revision, "stale revision")
                     plan = plan.committed()
                 check()
+                require(store.revision() == revision, "stale revision before dispatch")
                 spent += units_in
                 calls += 1
                 raw = adapter.generate(bundle)
