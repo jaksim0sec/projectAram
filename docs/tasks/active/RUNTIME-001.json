@@ -14,7 +14,8 @@
     "tests/test_cognition.py",
     "tests/test_flat_protocol.py",
     ".github/workflows/trace-check.yml",
-    "tests/test_v1_boundary.py"
+    "tests/test_v1_boundary.py",
+    "tests/test_world_probe.py"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
@@ -23,5 +24,5 @@
     "docs/architecture/FLAT_PROTOCOL_V1.md"
   ],
   "dependencies": [],
-  "next": "T6 V1 execution boundary expansion: evidence proposal/independent measurement, pending prediction, reviewed other kinds, versioned trajectory, correction/reset; full CI pending. Existing ICD/T3/T4 gates unchanged."
+  "next": "T6 V1 boundary: CPU 60/60 + TRACE PASS; independent toy-world probe and controls registered, CI pending. Model efficacy and ICD gates unchanged."
 }
