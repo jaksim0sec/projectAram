@@ -199,3 +199,7 @@ MemGPT의 계층적 메모리 관리, Generative Agents의 경험 검색과 성�
 [후속 검토 및 수학화](EMOTION_DYNAMICS_REVIEW.md): 사용자–Claude 논의의 본질적 방향, 대상별 기대/시간 척도/상태 소유권, 기준선+ICD 잔차, 실제 상태 분포 기반 데이터·인과 대조. 연구 방향 기록 / 수식·인터페이스 PROPOSED / 독립 스칼라 탐침 PARTIAL. 기존 G/H 인지 연산과 실행 게이트를 구분하고 T4 BLOCKED 유지.
 
 - [기억–내부 상태 양방향 결합 후보](EMOTION_DYNAMICS_REVIEW.md): 상태 조건부 기억 선택과 회상에 따른 상태 전이·재해석의 인과 경로. PROPOSED / NOT RUN.
+
+## 2026-12-01 통합 인지 동역학 방향 및 추적표
+
+[최신 통합 검토](COGNITION_DYNAMICS_CONSOLIDATED.md): 50개 보장 요구와 Claude 유의사항 16개 교차 매핑, 최초/후속 원문 보존, 학습 과업 선행·병렬 개발·z 삭제권·회상 대조군 보완. 설계 후보/구현 NOT RUN, 기존 승인 원칙 및 ICD-001/T4 BLOCKED 유지. 충돌하는 연구 제안은 이 문서의 최신 해석을 우선하되 구현 계약으로 자동 승격하지 않는다.
