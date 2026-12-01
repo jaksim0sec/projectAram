@@ -67,3 +67,41 @@ store.close()
 ```
 
 `recall_query`는 관련 기억의 선택적 활성화를 요청하는 운영자 입력. 일반 명시적 검색과 분리한다. 현재 상태는 읽기 전용 context hint이며 모델의 상태 변경 권한이나 학습된 은닉 상태가 아니다. V1에서 모델 쓰기는 제한된다. SQLite journal 재생 및 관련 원천 삭제/정정 시 이후 회상 선택 폐기. `python -m unittest discover -s tests -p test_cognition.py -v` 신규 9개 PASS, T5 6개 재실행 PASS. 실제 모델, 전체 기존 회귀와 사용자 데이터 삭제 전체 범위는 미검증. 합성 테스트만 사용.
+
+## T6: V1 semantic boundary and replay
+
+The optional observer generates a flat evidence proposal, not affect values. With a supplied local model and tokenizer, call `adapter.observe(source, elapsed=1, measurement=measurement)` explicitly, then pass the returned ObservedTurn to Runtime.run. Observer and dialogue budgets are separate. The following is a CPU fixture, not actual model inference.
+
+```python
+from aram_runtime import Store, ScriptedAdapter
+from aram_runtime.cognition import CognitionV1
+from aram_runtime.dynamics import Drive
+from aram_runtime.observation import ObservedTurn, Measurement
+from aram_runtime.loop import Runtime
+
+store = Store(":memory:")
+cognition = CognitionV1(store, [Drive(.3, .1, .3)])
+sid = store.session()
+eid = store.append(sid, "user", "result")
+proposal = """@observe known
+quote: result
+entity: machine
+topic: test
+kind: task_result
+detail: observed result
+@end"""
+observed = ObservedTurn(proposal, 1, Measurement("independent fixture", progress=.5))
+adapter = ScriptedAdapter([{"route": "finish", "speech": ["ok"]}])
+print(Runtime(store, adapter, cognition=cognition).run(sid, eid, observation=observed))
+print(cognition.trajectory())
+store.close()
+```
+
+Operator APIs: `predict`, `cancel_prediction`, `other_candidates`, `review_kind`, `revoke_kind`, `correct_observation`, `reset`, `trajectory`. Read-only cognition-mode model mutation boundary remains. State is replayed from synthetic observations; corrections and revoked/deleted sources invalidate dependent predictions and selections conservatively. The exported whole journal includes results and therefore must be filtered by input-time visibility before training. This is not a full user-data deletion guarantee.
+
+```sh
+python -m unittest discover -s tests -p "test_*.py" -v
+python -m aram_runtime.world_probe
+```
+
+Full code CI 62/62 PASS and TRACE checks PASS ([run](https://github.com/jaksim0sec/projectAram/actions/runs/46580123098)). Actual model and tokenizer NOT RUN; see task record for constraints.

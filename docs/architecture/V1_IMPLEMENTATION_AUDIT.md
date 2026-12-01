@@ -87,3 +87,18 @@ PASS 7 / PARTIAL 27 / NOT RUN 16, 총 50. 각 행의 요구명은 원본 R ID를
 4. 실제 모델/최소 학습 후 동일 맥락/다른 상태의 인지 내용 및 정확도 검증, 회상 경로 절제와 일반 과업 비열등성. ICD-001 J2 FAIL/T4 BLOCKED 그대로 유지.
 
 작업 상태 RUNTIME-001/T6 PARTIAL 유지. 이전 20개 전체 회귀 및 TRACE 검증은 이번에 PASS로 해소했다. 위 실행상 누락과 연구 검증을 별도로 관리하며 새 모델, 학습 정책, 사용자 역할을 임의 변경하지 않는다.
+
+## 5. Follow-up execution audit (2026-12-01)
+
+Code [be045650](https://github.com/jaksim0sec/projectAram/commit/be045650a06e8ca0a9da06bca63721071bd9d322), [CI 46580123098](https://github.com/jaksim0sec/projectAram/actions/runs/46580123098): actual logs Python 62/62 PASS, TRACE CLI and Node 4/4 PASS. Prior 50-item audit is retained as historical evidence; the four previously NOT RUN requirements R13/R14/R25/R49 now have partial executable evidence. Current scope-adjusted total: PASS 7, PARTIAL 31, NOT RUN 12, with all other prior classifications preserved.
+
+| Requirements | Updated verdict | New evidence | Remaining limitation |
+| --- | --- | --- | --- |
+| R10,R11,R45 | PARTIAL | Flat source-only observation adapter; exact quote and unknown validation; independent measurement boundary | Actual semantic extraction and truth verification not tested |
+| R13 | PARTIAL | Persisted prediction registration/frozen expectation/resolution/cancellation/duplicate protection, verified | No due-time handling or real-world outcome matching |
+| R14 | PARTIAL | Other/unknown evidence, independent session minimum, reviewed promotion and rollback, verified | Semantic coherence, predictive benefit and held-out classification are operator attestations, not independently measured |
+| R22,R39,R40,R46,R47 | PARTIAL | Versioned replay, correction/reset, conservative prediction/recall invalidation and review provenance, verified | All indirect model outputs/mutations, z/checkpoints, process isolation and external copies not covered |
+| R26,R44 | PARTIAL | Versioned synthetic trajectory export and actual runtime handoff to toy-world probe | Actual model training handoff, leakage-safe data split and immutable dataset manifest remain |
+| R25,R49 | PARTIAL | Independent objective, q/shuffle/no-history/compact/full-history controls, measured 64 trials | Constructed toy setting, no unique q advantage or held-out generalization; actual LM and RAG comparisons not run |
+
+The independent synthetic probe (64 trials, seed 41) measured mean utility q = compact history = full history 0.593147, no history 0.203252, shuffled q 0.268234 and stop 0. The outcome objective is independent of state, but the chosen environment and drive mapping make q a sufficient history summary by construction. Do not infer learned cognition, a unique benefit over summary, or generalization. Actual model/learning remain NOT RUN. The runtime boundary prototype is now executable; the full V1 completion gate is not met. The pending tasks in the previous section are narrowed accordingly, not erased. [Task record](../tasks/active/RUNTIME-001.md).

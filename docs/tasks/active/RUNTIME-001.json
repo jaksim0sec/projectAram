@@ -24,5 +24,5 @@
     "docs/architecture/FLAT_PROTOCOL_V1.md"
   ],
   "dependencies": [],
-  "next": "T6 V1 boundary: CPU 60/60 + TRACE PASS; independent toy-world probe and controls registered, CI pending. Model efficacy and ICD gates unchanged."
+  "next": "RUNTIME-001/T6: synthetic V1 execution boundary implemented; 62/62 Python + TRACE CLI + 4/4 Node PASS, toy-world controls measured. Remaining: complete provenance for cognition-mode model mutations, actual model/tokenizer and semantic quality, paired data formalization and independent held-out causal evaluation. V1 overall PARTIAL; ICD T4 BLOCKED."
 }
