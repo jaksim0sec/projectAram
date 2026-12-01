@@ -55,3 +55,6 @@
 
 - [x] T7 minimal knowledge/experience distinction and acquisition/application/correction fixture, CPU 69/69 + TRACE PASS.
 - [ ] T7 small manually allocated protocol-mode candidate pilot (20–30 calibration episodes, all unreviewed; independent review and replay before acceptance). Production-scale generation and training remain gated by allocator/dedup/source/split/tokenizer/model checks above.
+
+- [ ] T7 P01: replay and independently review the revised 12 Claude candidates; do not require second producer. [Handoff and exact source hashes](../architecture/dataset-v1/P01_HANDOFF.md).
+- [ ] T7 GPT-owned independent measured trajectory generation and call-time integration; validate state/outcome provenance and causal controls before state-conditioned production. Conditional scale P1 100–300, P2 500–1,000, P3 3,000–5,000 episodes; trajectory target 500–1,000, not measured or approved for immediate generation.

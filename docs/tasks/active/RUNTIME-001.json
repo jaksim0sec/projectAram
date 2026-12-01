@@ -27,5 +27,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: minimal semantic/episodic tag distinction implemented and 69/69 CPU + TRACE 4/4 PASS. Small manually allocated protocol-mode candidate pilot allowed (unreviewed, no training); mass production blocked until central allocation, semantic dedup, source/measurement verification, sealed splits and token accounting. Actual tokenizer/model baseline and preservation gates remain; ICD T4 BLOCKED."
+  "next": "T7 P01: recover revised Claude archive and replay/review 12 unreviewed protocol candidates; GPT owns independent measured trajectory generator + call-time dataset integration. See docs/architecture/dataset-v1/P01_HANDOFF.md. No bulk generation/SFT; ICD T4 BLOCKED."
 }
