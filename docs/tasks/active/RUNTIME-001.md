@@ -146,3 +146,7 @@ T7 independent world calibration actual execution PASS at `074db95245a6b6b7ad924
 ### T7 P02-R2 candidate revision and review inputs (2026-12-02)
 
 [R2 overlay and review packets](../../../data/candidates/p02-r1/README.md#p02-r2-review-handoff) reproduce the five targeted candidate revisions against immutable R1 archives. Local schema, digest, split and CPU replay PASS 250/250 (1,041 calls). The same calls feed role-separated packets for an independent judge and claim verifier. TRACE CLI PASS, Python 73/73, Node 4/4. Next: nine-axis review and independent claim checks, semantic dedup and sealed holdout, then actual tokenizer and model baseline. No accepted data. V1 PARTIAL; ICD J2 FAIL and T4 BLOCKED.
+
+### T7 P02-R2 pilot exception (2026-12-03)
+
+Independent nine-axis judging and independent claim verification are SKIPPED for this pilot at the owner's request. [Holdout reservation](../../../data/candidates/p02-r1/r2-holdout-topics.json) records the observed overlap checks and ten previously unused leaf topics. Next: semantic near-duplicate triage and held-out case authoring, then actual tokenizer and base model measurement. No approved candidates.

@@ -44,3 +44,9 @@ Local execution using the source blobs from `9662c941` plus the R2 overlay passe
 | `coordinator.jsonl` | Keep with the coordinator. Joins packet IDs to producer, episode and exact digests. Use targets and related families for adjudication after first-pass review, and apply semantic duplicate and split checks before registering any acceptance. |
 
 Reviewer exports omit producer labels and use shuffled row order. Give reviewers only their own file and the rubric. The files capture scripted runtime replay evidence. Independent review, semantic dedup, sealed holdout, tokenizer, real model baseline and training are pending. Acceptance remains 0/250.
+
+## P02-R2 pilot decision (2026-12-03)
+
+The project owner waived independent judge and independent fact-verifier review for this P02-R2 pilot. Both reviews are SKIPPED, and the candidate approval count remains 0/250. This exception applies to this pilot only.
+
+The [holdout reservation](r2-holdout-topics.json) reserves ten leaf topics across five domains, all absent from the existing 250 candidates. Comparing registered family IDs, world-law IDs and normalized exact skeletons found zero cross-split matches. Six same-split pairs have identical normalized skeletons and remain available for contrast checks. Semantic near-duplicate analysis and test episode authoring are pending. Train/validation remain 200/50 with zero sealed test episodes.

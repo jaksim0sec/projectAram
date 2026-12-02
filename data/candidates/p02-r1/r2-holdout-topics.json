@@ -1,0 +1,81 @@
+{
+  "candidate_revision": "P02-R2",
+  "candidate_commit": "8b26a69ea3b745f13e1e8070917666ab8a92fb5a",
+  "revision_file_sha256": "d53edc11ddd9896f83596eabc3c08fe5c2aa4a05515c073150af8f7a27900be9",
+  "candidate_identity_sha256": "385f96027a47a3ac33ec22ff39f455fb0e0f05e09b480a6451e9dc2e8b2199e2",
+  "episodes_by_split": {
+    "train": 200,
+    "validation": 50,
+    "test": 0
+  },
+  "active_topics": 94,
+  "overlap_checks": {
+    "registered_family_ids": {
+      "distinct": 174,
+      "cross_split_clusters": 0
+    },
+    "registered_world_law_ids": {
+      "distinct": 174,
+      "cross_split_clusters": 0
+    },
+    "normalized_exact_skeleton": {
+      "distinct": 244,
+      "cross_split_clusters": 0,
+      "within_split_duplicate_episode_groups": [
+        [
+          "pilot2-gp-004-000-a",
+          "pilot2-gp-004-000-b"
+        ],
+        [
+          "pilot2-gp-081-000-a",
+          "pilot2-gp-081-000-b"
+        ],
+        [
+          "pilot2-gp-111-000-a",
+          "pilot2-gp-111-000-b"
+        ],
+        [
+          "pilot2-gp-117-000-a",
+          "pilot2-gp-117-000-b"
+        ],
+        [
+          "pilot2-gp-119-000-a",
+          "pilot2-gp-119-000-b"
+        ],
+        [
+          "pilot2-gp-126-001-a",
+          "pilot2-gp-126-001-b"
+        ]
+      ]
+    },
+    "embedding_and_semantic_near_duplicate_review": "NOT_RUN"
+  },
+  "reserved_test_topics": {
+    "daily": [
+      "daily.travel",
+      "daily.sports"
+    ],
+    "learning": [
+      "learning.earth",
+      "learning.art_history"
+    ],
+    "technical": [
+      "technical.electronics",
+      "technical.audio"
+    ],
+    "social": [
+      "social.accessibility",
+      "social.environment_policy"
+    ],
+    "novel": [
+      "novel.new_calendar",
+      "novel.hidden_world"
+    ]
+  },
+  "reservation_status": "RESERVED_TOPICS_ONLY",
+  "authoring_requirements": [
+    "Exclude the reserved leaf topics from train and validation when adding candidates for this evaluation.",
+    "Author separate world laws and scenario families, with both 6–12 and 13–32 turn slices.",
+    "Audit topics, family lineage, world-law equivalence and semantic near duplicates against train and validation before sealing test episodes."
+  ]
+}

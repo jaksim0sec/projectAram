@@ -31,5 +31,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: P02-R2 candidate overlay and 250 call-time review packets ready; schema/replay/split PASS and 0 accepted. Next independent nine-axis judging and claim checks, semantic dedup/OOD and tokenizer/model baseline. Trajectory calibration CPU PASS (8 worlds, 72+72 rows); production measurement authorization and state-sensitive objective pending. ICD T4 BLOCKED."
+  "next": "T7: P02-R2 owner waived independent judge and fact verification for this pilot. Exact overlap check PASS, 10 test topics reserved, 0 accepted. Next semantic near-duplicate triage and sealed test authoring, then tokenizer/model baseline. Trajectory calibration CPU PASS; production measurement authorization and state-sensitive objective pending. ICD T4 BLOCKED."
 }
