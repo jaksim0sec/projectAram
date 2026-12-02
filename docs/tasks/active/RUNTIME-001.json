@@ -19,7 +19,9 @@
     "tests/test_dataset_v1.py",
     "docs/architecture/dataset-v1",
     "data/candidates/p02-r1",
-    ".github/workflows/p02-r1-audit.yml"
+    ".github/workflows/p02-r1-audit.yml",
+    "tests/test_trajectory_data.py",
+    ".github/workflows/trajectory-calibration.yml"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
@@ -29,5 +31,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7 P02-R1: actual replay/schema/digest/split/batch PASS (250/250, 1041 rows); independently verify claims and nine-axis semantic quality, family dedup and holdout, repair and replay failures before acceptance. P01 separately unreviewed. GPT owns measured trajectory integration. No SFT; ICD T4 BLOCKED."
+  "next": "T7: P02-R1 mechanical PASS; targeted claim triage/revision queue PARTIAL (0 accepted), finish blinded per-call nine-axis review and dedup/OOD; run independent trajectory calibration and inspect actual logs, then state-sensitive objective and authorized production gate. No SFT; ICD T4 BLOCKED."
 }

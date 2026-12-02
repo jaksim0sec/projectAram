@@ -1,0 +1,29 @@
+name: Trajectory calibration
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aram_runtime/trajectory_data.py'
+      - 'aram_runtime/dataset_v1.py'
+      - 'tests/test_trajectory_data.py'
+      - '.github/workflows/trajectory-calibration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate authority, causal prefix and factual invariance
+        run: python -m unittest discover -s tests -p 'test_trajectory_data.py' -v
+      - name: Generate calibration artifact using actual runtime
+        run: python -m aram_runtime.trajectory_data trajectory-calibration.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trajectory-calibration
+          path: trajectory-calibration.json

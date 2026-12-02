@@ -57,7 +57,7 @@ class Capture(ScriptedAdapter):
         return raw
 
 
-def replay(plan):
+def replay(plan, *, include_trajectory=False):
     """Reject a whole episode if any call fails. Return candidate, not accepted SFT."""
     keys(plan,("version","episode_id","group_id","world_id","seed","mode","turns"))
     require(type(plan["version"]) is int and plan["version"]==VERSION, "invalid version")
@@ -69,6 +69,7 @@ def replay(plan):
     prefix=int(fingerprint([plan["episode_id"],plan["seed"]])[:24],16)<<32
     counter=iter(range(1,1000000))
     rows=[]
+    trajectory=None
     with patch("aram_runtime.store.uuid4",side_effect=lambda:UUID(int=prefix+next(counter))), patch("aram_runtime.store.now",return_value="2000-01-01T00:00:00+00:00"):
         store=Store(":memory:",use_fts=False)
         try:
@@ -106,10 +107,15 @@ def replay(plan):
                 require(result["status"]=="ok" and result["speech"]==turn["expected_speech"] and result["calls"]==len(turn["calls"]),"episode replay failed or unused teacher call")
                 for i,r in enumerate(adapter.rows):
                     rows.append(r|{"turn_index":n,"call_index":i+1})
+            if include_trajectory and cog is not None:
+                trajectory=cog.trajectory()
         finally:
             store.close()
     metadata={"schema_version":VERSION,"episode_id":plan["episode_id"],"group_id":plan["group_id"],"world_id":plan["world_id"],"split":split_for(plan["group_id"]),"plan_digest":fingerprint(plan),"policy_version":POLICY_VERSION,"review_status":"unreviewed"}
-    return {"metadata":metadata,"rows":[r|{"row_digest":fingerprint(r)} for r in rows]}
+    result={"metadata":metadata,"rows":[r|{"row_digest":fingerprint(r)} for r in rows]}
+    if include_trajectory and trajectory is not None:
+        result["trajectory"]=trajectory
+    return result
 
 
 def replay_batch(plans):
