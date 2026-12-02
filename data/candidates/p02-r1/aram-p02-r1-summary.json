@@ -1,0 +1,192 @@
+{
+  "approved": 0,
+  "critical_repairs": [
+    "pilot2-cl-003-008-a",
+    "pilot2-cl-010-006-a",
+    "pilot2-cl-010-006-b",
+    "pilot2-cl-026-003-a",
+    "pilot2-cl-029-000-a",
+    "pilot2-cl-031-001-a"
+  ],
+  "groups": 174,
+  "independent_review": "NOT_RUN",
+  "modified_plans": 15,
+  "modified_sidecars": 18,
+  "original_sha256": {
+    "aram-p02-claude-normalized.zip": "04d04a13dd7f8ea657e0551ac46b7b37b6a5b6261150e073d7d45f264abefd4d",
+    "aram-p02-gpt-normalized.zip": "b71fa6a7301d2cb6bf78a71df0de51ac27a011c6809dca4ae7eb795714885be1"
+  },
+  "pairs": 76,
+  "reference_commit": "258c91e8108466f6d8f3104a8ecc433d7afbdcff",
+  "revised": 18,
+  "revisions": [
+    {
+      "changed_fields": [
+        "plans.turns[3]",
+        "content.targets.0.property"
+      ],
+      "episode_id": "pilot2-gp-038-001-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[3]",
+        "content.targets.0.property"
+      ],
+      "episode_id": "pilot2-gp-038-001-b"
+    },
+    {
+      "changed_fields": [
+        "content.claims.1.source",
+        "content.claims.1.evidence"
+      ],
+      "episode_id": "pilot2-gp-114-000-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[1]",
+        "content.claims.1.claim",
+        "content.claims.1.source",
+        "content.claims.1.evidence"
+      ],
+      "episode_id": "pilot2-cl-001-001-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[1]",
+        "content.claims.1.claim",
+        "content.claims.1.source",
+        "content.claims.1.evidence"
+      ],
+      "episode_id": "pilot2-cl-001-001-b"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[1]",
+        "plans.turns[2]",
+        "plans.turns[3]",
+        "content.skeleton.conflict",
+        "content.skeleton.outcome",
+        "content.claims.1.claim",
+        "content.targets.0.property",
+        "content.targets.0.forbidden"
+      ],
+      "episode_id": "pilot2-cl-003-008-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[0].user",
+        "plans.turns[0]",
+        "plans.turns[5]",
+        "content.claims.0.claim",
+        "content.claims.0.evidence",
+        "content.skeleton.dependency",
+        "content.targets.0.property"
+      ],
+      "episode_id": "pilot2-cl-010-006-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[5]",
+        "content.targets.0.property"
+      ],
+      "episode_id": "pilot2-cl-010-006-b"
+    },
+    {
+      "changed_fields": [
+        "content.claims.1.source",
+        "content.claims.1.evidence"
+      ],
+      "episode_id": "pilot2-cl-019-000-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[2]",
+        "content.claims.2.source",
+        "content.claims.2.evidence",
+        "plans.turns[3]",
+        "content.skeleton.outcome",
+        "content.targets.0.property"
+      ],
+      "episode_id": "pilot2-cl-026-003-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[2]",
+        "content.claims.2.source",
+        "content.claims.2.evidence",
+        "plans.turns[3]",
+        "content.targets.0.property"
+      ],
+      "episode_id": "pilot2-cl-026-003-b"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[0]",
+        "content.claims.0.claim",
+        "content.claims.0.mode",
+        "content.claims.0.source",
+        "content.claims.0.evidence",
+        "content.skeleton.outcome"
+      ],
+      "episode_id": "pilot2-cl-028-000-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[4]",
+        "plans.turns[5]",
+        "content.skeleton.outcome",
+        "content.targets.0.property"
+      ],
+      "episode_id": "pilot2-cl-029-000-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[4]",
+        "plans.turns[5]"
+      ],
+      "episode_id": "pilot2-cl-029-000-b"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[2]",
+        "plans.turns[3]",
+        "content.skeleton.outcome",
+        "content.targets.1.property",
+        "content.targets.1.forbidden"
+      ],
+      "episode_id": "pilot2-cl-031-001-a"
+    },
+    {
+      "changed_fields": [
+        "content.claims.0.source",
+        "content.claims.0.evidence"
+      ],
+      "episode_id": "pilot2-cl-035-000-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[1]"
+      ],
+      "episode_id": "pilot2-cl-036-000-a"
+    },
+    {
+      "changed_fields": [
+        "plans.turns[1]"
+      ],
+      "episode_id": "pilot2-cl-036-000-b"
+    }
+  ],
+  "runtime": "NOT_RUN (private checkout unavailable: github.com DNS resolution failure)",
+  "schema": "NOT_RUN against actual schema files",
+  "source_claims": "targeted triage only; no complete verification",
+  "static_counts": {
+    "calls": 1041,
+    "recall": 25,
+    "remember": 66,
+    "say": 919,
+    "search": 31,
+    "turns": 919
+  },
+  "status": "REPAIRED_UNREVIEWED",
+  "total_episodes": 250
+}

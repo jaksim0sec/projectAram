@@ -124,3 +124,7 @@ Readiness: a manually allocated small protocol-mode candidate pilot is allowed; 
 ### T7 P01 candidate intake and trajectory ownership
 
 [Handoff](../../architecture/dataset-v1/P01_HANDOFF.md): revised Claude 12 candidates, 55 turns, 67 proposed calls, 8 groups; ZIP/manifest file hash PASS, actual replay and independent review NOT RUN. GPT owns independent state trajectory generation and actual runtime-to-training integration; no other author repository access assumed. Scale targets conditional, no SFT or bulk production. See handoff for exact attachment hashes, remaining checks and next actions.
+
+### T7 P02-R1 candidate repair intake (2026-12-02)
+
+[Candidate intake record](../../../data/candidates/p02-r1/README.md): 250 repaired-unreviewed protocol candidates (18 revised, 15 executable plan changes); exact archive hashes and repair summary recorded. ZIP CRC checks PASS; binary upload PARTIAL (archives not yet in Git), actual replay/schema/independent review/model training NOT RUN. Recover exact R1 archives and complete the existing gates; P01 separately remains unreviewed. No changes to cognition provenance, ICD J2 FAIL/T4 BLOCKED, or SFT eligibility.

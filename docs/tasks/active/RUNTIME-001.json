@@ -17,7 +17,8 @@
     "tests/test_v1_boundary.py",
     "tests/test_world_probe.py",
     "tests/test_dataset_v1.py",
-    "docs/architecture/dataset-v1"
+    "docs/architecture/dataset-v1",
+    "data/candidates/p02-r1"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
@@ -27,5 +28,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7 P01: recover revised Claude archive and replay/review 12 unreviewed protocol candidates; GPT owns independent measured trajectory generator + call-time dataset integration. See docs/architecture/dataset-v1/P01_HANDOFF.md. No bulk generation/SFT; ICD T4 BLOCKED."
+  "next": "T7 P02-R1: upload exact repaired ZIPs to data/candidates/p02-r1, verify hashes, replay and independently review 250 unapproved candidates; P01 12 candidates separately unreviewed. GPT owns independent measured trajectories and call-time integration. No SFT; ICD T4 BLOCKED."
 }
