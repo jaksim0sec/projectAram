@@ -53,3 +53,5 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-01 [P01 handoff](../architecture/dataset-v1/P01_HANDOFF.md): Claude revised 12 protocol candidates received (55 turns/67 proposed calls), archive integrity and manifest file hashes checked; replay, independent review and model training NOT RUN. GPT responsible for independent state trajectory creation and integration, not author-supplied numeric states. Current next: replay/review and trajectory pipeline. V1 PARTIAL, ICD T4 BLOCKED.
 
 2026-12-02 [P02-R1 candidate intake](../../data/candidates/p02-r1/README.md): 250 repaired-unreviewed protocol candidates, 18 revised sidecars/15 changed plans, exact archive hashes recorded. Binary archive upload PARTIAL; only metadata committed. Actual replay, JSON Schema, independent review, tokenizer/model training NOT RUN. No approved data or changed cognition/ICD gates.
+
+2026-12-02 P02-R1 archive upload PASS: both Git blob hashes match exact original ZIP bytes at 124c940; actual replay/schema/split audit registered, results NOT RUN pending evidence. 0 approved candidates; no training or cognition/ICD gate changes.

@@ -128,3 +128,7 @@ Readiness: a manually allocated small protocol-mode candidate pilot is allowed; 
 ### T7 P02-R1 candidate repair intake (2026-12-02)
 
 [Candidate intake record](../../../data/candidates/p02-r1/README.md): 250 repaired-unreviewed protocol candidates (18 revised, 15 executable plan changes); exact archive hashes and repair summary recorded. ZIP CRC checks PASS; binary upload PARTIAL (archives not yet in Git), actual replay/schema/independent review/model training NOT RUN. Recover exact R1 archives and complete the existing gates; P01 separately remains unreviewed. No changes to cognition provenance, ICD J2 FAIL/T4 BLOCKED, or SFT eligibility.
+
+### T7 P02-R1 upload confirmation and executable audit
+
+Both archives uploaded by user at 124c940defe840b01b1e4224c6a64a8bdc82dd99; remote Git blob SHA-1s matched local original bytes, and reference runtime/schema tree unchanged. Upload PASS. Dedicated audit script and read-only candidate CI registered; actual results NOT RUN until job log is inspected. No candidate accepted. See [candidate intake](../../../data/candidates/p02-r1/README.md).

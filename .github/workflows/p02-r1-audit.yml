@@ -1,0 +1,29 @@
+name: P02-R1 candidate audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/candidates/p02-r1/*.zip'
+      - 'data/candidates/p02-r1/audit_replay.py'
+      - '.github/workflows/p02-r1-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install jsonschema==4.23.0
+      - name: Validate immutable candidates against actual runtime
+        run: python data/candidates/p02-r1/audit_replay.py p02-r1-replay-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p02-r1-replay-report
+          path: p02-r1-replay-report.json
+          if-no-files-found: warn
