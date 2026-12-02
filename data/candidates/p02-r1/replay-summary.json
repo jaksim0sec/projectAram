@@ -1,0 +1,49 @@
+{
+  "commit": "bf7e0a9f1708ef10ccd4f46f3135df7d97d7e2a4",
+  "episodes": 250,
+  "archives": [
+    {
+      "file": "aram-p02-gpt-repaired-r1.zip",
+      "sha256": "417920a35fe171fd5ff951661808048c5ebc27e63e063251359162bb57695e3e",
+      "count": 200,
+      "integrity": "PASS"
+    },
+    {
+      "file": "aram-p02-claude-repaired-r1.zip",
+      "sha256": "6999ef633f2a4e22c4ff5fca57e4a588ffd2dcbdcbad6ffc048ca98827a75fec",
+      "count": 50,
+      "integrity": "PASS"
+    }
+  ],
+  "gates": {
+    "schema": {
+      "PASS": 250
+    },
+    "identity_digest": {
+      "PASS": 250
+    },
+    "runtime": {
+      "PASS": 250
+    },
+    "split": {
+      "PASS": 250
+    }
+  },
+  "batch": "PASS",
+  "batch_error": null,
+  "group_world_transcript_conflicts": [],
+  "replay_rows": 1041,
+  "accepted": 0,
+  "semantic_review": "NOT_RUN",
+  "source_verification": "NOT_RUN",
+  "tokenizer": "NOT_RUN",
+  "training": "NOT_RUN",
+  "audit_run": 46798095963,
+  "audit_job": 143177117892,
+  "report_artifact": 15563699144,
+  "trace_run": 46798096074,
+  "trace_job": 143177117998,
+  "trace_contract": "PASS",
+  "node_tests": "4/4 PASS",
+  "python_tests": "69/69 PASS"
+}

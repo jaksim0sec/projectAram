@@ -132,3 +132,7 @@ Readiness: a manually allocated small protocol-mode candidate pilot is allowed; 
 ### T7 P02-R1 upload confirmation and executable audit
 
 Both archives uploaded by user at 124c940defe840b01b1e4224c6a64a8bdc82dd99; remote Git blob SHA-1s matched local original bytes, and reference runtime/schema tree unchanged. Upload PASS. Dedicated audit script and read-only candidate CI registered; actual results NOT RUN until job log is inspected. No candidate accepted. See [candidate intake](../../../data/candidates/p02-r1/README.md).
+
+### T7 P02-R1 executed candidate audit (2026-12-02)
+
+Tested `bf7e0a9f1708ef10ccd4f46f3135df7d97d7e2a4`; [audit 46798095963](https://github.com/jaksim0sec/projectAram/actions/runs/46798095963), job 143177117892. Both exact SHA-256/CRC PASS; schemas, identity/digest, actual replay and split 250/250 PASS, batch PASS, 1041 replay rows, zero group/world/transcript conflicts. [TRACE regression](https://github.com/jaksim0sec/projectAram/actions/runs/46798096074) infrastructure/Node 4/4/Python 69/69 PASS. [Summary and full report link](../../../data/candidates/p02-r1/README.md). Scripted CPU execution only, 0/250 approved; independent claims/semantic review, semantic dedup/OOD, tokenizer/model/learning NOT RUN. P01 and independent trajectory work remain separately pending. ICD J2 FAIL/T4 BLOCKED preserved.
