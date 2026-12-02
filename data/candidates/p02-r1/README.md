@@ -26,3 +26,21 @@ Run `python -m pip install jsonschema==4.23.0` and `python data/candidates/p02-r
 **Mechanical gates PASS / semantic acceptance NOT RUN.** Tested commit `bf7e0a9f1708ef10ccd4f46f3135df7d97d7e2a4`. [Candidate audit run 46798095963](https://github.com/jaksim0sec/projectAram/actions/runs/46798095963), job 143177117892; [per-episode report artifact](https://github.com/jaksim0sec/projectAram/actions/runs/46798095963/artifacts/15563699144); [committed summary](replay-summary.json). SHA-256 and ZIP CRC both PASS, plan/content schema + identity/digest + runtime replay + assigned split all 250/250 PASS, 1041 actual emitted replay rows, batch replay PASS, group/world/transcript conflicts 0. [TRACE regression run](https://github.com/jaksim0sec/projectAram/actions/runs/46798096074): infrastructure PASS, Node 4/4, Python 69/69 PASS. This tests scripted teacher outputs against the real CPU runtime, not LLM inference or semantic correctness. Current acceptance 0/250. Next: independent claim verification and nine-axis semantic review with call-time snapshots, semantic family/dedup and holdout checks; revise with fresh digest/replay on failures. Tokenizer, baseline, model training, independent cognition trajectories still not run. No automatic acceptance, no changes to frozen archives or ICD gates. The GitHub runner emits a Node20 action deprecation warning; it did not prevent either job from succeeding.
 
 See [targeted semantic triage](SEMANTIC_TRIAGE.md) for additional candidate defects and source checks. Status PARTIAL; 0 accepted.
+
+## P02-R2 review handoff
+
+The [R2 revision records](r2-revisions.json) resolve four targeted answer defects and update the Cambridge Dictionary evidence for one existing answer. Each record binds the R1 plan and sidecar digests and cites the relevant call position. The command applies the overlay in memory and recomputes plan, content and replay digests. The original archives, producer assignments, user turns, family groups and 200 train / 50 validation split are preserved.
+
+```sh
+python data/candidates/p02-r1/audit_replay.py p02-r2-replay-report.json --r2 --review-packets p02-r2-review
+```
+
+Local execution using the source blobs from `9662c941` plus the R2 overlay passed archive integrity, schema, identity, replay and split for 250/250 episodes and all 1,041 call rows. Four replay digests and five content digests changed. The command produces three JSONL files under a new directory only after mechanical checks pass. Each export uses fresh packet IDs, so retain the matching coordinator file while reviewing.
+
+| File | Recipient and review input |
+| --- | --- |
+| `judge.jsonl` | Independent language judge. 250 episodes with actual flat prompts and completions in call order. Score each call against its own prompt, citing the zero-based turn and one-based call. Later observations cannot support an earlier output. Use the [curriculum rubric](../../../docs/architecture/dataset-v1/CURRICULUM.md#4-agent-facing-production-artifacts). |
+| `fact-verifier.jsonl` | Separate fact verifier. 392 authored claims and model-visible calls for the relevant turns. Check the actual source or derive the claim independently. Record unsupported, missing and conflicting claims. |
+| `coordinator.jsonl` | Keep with the coordinator. Joins packet IDs to producer, episode and exact digests. Use targets and related families for adjudication after first-pass review, and apply semantic duplicate and split checks before registering any acceptance. |
+
+Reviewer exports omit producer labels and use shuffled row order. Give reviewers only their own file and the rubric. The files capture scripted runtime replay evidence. Independent review, semantic dedup, sealed holdout, tokenizer, real model baseline and training are pending. Acceptance remains 0/250.

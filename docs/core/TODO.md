@@ -57,4 +57,5 @@
 - [ ] T7 small manually allocated protocol-mode candidate pilot (20–30 calibration episodes, all unreviewed; independent review and replay before acceptance). Production-scale generation and training remain gated by allocator/dedup/source/split/tokenizer/model checks above.
 
 - [ ] T7 P01: replay and independently review the revised 12 Claude candidates; do not require second producer. [Handoff and exact source hashes](../architecture/dataset-v1/P01_HANDOFF.md).
+- [ ] T7 P02-R2: use the [review handoff](../../data/candidates/p02-r1/README.md#p02-r2-review-handoff) for independent nine-axis review and claim checks; resolve semantic duplicates and register a sealed holdout. CPU replay PASS, 0 accepted.
 - [ ] T7 GPT-owned independent measured trajectory generation and call-time integration; validate state/outcome provenance and causal controls before state-conditioned production. Conditional scale P1 100–300, P2 500–1,000, P3 3,000–5,000 episodes; trajectory target 500–1,000, not measured or approved for immediate generation.
