@@ -31,5 +31,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: P02-R1 mechanical PASS; targeted claim triage/revision queue PARTIAL (0 accepted), finish blinded per-call nine-axis review and dedup/OOD; run independent trajectory calibration and inspect actual logs, then state-sensitive objective and authorized production gate. No SFT; ICD T4 BLOCKED."
+  "next": "T7: P02-R1 replay PASS; targeted semantic triage PARTIAL (5 repair/verification candidates, 0 accepted). Independent trajectory calibration CPU PASS (8 worlds, 72+72 rows; calibration only). Next versioned R2, blinded call-time review, semantic dedup/OOD, production measurement authorization and state-sensitive objective; no SFT until gates pass, ICD T4 BLOCKED."
 }
