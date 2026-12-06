@@ -2,8 +2,11 @@
 
 Not persona training and not an approval. `--tokenizer-check` downloads only the pinned
 tokenizer files. `--dry-run` builds the pinned architecture on the meta device (no weights)
-and attaches the LoRA adapter to count parameters. `--train` is refused unless CUDA is
-present and --allow-unreviewed is given, because all P02-R2 rows are unreviewed/unapproved.
+and attaches the LoRA adapter to count parameters. `--train` (experimental LoRA,
+owner-approved 2026-12-06 as distinct from formal data approval) is refused unless CUDA is
+present, --allow-unreviewed is given and every dedup/leakage/sealed-test gate in manifest.json
+is PASS. Validation and the sealed test are evaluated with identical metrics before and after
+training; neither is used for tuning or checkpoint selection. All rows stay approved=false.
 """
 from pathlib import Path
 from statistics import mean, median
@@ -20,6 +23,11 @@ REVISION = "6a5d7889964c4c590299d16e309eabab1f73f8a9"
 MAX_LENGTH = 4096
 LORA = dict(r=8, lora_alpha=16, lora_dropout=0.05, bias="none",
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj"], task_type="CAUSAL_LM")
+GEN_MAX_NEW_TOKENS = 256
+# Fixed before any training run; not tuned on validation or the sealed test.
+TRAIN = dict(epochs=1, learning_rate=1e-4, batch=1, grad_accum=8, seed=0, warmup_ratio=0.03)
+GATES = ("counts", "audit_cross_check", "exact_cross_split_leakage", "near_dup_cross_split_leakage",
+         "holdout_topic_leakage", "semantic_embedding_dedup")
 SPECIAL = ("<|im_start|>", "<|im_end|>", "<|begin_of_text|>", "<|end_of_text|>", "<think>", "</think>")
 
 
@@ -87,9 +95,13 @@ def main():
     ap.add_argument("--train", action="store_true")
     ap.add_argument("--allow-unreviewed", action="store_true")
     ap.add_argument("--output", type=Path)
-    ap.add_argument("--steps", type=int, default=12)
+    ap.add_argument("--experimental-approval", default="", help="owner decision reference for the experimental LoRA")
+    ap.add_argument("--gen-limit", type=int, default=0, help="0 = all rows of each evaluation set")
     args = ap.parse_args()
     data = {s: rows(args.export / f"sft-{s}.{args.variant}.jsonl") for s in ("train", "validation")}
+    sealed = args.export / "sft-test.sealed.jsonl"
+    if sealed.exists():
+        data["test"] = rows(sealed)
     report = {"variant": args.variant, "max_length": MAX_LENGTH}
     if args.tokenizer_check:
         import transformers, tokenizers
@@ -107,32 +119,95 @@ def main():
     return int(bool(failed))
 
 
+def check_gates(export):
+    m = json.loads((export / "manifest.json").read_text())
+    bad = {g: m["gates"].get(g) for g in GATES if m["gates"].get(g) != "PASS"}
+    sealed = m.get("sealed_test", {}).get("gates", {})
+    bad |= {"sealed." + g: v for g, v in sealed.items() if v != "PASS"}
+    if not sealed:
+        bad["sealed_test"] = "MISSING"
+    if bad:
+        raise SystemExit(f"dedup/leakage gates not PASS: {bad}")
+    from hashlib import sha256
+    files = {n: f["sha256"] for n, f in m["files"].items()} | {m["sealed_test"]["file"]["name"]: m["sealed_test"]["file"]["sha256"]}
+    for name, digest in files.items():
+        if sha256((export / name).read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"{name} does not match manifest sha256")
+    return m
+
+
+def first_command(text):
+    t = text.strip()
+    return t.split(None, 1)[0] if t.startswith("@") else ""
+
+
+def generate_eval(model, tok, rows, limit):
+    import torch
+    sel = rows if not limit else rows[:limit]
+    exact = cmd = 0
+    out = []
+    model.eval()
+    for r in sel:
+        ids = tok.apply_chat_template(r["prompt"], tokenize=True, add_generation_prompt=True)
+        x = torch.tensor([ids], device=model.device)
+        with torch.inference_mode():
+            g = model.generate(input_ids=x, attention_mask=torch.ones_like(x), do_sample=False,
+                               max_new_tokens=GEN_MAX_NEW_TOKENS, pad_token_id=tok.pad_token_id)
+        text = tok.decode(g[0, len(ids):], skip_special_tokens=True).strip()
+        ref = r["completion"][0]["content"].strip()
+        exact += text == ref
+        cmd += first_command(text) == first_command(ref)
+        out.append({"id": r["id"], "output": text})
+    n = len(sel)
+    return {"rows": n, "exact_match": exact / n, "first_command_match": cmd / n}, out
+
+
 def train(data, args):
     import torch
     from transformers import AutoModelForCausalLM, Trainer, TrainingArguments, DataCollatorForSeq2Seq
     from peft import LoraConfig, get_peft_model
     if not torch.cuda.is_available():
         raise SystemExit("CUDA is required; CPU training of a 3B model is not attempted")
-    if not args.allow_unreviewed or args.output is None:
-        raise SystemExit("all rows are unreviewed/unapproved: pass --allow-unreviewed and --output explicitly")
-    if not 1 <= args.steps <= 100:
-        raise SystemExit("invalid trial budget")
+    if not args.allow_unreviewed or args.output is None or not args.experimental_approval:
+        raise SystemExit("rows are unreviewed/unapproved: pass --allow-unreviewed, --experimental-approval and --output")
+    if "test" not in data:
+        raise SystemExit("sealed test rows missing")
+    manifest = check_gates(args.export)
+    args.output.mkdir(parents=True, exist_ok=False)
     tok = tokenizer()
     enc = {s: [encode_example(tok, r, MAX_LENGTH) for r in d] for s, d in data.items()}
-    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, torch_dtype=torch.bfloat16,
+    bf16 = torch.cuda.is_bf16_supported()
+    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, torch_dtype=torch.bfloat16 if bf16 else torch.float16,
                                                  device_map={"": 0}, trust_remote_code=False)
     model.config.use_cache = False
     model = get_peft_model(model, LoraConfig(**LORA))
-    trainer = Trainer(model=model, args=TrainingArguments(output_dir=str(args.output), max_steps=args.steps,
-        per_device_train_batch_size=1, per_device_eval_batch_size=1, gradient_accumulation_steps=4,
-        gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
-        learning_rate=1e-4, bf16=True, report_to=[], save_strategy="no", logging_steps=1, seed=0),
-        train_dataset=enc["train"], eval_dataset=enc["validation"],
-        data_collator=DataCollatorForSeq2Seq(tok, label_pad_token_id=-100))
-    print("P02_T7_EVAL_BEFORE " + json.dumps(trainer.evaluate()), flush=True)
-    trainer.train()
-    print("P02_T7_EVAL_AFTER " + json.dumps(trainer.evaluate()), flush=True)
-    trainer.model.save_pretrained(args.output)
+    trainer = Trainer(model=model, args=TrainingArguments(output_dir=str(args.output / "trainer"), num_train_epochs=TRAIN["epochs"],
+        per_device_train_batch_size=TRAIN["batch"], per_device_eval_batch_size=1, gradient_accumulation_steps=TRAIN["grad_accum"],
+        gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False}, warmup_ratio=TRAIN["warmup_ratio"],
+        learning_rate=TRAIN["learning_rate"], bf16=bf16, fp16=not bf16, report_to=[], save_strategy="no", eval_strategy="no",
+        logging_steps=5, seed=TRAIN["seed"]),
+        train_dataset=enc["train"], data_collator=DataCollatorForSeq2Seq(tok, label_pad_token_id=-100))
+    evalsets = {"validation": enc["validation"], "test": enc["test"]}
+    report = {"experimental_approval": args.experimental_approval, "formal_data_approval": False,
+              "model": MODEL, "revision": REVISION, "lora": LORA, "train": TRAIN, "bf16": bf16,
+              "manifest_files": manifest["files"], "sealed_test_file": manifest["sealed_test"]["file"],
+              "rows": {s: len(d) for s, d in data.items()}}
+    def evaluate(tag):
+        model.config.use_cache = True
+        res = {s: trainer.evaluate(eval_dataset=e, metric_key_prefix=s) for s, e in evalsets.items()}
+        gens = {}
+        for s in ("validation", "test"):
+            res[s]["generation"], gens[s] = generate_eval(model, tok, data[s], args.gen_limit)
+        model.config.use_cache = False
+        (args.output / f"generations-{tag}.json").write_text(json.dumps(gens, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"P02_T7_EVAL_{tag.upper()} " + json.dumps(res), flush=True)
+        return res
+    report["before"] = evaluate("before")
+    report["train_result"] = trainer.train().metrics
+    report["after"] = evaluate("after")
+    trainer.model.save_pretrained(args.output / "adapter")
+    (args.output / "lora-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("P02_T7_LORA_DONE " + json.dumps({k: report[k] for k in ("before", "after", "train_result")}), flush=True)
     # Loss alone does not establish better route decisions or conversation quality.
 
 
