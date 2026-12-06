@@ -6,6 +6,7 @@ on:
       - 'data/candidates/p02-r1/*.zip'
       - 'data/candidates/p02-r1/audit_replay.py'
       - 'data/candidates/p02-r1/r2-revisions.json'
+      - 'data/candidates/p02-r1/t7_*.py'
       - '.github/workflows/p02-r1-audit.yml'
   workflow_dispatch:
 permissions:
@@ -35,4 +36,32 @@ jobs:
         with:
           name: p02-${{ matrix.revision }}-replay-report
           path: p02-${{ matrix.revision }}-replay-report.json
+          if-no-files-found: warn
+  t7-export:
+    # RUNTIME-001/T7: export, dedup/leakage, tokenizer check and LoRA meta-device dry run.
+    # No acceptance, upload to model hubs or training.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install jsonschema==4.23.0
+      - name: R2 audit gate
+        run: python data/candidates/p02-r1/audit_replay.py p02-r2-replay-report.json --r2
+      - name: Export model-visible rows, dedup and leakage checks
+        run: python data/candidates/p02-r1/t7_export.py p02-t7-export --audit-report p02-r2-replay-report.json
+      - name: Kanana tokenizer validation and LoRA dry run
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.57.6 tokenizers==0.22.2 peft==0.22.0
+          python data/candidates/p02-r1/t7_lora.py p02-t7-export --tokenizer-check --dry-run | tee p02-t7-export/lora-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: p02-t7-export
+          path: |
+            p02-t7-export
+            p02-r2-replay-report.json
           if-no-files-found: warn
