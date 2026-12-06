@@ -155,3 +155,19 @@ Independent nine-axis judging and independent claim verification are SKIPPED for
 
 Code [7d2da92](https://github.com/jaksim0sec/projectAram/commit/7d2da92d605b1016c57fbc74cb999dfbc40cc780); [candidate audit run](https://github.com/jaksim0sec/projectAram/actions/runs/47642127773) job 146058664916 and [TRACE run](https://github.com/jaksim0sec/projectAram/actions/runs/47642127772) (check-infra PASS, Node 4/4, Python 73/73), actual logs. Immutable R1 archives + registered R2 overlay replayed through the actual runtime: 250/250 episodes, 1,041/1,041 call rows, train/validation 200/50 episodes (828/213 rows), audit digest cross-check 0 mismatches. Exact row duplicates within/across split 0/0; char 3-gram near-duplicate (thresholds fixed in code before the run) 42 transcript pairs, all within split, 0 cross-split; 10 reserved test topics with 0 candidate hits; 25 topics shared by train and validation. Deterministic flat-v1 prompt/completion JSONL with full provenance, every row `approved: false` and judge/fact verification SKIPPED by the pilot-only waiver ([details](../../../data/candidates/p02-r1/README.md#t7-p02-r2-export-dedupleakage-tokenizer-and-lora-preparation-2026-12-06)). Kanana-2-3B-instruct tokenizer (pinned revision) encoded 1,041/1,041 with the existing completion-only `encode_example`, max 1,581 tokens, 0 over 4,096. LoRA r8 q/k/v/o meta dry run: 5,242,880 trainable of 3,180,636,672. PASS for these mechanical checks; approval 0/250. Actual LoRA training, base-model baseline, embedding semantic dedup and sealed test episodes NOT RUN. V1 PARTIAL; ICD J2 FAIL/T4 BLOCKED unchanged.
 
+### T7 sealed test, semantic dedup and experimental LoRA preparation (2026-12-06)
+
+Owner decisions on 2026-12-06:
+- An experimental LoRA is conditionally approved, distinct from formal data approval and gated on dedup/leakage PASS. The same evaluation sets are used before and after, and the notebook targets Colab.
+- 50 sealed holdout episodes.
+- An embedding semantic dedup with no similarity-only deletion.
+- ZIP handoff.
+
+Code is in [635c585](https://github.com/jaksim0sec/projectAram/commit/635c585163870c60fae2bdf49188702a855eea09). Actual CPU results:
+- **Sealed test:** 50 episodes (5 × 10 reserved topics), 490 turns, 522 rows, all verifier gates PASS. Lineage and exact overlap with train/validation are 0. Archive SHA-256 5cfabbb8…6b20; JSONL SHA-256 cd936412…157d. The rows are unreviewed, evaluation-only and not committed.
+- **Semantic dedup:** bge-m3 with pre-registered thresholds. 76 episode and 423 row pairs flagged: all intended contrast, except 5 short session-closing pairs within the test split. 0 cross-split pairs, 0 substantive candidates, 0 deletions; gate PASS.
+- **Tokenizer:** sealed test 522/522 encoded, max 2,716 tokens.
+- **LoRA:** the gated experimental `--train` (fixed hyperparameters, before/after on validation and sealed test) passed a CPU smoke test. The actual run is NOT RUN, because there is no GPU.
+
+Details: [P02 README](../../../data/candidates/p02-r1/README.md#t7-sealed-test-semantic-dedup-and-experimental-lora-preparation-2026-12-06). Approval remains 0/250. ICD T4 BLOCKED.
+

@@ -73,3 +73,28 @@ python data/candidates/p02-r1/t7_lora.py p02-t7-export --tokenizer-check --dry-r
 
 Not done: actual LoRA training and base-model loss/quality baseline (no GPU; and all rows remain unapproved — curriculum gates have not passed), embedding semantic dedup, sealed test authoring for the reserved topics, and committing the JSONL itself to Git. The pilot waiver remains pilot-only: nothing here is an independent review or an acceptance.
 
+## T7 sealed test, semantic dedup and experimental LoRA preparation (2026-12-06)
+
+**Sealed test PASS (unreviewed) / semantic gate PASS / experimental LoRA prepared, NOT RUN (no GPU) / approval 0/250.**
+
+The code is in [635c585](https://github.com/jaksim0sec/projectAram/commit/635c585163870c60fae2bdf49188702a855eea09): [t7_sealed.py](t7_sealed.py), [t7_semantic.py](t7_semantic.py), the updated [t7_lora.py](t7_lora.py) and the [Colab notebook](t7_lora_colab.ipynb). Everything was run on CPU by Grok Bot against a source bundle of main b0654e5 that was hash-verified from the [CI log](https://github.com/jaksim0sec/projectAram/actions/runs/47643805400). Box replay and `t7_export` reproduced the CI JSONL byte for byte (same SHA-256 as above).
+
+Owner decisions (2026-12-06):
+1. The experimental LoRA on unapproved rows is conditionally approved, gated on dedup and leakage PASS. This is **distinct from formal training-data approval**: every row stays `approved: false`. Pre- and post-training baselines must use the same evaluation sets. GPU execution is to be prepared as a Colab notebook.
+2. 50 new sealed test episodes: 5 from each of the 10 reserved topics. They are never used for training or for tuning.
+3. Embedding-based semantic dedup must not delete on similarity alone. It must separate intended context contrast from substantive duplication.
+4. Without GitHub authentication, the JSONL, reports, manifest and scripts are handed over as a ZIP, and GPT uploads them.
+
+| Check | Actual result |
+| --- | --- |
+| Sealed test | 50 episodes authored by Grok Bot (producer `grokbot-t7`) in the existing episode/content format. 5 per reserved topic. 490 turns; 30 episodes with 6–12 turns and 20 with 13–32. Each topic includes one remember/search cross-session episode. Replayed through the actual runtime: 522 call rows. `split_for(group_id)` = test for all 50 groups. `t7_sealed.py` gates are all PASS: schema/identity/replay/split, topic quota, turn slices, group/family/world-law lineage overlap with train/validation 0, and exact row overlap with train/validation 0. Archive `aram-p02-t7-sealed-test.zip` SHA-256 5cfabbb8f7c3507a88868c63ed744cf1f4b0903535cfec6a348b5ca99ba56b20. `sft-test.sealed.jsonl`: 522 rows, 2,839,830 bytes, SHA-256 cd936412596ef2685316b0dd5e3851344291a19c3ef9ea5b630cfe56a280157d. Review is `SEALED_TEST_UNREVIEWED`, `approved: false`, use `evaluation_only`; the judge and fact verifier were NOT_RUN. **The episode content and authoring sources are deliberately not committed**, so the test does not leak into repo-based prompts or training. Only hashes and the verifier are committed. The content travels in the handoff ZIP. |
+| Semantic dedup | `BAAI/bge-m3` @ 5617a9f61b028005a4858fdac845db406aefb181, CLS embedding, cosine, CPU. Thresholds were pre-registered in code before the first run. Episodes (all user requests): ≥0.90 near, 0.85–0.90 review. Rows (request + speech): ≥0.95 near, 0.90–0.95 review. Classes: same group = `intended_contrast`, same family = `same_family`, both speeches ≤40 chars = `short_formulaic`, otherwise `substantive_candidate`, which requires a recorded manual decision. Over 300 episodes and 1,563 rows (train + validation + sealed test): 76 episode pairs (75 near, cosine 0.8847–0.9993), all `intended_contrast`. 423 row pairs (329 near): 418 `intended_contrast` and 5 `short_formulaic`. The short pairs are session closings inside the sealed test, such as "오늘은 이만." / "응, 또 와." at cosine 1.0. **Cross-split pairs: 0. Substantive candidates: 0. Deletions: 0.** Gate `semantic_embedding_dedup` = PASS. Report `semantic-dedup.json` SHA-256 9d8f33f3e5865053500c0f3d47fb0e250d25638df7015145614ef3792e56be6a. |
+| Tokenizer (sealed test) | Same pinned Kanana tokenizer and `encode_example`: 522/522 encoded, 0 failures, 0 over 4096 tokens. Prompt tokens median 1,039 / max 2,658. Label tokens median 19 / max 76, sum 11,687 of 611,484 tokens. Full max 2,716. Special-token strings 0; round-trip mismatches 0. Train and validation results are unchanged from above. |
+| Experimental LoRA | `--train` now requires CUDA, `--allow-unreviewed`, `--experimental-approval <ref>` and `--output`. Every manifest gate (exact, near-dup, holdout, semantic and the sealed gates) must be PASS, and every JSONL must match its manifest SHA-256. Hyperparameters were fixed before any run: LoRA r8/α16/dropout 0.05 on q/k/v/o; 1 epoch, lr 1e-4, batch 1 × accumulation 8, warmup 3%, seed 0, bf16 or else fp16. It trains on `sft-train.dedup.jsonl` with no periodic evaluation and no checkpoint selection. Validation (213) and sealed test (522) are each evaluated before and after with identical metrics: completion-only loss, greedy exact match and first-command match. The report records `formal_data_approval: false`. The code path was smoke-tested end to end on CPU with a 1-layer randomly initialised Qwen3 and 3 rows per split; this was a plumbing check only, with no meaningful numbers. Actual training has **NOT RUN**: no GPU. |
+
+Not done or blocked:
+- No actual Kanana baseline and no LoRA numbers yet: the Colab run is pending.
+- The sealed test has no independent review.
+- The JSONL is not committed to Git. It is handed over via the ZIP package, and GPT is responsible for uploading it.
+- ICD J2 FAIL / T4 BLOCKED are unchanged.
+
