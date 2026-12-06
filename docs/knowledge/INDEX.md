@@ -31,3 +31,5 @@ TRACE 초기화는 개발 운영 기반만 준비한 상태다. 위 합성 소�
 - **확인됨 (2026-12-01 RUNTIME-001/T2)**: 조회/변경과 발화 배타적 계약, 실제 결과 재진입, 무발화 종료 idempotency와 원자적 발화/독립 저장의 CPU 구조를 검증. 20/20 PASS. 합성 프로토콜 데이터 56/28 재생 검증. 모델의 의미적 판단 및 학습 효과는 미확인. [작업 기록](../tasks/active/RUNTIME-001.md).
 
 - **확인됨 (2026-12-06, RUNTIME-001/T7)**: transformers 5.x의 `apply_chat_template(tokenize=True)`는 리스트가 아닌 BatchEncoding을 반환해 기존 `protocol_sft.encode_example`의 경계 검사가 깨진다(박스에서 5.26.0 직접 확인). T7은 transformers 4.57.6/tokenizers 0.22.2로 고정해 기존 함수를 그대로 썼다. Kanana-2-3B-instruct 템플릿은 assistant 앞에 빈 `<think>` 블록을 넣는다. [기록](../../data/candidates/p02-r1/README.md#t7-p02-r2-export-dedupleakage-tokenizer-and-lora-preparation-2026-12-06).
+
+- **확인됨 (2026-12-06, RUNTIME-001/T7)**: bge-m3(CLS, cosine) 의미 중복 검사에서 등록된 a/b 맥락 대비 쌍은 대부분 0.88–0.999로 매우 높게 나온다. 유사도 임계값만으로 삭제하면 의도된 대비 샘플이 사라지므로 group/family 계보로 먼저 분류하고, 남은 실질 후보만 수동 결정으로 기록한다. 짧은 상투 발화(세션 종료 인사 등)는 무관한 에피소드 간에도 1.0이 나올 수 있다.
