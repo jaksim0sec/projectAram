@@ -57,14 +57,6 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install transformers==4.57.6 tokenizers==0.22.2 peft==0.22.0
           python data/candidates/p02-r1/t7_lora.py p02-t7-export --tokenizer-check --dry-run | tee p02-t7-export/lora-report.txt
-      - name: Print source bundle for offline T7 packaging (base64 tar.gz of tracked inputs)
-        run: |
-          git archive --format=tar.gz HEAD aram_runtime data/candidates/p02-r1 docs/architecture/dataset-v1 tests tools > t7-src.tgz
-          sha256sum t7-src.tgz
-          echo "P02_T7_SRC_BEGIN $(stat -c %s t7-src.tgz)"
-          base64 -w 4000 t7-src.tgz
-          echo
-          echo "P02_T7_SRC_END"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

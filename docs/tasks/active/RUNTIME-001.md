@@ -171,3 +171,13 @@ Code is in [635c585](https://github.com/jaksim0sec/projectAram/commit/635c585163
 
 Details: [P02 README](../../../data/candidates/p02-r1/README.md#t7-sealed-test-semantic-dedup-and-experimental-lora-preparation-2026-12-06). Approval remains 0/250. ICD T4 BLOCKED.
 
+### T7 CI source-dump cleanup (2026-12-06)
+
+- Removed the workflow step that printed the source bundle.
+- Deleted the logs of the two runs that carried it (47643805400, 47645959966). Run records and artifacts are kept.
+- Credential scan of logs and bundles: 0 hits. Only the masked, read-only, job-scoped GITHUB_TOKEN appears, so no revoke is needed.
+- Sealed test content: absent from logs, bundles and main.
+  - Exception: two generic closing utterances had been quoted in the P02 README at 6b06a88. They are redacted now, but history is not rewritten.
+- Details: [P02 README](../../../data/candidates/p02-r1/README.md#t7-ci-source-dump-cleanup-and-sealed-test-exposure-check-2026-12-06).
+- GPU run: NOT RUN. No GPU is reachable from the box (no nvidia-smi, no Kaggle/HF/Modal credentials). Colab requires the owner's sign-in.
+
