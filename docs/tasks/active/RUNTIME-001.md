@@ -181,3 +181,9 @@ Details: [P02 README](../../../data/candidates/p02-r1/README.md#t7-sealed-test-s
 - Details: [P02 README](../../../data/candidates/p02-r1/README.md#t7-ci-source-dump-cleanup-and-sealed-test-exposure-check-2026-12-06).
 - GPU run: NOT RUN. No GPU is reachable from the box (no nvidia-smi, no Kaggle/HF/Modal credentials). Colab requires the owner's sign-in.
 
+
+### T7 Colab interrupted run and persistence repair (2026-12-07)
+
+Owner relayed an interrupted T4 execution: 72/104 steps, no surviving adapter/checkpoint/report. Reported baseline validation loss 3.048 / first-command 0.859; sealed loss 2.605 / first-command 0.897; training loss 2.81 to 1.88 near 68%, ~63 s/step, 13.3/15 GB VRAM. These are reported partial observations, not verified artifacts or completed training. Cause of runtime reclamation is suspected, not proven. No retrospective reconstruction or quality claim.
+
+Persistence repair: five-step full Trainer checkpoints with checksum completion markers and two verified generations; fallback on incomplete/corrupt writes; explicit resume guarded by run identity (model/revision, data manifest, code, package versions, GPU/precision, training/evaluation config). Private Drive stores original ZIP, checkpoint and evaluation stages, adapter and final report. The notebook can apply the pinned trainer-only overlay to the original verified package; sealed data and approval remain unchanged. Baseline from the interrupted run cannot be reused without full matching artifacts; first new run repeats it, subsequent resumes reuse completed stages. Fixed training/evaluation settings retained; no model/data changes. CPU persistence tests registered; CI result pending; actual interruption/restart on T4, GPU training and final before/after evaluation NOT RUN. Single writer per run directory required.

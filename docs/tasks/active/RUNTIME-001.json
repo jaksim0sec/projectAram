@@ -21,7 +21,8 @@
     "data/candidates/p02-r1",
     ".github/workflows/p02-r1-audit.yml",
     "tests/test_trajectory_data.py",
-    ".github/workflows/trajectory-calibration.yml"
+    ".github/workflows/trajectory-calibration.yml",
+    "tests/test_t7_lora_persistence.py"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
@@ -31,5 +32,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: sealed test 50 episodes/522 rows (unreviewed, evaluation-only, not committed; JSONL sha256 cd936412…157d), bge-m3 semantic dedup PASS (0 cross-split, 0 substantive, 0 deleted), gated experimental LoRA + Colab notebook at 635c585 (owner-approved 2026-12-06, distinct from data approval). 0/250 approved. CI source-dump step removed and its two run logs deleted (credential scan 0 hits; sealed content not in logs/main). Next: run the Colab notebook on a GPU and record the before/after validation + sealed-test metrics; independent review still pending. ICD T4 BLOCKED."
+  "next": "T7: Colab T4 interrupted 72/104 (reported; no artifact). Persistence patch registered: verify CPU CI, use updated notebook + pinned trainer overlay with original sealed ZIP; validate real GPU checkpoint interruption/restart and complete before/after evaluation. No formal data approval (0/250); independent review pending; ICD T4 BLOCKED."
 }
