@@ -29,3 +29,5 @@ TRACE 초기화는 개발 운영 기반만 준비한 상태다. 위 합성 소�
 - **확인됨 (2026-12-01, RUNTIME-001/T1)**: 명시적 WorkingContext와 세션 원문/발췌 digest의 분리, revision 기반 쓰기 및 근거 삭제 전파를 로컬 Python/SQLite에서 검증했다. 테스트 9/9 PASS; 50턴 제약/참조 대상 유지 및 정정은 운영자 지정 필드의 구조 검증이며 모델이 자동 인식/유지했다는 증거는 아니다. [작업 기록](../tasks/active/RUNTIME-001.md). 실제 LLM 및 토큰 예산 미검증.
 
 - **확인됨 (2026-12-01 RUNTIME-001/T2)**: 조회/변경과 발화 배타적 계약, 실제 결과 재진입, 무발화 종료 idempotency와 원자적 발화/독립 저장의 CPU 구조를 검증. 20/20 PASS. 합성 프로토콜 데이터 56/28 재생 검증. 모델의 의미적 판단 및 학습 효과는 미확인. [작업 기록](../tasks/active/RUNTIME-001.md).
+
+- **확인됨 (2026-12-06, RUNTIME-001/T7)**: transformers 5.x의 `apply_chat_template(tokenize=True)`는 리스트가 아닌 BatchEncoding을 반환해 기존 `protocol_sft.encode_example`의 경계 검사가 깨진다(박스에서 5.26.0 직접 확인). T7은 transformers 4.57.6/tokenizers 0.22.2로 고정해 기존 함수를 그대로 썼다. Kanana-2-3B-instruct 템플릿은 assistant 앞에 빈 `<think>` 블록을 넣는다. [기록](../../data/candidates/p02-r1/README.md#t7-p02-r2-export-dedupleakage-tokenizer-and-lora-preparation-2026-12-06).
