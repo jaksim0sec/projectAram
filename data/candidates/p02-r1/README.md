@@ -50,3 +50,26 @@ Reviewer exports omit producer labels and use shuffled row order. Give reviewers
 The project owner waived independent judge and independent fact-verifier review for this P02-R2 pilot. Both reviews are SKIPPED, and the candidate approval count remains 0/250. This exception applies to this pilot only.
 
 The [holdout reservation](r2-holdout-topics.json) reserves ten leaf topics across five domains, all absent from the existing 250 candidates. Comparing registered family IDs, world-law IDs and normalized exact skeletons found zero cross-split matches. Six same-split pairs have identical normalized skeletons and remain available for contrast checks. Semantic near-duplicate analysis and test episode authoring are pending. Train/validation remain 200/50 with zero sealed test episodes.
+
+## T7 P02-R2 export, dedup/leakage, tokenizer and LoRA preparation (2026-12-06)
+
+**Mechanical export PASS / approval 0/250 / training NOT RUN.** Code [7d2da92](https://github.com/jaksim0sec/projectAram/commit/7d2da92d605b1016c57fbc74cb999dfbc40cc780): [t7_export.py](t7_export.py) and [t7_lora.py](t7_lora.py), plus the `t7-export` job in the existing candidate workflow. Executed in [P02 candidate audit 47642127773](https://github.com/jaksim0sec/projectAram/actions/runs/47642127773) (job 146058664916; R1/R2 replay jobs 146058664972/146058664669 PASS) and [TRACE 47642127772](https://github.com/jaksim0sec/projectAram/actions/runs/47642127772) (check-infra PASS, Node 4/4, Python 73/73). The immutable R1 archives were read from Git, hash/CRC checked, and the registered R2 overlay applied in memory (5 revised episodes, revision file SHA-256 d53edc11…be9). No dataset was regenerated or re-authored.
+
+```sh
+python data/candidates/p02-r1/audit_replay.py p02-r2-replay-report.json --r2
+python data/candidates/p02-r1/t7_export.py p02-t7-export --audit-report p02-r2-replay-report.json
+python data/candidates/p02-r1/t7_lora.py p02-t7-export --tokenizer-check --dry-run   # transformers==4.57.6
+```
+
+| Check | Actual result |
+| --- | --- |
+| Replay | 250/250 episodes, 1,041/1,041 call rows (all `dialogue`); train 200 / validation 50 episodes, 828 / 213 rows. Independent re-replay matched the audit report's per-episode replay digest and row count for all 250 (0 mismatches). |
+| Exact dedup (NFKC, casefold, whitespace-normalized prompt+completion) | 0 within-split duplicate rows, 0 cross-split duplicate rows, 0 prompts shared across splits. The `dedup` files are therefore byte-identical to `all`. |
+| Lexical near-duplicate (char 3-gram Jaccard; thresholds pre-registered in code: ≥0.80 near-dup, 0.60–0.80 review band) | User transcripts: 42 near-dup pairs, 29 review-band pairs, **0 cross-split**. Completions: 12 near-dup, 37 review-band, 0 cross-split. All listed near-dup transcript pairs are registered `-a/-b` contrast pairs in the same group. Embedding-based semantic dedup NOT RUN. |
+| Split / holdout | Episode-level 200/50 split and group assignment preserved; exact and near-dup cross-split leakage gates PASS. 10 reserved test topics: 0 hits among the 250 candidates. Topic level: train 85, validation 34, shared 25 — validation is not a topic-OOD set. Sealed test episodes: 0 (authoring not done). |
+| Export | One JSON object per call: model-visible flat-v1 `prompt` messages and `completion` (completion-only loss), `split`, `review` (REPAIRED_UNREVIEWED, `approved: false`, judge/fact-verifier SKIPPED by the pilot-only owner waiver) and `provenance` (archive + SHA-256, R2 file SHA-256, producer, group/family/world/world-law, topic, turn/call, row/plan/content/replay digests). `sft-train.all.jsonl` 828 rows, 3,857,489 bytes, SHA-256 d706b86aa09da961c864de9d4eeb19abc490032443f86e5f0cca86b2570e43f8; `sft-validation.all.jsonl` 213 rows, 1,002,531 bytes, SHA-256 5fd20b90a605181fcf699db195390ff441436feb9597dd04ac227666ba336e9b; plus `manifest.json`. Deterministic; stored as the run artifact `p02-t7-export` (Actions retention applies), not committed. |
+| Tokenizer | `kakaocorp/kanana-2-3b-instruct` @ 6a5d7889964c4c590299d16e309eabab1f73f8a9, PreTrainedTokenizerFast, vocab 128,256, eos `<|im_end|>`, pad `<|end_of_text|>`, transformers 4.57.6 / tokenizers 0.22.2, `trust_remote_code=False`. Existing `encode_example` (stable prompt/completion boundary, no truncation, max_length 4096): 1,041/1,041 encoded, 0 failures, 0 over length. Train prompt tokens median 759 / max 1,529, label tokens median 16 / max 121, sum 20,240 labels of 714,419 tokens; validation label tokens sum 5,352 of 184,546, full max 1,453. Special-token strings in content 0; completion decode round-trip mismatches 0. The template inserts an empty `<think>` block before every assistant turn. |
+| LoRA preparation | Meta-device dry run (no weights loaded): Qwen3ForCausalLM, 3,180,636,672 base parameters, LoRA r=8/α=16/dropout 0.05 on q/k/v/o: 5,242,880 trainable. Estimated bf16 weight size 6.36 GB. `--train` exists but refuses without CUDA and without explicit `--allow-unreviewed` and `--output`. |
+
+Not done: actual LoRA training and base-model loss/quality baseline (no GPU; and all rows remain unapproved — curriculum gates have not passed), embedding semantic dedup, sealed test authoring for the reserved topics, and committing the JSONL itself to Git. The pilot waiver remains pilot-only: nothing here is an independent review or an acceptance.
+

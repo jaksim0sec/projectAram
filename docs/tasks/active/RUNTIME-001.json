@@ -31,5 +31,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: P02-R2 owner waived independent judge and fact verification for this pilot. Exact overlap check PASS, 10 test topics reserved, 0 accepted. Next semantic near-duplicate triage and sealed test authoring, then tokenizer/model baseline. Trajectory calibration CPU PASS; production measurement authorization and state-sensitive objective pending. ICD T4 BLOCKED."
+  "next": "T7: P02-R2 export PASS at 7d2da92 (250/250 episodes, 1,041 rows, 200/50 split, 0 cross-split exact/near-dup, 0 holdout-topic hits, Kanana tokenizer 1,041/1,041, LoRA meta dry run). 0/250 approved; review SKIPPED by pilot-only waiver. Next: sealed test authoring for reserved topics, embedding semantic dedup, then owner decision and GPU for base-model baseline and minimal LoRA. ICD T4 BLOCKED."
 }
