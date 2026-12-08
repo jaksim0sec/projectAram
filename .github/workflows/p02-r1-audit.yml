@@ -9,6 +9,9 @@ on:
       - 'data/candidates/p02-r1/t7_*.py'
       - 'tests/t7_fault_injection.py'
       - 'tests/test_t7_lora_persistence.py'
+      - 'aram_runtime/protocol_sft.py'
+      - 'tests/protocol_sft_fault_injection.py'
+      - 'tests/test_protocol_sft_persistence.py'
       - '.github/workflows/p02-r1-audit.yml'
   workflow_dispatch:
 permissions:
@@ -68,6 +71,14 @@ jobs:
         with:
           name: t7-fault-injection
           path: t7-fault-injection/**/*.json*
+          if-no-files-found: warn
+      - name: protocol_sft checkpoint kill/resume fault injection (CPU, tiny random model, synthetic rows)
+        run: python tests/protocol_sft_fault_injection.py --work protocol-sft-fault-injection
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protocol-sft-fault-injection
+          path: protocol-sft-fault-injection/**/*.json*
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()

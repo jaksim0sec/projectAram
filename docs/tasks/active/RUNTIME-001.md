@@ -215,3 +215,24 @@ FAIL 원인 확정 / 저장·재개 결함 4건 수정 / CPU 결함 주입 23/23
 - 라이브 run(checkpoint-60)은 bc8d15b(blob 736ca9c6)로만 재개할 수 있다. 수정본은 run identity 불일치로 거절한다(실측, 학습 0스텝). Drive 사본은 바꾸지 않았다. 따라서 라이브 run에는 D3·D4가 남아 있다. 최종 train_loss는 체크포인트 `trainer_state.json`의 log_history로 판단해야 한다.
 - 미확인: Drive FUSE의 fsync/replace 원자성과 업로드 시점, `/content/drive` 마운트 판정, GPU 재현성.
 - 재발 방지: [AGENTS.md](../../../AGENTS.md)에 "장기 실행·GPU 학습 필수 규칙"과 실행 직전 체크리스트를 넣었다.
+
+### protocol_sft.py persistence guards and fault injection (2026-12-08)
+
+같은 결함 유형(save_strategy="no")이 남아 있던 T2 시험 진입점 aram_runtime/protocol_sft.py에 수정본 t7_lora.py(blob 583ea357)와 같은 보호 장치를 최소 변경으로 넣었다. 라이브 T7 run(bc8d15b, checkpoint-60)이 쓰는 t7_lora.py·노트북·Drive run 폴더는 건드리지 않았다(blob 583ea357/cbb8c455 그대로).
+
+- 변경: aram_runtime/protocol_sft.py.
+  - save_strategy="steps", save_steps=5. Trainer 체크포인트는 <output>/trainer에 쓰고 검증된 2개를 유지한다. sha256 완료 봉인(complete-files.json)을 한다.
+  - require_durable_output: 출력이 마운트된 영속 루트(Colab /content/drive/MyDrive, 또는 ARAM_DURABLE_OUTPUT_ROOT) 아래가 아니면 작업 전에 거절한다.
+  - require_checkpointing: 주기적 전체 상태 체크포인트가 꺼졌거나 바뀌면 거절한다.
+  - --resume과 run-identity.json(model, lora, steps, max_length, 패키지 버전, GPU, protocol_sft sha256)으로 같은 run만 재개한다.
+  - 손상·부분 체크포인트는 지우지 않고 trainer/quarantine으로 옮긴다.
+  - 검증되는 체크포인트가 없는데 격리본이 있으면 거절한다. --allow-restart-from-scratch를 줄 때만 0스텝부터 시작한다.
+  - 재개했으면 train_result.scope에 partial을 표시하고 train_log_history를 남긴다.
+  - 최종 어댑터는 <output>/adapter에 봉인본으로 저장한다. 기존 위치인 출력 루트에도 어댑터·토크나이저를 그대로 저장한다.
+  - encode_example과 LoRA/학습 하이퍼파라미터는 바꾸지 않았다.
+- 새로 발견한 결함(실측): 학습이 끝난 뒤 최종 어댑터를 봉인하기 전에 종료되면, 마지막 체크포인트(global_step=max_steps)에서 trainer.train(resume_from_checkpoint=...)이 optimizer step을 하나 더 실행한다(lr 0, global_step 22 > max_steps 21, epoch 1.57). 가중치는 바뀌지 않았지만 스텝 수와 epoch 기록이 달라진다. 그래서 마지막 체크포인트의 global_step이 steps 이상이면 train을 다시 부르지 않고 그 체크포인트에서 어댑터를 복원한다. 수정본 t7_lora.py에도 같은 HF 동작이 있을 수 있으나 확인하지 않았고, 라이브 run 보호를 위해 t7_lora.py는 수정하지 않았다.
+- 결함 주입 하네스 tests/protocol_sft_fault_injection.py: tests/t7_fault_injection.py의 드라이버 클래스를 import해서 재사용한다. 실제 train() 경로에 작은 무작위 Llama, 합성 토크나이저, 합성 행을 넣고 실제 SIGKILL로 종료시킨다. --steps 21.
+  - 수정본: 로컬 23/23 PASS.
+  - 수정 전(424abb7): ref 실행은 체크포인트를 하나도 만들지 않았다. a1(12스텝 뒤 SIGKILL)에서는 다음 프로세스가 1~21스텝을 처음부터 다시 학습했다. 손상 시나리오 c1은 손상시킬 체크포인트가 없어 하네스가 중단됐다.
+- CPU 단위 테스트 tests/test_protocol_sft_persistence.py: 5/5 OK. 전체 unittest discover 10/10 OK(T7 5개 포함).
+- 미확인: 실제 GPU/Colab, Drive FUSE 내구성, --allow-restart-from-scratch 경로의 실제 재학습.
