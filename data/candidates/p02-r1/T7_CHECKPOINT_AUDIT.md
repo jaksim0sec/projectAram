@@ -129,3 +129,5 @@ CPU 단위 테스트(`tests/test_t7_lora_persistence.py`, torch 불필요): 5/5 
 ## 5. 재발 방지
 - `AGENTS.md` "장기 실행·GPU 학습 필수 규칙"과 실행 전 체크리스트 추가.
 - CI: `.github/workflows/p02-r1-audit.yml`의 t7-export 잡(이미 CPU torch 설치)에 결함 주입 하네스 실행 추가, 결과 JSON을 artifact로 업로드.
+  - 실측: GitHub Actions [47975101547](https://github.com/jaksim0sec/projectAram/actions/runs/47975101547) (커밋 408cafb, Python 3.11.18, torch 2.15.0+cpu) SUMMARY 23/23 PASS (trainer sha256 76f8ded09aa0abf8), artifact t7-fault-injection. TRACE contract check: 408cafb, aebbdc9 success.
+- 커밋: 408cafb(코드·테스트·노트북·CI), aebbdc9(감사·AGENTS 규칙·TRACE 기록).

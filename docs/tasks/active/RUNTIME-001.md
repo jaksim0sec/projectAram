@@ -211,7 +211,7 @@ FAIL 원인 확정 / 저장·재개 결함 4건 수정 / CPU 결함 주입 23/23
   - 시나리오: 학습 중 SIGKILL, 무작위 시각 SIGKILL, 저장 도중 종료 5종, 손상 6종, 새 경로 재시작, 학습 후/평가 중 종료, 영속성·정책·identity 거절.
   - 판정 기준: 재개 후 모든 스텝의 LoRA 지문과 최종 어댑터·평가가 무중단 실행과 동일해야 한다.
 - CPU 단위 테스트 `tests/test_t7_lora_persistence.py`: 5/5 OK.
-- CI: `p02-r1-audit.yml` t7-export 잡에 하네스를 추가했다. 결과는 커밋 후 확인한다.
+- CI: `p02-r1-audit.yml` t7-export 잡에 하네스를 추가했다. [P02 candidate audit 47975101547](https://github.com/jaksim0sec/projectAram/actions/runs/47975101547)(408cafb, Python 3.11, torch 2.15.0+cpu)에서 SUMMARY 23/23 PASS. TRACE contract check는 408cafb·aebbdc9 모두 success.
 - 라이브 run(checkpoint-60)은 bc8d15b(blob 736ca9c6)로만 재개할 수 있다. 수정본은 run identity 불일치로 거절한다(실측, 학습 0스텝). Drive 사본은 바꾸지 않았다. 따라서 라이브 run에는 D3·D4가 남아 있다. 최종 train_loss는 체크포인트 `trainer_state.json`의 log_history로 판단해야 한다.
 - 미확인: Drive FUSE의 fsync/replace 원자성과 업로드 시점, `/content/drive` 마운트 판정, GPU 재현성.
 - 재발 방지: [AGENTS.md](../../../AGENTS.md)에 "장기 실행·GPU 학습 필수 규칙"과 실행 직전 체크리스트를 넣었다.
