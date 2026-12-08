@@ -234,5 +234,6 @@ FAIL 원인 확정 / 저장·재개 결함 4건 수정 / CPU 결함 주입 23/23
 - 결함 주입 하네스 tests/protocol_sft_fault_injection.py: tests/t7_fault_injection.py의 드라이버 클래스를 import해서 재사용한다. 실제 train() 경로에 작은 무작위 Llama, 합성 토크나이저, 합성 행을 넣고 실제 SIGKILL로 종료시킨다. --steps 21.
   - 수정본: 로컬 23/23 PASS.
   - 수정 전(424abb7): ref 실행은 체크포인트를 하나도 만들지 않았다. a1(12스텝 뒤 SIGKILL)에서는 다음 프로세스가 1~21스텝을 처음부터 다시 학습했다. 손상 시나리오 c1은 손상시킬 체크포인트가 없어 하네스가 중단됐다.
+- CI: 커밋 232d38f의 [P02 candidate audit 47991402384](https://github.com/jaksim0sec/projectAram/actions/runs/47991402384)에서 protocol_sft 결함 주입 단계가 success, 아티팩트 protocol-sft-fault-injection의 results.json이 23/23 PASS(target sha256 097caf4b…). 같은 run의 T7 결함 주입도 23/23 PASS. [TRACE contract check 47991402275](https://github.com/jaksim0sec/projectAram/actions/runs/47991402275) success.
 - CPU 단위 테스트 tests/test_protocol_sft_persistence.py: 5/5 OK. 전체 unittest discover 10/10 OK(T7 5개 포함).
 - 미확인: 실제 GPU/Colab, Drive FUSE 내구성, --allow-restart-from-scratch 경로의 실제 재학습.
