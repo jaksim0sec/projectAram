@@ -187,3 +187,31 @@ Details: [P02 README](../../../data/candidates/p02-r1/README.md#t7-sealed-test-s
 Owner relayed an interrupted T4 execution: 72/104 steps, no surviving adapter/checkpoint/report. Reported baseline validation loss 3.048 / first-command 0.859; sealed loss 2.605 / first-command 0.897; training loss 2.81 to 1.88 near 68%, ~63 s/step, 13.3/15 GB VRAM. These are reported partial observations, not verified artifacts or completed training. Cause of runtime reclamation is suspected, not proven. No retrospective reconstruction or quality claim.
 
 Persistence repair: five-step full Trainer checkpoints with checksum completion markers and two verified generations; fallback on incomplete/corrupt writes; explicit resume guarded by run identity (model/revision, data manifest, code, package versions, GPU/precision, training/evaluation config). Private Drive stores original ZIP, checkpoint and evaluation stages, adapter and final report. The notebook can apply the pinned trainer-only overlay to the original verified package; sealed data and approval remain unchanged. Baseline from the interrupted run cannot be reused without full matching artifacts; first new run repeats it, subsequent resumes reuse completed stages. Fixed training/evaluation settings retained; no model/data changes. CPU persistence tests registered; CI result pending; actual interruption/restart on T4, GPU training and final before/after evaluation NOT RUN. Single writer per run directory required.
+
+### T7 checkpoint-loss audit and fault-injection verification (2026-12-08)
+
+FAIL 원인 확정 / 저장·재개 결함 4건 수정 / CPU 결함 주입 23/23 PASS / 실제 Colab·Drive 동작 미확인. 전체: [T7 체크포인트 감사](../../../data/candidates/p02-r1/T7_CHECKPOINT_AUDIT.md).
+
+- 원인(확인됨): 첫 실행은 635c585 `t7_lora.py`를 썼다. 이 파일은 `save_strategy="no"`(187행)에 `exist_ok=False`(176행)라 재개가 불가능했다. 출력은 2e4dd98 노트북의 VM 로컬 `/content/t7-lora-run`이었고 Drive는 마운트되지 않았다. 저장 정책은 7d2da92의 `--steps` 스모크 경로에서 그대로 넘어왔다. 이 박스에서 Grok Bot이 작성했다.
+- 요구 기록: 같은 요구가 c1d7736(11-27)의 TODO "Colab 중단 뒤 체크포인트 자동 복구 흐름"과 이전 노트북의 주기 체크포인트로 이미 있었다. 그런데 T7 명세·완료 조건에는 연결되지 않았다.
+- 단계 판정: 요구 분석(근원)·구현·검수·실행 게이트 모두 FAIL. 검수는 CPU plumbing 스모크뿐이었다. 사용자의 원 지시 원문·시각은 이 감사에서 확인하지 못했다.
+- bc8d15b 감사 결과: 핵심 저장·재개 경로는 CPU에서 비트 단위로 PASS했다. 단, 결함 4건을 발견했다.
+  - D1: 영속 출력 검사가 없었다.
+  - D2: 체크포인트 비활성화 검사가 없었다.
+  - D3: 유효한 체크포인트가 하나도 없으면 손상본을 삭제하고 0스텝부터 조용히 재학습했다.
+  - D4: 재개 후 `train_loss`가 과소 보고됐다.
+- 수정(같은 커밋 묶음): `t7_lora.py` 새 blob 583ea357…, sha256 76f8ded0…. 바뀐 것은 다음과 같다.
+  - `require_durable_output`, `require_checkpointing` 추가.
+  - 손상본은 지우지 않고 `trainer/quarantine`으로 옮긴다. 0스텝 재시작은 `--allow-restart-from-scratch`를 줄 때만 한다.
+  - 재개했으면 `train_result.scope`에 표시하고 `train_log_history`를 남긴다.
+  - 노트북 `TRAINER_BLOB`을 갱신했다.
+  - 하이퍼파라미터·평가 사양·게이트·데이터는 바꾸지 않았다.
+- 검증 하네스 `tests/t7_fault_injection.py`: 실제 `main()/train()` 경로에 작은 무작위 Llama와 합성 행(sealed test 미사용)을 넣고, 실제 SIGKILL로 종료시킨다.
+  - 결과: bc8d15b 5/23, 수정본 23/23(2회).
+  - 시나리오: 학습 중 SIGKILL, 무작위 시각 SIGKILL, 저장 도중 종료 5종, 손상 6종, 새 경로 재시작, 학습 후/평가 중 종료, 영속성·정책·identity 거절.
+  - 판정 기준: 재개 후 모든 스텝의 LoRA 지문과 최종 어댑터·평가가 무중단 실행과 동일해야 한다.
+- CPU 단위 테스트 `tests/test_t7_lora_persistence.py`: 5/5 OK.
+- CI: `p02-r1-audit.yml` t7-export 잡에 하네스를 추가했다. 결과는 커밋 후 확인한다.
+- 라이브 run(checkpoint-60)은 bc8d15b(blob 736ca9c6)로만 재개할 수 있다. 수정본은 run identity 불일치로 거절한다(실측, 학습 0스텝). Drive 사본은 바꾸지 않았다. 따라서 라이브 run에는 D3·D4가 남아 있다. 최종 train_loss는 체크포인트 `trainer_state.json`의 log_history로 판단해야 한다.
+- 미확인: Drive FUSE의 fsync/replace 원자성과 업로드 시점, `/content/drive` 마운트 판정, GPU 재현성.
+- 재발 방지: [AGENTS.md](../../../AGENTS.md)에 "장기 실행·GPU 학습 필수 규칙"과 실행 직전 체크리스트를 넣었다.

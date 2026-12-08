@@ -22,7 +22,8 @@
     ".github/workflows/p02-r1-audit.yml",
     "tests/test_trajectory_data.py",
     ".github/workflows/trajectory-calibration.yml",
-    "tests/test_t7_lora_persistence.py"
+    "tests/test_t7_lora_persistence.py",
+    "tests/t7_fault_injection.py"
   ],
   "contracts": [
     "docs/architecture/DATA_COGNITION_RUNTIME_V0_1.md",
@@ -32,5 +33,5 @@
     "docs/architecture/dataset-v1/CURRICULUM.md"
   ],
   "dependencies": [],
-  "next": "T7: Colab T4 interrupted 72/104 (reported; no artifact). Persistence patch registered: verify CPU CI, use updated notebook + pinned trainer overlay with original sealed ZIP; validate real GPU checkpoint interruption/restart and complete before/after evaluation. No formal data approval (0/250); independent review pending; ICD T4 BLOCKED."
+  "next": "T7: live Colab run (bc8d15b, checkpoint-60/104) resumes with the same trainer blob 736ca9c6; judge its train_loss from trainer_state log_history. New runs use t7_lora.py 583ea357 (durable-output/checkpoint guards, quarantine, no silent restart) after tests/t7_fault_injection.py PASS and the AGENTS.md pre-launch checklist. Drive FUSE durability unverified. No formal data approval (0/250); independent review pending; ICD T4 BLOCKED."
 }
