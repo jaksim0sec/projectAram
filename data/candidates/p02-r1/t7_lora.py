@@ -100,6 +100,8 @@ def main():
     ap.add_argument("--allow-unreviewed", action="store_true")
     ap.add_argument("--output", type=Path)
     ap.add_argument("--resume", action="store_true", help="resume only a matching run; recover the newest complete checkpoint")
+    ap.add_argument("--allow-restart-from-scratch", action="store_true",
+                    help="owner-approved: retrain from step 0 when checkpoints exist but none verifies")
     ap.add_argument("--experimental-approval", default="", help="owner decision reference for the experimental LoRA")
     ap.add_argument("--gen-limit", type=int, default=0, help="0 = all rows of each evaluation set")
     args = ap.parse_args()
@@ -172,6 +174,28 @@ def generate_eval(model, tok, rows, limit):
 SAVE_STEPS = 5
 KEEP_CHECKPOINTS = 2
 SEAL = "complete-files.json"
+QUARANTINE = "quarantine"
+# Training state must live on storage that survives the runtime (Colab: mounted Google Drive).
+# ARAM_DURABLE_OUTPUT_ROOT names another durable root (e.g. the CPU fault-injection harness).
+DRIVE_MOUNT = Path("/content/drive")
+
+
+def require_durable_output(output):
+    """Refuse before any work if the run directory is not under a mounted durable root."""
+    env = os.environ.get("ARAM_DURABLE_OUTPUT_ROOT")
+    root = Path(env) if env else DRIVE_MOUNT / "MyDrive"
+    mounted = root.is_dir() if env else (os.path.ismount(DRIVE_MOUNT) and root.is_dir())
+    target = Path(os.path.realpath(output))
+    if not mounted or not target.is_relative_to(os.path.realpath(root)):
+        raise SystemExit(f"output {output} is not under a mounted durable root ({root}); "
+                         "checkpoints there would not survive a runtime reset")
+
+
+def require_checkpointing(training_args):
+    """Refuse if periodic checkpointing is disabled or differs from the verified policy."""
+    if (training_args.save_strategy != "steps" or training_args.save_steps != SAVE_STEPS or SAVE_STEPS < 1
+            or training_args.save_total_limit is not None or training_args.save_only_model):
+        raise SystemExit("periodic full-state checkpointing is disabled or changed; refusing to train")
 
 
 def digest(path):
@@ -248,8 +272,14 @@ def checkpoints(root, needs_scaler, discard_invalid=False):
         if checkpoint_valid(p, needs_scaler):
             valid.append(p)
         elif discard_invalid:
-            # A partial write can collide with a subsequent save at the same step.
-            shutil.rmtree(p)
+            # A partial write can collide with a subsequent save at the same step. Move it aside;
+            # never delete it, so a wrongly rejected checkpoint stays recoverable.
+            (root / QUARANTINE).mkdir(exist_ok=True)
+            n = 0
+            while (root / QUARANTINE / f"{p.name}.{n}").exists():
+                n += 1
+            os.replace(p, root / QUARANTINE / f"{p.name}.{n}")
+            print(f"P02_T7_QUARANTINED {p.name} -> {QUARANTINE}/{p.name}.{n}", flush=True)
     return sorted(valid, key=lambda p: int(p.name.removeprefix("checkpoint-")))
 
 
@@ -274,6 +304,7 @@ def train(data, args):
     if "test" not in data:
         raise SystemExit("sealed test rows missing")
     manifest = check_gates(args.export)
+    require_durable_output(args.output)
     bf16 = torch.cuda.is_bf16_supported()
     identity = {
         "schema": 1, "model": MODEL, "revision": REVISION, "lora": LORA, "train": TRAIN,
@@ -301,6 +332,7 @@ def train(data, args):
         save_only_model=False, eval_strategy="no",
         logging_steps=5, seed=TRAIN["seed"]),
         train_dataset=enc["train"], data_collator=DataCollatorForSeq2Seq(tok, label_pad_token_id=-100))
+    require_checkpointing(trainer.args)
     trainer_dir = args.output / "trainer"
     needs_scaler = trainer.accelerator.scaler is not None
 
@@ -317,6 +349,12 @@ def train(data, args):
 
     trainer.add_callback(DurableCheckpoint())
     valid = checkpoints(trainer_dir, needs_scaler, discard_invalid=args.resume)
+    quarantined = sorted(p.name for p in (trainer_dir / QUARANTINE).iterdir()) if (trainer_dir / QUARANTINE).is_dir() else []
+    if (not valid and quarantined and not (args.output / "training-complete.json").exists()
+            and not args.allow_restart_from_scratch):
+        # Earlier progress exists but none of it verifies: never silently restart from step 0.
+        raise SystemExit(f"no verified checkpoint to resume; unverifiable ones kept in {trainer_dir / QUARANTINE}: "
+                         f"{quarantined}. Restarting from step 0 needs --allow-restart-from-scratch")
     evalsets = {"validation": enc["validation"], "test": enc["test"]}
     report = {"experimental_approval": args.experimental_approval, "formal_data_approval": False,
               "model": MODEL, "revision": REVISION, "lora": LORA, "train": TRAIN, "bf16": bf16,
@@ -357,17 +395,23 @@ def train(data, args):
             raise SystemExit("adapter identity mismatch")
         set_peft_model_state_dict(model, load_peft_weights(str(adapter), device=str(model.device)))
         report["train_result"] = completed["metrics"]
+        report["train_log_history"] = completed.get("log_history")
     else:
         resume_path = str(valid[-1]) if valid else None
         print("P02_T7_RESUME " + str(resume_path), flush=True)
         report["train_result"] = trainer.train(resume_from_checkpoint=resume_path).metrics
+        if resume_path:
+            # HF train_loss/runtime after a resume cover only this process's steps (divided by all steps).
+            report["train_result"]["scope"] = "resumed from " + Path(resume_path).name + "; train_loss/runtime partial"
+        report["train_log_history"] = trainer.state.log_history
         if adapter.exists():
             shutil.rmtree(adapter)
         trainer.model.save_pretrained(adapter)
         seal_files(adapter)
         if not sealed_files_valid(adapter):
             raise RuntimeError("final adapter verification failed")
-        atomic_json(done, {"metrics": report["train_result"], "adapter_files": read_json(adapter / SEAL)})
+        atomic_json(done, {"metrics": report["train_result"], "adapter_files": read_json(adapter / SEAL),
+                           "log_history": report["train_log_history"]})
     report["after"] = evaluate("after")
     atomic_json(args.output / "lora-report.json", report)
     print("P02_T7_LORA_DONE " + json.dumps({k: report[k] for k in ("before", "after", "train_result")}), flush=True)

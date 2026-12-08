@@ -47,5 +47,53 @@ class T7Persistence(unittest.TestCase):
             self.assertEqual(m.checkpoints(root, True, discard_invalid=True), [a, b])
             self.assertFalse(c.exists())
             self.assertFalse(partial.exists())
+            self.assertEqual(sorted(p.name for p in (root / m.QUARANTINE).iterdir()), ["checkpoint-15.0", "checkpoint-20.0"])
             (b / "scaler.pt").unlink()
             self.assertEqual(m.checkpoints(root, True), [a])
+
+
+    def test_invalid_checkpoints_are_quarantined_not_deleted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            partial = root / "checkpoint-5"
+            partial.mkdir()
+            (partial / "optimizer.pt").write_bytes(b"half")
+            self.assertEqual(m.checkpoints(root, False, discard_invalid=True), [])
+            self.assertFalse(partial.exists())
+            self.assertEqual((root / m.QUARANTINE / "checkpoint-5.0" / "optimizer.pt").read_bytes(), b"half")
+            partial.mkdir()
+            m.checkpoints(root, False, discard_invalid=True)
+            self.assertTrue((root / m.QUARANTINE / "checkpoint-5.1").is_dir())
+
+    def test_durable_output_guard(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.environ.get("ARAM_DURABLE_OUTPUT_ROOT")
+            try:
+                os.environ.pop("ARAM_DURABLE_OUTPUT_ROOT", None)
+                if not os.path.ismount("/content/drive"):
+                    with self.assertRaises(SystemExit):
+                        m.require_durable_output(Path("/content/drive/MyDrive/run"))
+                with self.assertRaises(SystemExit):
+                    m.require_durable_output(Path(tmp) / "run")
+                os.environ["ARAM_DURABLE_OUTPUT_ROOT"] = str(Path(tmp) / "missing-root")
+                with self.assertRaises(SystemExit):
+                    m.require_durable_output(Path(tmp) / "missing-root" / "run")
+                os.environ["ARAM_DURABLE_OUTPUT_ROOT"] = tmp
+                m.require_durable_output(Path(tmp) / "run")
+                with self.assertRaises(SystemExit):
+                    m.require_durable_output(Path(tmp) / ".." / "elsewhere")
+            finally:
+                if old is None:
+                    os.environ.pop("ARAM_DURABLE_OUTPUT_ROOT", None)
+                else:
+                    os.environ["ARAM_DURABLE_OUTPUT_ROOT"] = old
+
+    def test_checkpointing_guard(self):
+        from types import SimpleNamespace as NS
+        ok = dict(save_strategy="steps", save_steps=m.SAVE_STEPS, save_total_limit=None, save_only_model=False)
+        m.require_checkpointing(NS(**ok))
+        for bad in ({"save_strategy": "no"}, {"save_strategy": "epoch"}, {"save_steps": 500},
+                    {"save_total_limit": 1}, {"save_only_model": True}):
+            with self.assertRaises(SystemExit):
+                m.require_checkpointing(NS(**(ok | bad)))

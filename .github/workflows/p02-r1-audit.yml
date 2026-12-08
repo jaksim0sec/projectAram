@@ -7,6 +7,8 @@ on:
       - 'data/candidates/p02-r1/audit_replay.py'
       - 'data/candidates/p02-r1/r2-revisions.json'
       - 'data/candidates/p02-r1/t7_*.py'
+      - 'tests/t7_fault_injection.py'
+      - 'tests/test_t7_lora_persistence.py'
       - '.github/workflows/p02-r1-audit.yml'
   workflow_dispatch:
 permissions:
@@ -57,6 +59,16 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install transformers==4.57.6 tokenizers==0.22.2 peft==0.22.0
           python data/candidates/p02-r1/t7_lora.py p02-t7-export --tokenizer-check --dry-run | tee p02-t7-export/lora-report.txt
+      - name: Checkpoint kill/resume fault injection (CPU, tiny random model, synthetic rows)
+        run: |
+          python -m pip install accelerate==1.16.0
+          python tests/t7_fault_injection.py --work t7-fault-injection
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: t7-fault-injection
+          path: t7-fault-injection/**/*.json*
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
