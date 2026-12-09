@@ -4,7 +4,7 @@
 
 ## P0 · Current route — 2026-12-09
 
-- [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): source audit, [owner intent supplement](../architecture/ARAM_V2_OWNER_HANDOFF.md) and [reconciled interaction model](../architecture/ARAM_V2_INTERACTION_MODEL.md) registered; owner review and explicit implementation approval, then T1 tokenizer/protocol comparison and isolated causal-chain CPU vertical slice under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. No new model training or destructive migration.
+- [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): source audit, [owner intent supplement](../architecture/ARAM_V2_OWNER_HANDOFF.md) and [reconciled interaction model](../architecture/ARAM_V2_INTERACTION_MODEL.md) registered; T1 owner-approved isolated CPU runtime implemented and tested; remaining actual tokenizer/protocol and paired local-model comparison under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. No new model training or destructive migration.
 
 ## P1 · ICD-0 기술 검증
 
