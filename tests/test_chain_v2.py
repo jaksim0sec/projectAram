@@ -923,5 +923,22 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
             self.c.record_assessment(target,1,result,1,"기억을 다시 읽었다.")
         self.assertEqual(self.c.tendency()["sources"],[])
 
+    def test_source_grounded_learning_diagnostic(self):
+        from aram_chain.learning_diagnostic import run
+        report=run()
+        # One JSON record per trace event, retained in the actual CI logs.
+        # Diagnostic failures are data, not silently converted into a green gate.
+        import json
+        print("LC_META "+json.dumps({k:v for k,v in report.items() if k!="cases"},ensure_ascii=False))
+        for case in report["cases"]:
+            print("LC_CASE "+json.dumps({k:v for k,v in case.items() if k!="events"},ensure_ascii=False))
+            for event in case["events"]:
+                print("LC_EVENT "+json.dumps({"case":case["case"],"event":event},ensure_ascii=False))
+        self.assertEqual(len(report["cases"]),6)
+        self.assertTrue(all(c["events"] for c in report["cases"]))
+        self.assertEqual(report["model"],"NOT RUN")
+        # This test verifies that the audit runs and reports results, not
+        # that every semantic requirement has passed.
+
 if __name__ == "__main__":
     unittest.main()

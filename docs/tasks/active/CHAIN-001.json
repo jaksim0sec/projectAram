@@ -24,5 +24,5 @@
     "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: integrated DY01–06 local first slice verified at f252260829dd1398dfa493837cf76ef32ee6b6e4 (CI 48329099021, 128/128 Python, 10 dynamics tests). Continue LC01–LC15 source-grounded candidate trajectory author/replay with actual Chain, including LC14 full-context counterexamples and evidence producer gaps. Actual Kanana tokenizer/inference and DY07–08 empirical gates remain NOT RUN; no training/provider/deployment without applicable approval; preserve legacy holds."
+  "next": "CHAIN-001/T1: execute and inspect LC_META/LC_CASE/LC_EVENT actual diagnostic CI, record full case-level L1/L2 outcomes and structural gaps; preserve DY01–DY08. Actual model/tokenizer and independent review NOT RUN; no training/provider/deployment."
 }
