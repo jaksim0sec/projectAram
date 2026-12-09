@@ -4,7 +4,7 @@
 
 ## P0 · Current route — 2026-12-09
 
-- [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): source audit, [owner intent supplement](../architecture/ARAM_V2_OWNER_HANDOFF.md) and [reconciled interaction model](../architecture/ARAM_V2_INTERACTION_MODEL.md) registered; T1 isolated CPU runtime implemented and tested (§9); owner-refined self-authored continuity and memory design (§10) reviewed, changed interface awaits explicit implementation approval; actual tokenizer/protocol and paired local-model comparison remain under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. No new model training or destructive migration.
+- [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): source audit, [owner intent supplement](../architecture/ARAM_V2_OWNER_HANDOFF.md) and [reconciled interaction model](../architecture/ARAM_V2_INTERACTION_MODEL.md) registered; T1 revised first-person isolated CPU runtime and local model boundary implemented/tested (§11); actual Kanana tokenizer and paired local-model validation remain under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. No new model training or destructive migration.
 
 ## P1 · ICD-0 기술 검증
 
