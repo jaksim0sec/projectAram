@@ -101,7 +101,7 @@ def matched(r,c,arms,action):
     return before
 
 def es01(r):
-    with closing(Chain(":memory:",policy=P)) as c:
+    with closing(Chain(":memory:",policy=P,answers={})) as c:
         a=r.material(c,"길이 A","2 m")
         b=r.material(c,"길이 B","200 cm")
         wrong=prior(r,c,"처음 추측","숫자가 다르니까 A와 B는 길이가 다르다.","두 길이가 다르다고 추측했다.")
@@ -126,7 +126,7 @@ def es01(r):
         r.check("scripted outcome stored exactly",c.inspect()["frontier"]=="3 km는 3000 m이므로 C가 더 길다.")
 
 def es02(r):
-    with closing(Chain(":memory:",policy=P)) as c:
+    with closing(Chain(":memory:",policy=P,answers={})) as c:
         a=r.material(c,"햇빛 측정","31도, 햇빛")
         b=r.material(c,"그늘 측정","25도, 그늘")
         r.invoke(c,"측정 조건을 읽었다.",("read",r.ref(c,a)+" "+r.ref(c,b)))
@@ -150,7 +150,7 @@ def es02(r):
         r.invoke(c,"이번 차이는 분모가 아니라 중복 수집을 확인해야 한다.")
 
 def es03(r):
-    with closing(Chain(":memory:",policy=P)) as c:
+    with closing(Chain(":memory:",policy=P,answers={})) as c:
         a=r.material(c,"짧은 글","짧은 피아노 표기 설명")
         b=r.material(c,"긴 글","상세한 피아노 표기 설명")
         u=r.user(c,"이번에는 잠깐만 읽을 시간이 있어.")
@@ -179,7 +179,7 @@ def es03(r):
         r.check("no forced durable self",not any(o["kind"]=="self" for o in c.inspect()["objects"].values()))
 
 def es04(r):
-    with closing(Chain(":memory:",policy=P)) as c:
+    with closing(Chain(":memory:",policy=P,answers={})) as c:
         old=r.material(c,"원래 등록부","A 파란색, B 원형")
         r.invoke(c,"등록부를 확인했다.",("read",r.ref(c,old)))
         r.invoke(c,"이전 등록 내용을 기억했다.",("remember","근거: "+r.ref(c,old)+"\n상자 표식\nA는 파란색이고 B는 원형이다."))
@@ -205,7 +205,7 @@ def es04(r):
             r.check("unsupported challenge leaves memory unchanged",f.inspect()["objects"][mem]==c.inspect()["objects"][mem])
 
 def es05(r):
-    with closing(Chain(":memory:",policy=P)) as c:
+    with closing(Chain(":memory:",policy=P,answers={})) as c:
         r.invoke(c,"전에 들었던 음악의 조용한 분위기가 떠오른다.")
         r.invoke(c,"다른 장면도 떠오르지만 지금은 이 정도면 충분하다.")
         r.check("ordinary thought no commanded actions",r.events[-1]["result"]["receipts"]==[])
@@ -229,7 +229,7 @@ def es06(r):
     # Run the current real assessment/clock scenarios, not just curve math.
     with tempfile.TemporaryDirectory() as d:
         for name,fn in (("appraisal_boundary",appraisal_boundary),("clock_partition",clock_partition)):
-            case=Replay(name,d,policy=Policy(commands=P.commands,assessment_mode="trusted"))
+            case=Replay(name,d,policy=Policy(commands=P.commands,context_mode="conditioned",assessment_mode="trusted"))
             try:
                 fn(case)
                 r.events.append({"type":"actual_LC_DY_control","report":case.report()})
@@ -253,7 +253,7 @@ def es06(r):
 def es07(r):
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/"accumulation.db"
-        c=Chain(path,policy=P)
+        c=Chain(path,policy=P,answers={})
         try:
             memories=[]
             for n in (0,1,4,16,64):
@@ -265,7 +265,7 @@ def es07(r):
                     memories.append(r.obj(c,"memory","해석 "+str(i)))
                     r.withdraw(c,k)
                     r.invoke(c,"다른 관찰을 생각한다.")
-                before=c.inspect();c.close();c=Chain(path,policy=P)
+                before=c.inspect();c.close();c=Chain(path,policy=P,answers={})
                 r.check("reopen exact snapshot "+str(n),before==c.inspect())
                 arms={"A":[]}
                 if memories: arms["D"]=[memories[-1]]
@@ -278,7 +278,7 @@ def es07(r):
     # Same synthetic scale points as §9; actual operator-facing prepare/submit.
     from . import _object
     for n in (100,1000,10000):
-        with closing(Chain(":memory:",policy=Policy(experience_mode="lexical",experience_min_score=1))) as c:
+        with closing(Chain(":memory:",policy=Policy(experience_mode="lexical",experience_min_score=1),answers={})) as c:
             def seed(s):
                 for i in range(n):
                     _object(s,"note","관찰 "+str(i),"기록 "+str(i),"aram","self","authored")
@@ -291,7 +291,7 @@ def es07(r):
             r.check("bounded actual scale "+str(n),0<len(ticket.experience_plan)<=2)
 
 def es08(r):
-    with closing(Chain(":memory:",policy=P)) as c:
+    with closing(Chain(":memory:",policy=P,answers={})) as c:
         a=r.material(c,"과거 관찰","같은 길이의 두 글을 비교했다.")
         r.invoke(c,"실제 관찰을 읽었다.",("read",r.ref(c,a)))
         r.invoke(c,"자기 해석을 기록했다.",("remember","근거: "+r.ref(c,a)+"\n내 접근\n비교 조건을 먼저 확인할 수 있다."))
@@ -306,7 +306,7 @@ def es08(r):
                     r.events.append({"type":"arm","name":name,"visibility":visibility})
                     r.invoke(f,"자료를 확인하기 전에는 결론을 내리지 않겠다.",plan=[r.loc(f,k) for k in keys],visibility=visibility)
                     r.check(name+"/"+visibility+" exact delivery",r.events[-1]["selected"]==keys)
-        with closing(Chain(":memory:",policy=P)) as clean:
+        with closing(Chain(":memory:",policy=P,answers={})) as clean:
             r.invoke(clean,"새로운 자료의 비교가 궁금하다.")
             a0=clean.prepare_experience_probe((),input_check=fixture_tokens).model_input()
             base=c.prepare_experience_probe((),input_check=fixture_tokens).model_input()
