@@ -132,3 +132,27 @@ conservatively excluded from automatic recall. No evidence claim from titles,
 repetition or mere visibility; explicit full read is still required to revise.
 The projection is disposable; the authoritative SQLite state and deletion
 semantics remain unchanged. Actual model utility/semantic calibration NOT RUN.
+
+
+### Matched source delivery and long-lived material history
+
+For operator-run controlled probes, enable the same lexical experiment and
+call `prepare_experience_probe((locator,), visibility="title"|"excerpt"|"full",
+input_check=adapter.encode)`; construct the current locator with
+`experience.locator(record_id, inspected_object)`. An empty tuple is the
+matched retrieval-off arm, not a clean-history fork. The diagnostic accepts
+only existing eligible versions, rejects already mandatory sources and
+over-budget requests, and seals the exact render. It never invents text or
+silently substitutes another source. Submit through the same transaction
+with input_check. "Full" means exact record body, not a grant to revise;
+explicit read is unchanged. Actual model/semantic ET results still unmeasured.
+The ordinary lexical mode is unchanged and does not use operator oracle inputs.
+
+`Chain.withdraw_material(id)` releases an active material offer without
+deleting the source, derived records or original choice alternatives; this
+permits a long-lived journal beyond the eight simultaneous material offers.
+The operation is operator-only, transactional and invalidates stale tickets.
+Revised concept fields keep distinct versioned citation maps; a changed
+grounded field without a new explicit citation is unknown, not automatically
+supported by old evidence. Whole-record automatic recall requires every
+field's known source integrity; standalone field retrieval remains deferred.

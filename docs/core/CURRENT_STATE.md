@@ -94,3 +94,6 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 
 
 2026-12-10 — [CHAIN-001/T1](../tasks/active/CHAIN-001.md): bounded Phase P optional lexical experience projection, sealed input plan, source-version exposure and token budget preflight implemented and structurally verified in isolated V2 (see task evidence at 0decd89, 148/148 Python). Default off; uncalibrated diagnostic threshold only, no actual Kanana, training, encoder, durable index or legacy migration. Historical implementation and hold remain preserved.
+
+
+2026-12-10 — CHAIN-001/T1 runtime-first continuation: operator-controlled exact source delivery for matched probes, non-destructive withdrawal of active material offers, and per-field concept citation provenance implemented; structural verification pending. No actual model, training, persistent index or default behavior change.

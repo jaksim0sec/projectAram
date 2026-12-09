@@ -20,6 +20,38 @@ def current(state, value):
     return obj is not None and tuple(value) == locator(value[0], obj)
 
 
+def word_field_citations(state, obj):
+    """Recover only provenance whose version and field assignment are known."""
+    from copy import deepcopy
+    fields = obj["fields"]
+    if obj.get("experience_citation_version")==obj["version"]:
+        rows = obj.get("experience_field_citations")
+        if rows is not None:
+            return {f:deepcopy(rows.get(f)) for f in fields}
+        if obj["version"]==1 and obj.get("experience_citations") is not None:
+            # At creation, the existing grammar shares explicit basis across fields.
+            return {f:deepcopy(obj["experience_citations"]) for f in fields}
+    if obj["version"]==1 and "experience_citation_version" not in obj and all(
+        state["objects"].get(k,{}).get("kind")=="authored_meaning" for k in obj.get("basis",[])):
+        return {f:[] for f in fields}
+    return {f:None for f in fields}
+
+
+def merge_field_citations(fields):
+    """Whole-word eligibility requires all field provenance to be available."""
+    if any(rows is None for rows in fields.values()):
+        return None
+    result = []
+    seen = set()
+    for rows in fields.values():
+        for row in rows:
+            identity = digest(row)
+            if identity not in seen:
+                result.append(row)
+                seen.add(identity)
+    return result
+
+
 def dependencies(state, key):
     """Exact current dependency edges, or None when provenance is unavailable."""
     obj = state["objects"].get(key)

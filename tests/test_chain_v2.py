@@ -1405,6 +1405,118 @@ c.submit(ticket,Generation(sys.argv[2],True),input_check=count,request_id="pilot
         self.c.submit(ticket,Generation(output(conclude="그냥 기록이다."),True),input_check=self.tokens)
         self.assertFalse(self.c.take_outbox())
 
+
+
+    def test_experience_probe_matched_delivery_and_seal(self):
+        from aram_chain import experience
+        from dataclasses import replace
+        body = "원문내용" * 75 + "끝부분증거"
+        self.c.step(ScriptedAdapter([output(("remember","제목단서\n"+body),conclude="다른 생각")]))
+        self.c.step(ScriptedAdapter([output(conclude="현재의 별도 생각")]))
+        self.c.policy = Policy(experience_mode="lexical",experience_tokens=512)
+        state = self.c.inspect()
+        key = next(k for k,o in state["objects"].items() if o["kind"]=="memory")
+        loc = experience.locator(key,state["objects"][key])
+        tickets = {v:self.c.prepare_experience_probe((loc,),visibility=v,input_check=self.tokens)
+                   for v in ("title","excerpt","full")}
+        empty = self.c.prepare_experience_probe((),input_check=self.tokens)
+        self.assertEqual(empty.model_input(),self.c.preview())
+        self.assertNotIn("원문내용",tickets["title"].model_input()[1]["content"])
+        self.assertIn("원문내용",tickets["excerpt"].model_input()[1]["content"])
+        self.assertNotIn("끝부분증거",tickets["excerpt"].model_input()[1]["content"])
+        self.assertIn("끝부분증거",tickets["full"].model_input()[1]["content"])
+        self.assertEqual(self.c.inspect(),state)
+        with self.assertRaisesRegex(ChainError,"experience ticket mismatch"):
+            self.c.submit(replace(tickets["title"],experience_visibility="full"),
+                          Generation(output(),True),input_check=self.tokens)
+        ref = state["aliases"][key]
+        with self.assertRaisesRegex(ChainError,"read complete original"):
+            self.c.submit(tickets["full"],Generation(output(("revise",ref+"\n새 제목\n새 내용")),True),
+                          input_check=self.tokens)
+        self.c.submit(tickets["title"],Generation(output(),True),input_check=self.tokens)
+        data = self.latest()["experience"]
+        self.assertTrue(data["probe"])
+        self.assertEqual(data["visibility"],"title")
+        self.assertEqual([r["shown"] for r in data["exposures"] if r["purpose"]=="optional"],["title"])
+        self.assertNotIn(key,self.latest()["context_visible_versions"])
+
+    def test_experience_probe_rejects_stale_contaminated_or_unfit(self):
+        from aram_chain import experience
+        key,_ = self.seed()
+        self.c.policy = Policy(experience_mode="lexical",experience_tokens=512)
+        state = self.c.inspect()
+        loc = experience.locator(key,state["objects"][key])
+        with self.assertRaisesRegex(ChainError,"requires token counter"):
+            self.c.prepare_experience_probe((loc,))
+        with self.assertRaisesRegex(ChainError,"stale experience source"):
+            self.c.prepare_experience_probe(((key,2,loc[2]),),input_check=self.tokens)
+        material = self.c.material("현재 자료","본문")
+        live = self.c.inspect()
+        with self.assertRaisesRegex(ChainError,"already mandatory"):
+            self.c.prepare_experience_probe((experience.locator(material,live["objects"][material]),),
+                                            input_check=self.tokens)
+        self.c.policy = Policy(experience_mode="lexical",experience_tokens=0)
+        with self.assertRaisesRegex(ChainError,"exceeds optional token budget"):
+            self.c.prepare_experience_probe((loc,),input_check=self.tokens)
+        self.assertEqual(live,self.c.inspect())
+
+    def test_experience_word_field_revision_preserves_unmodified_evidence(self):
+        from aram_chain import experience
+        self.enable()
+        source_a = self.c.material("첫 근거","자료 A의 실제 본문")
+        source_b = self.c.material("두번째 근거","자료 B의 실제 본문")
+        self.c.step(ScriptedAdapter([output(("read","r1 r2"))]))
+        self.c.step(ScriptedAdapter([output(("word","근거: r1\n개념\n뜻: 처음 뜻\n내게: 나의 의미"))]))
+        state = self.c.inspect()
+        key = next(k for k,o in state["objects"].items() if o["kind"]=="word")
+        ref = state["aliases"][key]
+        first = state["objects"][key]["experience_field_citations"]
+        self.assertEqual(first["뜻"][0]["locator"][:2],[source_a,1])
+        self.c.step(ScriptedAdapter([output(("read",ref+" r2"))]))
+        self.c.step(ScriptedAdapter([output(("revise",ref+" 뜻\n근거: r2\n바뀐 뜻"))]))
+        live = self.c.inspect()
+        obj = live["objects"][key]
+        self.assertEqual(obj["fields"]["내게"],"나의 의미")
+        self.assertEqual(obj["experience_field_citations"]["내게"],first["내게"])
+        self.assertEqual(obj["experience_field_citations"]["뜻"][0]["locator"][:2],[source_b,1])
+        self.assertEqual(obj["versions"][0]["experience_field_citations"],first)
+        self.assertTrue(experience.eligible(live,key))
+        self.c.step(ScriptedAdapter([output(("read",ref))]))
+        self.c.step(ScriptedAdapter([output(("revise",ref+" 뜻\n근거 없는 변경"))]))
+        latest = self.c.inspect()
+        self.assertIsNone(latest["objects"][key]["experience_field_citations"]["뜻"])
+        self.assertFalse(experience.eligible(latest,key))
+        self.assertEqual(latest["objects"][key]["fields"]["내게"],"나의 의미")
+
+    def test_experience_material_withdrawal_preserves_observed_history(self):
+        from aram_chain import experience
+        self.enable()
+        first = self.c.material("초기 자료","실제로 제공한 본문")
+        second = self.c.material("대안 자료","두 번째 본문")
+        self.c.step(ScriptedAdapter([output(("read","r1"))]))
+        state = self.c.inspect()
+        choice = next(k for k,o in state["objects"].items() if o["kind"]=="choice")
+        choice_ref = state["aliases"][choice]
+        ticket = self.c.prepare(input_check=self.tokens)
+        self.c.withdraw_material(first)
+        self.c.withdraw_material(second)
+        with self.assertRaisesRegex(ChainError,"stale snapshot"):
+            self.c.submit(ticket,Generation(output(),True),input_check=self.tokens)
+        for i in range(10):
+            k = self.c.material("다른 자료 "+str(i),"내용")
+            self.c.withdraw_material(k)
+        state = self.c.inspect()
+        self.assertEqual(state["materials"],[])
+        self.assertIn(first,state["objects"])
+        self.assertEqual(state["objects"][choice]["alternatives"],[first,second])
+        self.c.step(ScriptedAdapter([output(("search","초기 자료"))]))
+        self.c.step(ScriptedAdapter([output(("read","r1"))]))
+        self.assertEqual(self.c.inspect()["receipts"][0]["public"]["results"][0]["body"],"실제로 제공한 본문")
+        self.assertEqual(len([o for o in self.c.inspect()["objects"].values() if o["kind"]=="choice"]),1)
+        self.c.step(ScriptedAdapter([output(("search","자료 선택"))]))
+        result = self.c.step(ScriptedAdapter([output(("read",choice_ref))]))
+        self.assertEqual(result["receipts"][0]["results"][0]["alternatives"],["초기 자료","대안 자료"])
+
     def test_experience_ip09_scale(self):
         import time
         import json

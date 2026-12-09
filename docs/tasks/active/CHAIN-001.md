@@ -6,7 +6,7 @@ Status: in_progress — T1 score-free runtime and revised memory/interface imple
 
 Audit actual runtime, protocol, storage and dataset pipeline against C01–C10; separate demonstrated facts, risks and proposed changes. Deliver a concrete successor execution/data/learning design, preservation matrix, meaningful technical stages and discriminating acceptance tests. First-generation assets remain untouched. Isolated T1 successor runtime has been implemented and structurally tested (see later evidence); Phase P implemented and structurally tested (see final evidence below); actual model validation NOT RUN. Owner approval required for incompatible implementation and new training.
 
-Next: owner-authorized bounded Phase P implemented and structurally verified at 0decd89 (IP01–09, 14 pilot tests; 148/148 total; CI 48354805251). Default off; no calibrated ordinary recall. Await separately authorized actual model/tokenizer, independent evaluator and ET oracle/behavior validation or further architecture decision. No automatic dense upgrade, migration or training. Preserve LC/DY and historical 51/53.
+Next: runtime-first continuation implements operator-only matched source delivery, material offer withdrawal and concept-field provenance; run CI/IP/LC/DY and ET delivery controls, preserve 148 baseline and 51/53 historical; actual model/tokenizer/training NOT RUN.
 
 
 ## 2026-12-09 source audit and technical design outcome
@@ -225,3 +225,8 @@ Final tested product revision [0decd89](https://github.com/jaksim0sec/projectAra
 | 10000 | 4325376 | 22.349 | 71.921 | 157.027 | 68496 |
 
 Cold no-history prepare 0.107 ms; exactly two selected in each scale fixture. Single measurements use fake token IDs, not independent latency distributions; process RSS includes suite and OS runner effects; overhead ratio and actual 1.25x p95 ET07 goal not established. No index migration warranted from these data alone. Actual 3B model/tokenizer, semantic reviewer calibration, ET01–12, language/retention, procedural induction and dynamics behavioral utility remain NOT RUN. Phase P structural work complete within approved scope, T1 PARTIAL. No further implementation or training implied; await separate actual-model/architecture authorization.
+
+
+### Runtime-first continuation — experience delivery and history lifecycle
+
+Owner requested complete runtime before applying the prior evaluation method. Baseline 84a9314c64e24412af661d78f1cc5ba74c374f9b, final prior documentation CI 48355131997 SUCCESS. TRACE compatible; no scope expansion to dense encoder, persistent index, automatic semantic evaluation or training. Source audit: existing bounded lexical plan could not deliver exact matched title/excerpt/full oracle conditions, word revision excluded all fields irrespective of unchanged evidence, and active material offers could only grow to eight or be destructively deleted. Added trusted operator-only prepare_experience_probe with exact eligible locators, strict contamination/overflow rejection and sealed visibility, source-preserving withdraw_material, and per-field citation version maps with conservative whole-record eligibility. Existing commands, default behavior, and LC/DY contracts remain intact. Four direct regression tests map to ET01 delivery/ET03–05/10 controls and IP02/03/04/06; actual ET semantic outcomes remain NOT RUN. CI PENDING; inspect logs and correct failures before completion.

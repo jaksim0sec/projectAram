@@ -68,6 +68,8 @@ class PreparedInvocation:
     experience_reason: str = ""
     experience_cost: tuple | None = None
     experience_seal: str = ""
+    experience_visibility: str = "excerpt"
+    experience_probe: bool = False
 
     def model_input(self):
         return [{"role":role,"content":content} for role,content in self.messages]
@@ -669,6 +671,13 @@ class Chain:
             return key
         return self._mutate(op)
 
+    def withdraw_material(self, material_id):
+        """Operator retires an active material offer without deleting its history."""
+        def op(s):
+            require(material_id in s["materials"], "not an active material")
+            s["materials"].remove(material_id)
+        self._mutate(op)
+
     def acknowledge(self, user_id):
         """Operator acknowledges service independently of generated finish/say."""
         def op(s):
@@ -736,7 +745,7 @@ class Chain:
         return self._mutate(op)
 
     def _snapshot(self, s, *, resume=False, new=False, renderer="natural",
-                  experience_plan=(), exposure_rows=None):
+                  experience_plan=(), exposure_rows=None, experience_visibility="excerpt"):
         require(renderer in ("natural","sectioned"),"unknown renderer")
         require(not (resume and new),"ambiguous lifecycle")
         require(s["lifecycle"]=="open" or (resume and s["lifecycle"]=="parked")
@@ -851,6 +860,7 @@ class Chain:
             words = _grams(_norm(obj["title"]+" "+obj["body"]))
             return len(query & words)/max(1,len(query | words))
         if pilot:
+            require(experience_visibility in ("title","excerpt","full"),"invalid experience visibility")
             require(len(experience_plan)<=dynamics.MAX_OPTIONAL and
                     len({loc[0] for loc in experience_plan})==len(experience_plan),
                     "invalid experience plan")
@@ -875,7 +885,14 @@ class Chain:
             ref = _alias(s,key)
             item = _public(obj,ref)
             body = obj["body"]
-            line = _describe(item)+"\n"+quote(body[:220])+(" (일부)" if len(body)>220 else "")
+            visibility = experience_visibility if pilot else "excerpt"
+            line = _describe(item)
+            if visibility=="title":
+                shown = "title"
+            else:
+                visible_body = body if visibility=="full" else body[:220]
+                shown = "full" if visible_body==body else "excerpt"
+                line += "\n"+quote(visible_body)+(" (일부)" if shown=="excerpt" else "")
             if pilot and obj["kind"] in ("note","handoff","memory","word"):
                 line += " (내가 기록한 생각; 검증 여부는 별개)"
             candidate = "관련 과거 기록 (참고):\n"+"\n".join(excerpts+[line])
@@ -887,9 +904,9 @@ class Chain:
             offered[ref]["optional_context"] = True
             # A clipped excerpt is not full evidence for an appraisal of the
             # record as a whole. Explicit read remains available.
-            offered[ref]["context_visible"] = len(body)<=220
+            offered[ref]["context_visible"] = shown=="full"
             excerpts.append(line)
-            record(key,"full" if len(body)<=220 else "excerpt",line,ref,"optional")
+            record(key,shown,line,ref,"optional")
         if excerpts:
             parts.insert(optional_position,"관련 과거 기록 (참고):\n"+"\n".join(excerpts))
         messages = [{"role":"system","content":system_text},
@@ -906,14 +923,17 @@ class Chain:
         return hmac.new(self._experience_key,repr((self.policy,replace(ticket,experience_seal=""))).encode("utf-8"),
                         sha256).hexdigest()
 
-    def _experience_prepare(self, state, *, resume, new, renderer, deadline, input_check):
+    def _experience_prepare(self, state, *, resume, new, renderer, deadline, input_check,
+                            probe_locators=None, visibility="excerpt"):
         # Snapshot only mutates aliases/counter on its private copy. No I/O or
         # ranking is needed during submit; the plan is sealed for this Chain.
         def render(plan=()):
             local = dict(state, aliases=dict(state["aliases"]))
-            return self._snapshot(local,resume=resume,new=new,renderer=renderer,experience_plan=plan)
+            return self._snapshot(local,resume=resume,new=new,renderer=renderer,experience_plan=plan,
+                                  experience_visibility=visibility)
         messages,offered,_,numbers = render()
         if input_check is None:
+            require(probe_locators is None,"experience probe requires token counter")
             return messages,(),"no_token_counter",None
         def count(msg):
             ids = input_check(msg)
@@ -923,6 +943,23 @@ class Chain:
             return len(ids)
         required = count(messages)
         cost = (required,required)
+        if probe_locators is not None:
+            # Exact, operator-supplied current locators only; no text injection,
+            # no replacement or silent clipping of an assigned experimental arm.
+            require(isinstance(probe_locators,tuple) and len(probe_locators)<=dynamics.MAX_OPTIONAL and
+                    all(isinstance(loc,tuple) and len(loc)==3 and isinstance(loc[0],str)
+                        and type(loc[1]) is int and isinstance(loc[2],str) for loc in probe_locators),
+                    "invalid experience probe locators")
+            if not probe_locators:
+                return messages,(),"probe_empty",cost
+            excluded = {v["id"] for v in list(offered.values())+list(numbers.values())}
+            require(all(loc[0] not in excluded for loc in probe_locators),
+                    "probe source already mandatory")
+            candidate = render(probe_locators)[0]
+            total = count(candidate)
+            require(self.policy.experience_tokens>0 and max(0,total-required)<=self.policy.experience_tokens,
+                    "experience probe exceeds optional token budget")
+            return candidate,probe_locators,"probe_selected",(required,total)
         if not self.policy.experience_tokens:
             return messages,(),"optional_token_limit",cost
         if self.policy.experience_min_score is None:
@@ -962,7 +999,21 @@ class Chain:
                 break
         return messages,tuple(chosen),"selected" if chosen else reason,cost
 
-    def prepare(self, *, resume=False, new=False, renderer="natural", _deadline=None, input_check=None):
+    def prepare_experience_probe(self, locators, *, visibility="excerpt", resume=False, new=False,
+                                 renderer="natural", input_check=None):
+        """Trusted local diagnostic only. Empty tuple is the retrieval-off control.
+
+        Locators must identify existing current eligible records. No custom text
+        or new model command; blocked exposure is an error, not a substituted arm.
+        """
+        require(self.policy.experience_mode=="lexical","experience probe requires opt-in policy")
+        require(visibility in ("title","excerpt","full"),"invalid experience visibility")
+        require(isinstance(locators,tuple),"experience probe requires tuple of locators")
+        return self.prepare(resume=resume,new=new,renderer=renderer,input_check=input_check,
+                            _probe_locators=locators,_probe_visibility=visibility)
+
+    def prepare(self, *, resume=False, new=False, renderer="natural", _deadline=None, input_check=None,
+                _probe_locators=None,_probe_visibility="excerpt"):
         """Create an immutable model input ticket without executing or writing."""
         require(not self.stopped,"operator stopped")
         deadline = time.monotonic()+self.policy.max_seconds
@@ -971,11 +1022,14 @@ class Chain:
         require(time.monotonic()<deadline,"generation budget exceeded")
         revision,state = self._load()
         plan,reason,cost = (),"",None
+        require(_probe_locators is None or self.policy.experience_mode=="lexical","experience probe disabled")
+        require(_probe_locators is not None or _probe_visibility=="excerpt","visibility requires diagnostic probe")
         if self.policy.experience_mode == "off":
             messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
         else:
             messages,plan,reason,cost = self._experience_prepare(state,resume=resume,new=new,
-                renderer=renderer,deadline=deadline,input_check=input_check)
+                renderer=renderer,deadline=deadline,input_check=input_check,
+                probe_locators=_probe_locators,visibility=_probe_visibility)
             require(time.monotonic()<deadline,"generation budget exceeded")
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
@@ -984,6 +1038,7 @@ class Chain:
                                   self.policy.context_mode,self.policy.feedback_context,self.policy.clock_mode,
                                   self.policy.assessment_mode,self.policy.experience_mode,plan,reason,cost)
         if self.policy.experience_mode != "off":
+            ticket = replace(ticket,experience_visibility=_probe_visibility,experience_probe=_probe_locators is not None)
             ticket = replace(ticket,experience_seal=self._experience_signature(ticket))
         return ticket
 
@@ -1053,7 +1108,8 @@ class Chain:
                     "counted experience ticket requires next input check")
         exposure_rows = [] if pilot else None
         messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer,
-            experience_plan=ticket.experience_plan,exposure_rows=exposure_rows)
+            experience_plan=ticket.experience_plan,exposure_rows=exposure_rows,
+            experience_visibility=ticket.experience_visibility)
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
         require(messages==ticket.model_input() and ticket.context_mode==self.policy.context_mode
@@ -1108,6 +1164,7 @@ class Chain:
             if pilot:
                 state["objects"][invocation]["experience"] = {"schema":1,"selected":[list(x) for x in ticket.experience_plan],
                     "reason":ticket.experience_reason,"token_counts":ticket.experience_cost,
+                    "visibility":ticket.experience_visibility,"probe":ticket.experience_probe,
                     "exposures":exposure_rows}
             note_keys = []
             for kind,index in order:
@@ -1241,6 +1298,9 @@ class Chain:
                 if exposure_rows is not None and kind in ("memory","word"):
                     extra["experience_citation_version"] = 1
                     extra["experience_citations"] = experience.cited(offered,exposure_rows,a.get("refs",[]))
+                    if kind=="word":
+                        extra["experience_field_citations"] = {f:deepcopy(extra["experience_citations"])
+                                                               for f in a["fields"]}
                 key = _object(s,kind,a["title"],a["body"],"aram","self",
                               "provisional" if kind=="self" else "interpretation",
                               basis+[invocation],basis=basis,versions=[],active=True,**extra)
@@ -1253,9 +1313,10 @@ class Chain:
             if obj["version"]!=target["version"]:
                 status = "stale"
             else:
+                field_cites = experience.word_field_citations(s,obj) if exposure_rows is not None and obj["kind"]=="word" else None
                 obj["versions"].append({k:deepcopy(obj[k]) for k in
                     ("version","title","body","active","basis","fields","field_sources",
-                     "experience_citations","experience_citation_version") if k in obj})
+                     "experience_citations","experience_citation_version","experience_field_citations") if k in obj})
                 obj["version"] += 1
                 obj["parents"] = list(dict.fromkeys(obj["parents"]+ids+[invocation]))
                 if a.get("off"):
@@ -1278,9 +1339,14 @@ class Chain:
                     obj["experience_citations"] = cites if cites or all(
                         s["objects"][k]["kind"]=="authored_meaning" for k in obj["basis"]) else None
                     if obj["kind"]=="word":
-                        # Whole-word projection has mixed field provenance after a
-                        # field edit. Keep explicit reads; defer field-level recall.
-                        obj["experience_citations"] = None
+                        field = a["field"]
+                        # A new ungrounded field is an authored interpretation;
+                        # changing an existing grounded/unknown field without
+                        # new evidence cannot inherit its old support.
+                        previous = field_cites.get(field,[])
+                        field_cites[field] = cites if cites or previous==[] else None
+                        obj["experience_field_citations"] = field_cites
+                        obj["experience_citations"] = experience.merge_field_citations(field_cites)
                 data.append(_public(obj,_alias(s,key)))
             keys.append(key)
         elif name == "ask":

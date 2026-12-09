@@ -290,3 +290,8 @@ Primary evidence rechecked by opening [ExpRAG full text](https://arxiv.org/html/
 ## 10. Phase P authorization and implementation boundary
 
 Owner authorized bounded §9 Phase P, not production rollout, model execution or training. See [runtime guide](../../aram_chain/README.md#phase-p--opt-in-experience-projection) and [task evidence](../tasks/active/CHAIN-001.md). Implementation selects lexical-only research threshold with default abstention, no permanent index, current whole-record locators, per-instance ticket seal, explicit optional token counting, conservative unknown historical citations and revised whole-word exclusion. No automatic semantic classification, extra commands, model dependency, or combined H/V. IP01–IP09 tests added; actual CI evidence belongs in task record. ET/LC/DY semantic gates remain unchanged.
+
+
+## 11. Runtime-first continuation and evaluation boundary
+
+Owner requested runtime first, then the previous validation method. Extend the existing bounded pilot only: operator-controlled exact title/excerpt/full (or empty) delivery on the same snapshot for ET comparisons, strict refusal of stale/mandatory/over-budget sources, sealed selection, and no answer text injection. Preserve runtime source history when an operator withdraws a material from the active offer set; no model permission to withdraw. Preserve distinct exact citation maps on concept-field revisions without automatically transferring old evidence to changed claims. Whole-word retrieval requires all field provenance to be known/current; no standalone field search yet. See runtime guide and task evidence. The previously specified semantic and model gates remain mandatory; controlled scripted delivery is not evidence of reasoning improvement.
