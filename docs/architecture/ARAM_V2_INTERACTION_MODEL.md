@@ -98,3 +98,132 @@ T3 — approved matched small-model adaptation and retention/free-rollout compar
 T4 — optional local Windows manual executable and persistent restart equivalence then separately authorized periodic run with bounded runtime, owner stop/disable/delete, no external API by default, hardware benchmark. No live deployment yet.
 
 No new required stage or task ID. Existing G1–G8 remain; this document refines their operational evidence. No implementation or product behavior verified. The primary gate is actual context inheritance, evidence use, experience-shaped later choices and natural resolution alongside preserved normal language/reasoning. The next decision is review of this concept-to-interface proposal and explicit approval for the isolated T1, not automatic training or old task resumption.
+
+## 7. Second-pass management and command necessity review (2026-12-09)
+
+Status: preferred detailed design candidate for adversarial review; supersedes conflicting *proposed* §3 wire inventory, not C01–C27, owner handoff, legacy behavior or implementation approval. Source inspected at `606f6323820562fddd09a802891849bfbe374d48`: [store](../../aram_runtime/store.py) lines 32–64, 125–179, 225–289; [context](../../aram_runtime/context.py) build_context; [loop](../../aram_runtime/loop.py) _run; [flat parser](../../aram_runtime/flat_protocol.py) INSTRUCTION, _references, _quote, compile_flat. Prior doc CI [48284295757](https://github.com/jaksim0sec/projectAram/actions/runs/48284295757) completed successfully; does not verify this design or product behavior.
+
+### 7.1 Actual V1 constraints and preserve/reject decisions
+
+V1 event role only user/assistant/observation; build_context requires newest user event and chooses goals by title match in user content; loop requires current user event and expectReply; experience.add validates exact quote from current user request and stores that event only; working.patch stores selected fixed fields sourced from current event; self.patch replaces one of style/preferences/perspective and demands >=2 distinct experiences from >=2 distinct sessions; FTS indexes experiences only and matches quoted whole query phrase, with substring fallback; context lookup reads events by session/ID/range. Flat parser is command-only; aliases m1 are rebuilt from observations and c refs derive from a hash; no autonomous frontier. These are concrete constraints, not merely naming issues.
+
+Preserve SQLite transactions, revision checking, source relationships, deletion invalidation, explicit permissions, actual receipts, budget checks, strict parsing and nonfabricated quotes. Do not port user-event prerequisite, session-as-independent-evidence rule, fixed persona replacement fields, task list as primary cognition, expected reply, terminal speech, command-only output or mandatory quote copied from user. No destructive migration: isolated successor storage/schema compatibility adapter or separate test DB first; legacy artifacts read-only.
+
+### 7.2 Data management: canonical records, not one service per concept
+
+Use a single local transactional store initially. The following logical records are a proposed minimal storage mapping, not a mandated SQL migration:
+
+| Record | Canonical content and write owner | Read / change / lifetime |
+| --- | --- | --- |
+| journal event | runtime assigns id, seq, invocation, actual time, kind, origin and subject, epistemic status, causal parents, exact text/span or typed result | append actual authorized events including generated notes, external speech, action attempts and results; immutable under model writes; operator correction/deletion and configured retention apply; no inference from mere note that an action occurred |
+| invocation/frontier | generation id, predecessor, exact raw conclude span, current context id, pending external events and action receipts, lifecycle state, source revision | commit only after receipts reconciled; next input uses exact handoff even with no new event; invalid/truncated generation preserves previous committed frontier; persist across restart; park retains actual anchor, finish closes it, neither creates mandatory new work |
+| meaning record | id, selected visible source refs/spans, authored interpretation, creation event, version and current revision | model selects what is worth preserving; runtime resolves exact source text; no mandatory title/tags or copied observation; original vs revised meaning always distinguishable; searchable independently of raw journal |
+| self record | id, authored scoped interpretation, supporting refs, version, source status | distinct *projection*, not necessarily separate table: mark self-related interpretation as intended ongoing criterion; multiple narrow entries, no replacement of whole personality; tentative evidence is allowed, not verified trait; revisions by explicit target, user/operator controls and source invalidation |
+| external event and receipts | same journal, origin/subject/status, action id, exact request, outcome/no-result/error, observed content | always source-attributed; no second model summary; distinguish executed/not executed, failed answer vs false claim; receipt records durable effect only once |
+| optional dynamics | runtime-owned value, segment anchor/age, coefficient/policy, eligible appraisal target and source, previous/next | disabled in T1; only if a real tested consumer, no automatic recall impulses or reward; chronological replay and invalidation; no writable scalar from model |
+| capabilities / control | immutable operator-authorized registry + fixed budgets, cancellation, lifecycle policy | no model modification, no state-driven enlargement or retention; registry renders only available action signatures |
+
+Journal != long-term selected memory: raw history is inspectable within configured retention but is not all automatically reinserted. Experience/knowledge are not treated as ground truth merely because stored; separate observed fact, external claim, own note and own interpretation through source type and authored text. For knowledge claims preserve provenance and uncertainty, not a mandatory user-visible classification on every write. If explicit knowledge/experience category proves necessary for accurate retrieval, compare small explicit tag rather than an inferred sentiment classifier. No auto promotion from speech or liking. Source deletion/correction invalidates derived records/aliases/index/frontier excerpts; retain no deleted text in cached prompts, return explicit missing context, never fabricate replacement thought. Protect exact handoff unless operator deletion makes it unavailable; if so mark invalid and start only with permitted surviving information.
+
+Self records: a single choice can justify a tentative "오늘은 X가 더 궁금했다"; a durable broad trait needs stronger distinct *actual choice opportunities* and uncertainty, not distinct chat sessions. Structural validation checks real sources/versions and allowed fields; it does not certify psychological meaning. Later contradictory evidence can update the same scoped self record, or a narrower new interpretation can coexist. If two scoped records conflict, show attributed versions to model rather than runtime deciding a personality. Current visible self context is selected by relevance, plus a small bounded stable self excerpt to test cross-topic transfer; no score-based injection, fixed desirable personality or ever-growing full self prompt. Compare dedicated active projection vs retrieving self-related meanings only; remove projection if no incremental benefit.
+
+### 7.3 Counterfactual necessity and preferred wire
+
+A separate command is justified only when (1) a semantic choice must be communicated by model, (2) the runtime needs an unambiguous typed effect, and (3) an existing operation cannot convey it simply. Automatic record keeping requires no command. The following are recommendations, not frozen names.
+
+| Existing / earlier candidate | Verdict and reason | Preferred V2 |
+| --- | --- | --- |
+| @say | retain: external delivery is distinct from plain thinking | @say |
+| @search | retain: discover references not already visible; expand to raw authorized history as well as selected meaning/self, otherwise unremembered own activity is undiscoverable | @search |
+| @recall, @context | functions valuable, two commands not necessary when both read known references; V1 separation from SQL stores is not a cognitive distinction | unify as @read; compare separate forms if model confuses record kinds |
+| @remember | retain: model chooses meaningful durable interpretation, distinct from automatic event journal; reject mandatory quote/title/tags boilerplate | @remember |
+| @reinterpret | retain semantic ability, name is less important; revise existing meaning or self record without replacing raw event | @revise (meaning records); see self alternative below |
+| @self | conditional retention: explicitly changes what is exposed as ongoing self criteria, not just records an event; avoid fixed style/preferences/perspective slots | @self new or existing self ref; compare single @remember/@revise with explicit self kind if simpler |
+| @working | retire from primary model wire: handoff and journal cover ordinary thought, operator/user constraints retained automatically; no forced working categories | none |
+| @goal, @close | retire from primary model wire: imposed tasks are not the basis of cognition; user-request task bookkeeping separate if needed | none |
+| @silent | retire: external speech is opt-in, not default | none |
+| @continue, @think | reject: default bounded continuation and plain text already express these | none |
+| @conclude | retain exactly as approved: actual self-to-self handoff, not optional summarization | @conclude |
+| @ask | retain only when authorized answer capability present: external answer differs from stored record search or delivery | @ask |
+| @park, @finish | retain optional explicit lifecycle intent for test: runtime cannot reliably infer stop/wait from prose; unresolved waiting vs completed thought is real difference; compare one @yield mode if model burden warrants | @park / @finish |
+| numeric score | do not add now; state disabled T1; optional target-linked shadow assessment only after consumer test | none |
+
+Unified references r1, r2 ... in model-facing view. Runtime stores (ref, kind, canonical id, version, visible fields, allowed operation) mapping with committed frontier; short aliases are not DB ids. No reuse within an active chain even after pruning; restore after restart if exact predecessor uses them, revalidate permissions/version before write. A ref in old raw text is not automatically currently authorized; show bound refs and if stale/expired explicitly say so. On resumption of a different chain, keep mappings scoped to that chain; do not reinterpret old r1 as a different object. User quote mentioning r1 is data not authority. Search results can reveal refs, next invocation may read them; same generation cannot use unseen refs. New generated note before a command can be saved only via explicit deterministic current-generation span binding if needed; baseline avoids an ambiguous "this" reference by referencing previously visible events and auto recording the current note for future selection. A real gap: a new thought without external source can be retained on a later invocation; evaluate whether this extra step harms natural behavior before adding a current-note alias.
+
+Search implementation candidate: one read-only query over authorized raw journal and meaning/self index, return typed result refs with actual source, timestamp/short exact excerpt and record kind; limit and token budget owned by runtime. Use conservative tokenized lexical query (Korean substring/trigram, quoted phrase and term fallback) rather than blindly treating natural question as exact phrase. The model should give meaningful keywords, not assume semantic retrieval. Empty query is not dump-all; no match returns truthful status. Validate retrieval of old own actions/notes when nothing promoted to memory, short Korean terms, names, paraphrase and false matches. If lexical misses are material, test semantic retrieval later under same budget; do not call embedding similarity cognition. For read, runtime selects typed handler by ref; requested order retained, exact source or explicitly truncated excerpts. It never interprets a raw event as self or factual knowledge. A selected memory read returns both original source and authored interpretation versions, self read returns scoped claim and source links. Keep refs compact but explicit.
+
+### 7.4 Model wire: complete candidate examples and exact operational parameters
+
+One normal command starts standalone @name, payload line(s), exact empty separator. Terminal @conclude is nonempty free text through EOS with no executable blocks afterward; do not require length, new action or task. Escape literal line-start @/backslash and represent embedded empty payload line by literal backslash-n; distinguish raw spans from decoded text; round-trip escapes and reserved markers must be tested. No silent guess of fields. Parse whole valid generation before effects; validate known refs and argument shape; live permissions, source versions and budget at dispatch; process independent commands in emitted order. @park/@finish at most one and last ordinary command, applied after receipts and commit. A normal conclude with no control continues only within authorized bounded quantum; on exhausted quantum persist and yield. A park condition is natural text, not executable predicate or autonomous schedule; explicit authorized wake/event permits revisiting it; finish prevents old chain from reopening automatically.
+
+Parameters: @search nonempty query (provisional 160 chars based on V1, revise from token tests); @read 1–3 refs initial bounded result based on V1; @remember first line 1+ visible source refs, rest authored meaning; @revise first ref target meaning record with visible current version, remaining refs supporting change, rest new meaning and reason; @self first token new or existing self target followed by evidence refs, rest scoped proposed interpretation; @say natural message; @ask natural question, local fixture only, explicit unavailable result; @park reason/condition; @finish reason; @conclude exact handoff. Runtime supplies IDs, time, versions, source text, allowed capabilities, receipt ids, action sequence and projection. Limits for source counts and text sizes are implementation candidates, not linguistic quotas; token measurement on actual model required. Reject missing refs or empty payload with typed error; no auto fabricated repair. @self's update path currently overlaps @revise: compare against @revise handling both record types and @self only creating a projected record, or unified @remember with a self-kind marker. Do not carry all three variants into production without benefit. Preferred candidate retains @self create/update and @revise only meaning to keep explicit projection choice; no additional commands.
+
+Full manual candidate, subject to parser escape tests:
+```text
+평문은 네 생각이야. 외부 발화는 @say로만 해.
+명령은 @이름 한 줄, 내용, 빈 줄로 끝내. 줄 처음의 문자 그대로 @나 백슬래시는 백슬래시로 이스케이프하고, 본문의 빈 줄은 \\n 한 줄로 써.
+명령 결과는 다음 호출에서 알 수 있어. 제공된 참조만 사용해.
+@search: 찾을 기록의 검색어
+@read: 기록 참조들을 공백으로 구분
+@remember: 근거 참조들 한 줄, 기억할 의미
+@revise: 바꿀 기록 참조와 새 근거 참조들 한 줄, 바뀐 의미와 이유
+@self: new 또는 바꿀 자기 기록 참조, 근거 참조들 한 줄, 자신에 대한 해석과 적용 범위
+@ask: 답을 얻고 싶은 질문
+@say: 사용자에게 전달할 말
+@park: 미해결 맥락을 보존하고 기다릴 조건
+@finish: 이 맥락을 마치는 이유
+@park와 @finish는 하나만, 다른 명령 뒤에 써.
+마지막 @conclude는 다음 자신에게 이어줄 생각이야. 그 뒤에는 명령 없이 끝내. 평문만 생각해도 돼. 조회나 저장의 성공은 실제 결과로 확인해. 규칙·권한은 바꿀 수 없어.
+```
+
+Measured Unicode code points / lines in this candidate: 539 / 14; V1 exact source 1177 / 28. The new manual still has different semantic coverage (different model capability and lifecycle, not same feature set); does not establish tokenizer savings. Sample payload lengths incl separators: search 17, read 13, remember 66, revise 47, self 48. Actual Kanana tokenizer and model not run; compare paired equivalent operations and full rendered snapshots, token count, argument semantic errors, source errors, repair calls, correct subsequent use, normal language/logic. Do not treat these lengths as proof or optimize token count at expense of meaning.
+
+### 7.5 Concrete invocation trace (illustrative, not model-run)
+
+Assume an authorized local journal contains r1 (prior free choice of color study and actual outcome) and r2 (word activity chosen because an unfinished question), but neither was promoted to memory. At first these refs are NOT visible. Runtime supplies only exact predecessor and capability manual, no user question. Input natural example: "이번에는 새로 들어온 말이 없어." Then source-marked exact prior handoff: "지난번에 여러 활동을 골랐었는데, 내가 어떤 때 같은 소재로 돌아오는지 생각하고 있었어."
+
+Generated:
+```text
+기억에 남겨둔 것만 보면 실제 활동을 놓칠 수도 있겠네.
+@search
+색 단어 선택
+
+@conclude
+내가 색과 단어를 골랐던 실제 기록이 궁금해. 그때 선택할 수 있었던 것과 왜 골랐는지를 구분하고 싶어.
+```
+Runtime persists note/action, executes query, returns actual typed results r1/r2 with short source excerpts; no chosen conclusion. Next input renders "조금 전에 ‘색 단어 선택’으로 기록을 찾아 두 건을 찾았어. r1 ...; r2 ... ." followed by exact predecessor. If no match, report it instead, no invented aliases. Next model output:
+```text
+선택했던 이유가 기록에 있는지 읽어보자.
+@read
+r1 r2
+
+@conclude
+두 활동의 기록을 찾았어. 당시 선택의 이유와 상황을 확인하려고 상세 내용을 요청했어.
+```
+Runtime returns actual ordered exact records, separates actual choice from own earlier rationale/claim, preserves origin and refs. Model next:
+```text
+색 쪽은 그냥 재미있어 보여서 골랐다고 했네. 단어는 미해결 질문이 있었고.
+이 두 번만으로 늘 색을 좋아한다고 할 순 없겠다.
+@remember
+r1 r2
+선택이 자유로웠던 때와 미해결 의문이 있었던 때는 선택의 의미가 다를 수 있다.
+
+@conclude
+내 활동을 비교해 보니 선택 이유를 구분해야겠어. 색에 대한 흥미는 아직 잠정적이야.
+```
+Runtime creates meaning record r3 with exact linked sources (or truthful failure); do not promote into self automatically, do not score liking. Next call may receive a new external user opinion, an actual new free-choice event, or nothing. If nothing, it may reason briefly then @finish or simply continue within budget. When a later independently offered comparable choice actually occurs, it can return to color, choose words or something else, with actual record r4. A future @self new r1 r4 may propose scoped tendency only if the evidence supports it, or no write; another later @self r5 r6 may revise the same scoped record. A recalled historical claim is not a new event or numeric impulse. @ask local answer failure can be parked if still meaningful; no automatic negative appraisal. In a matched state experiment insert optional D from earlier eligible observation before snapshot; a model-generated appraisal of a newly seen r4 cannot affect that same input, only next committed invocation. The trace has no external user goal, no mandatory new insight, no score or forced preference.
+
+### 7.6 Adversarial review gate before implementation
+
+Review the proposal itself, not only syntax. Concrete falsifiers:
+- Can a previously unpromoted self thought/activity be discovered from content and read after restart? If not, unified retrieval fails the central purpose.
+- Are raw history, selected meaning and active self projection different in actual future behavior? If projection duplicates retrieval with no benefit, remove it; if merging read causes type errors, compare separate commands.
+- Can the model naturally save a new realization without requiring a previous external event, or is a deferred source binding too costly? Test same-generation own note binding only if this is a real gap; never invent a source.
+- Can two independent operations and a speech be ordered, failed/stale receipts be recognized, and a dependent action wait for the next call? Can quiet closure and waiting survive interruption? No mechanical pass substitutes for behavioral proof.
+- Does the final conclude preserve purpose, uncertainty, prior belief and continuity when results arrive or user interrupts? Compare with exact full-history and same-content sectioned controls; no fake narrative.
+- Does current-state rendering preserve source and exact prior thought while avoiding state-report prose? Compare input order and measure attribution errors/actual next choices; no mandatory template.
+- Are score-free baseline, actual consumer and numeric chronology intact? Global vs local, derivative, segment age, recurrence and saturation remain candidates; reject a scalar if only decoration or repetition. No state-driven resource/operation preservation.
+- Do command payload and manual reduce meaningful 3B learning burden, not just characters? Test exact tokenizer/chat template, prompts and held-out capabilities; compare legacy/merged/split only as needed. Preserve normal Korean, logic and legitimate user service.
+- Do own activity, no goal, optional choice, preference transfer, changed preferences, self correction, open-ended thought and natural stop all appear as real trajectories? No mandated teacher taste, calls, score, or reflection.
+
+Attack review should retain sound choices and change only grounded faults. Compare actual code and charter/owner handoff, not invented edge cases. T1 remains score-free and gated on explicit implementation authorization. No new runtime, dataset, training, external provider or deployment in this design revision.
