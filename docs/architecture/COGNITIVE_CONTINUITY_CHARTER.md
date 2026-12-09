@@ -72,6 +72,12 @@ C24. Preference formation should be an optional, revisable outcome of self-inqui
 
 See [interface §11](CHAIN_RUNTIME_INTERFACE.md#11-self-directed-inquiry-and-preference-formation). These are additional owner requirements, not implementation or training authorization.
 
+## Owner refinement: evaluative language as a statistical association bridge
+
+C25. Ordinary subjective expressions (e.g. 좋아, 싫어, 마음에 든다, 별로다) should serve as learnable semantic bridges between prior values, acquired preferences, contextual appraisals and subsequent choices, not as an objective to imitate emotional expression. Training should make the conditional relationship between self-state, criterion, object/context, evaluation and behavior meaningful across invocations. Expression alone is neither a verified preference nor evidence of subjective feeling. Preserve author/target, reasons, uncertainty, negation, temporal change and action evidence; distinguish temporary affect, stable preference, factual correctness and user-owned decisions. Do not optimize positive expression frequency, reward self-declared emotion, impose sentiment labels in the generation grammar, or require subjective expression in every episode. Evaluate predictive and causal usefulness against appropriate controls.
+
+See [interface §12](CHAIN_RUNTIME_INTERFACE.md#12-evaluative-language-as-a-statistical-bridge). No new implementation or training authorization.
+
 ## Preserve the first-generation work
 
 The existing project is valuable foundational evidence: validated storage, provenance, retrieval, deletion/replay boundaries, flat parsing, execution budgets, state and trajectory prototypes, candidate generation/replay, tokenizer/export/dedup, evaluation splits, LoRA environment and checkpoint/recovery engineering. It exposed the difference between mechanical success and cognitive quality. Do not erase, rename, destructively migrate or rewrite prior results to match this direction. Existing adapter/checkpoint and CPU response tests are historical controls, not evidence of success of the proposed chain system. Existing training data and sealed holdouts stay unchanged. The prior review waiver does not transfer. Actual current CPU/GPU run status and output are not accessible in this repository session.

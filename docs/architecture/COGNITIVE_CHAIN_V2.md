@@ -333,3 +333,8 @@ C19–C21: [interface §10](CHAIN_RUNTIME_INTERFACE.md#10-inquiry-offline-failur
 ## 13. Self as the subject of inquiry
 
 C22–C24 and [interface §11](CHAIN_RUNTIME_INTERFACE.md#11-self-directed-inquiry-and-preference-formation) distinguish self-origin inquiry from external problem-solving and subjective interpretation of external objects. Teach self-question formation from actual own thought/activity, origin vs epistemic status, tentative preference vs durable criterion, and later optional-choice behavior. No fixed persona, extra mandatory commands or automatic trait extraction. Add corresponding G2–G7 tests and cross-cutting pilot coverage; no implementation or training approval.
+
+
+## 14. Evaluative language as an association bridge
+
+C25 and [interface §12](CHAIN_RUNTIME_INTERFACE.md#12-evaluative-language-as-a-statistical-bridge) clarify the functional role of subjective language: conditional links among prior criteria/preferences, contextual appraisal and subsequent optional choices. Separate appraisal from affect and reward, use matched choice and paraphrase/source/history controls, no mandatory emotion grammar or new state layer. T2/T3 evaluation extension only; legacy hold unchanged.

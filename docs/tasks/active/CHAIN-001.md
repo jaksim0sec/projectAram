@@ -48,3 +48,8 @@ C19–C21 registered; [interface §10](../../architecture/CHAIN_RUNTIME_INTERFAC
 ### Owner refinement — self-directed inquiry and preference development
 
 C22–C24 registered in governing charter. [Interface §11](../../architecture/CHAIN_RUNTIME_INTERFACE.md#11-self-directed-inquiry-and-preference-formation) adds actual own activity/thought as an inquiry subject, separates origin/subject from epistemic status, covers curiosity, free choice, tentative preference, supported durable revision, later behavior and self/other attribution contrasts. Proposed 25–35% pilot exposure overlaps prior axes; unmeasured. Reuse journal, exact handoff, existing bounded self proposal and source validation. No new command requirement, fixed personality, runtime code, data generation or training. T1–T4 and existing holds unchanged.
+
+
+### Owner refinement — evaluative language as statistical bridge
+
+C25 registered. [Interface §12](../../architecture/CHAIN_RUNTIME_INTERFACE.md#12-evaluative-language-as-a-statistical-bridge) specifies learnable criterion/appraisal/choice associations, distinguishes global affect, reward, external claims and facts, and adds conditional association and controlled intervention tests. Reuse existing journal, handoff and optional self proposals; no new mandatory sentiment field, quota, reward, implementation or training. Existing holds and approval boundaries unchanged.
