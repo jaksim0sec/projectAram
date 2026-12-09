@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_INTERACTION_MODEL.md"
   ],
   "dependencies": [],
-  "next": "T1 fictional continuity and bounded retrieval refinement verified at 433d19dd39b09a0368162ca2e6d84f79f4438c14 (CI 48304773401; 115/115 Python, 32 T1, TRACE PASS). Remaining actual Kanana tokenizer/template, paired local-model generation and learnability/context-cost measurements NOT RUN: require supplied local artifacts. Preserve first-person authored semantics (not identity slogan), current minimal mandatory grammar and legacy holds. No new training, scalar, external provider or deployment without separate approval."
+  "next": "CHAIN-001/T1 interface economy and paired local probe implementation; verify CI and fixture costs, then run python -m aram_chain.probe --tokenizer or --model with an existing local checkpoint. Actual tokenizer/model and independent semantic evaluation remain required, no new corpus/training/scalar/external API/deployment. Preserve legacy holds."
 }

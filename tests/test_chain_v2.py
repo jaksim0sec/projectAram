@@ -532,5 +532,49 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertEqual(len([o for o in state["objects"].values() if o["kind"]=="word"]),1)
         self.assertIn("이제 그만 생각해도 괜찮겠다.",state["frontier"])
 
+    def test_compact_reference_display_preserves_current_offers(self):
+        result=self.step(("remember","고유 기억 제목\n내용"),conclude="이 기록을 다시 보자.")
+        ref=self.result_ref(result)
+        prompt=self.c.preview()[1]["content"]
+        self.assertEqual(prompt.count(f'{ref}: 기억 "고유 기억 제목"'),1)
+        self.assertNotIn("이번 참조:",prompt)
+        self.step(("read",ref),conclude=f"{ref}를 나중에 다시 볼까?")
+        self.step(conclude=f"{ref}를 기억한다.")
+        prompt=self.c.preview()[1]["content"]
+        self.assertIn("이번 참조:",prompt)
+        self.assertIn(f'{ref}: 기억 "고유 기억 제목"',prompt)
+        self.step(("read",ref))
+        self.c.material("선택 자료","원문")
+        self.c.user_event("사용자 원문")
+        prompt=self.c.preview()[1]["content"]
+        self.assertEqual(prompt.count('자료 "선택 자료"'),1)
+        self.assertEqual(prompt.count('"사용자 원문"'),1)
+
+    def test_current_title_not_hidden_by_old_receipt(self):
+        ref=self.result_ref(self.step(("remember","원래 제목\n원문")))
+        self.step(("read",ref))
+        self.step(("read",ref),("revise",ref+"\n바뀐 제목\n새 원문"))
+        prompt=self.c.preview()[1]["content"]
+        self.assertIn('기억 "원래 제목"',prompt)
+        self.assertIn('기억 "바뀐 제목"',prompt)
+        self.assertEqual(prompt.count('기억 "바뀐 제목"'),1)
+
+    def test_local_probe_without_model_is_not_inference(self):
+        from aram_chain.probe import audit
+        r=audit()
+        self.assertEqual(r["evidence"],"SCRIPTED SNAPSHOTS")
+        self.assertEqual(r["semantic_quality"],"NOT RUN")
+        self.assertEqual(len(r["cases"]),3)
+        self.assertEqual(r["legacy_manual"]["characters"],1177)
+        self.assertIsNone(r["current_default_manual"]["tokens"])
+        for case in r["cases"]:
+            self.assertEqual(set(case["variants"]),{"natural","sectioned"})
+            for item in case["variants"].values():
+                self.assertEqual(item["inference"],"NOT RUN")
+                self.assertIsNone(item["template_tokens"])
+                self.assertGreater(item["characters"],0)
+        # Printed only to make the measured fixture costs visible in CI logs.
+        print("ARAM_PROBE_COSTS "+str({k:r[k] for k in ("legacy_manual","current_default_manual","current_fixture_manual","cases")}))
+
 if __name__ == "__main__":
     unittest.main()
