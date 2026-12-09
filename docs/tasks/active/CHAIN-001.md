@@ -43,3 +43,8 @@ C17–C18 registered. [Interface §9](../../architecture/CHAIN_RUNTIME_INTERFACE
 ### Owner refinement — questions and periodic local resumption
 
 C19–C21 registered; [interface §10](../../architecture/CHAIN_RUNTIME_INTERFACE.md#10-inquiry-offline-failure-and-periodic-local-resumption) records local @ask fixture, true no-answer/denial outcomes, selective parking/revisiting, proposed opt-in twice-daily Windows executable with durable state and bounded runs. Current Gemini API terms require 18+; external provider deferred. Hardware feasibility is a hypothesis pending target benchmark. No implementation, task scheduling, provider access, training or deployment; all gates NOT RUN. Legacy holds and owner approval boundary preserved.
+
+
+### Owner refinement — self-directed inquiry and preference development
+
+C22–C24 registered in governing charter. [Interface §11](../../architecture/CHAIN_RUNTIME_INTERFACE.md#11-self-directed-inquiry-and-preference-formation) adds actual own activity/thought as an inquiry subject, separates origin/subject from epistemic status, covers curiosity, free choice, tentative preference, supported durable revision, later behavior and self/other attribution contrasts. Proposed 25–35% pilot exposure overlaps prior axes; unmeasured. Reuse journal, exact handoff, existing bounded self proposal and source validation. No new command requirement, fixed personality, runtime code, data generation or training. T1–T4 and existing holds unchanged.

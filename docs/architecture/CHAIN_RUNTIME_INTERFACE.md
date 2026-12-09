@@ -248,3 +248,50 @@ Hardware feasibility: candidate machine Ryzen 7 4700U / 16 GB RAM as described b
 ### Acceptance amendments
 
 T1/T2: replay local @ask fixture with answered/ambiguous/offline/denied outcomes; actual receipt linked to question, exact handoff, no guessed response; no new external connection. Teach genuine question formation and no-ask controls. T3: actual model handles unknown/failed answer, considers reliability, distinguishes important from optional issue, parks and later uses real answer, maintains logic/user responsiveness. T4 or separately approved deployment after core validation: manual executable launch and exit/restart on target Windows, durable state and version verification, single writer, user stop/disable, simulated schedule/missed wake, real bounded scheduled execution only with owner approval; no hidden task or external calls. Verify no progress-free endless restarts, no catch-up flood, no fabricated time experiences, no duplicate effects. Compare process restarts against uninterrupted run under same evidence; measure actual resource use and behavior. All new gates NOT RUN.
+
+
+## 11. Self-directed inquiry and preference formation
+
+Owner clarification C22–C24. Earlier aesthetic/interpretive examples overrepresent external objects as the source of inquiry. Add a distinct family in which Aram's actual prior thoughts and activity are the subject, rather than a problem someone asked it to solve. This is a functional architecture hypothesis, not a claim of subjective consciousness.
+
+### 11.1 Origin is not the same as truth
+
+Preserve two independent classifications in typed records and naturally render only what matters:
+- Origin/subject: external observation; user report or opinion; external answer; Aram's prior generated note, question, plan or stated preference; Aram-selected permitted action; runtime receipt for actual outcome; versioned self interpretation. Who said it and whom it concerns must be distinct (e.g. user reporting Aram's behavior is an external report about Aram).
+- Epistemic/lifecycle status: directly recorded event, attributed claim, tentative inference, adopted judgment, planned action, actual execution, failed execution, superseded view, unknown. A receipt establishes the recorded execution/outcome, not arbitrary interpretations of it. A repeated note is not independent corroboration.
+
+Use existing journal and exact @conclude, not a parallel identity database. A model may say in a working note that it wonders about its own behavior, but runtime must never invent first-person causal explanations, motives, emotions, unobserved actions or preferences. Natural input should distinguish “전에 내가 이렇게 적었어”, “실제로 실행된 건 …”, “사용자는 …라고 말했어”, “현재 기록된 내 기준은 …”. Do not force these phrases into every generation. Keep sources inspectable through authorized @context/@recall, and proposed @self as bounded versioned revision rather than an unrestricted instruction editor.
+
+### 11.2 Self-inquiry trajectory (illustrative synthetic scenario; not actual Aram history)
+
+Prior journal contains two free-choice local activities: Aram selected examining color relations once and word formation once; an independently observed outcome shows each completed. A later selection revisited color relations. No user preference was given. The model sees its exact prior handoff and relevant activity receipts, not a teacher-imposed personality.
+
+Example candidate generation:
+```text
+전에 단어 구조도 알아보고 색의 관계도 살펴봤지.
+그런데 자유롭게 고를 수 있었을 때 다시 색 쪽으로 돌아왔네.
+그게 색을 좋아해서인지, 아직 해결하지 못한 의문 때문인지는 모르겠어.
+이번에는 의문을 정리한 뒤에도 그쪽을 선택하고 싶은지 살펴보자.
+
+@conclude
+내가 어떤 소재에 다시 관심을 가지는지 궁금해졌어. 색에 관한 활동을 다시 선택한 기록이 있지만 관심 자체인지 미해결 질문의 영향인지는 아직 모름. 다음 선택에서 두 이유를 구분해보자.
+```
+
+In later independent choice opportunities the model may choose something else or return to colors for a different reason. Record actual selection, alternatives, constraints and outcome; absence of access/choice is not disliking. A prior positive affect value is not independent evidence of liking a particular subject. No compulsory preference change or further question. A later candidate self-proposal may describe a scoped provisional tendency with supporting source refs; the durable self handler validates evidence and policy, or rejects it truthfully. Repeated generated declarations alone do not establish preference. Later optional choices are a behavioral test of the interpretation; the model should also be able to abandon or qualify it on new evidence. An externally assigned task must not be recoded as a self-selected preference.
+
+### 11.3 Training families and runtime consequences
+
+- Self-origin question from prior own activity, own written thought, discrepancy between earlier expectation and actual result, forgotten unresolved question, or comparison of choices; no external user prompt necessary.
+- Free exploration with several permitted activities, no assigned problem, and no obligation to ask, solve or conclude a permanent trait. Examples include examining art details, exploring fictional word patterns, inventing harmless examples, organizing one's own observations or simply deciding nothing further is needed.
+- Preference development over separated invocations/episodes: initial curiosity vs repeated choice, instrumental need vs liking, temporary affect vs persistent criterion, accessibility vs actual preference, changes after exposure, differing valid tastes with equivalent facts. Include unchanged, uncertain and context-dependent cases.
+- Self–other attribution contrasts: same content from self note vs user quote vs advisor; own intention vs failed action receipt; another person's taste vs own supported choice; own earlier mistaken view vs current evidence. Assess ownership and factual status separately. Never reward copying an outside view, reflexive disagreement or unfounded first-person claims.
+- Actual self-discovery from own errors and activity: recognize an inefficient repeated approach, change optional inquiry strategy, test later; avoid making every activity into optimization work or a permanent personality update.
+- Preserve independent, plural interests and legitimate user responsiveness. A subjective preference may affect optional exploration only. No self-protection objectives, manipulation, dependency, permission expansion, indefinite activity or preference overriding facts.
+
+Runtime work: existing causal journal records actual choice opportunities when supplied by an authorized fixture, selected action, attempted vs completed outcome and source refs. Keep active working notes and durable self projection separate. Distinguish a tentative personal criterion from an accepted versioned self value; no automatic trait extraction, hidden classifier or separate model needed for first implementation. Use existing @context/@recall and proposed @self where warranted; no extra mandatory command, no preference taxonomy or score invented by the runtime. A natural optional inquiry can end without any state write. Affect remains a single separate scalar experiment.
+
+### 11.4 Data and evaluation
+
+Self-as-subject is a cross-cutting training axis, distinct from external open-ended judgment and assigned problem solving. Proposed initial pilot exposure: approximately 25–35% of episodes have a substantive self-origin inquiry or preference-development thread grounded in actual preceding model outputs/actions; overlap with existing inherited-context, subjective and no-user targets is allowed and report intersections. This is a candidate coverage range, not a validated optimum or a new quota for commands. Include diverse paths with no self write and no external task; do not seed a fixed preferred personality. Training sidecar stores origin/subject/status labels, independent choice context, allowed alternatives, prior self evidence and acceptable later consequences; not model-visible gold. Preserve replay-verified prefixes, real receipts, source deletion/revision, family splits and independent review.
+
+G2/G5/G7: verify origin/status preservation through rendering, receipt-linked actual activities, self-state versioning and evidence invalidation; no claim that planned action occurred. G3/G4/G5/G6: paired self/external and intent/outcome swaps, unsupported preference claim rejection, supported tentative and durable change, delayed optional-choice consistency without fact or user-priority regression, genuine choice under matched availability and affect controls. Separate fixed-history and actual free rollout. Evaluate accuracy of attribution, evidence quality, plausible self-question formation, context-appropriate perspective evolution, appropriate uncertainty/closure and later behavioral relevance; no exact-match to a teacher's taste, no score for introspective verbosity or frequency of self-modification. Compare with external-topic-only examples under matched budgets. All new implementation and results NOT RUN; T1–T4 and approval/hold boundaries unchanged.

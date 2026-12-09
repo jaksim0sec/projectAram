@@ -328,3 +328,8 @@ Owner C17–C18: [interface §9](CHAIN_RUNTIME_INTERFACE.md#9-natural-continuati
 ## 12. Inquiry and periodic local execution candidate
 
 C19–C21: [interface §10](CHAIN_RUNTIME_INTERFACE.md#10-inquiry-offline-failure-and-periodic-local-resumption) adds @ask distinct from memory retrieval and public speech, local answer fixtures, unanswered-question handling, bounded periodic local Windows resumption and durable state. External provider integration deferred; no API access or deployment approved. Core T1–T4 gates preserved; deployment separately reviewed after core validation.
+
+
+## 13. Self as the subject of inquiry
+
+C22–C24 and [interface §11](CHAIN_RUNTIME_INTERFACE.md#11-self-directed-inquiry-and-preference-formation) distinguish self-origin inquiry from external problem-solving and subjective interpretation of external objects. Teach self-question formation from actual own thought/activity, origin vs epistemic status, tentative preference vs durable criterion, and later optional-choice behavior. No fixed persona, extra mandatory commands or automatic trait extraction. Add corresponding G2–G7 tests and cross-cutting pilot coverage; no implementation or training approval.
