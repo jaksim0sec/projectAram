@@ -313,3 +313,8 @@ Data families: (H1) long-running question with changed tentative hypothesis; (H2
 - T4: integrated bounded operation under all earlier gates plus C11–C13. No claim of actual consciousness. All new implementation and behavior remain NOT RUN.
 
 Owner decisions: mandatory @conclude, its semantic content and exact carry-forward, mixed plain text/commands and blank-line grouping with ordered execution, majority existing-thread starts and dynamic topic handling. Technical proposals requiring review: standalone headers, escaping convention, per-action transaction/partial failure semantics, bounded deterministic scheduling controls and 70% pilot allocation. Legacy tasks stay held; no actual code or new data changes.
+
+
+## 10. Current detailed interaction contract
+
+[Model-facing natural-language input, command extraction, capability registry and runtime state](CHAIN_RUNTIME_INTERFACE.md) refines §§3/5/7/9 under C14–C16. In conflicts this latest proposal takes precedence over earlier technical proposals, pending owner review. It specifies exact handoff preservation, typed machine/natural-language rendering boundary, ordered command extraction/dispatch, actual result grouping, candidate park/finish/default bounded continuation, dynamic manual learning, zero-operational-command reasoning and real resolution. Earlier episode command exposure is not a per-invocation quota. No runtime implementation or model behavior verified.

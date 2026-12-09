@@ -28,3 +28,8 @@ Handoff: design deliverable registered. **Owner approval required for incompatib
 ### Owner refinement — mandatory handoff and serial mixed commands (2026-12-09)
 
 C11–C13 added to [governing charter](../../architecture/COGNITIVE_CONTINUITY_CHARTER.md). [Successor design §9](../../architecture/COGNITIVE_CHAIN_V2.md#9-mandatory-cognitive-handoff-and-ordered-command-revision-2026-12-09) supersedes conflicting optional-handoff and one-result-barrier assumptions. New gates: G1/G2/G8 mandatory terminal @conclude, exact carry-forward and ordered independent command results with safe dependency rejection; G3/G4/G5/G6/G7 inherited-thread starts, dynamic topic/priority changes, actual delayed use, external responsiveness, affect/logic controls. T1–T4 remain proposed, all new behavior NOT RUN. No runtime code, data or training changed; legacy hold and implementation approval boundary remain.
+
+
+### Owner refinement — natural-language interface and capability comprehension
+
+C14–C16 registered. [Detailed model/runtime interaction contract](../../architecture/CHAIN_RUNTIME_INTERFACE.md) specifies logical input/state kinds and ownership, compact Korean rendering, exact command extraction and receipt grouping, versioned capability registry/manual and adaptation, proposed park/finish/default bounded continuation, no-command reasoning and resolved/parked outcomes. G1–G8 extended by direct tests in §7 of contract. Existing T1–T4 and hold unchanged; implementation, dataset generation and model evaluation NOT RUN. Candidate choices explicitly separated from approved owner principles. Next: owner review then T1 if authorized.

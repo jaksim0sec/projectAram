@@ -7,12 +7,14 @@
     "docs/tasks/active/CHAIN-001.md",
     "docs/tasks/active/CHAIN-001.json",
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
-    "docs/architecture/COGNITIVE_CHAIN_V2.md"
+    "docs/architecture/COGNITIVE_CHAIN_V2.md",
+    "docs/architecture/CHAIN_RUNTIME_INTERFACE.md"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
-    "docs/architecture/COGNITIVE_CHAIN_V2.md"
+    "docs/architecture/COGNITIVE_CHAIN_V2.md",
+    "docs/architecture/CHAIN_RUNTIME_INTERFACE.md"
   ],
   "dependencies": [],
-  "next": "Owner review of successor design including §9 and C11–C13; after explicit implementation approval, CHAIN-001/T1 isolated causal-chain CPU slice: mandatory @conclude, exact carry-forward, ordered mixed command groups, actual receipts, dependency and bounded lifecycle controls (G1/G2/G8). Preserve legacy hold and artifacts; no training or external process changes."
+  "next": "Owner review of C01–C16 and docs/architecture/CHAIN_RUNTIME_INTERFACE.md (latest technical proposal); after explicit implementation approval, CHAIN-001/T1 isolated CPU chain slice with natural renderer, exact @conclude, ordered extraction/dispatch, dynamic capability registry, no-command continuation and bounded park/finish (G1/G2/G8). Preserve legacy hold and artifacts; no training."
 }

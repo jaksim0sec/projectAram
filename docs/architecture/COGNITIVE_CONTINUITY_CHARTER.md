@@ -34,6 +34,16 @@ C13. Most training scenarios should start with an existing self-generated thread
 
 C11–C13 supersede conflicting earlier optional-handoff, one-result-barrier and fresh-start assumptions. The detailed revised execution proposal is in [successor design](COGNITIVE_CHAIN_V2.md). No implementation or training authorization follows solely from this refinement.
 
+## Owner refinement: comprehensible runtime interface and capability adaptation
+
+C14. The runtime should present its actual data, state, command results and available capabilities in compact, readily understandable natural Korean wherever practical. Preserve explicit source boundaries, exact quotes and stable references; do not expose internal JSON/SQL or require a second model to interpret runtime data. Model-facing language must not hide failure, fabricate causality or make data into authority. The machine-facing representation and validation remain typed and deterministic.
+
+C15. Teach the model to understand what it can do from the current capability descriptions/manual and adapt to unfamiliar authorized commands, parameters and changed capabilities. Learning syntax alone is insufficient: teach purpose, appropriate timing, expected result, use of real outcomes, no-result and denial handling, and deciding whether an action helps. Runtime registration and permission remain operator-controlled; the model cannot create capabilities, expand access or execute arbitrary code by naming a command. Evaluate withheld commands and compositional usage rather than assume 3B transfer.
+
+C16. Neither every scenario nor every invocation should center on operational commands. Except for the required self-to-self @conclude handoff, a generation may contain only ordinary internal working text, a short conclusion, or direct optional speech. Train useful incremental reasoning, concise continuation, genuine resolution, uncertainty, stopping and returning later, without rewarding length, repeated thought or action count. A next step is not mandatory when the issue is settled or no evidence is available. Preserve external responsiveness, logic and bounded execution.
+
+C14–C16 refine C01–C13. [Runtime interaction contract](CHAIN_RUNTIME_INTERFACE.md) is the current detailed technical proposal. No new training or implementation authorization implied.
+
 ## Preserve the first-generation work
 
 The existing project is valuable foundational evidence: validated storage, provenance, retrieval, deletion/replay boundaries, flat parsing, execution budgets, state and trajectory prototypes, candidate generation/replay, tokenizer/export/dedup, evaluation splits, LoRA environment and checkpoint/recovery engineering. It exposed the difference between mechanical success and cognitive quality. Do not erase, rename, destructively migrate or rewrite prior results to match this direction. Existing adapter/checkpoint and CPU response tests are historical controls, not evidence of success of the proposed chain system. Existing training data and sealed holdouts stay unchanged. The prior review waiver does not transfer. Actual current CPU/GPU run status and output are not accessible in this repository session.
