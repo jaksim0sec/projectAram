@@ -124,3 +124,8 @@ Verification at `eeef644e0491564ffd5a42c8b7bd7ffe9cf34b27`: [CI 48306071195](htt
 ### Owner-directed learning-context suitability audit — document first
 
 [LC01–LC15 acceptance register](../../architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md) maps exact preserved owner quotations and charter IDs to independent semantic tests, diagnostic context/replay procedure, two-value state gap and distinct L0–L4 evidence levels. Owner requested document registration first. No diagnostic context generation, execution, model/weights, runtime or architecture contract change in this revision. T1 stays PARTIAL; next authorized action is source-grounded candidate trajectory creation and actual scripted replay, then separately actual model/tokenizer validation. Previous evidence and holds remain.
+
+
+### Owner counterexample and reward research — design record only
+
+[Interaction model §13](../../architecture/ARAM_V2_INTERACTION_MODEL.md#13-owner-counterexample-reversal-eligibility-and-behavioral-reinforcement-research) records the A=B/A≠B counterexample, scoped reversal eligibility, weak tendency generation, slow bounded sensitivity and separate behavioral feedback candidates with research references. [LC14 refinement](../../architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md#51-reversal-and-reinforcement-counterexamples-lc14-refinement) adds discriminating scenarios without claiming execution. Earlier exact owner reward wording unavailable; historical V1 and Claude proposals distinguished from new suggestions. No runtime/weights/training modifications. T1 PARTIAL; diagnostic data/replay and actual model gates remain open.
