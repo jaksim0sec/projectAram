@@ -343,3 +343,8 @@ C25 and [interface §12](CHAIN_RUNTIME_INTERFACE.md#12-evaluative-language-as-a-
 ## 15. Maintenance tendency instead of generic affect
 
 C26–C27 and [interface §13](CHAIN_RUNTIME_INTERFACE.md#13-state-maintenance-tendency-and-causal-update) supersede prior generic valence and recall impulse proposals. Scalar h conditions optional current-direction persistence, never reward or agent operation; compare no-state, independent fixture assessment with deterministic update, optional retrospective model appraisal in shadow, and low-priority direct state prediction. Specify source/event/anchor/time causality and no recall pulse. T1 keeps no numeric grammar; optional T2/T3 experiments after core gates, disabled by default. No implementation or training approval.
+
+
+## 16. External consultation review
+
+[Interface §14](CHAIN_RUNTIME_INTERFACE.md#14-external-consultation-review-progress-feedback-versus-maintenance-tendency) records Claude's alternative and independent critique. Runtime-consumed per-thread evidence signal is a competing optional experiment, not a replacement for owner C26–C27 or a progress-maximization objective. Prefer score-free T1; later distinguish conditioning from bounded scheduling consumers with matched budgets and shuffled controls. No implementation authorization.

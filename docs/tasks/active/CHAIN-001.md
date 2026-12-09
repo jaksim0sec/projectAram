@@ -58,3 +58,8 @@ C25 registered. [Interface §12](../../architecture/CHAIN_RUNTIME_INTERFACE.md#1
 ### Owner refinement — maintenance tendency and causal update
 
 C26–C27 registered. [Interface §13](../../architecture/CHAIN_RUNTIME_INTERFACE.md#13-state-maintenance-tendency-and-causal-update) distinguishes maintenance tendency from preference language and reward; documents actual legacy recall coupling, candidate bounded transition, assessment origin, exact generation/outcome/next-snapshot timing, no recall impulse, alternatives A–D and staged minimal validation. h equation, half-life, gain, score scale and lifecycle anchoring are proposed, not owner-approved. No mandatory score command or live state in T1; T2/T3 compare no-state and optional independent-assessment state, shadow model appraisal only if justified. All new behavior NOT RUN. Legacy holds, checkpoints and training authorization unchanged.
+
+
+### Claude consultation review — competing progress feedback candidate
+
+Owner supplied external consultation; [interface §14](../../architecture/CHAIN_RUNTIME_INTERFACE.md#14-external-consultation-review-progress-feedback-versus-maintenance-tendency) records recommendation, unresolved semantic change, prediction/outcome feasibility, failure of proxy metrics, optional bounded runtime consumer, and factorial controls. C26–C27 unchanged. T1 remains score-free; T2/T3 optional test only after review and authorization. No hard score-driven lifecycle, arbitrary semantic score, mandatory prediction grammar, fixed command/token quota, or production direct state prediction. All product tests NOT RUN; legacy holds unchanged.
