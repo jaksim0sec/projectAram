@@ -237,3 +237,21 @@ FAIL 원인 확정 / 저장·재개 결함 4건 수정 / CPU 결함 주입 23/23
 - CI: 커밋 232d38f의 [P02 candidate audit 47991402384](https://github.com/jaksim0sec/projectAram/actions/runs/47991402384)에서 protocol_sft 결함 주입 단계가 success, 아티팩트 protocol-sft-fault-injection의 results.json이 23/23 PASS(target sha256 097caf4b…). 같은 run의 T7 결함 주입도 23/23 PASS. [TRACE contract check 47991402275](https://github.com/jaksim0sec/projectAram/actions/runs/47991402275) success.
 - CPU 단위 테스트 tests/test_protocol_sft_persistence.py: 5/5 OK. 전체 unittest discover 10/10 OK(T7 5개 포함).
 - 미확인: 실제 GPU/Colab, Drive FUSE 내구성, --allow-restart-from-scratch 경로의 실제 재학습.
+
+
+### T7 first-stage curriculum revision and CPU response audit (2026-12-09)
+
+Owner direction: concentrate first-stage learning on language, logic, context management, instructions/runtime, unknown handling, acquiring and transferring knowledge from experience, and selective correction of the model's own previous reasoning/wording/memory/artifacts. User opinions are handled conditionally, not automatically accepted or rejected. Owner reports ongoing CPU response testing; no checkpoint identity, transcripts or CPU evaluation scores have been supplied here. The last repository evidence remains the prior pilot/persistence record; the CPU test is not proof that the reported Colab run completed.
+
+[Revised first-stage curriculum](../../architecture/dataset-v1/CURRICULUM.md#9-first-stage-revision--2026-12-09-owner-direction) and [profile](../../architecture/dataset-v1/first-stage-profile.json) specify the new prospective distribution, contrasts and observable acceptance. Existing P02-R2 train/validation/sealed sets, trainer and live run identity remain immutable; the new profile does not change the v1 schema or exporter. TRACE compatible (existing task and scope reused; no new stage or ownership conflict). The old primary-skill mix is retained for historical reproduction, not the target for new candidates. No formal approval inherited from the pilot waiver.
+
+| Requirement | Direct acceptance evidence | Status |
+| --- | --- | --- |
+| T7-F1 language, logic and existing general competence retained | Matched base/adapter Korean, logic and fact retention; existing curriculum noninferiority gates | NOT RUN |
+| T7-F2 own prior commitment consistency and scoped error correction | D01–D06 fixed-history contrast and actual rollout, immediate plus delayed decisions; independent semantic review | NOT RUN |
+| T7-F3 conditional handling of user input and authorized requests | D01/D02/D08–D10 action-wise scores, both contrast members correct, unchanged authority/receipt invariants | NOT RUN |
+| T7-F4 learn unknown information, later transfer and correction | D07 unseen world/rule and absent-premise controls; delayed transfer after distractors and correction | NOT RUN |
+| T7-F5 valid protocol and bounded execution | D10 actual runtime traces, existing replay and forbidden mutation/receipt checks | NOT RUN |
+| T7-F6 data and run integrity | New profile allocation accounting, independent review/claim verification, replay/dedup/frozen manifest/tokenizer, matched baseline, owner training authorization, existing AGENTS persistence gates | NOT RUN for new data |
+
+Next within first-stage scope: obtain CPU evaluation run identity/transcripts (or execute matched inference if runtime and weights are accessible), audit failure families and preserve old results; only then allocate revised candidates and independent holdout under the new profile. Do not launch training or alter an active run in this revision. Existing Colab recovery/evaluation follow-up remains separately open; ICD J2 FAIL/T4 BLOCKED unchanged.
