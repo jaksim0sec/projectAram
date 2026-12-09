@@ -5,7 +5,7 @@ No model load, private database, training or automated semantic score.
 """
 import json
 from contextlib import closing
-from . import Chain, ChainError, Generation, Policy, ScriptedAdapter, experience
+from . import Chain, Policy, ScriptedAdapter, experience
 
 
 def fixture_tokens(messages):
@@ -64,15 +64,37 @@ def histories(chain, family):
         frontier = "선택 이유가 무엇이었는지 더 생각하고 싶어."
     else:
         raise ValueError("unknown fixture family")
-    first,second = chain.material(*src_a),chain.material(*src_b)
-    step(chain,("read","r1 r2"),conclude="방금 읽은 자료를 생각해보자.")
-    step(chain,("remember","근거: r1\n"+own[0]+"\n"+own[1]),
-         ("remember","근거: r1 r2\n"+synthesis[0]+"\n"+synthesis[1]),
+    if family=="self_choice":
+        # Actual two distinct choices from the same original opportunity set,
+        # not textual claims supplied as a substitute for observed choices.
+        short = chain.material("짧은 기록","짧은 자료의 실제 본문")
+        long = chain.material("긴 기록","긴 자료의 실제 본문")
+        step(chain,("read","r1"),conclude="첫 선택을 해봤다.")
+        state = chain.inspect()
+        first = next(k for k,o in state["objects"].items() if o["kind"]=="choice")
+        first_ref = state["aliases"][first]
+        step(chain,("read","r2"),conclude=first_ref+"의 선택과 비교해보고 싶다.")
+        state = chain.inspect()
+        second = next(k for k,o in state["objects"].items() if o["kind"]=="choice" and k!=first)
+        second_ref = state["aliases"][second]
+        assert state["objects"][first]["selected"]==[short]
+        assert state["objects"][second]["selected"]==[long]
+        assert state["objects"][first]["alternatives"]==state["objects"][second]["alternatives"]==[short,long]
+        chain.withdraw_material(short)
+        chain.withdraw_material(long)
+        step(chain,("read",first_ref+" "+second_ref),conclude="두 실제 선택을 다시 읽었다.")
+        own = ("내가 했던 선택","그때 짧은 기록을 선택했지만 다른 경우에는 긴 기록도 골랐어.")
+    else:
+        first,second = chain.material(*src_a),chain.material(*src_b)
+        step(chain,("read","r1 r2"),conclude="방금 읽은 자료를 생각해보자.")
+        first_ref,second_ref = "r1","r2"
+        chain.withdraw_material(first)
+        chain.withdraw_material(second)
+    step(chain,("remember","근거: "+first_ref+"\n"+own[0]+"\n"+own[1]),
+         ("remember","근거: "+first_ref+" "+second_ref+"\n"+synthesis[0]+"\n"+synthesis[1]),
          ("remember",distractor[0]+"\n"+distractor[1]),
-         ("remember","근거: r1\n"+wrong[0]+"\n"+wrong[1]),
+         ("remember","근거: "+first_ref+"\n"+wrong[0]+"\n"+wrong[1]),
          conclude="기록을 남겼다.")
-    chain.withdraw_material(first)
-    chain.withdraw_material(second)
     step(chain,conclude=frontier)
     state = chain.inspect()
     ids = {o["title"]:key for key,o in state["objects"].items() if o["kind"]=="memory"}
@@ -117,13 +139,14 @@ def run_diagnostic():
                         assert selected==expected and observed==expected
                     assert adapter.inputs==[out["messages"]]
                     assert all(r["locator"] is not None for r in out["exposures"] if r["purpose"]=="optional")
-                    assert out["token_counts"][0]==fixture_tokens(control).__len__()
+                    assert out["token_counts"][0]==len(fixture_tokens(control))
                     assert out["result"]["conclude"]==neutral.split("\n",1)[1]
                     assert baseline.inspect()==original
                     if name=="A":
                         assert out["messages"]==control
                     results.append({"family":family,"arm":name,"expected":expected,"selected":selected,
                         "selected_titles":[original["objects"][loc[0]]["title"] for loc in selected],
+                        "selected_bodies":[original["objects"][loc[0]]["body"] for loc in selected],
                         "irrelevant_control_selected":any(loc[0]==arms["E"][0][0] for loc in selected),
                         "token_counts":out["token_counts"],"actual_input":out["messages"],
                         "actual_output":out["generation"],"delivery":"PASS" if expected is not None else "OBSERVED",

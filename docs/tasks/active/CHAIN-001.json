@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: runtime-first continuation 152/152 CI PASS; matched A/A0/B/C/D/E/F and lexical delivery diagnostic added; inspect final CI and direct ET_DELIVERY logs. Preserve LC/DY 51/53, actual model/tokenizer/semantic ET NOT RUN; no new combined H/V or training."
+  "next": "CHAIN-001/T1 PARTIAL: runtime-first CI 153/153; prior matched delivery 16/16 and uncalibrated lexical distractor selected in 2/2; improved actual self-choice fixtures and full replay logging pending CI/archive. ET semantic/model/tokenizer/G/training NOT RUN."
 }
