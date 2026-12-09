@@ -318,3 +318,8 @@ Owner decisions: mandatory @conclude, its semantic content and exact carry-forwa
 ## 10. Current detailed interaction contract
 
 [Model-facing natural-language input, command extraction, capability registry and runtime state](CHAIN_RUNTIME_INTERFACE.md) refines §§3/5/7/9 under C14–C16. In conflicts this latest proposal takes precedence over earlier technical proposals, pending owner review. It specifies exact handoff preservation, typed machine/natural-language rendering boundary, ordered command extraction/dispatch, actual result grouping, candidate park/finish/default bounded continuation, dynamic manual learning, zero-operational-command reasoning and real resolution. Earlier episode command exposure is not a per-invocation quota. No runtime implementation or model behavior verified.
+
+
+## 11. Natural continuation and subjective reasoning refinement
+
+Owner C17–C18: [interface §9](CHAIN_RUNTIME_INTERFACE.md#9-natural-continuation-and-open-ended-insight) defines preferred natural-flow model input with exact inherited handoff and typed origin protection, sectioned comparator, and open-ended subjective/interpretive insight learning, independent multi-valid-outcome rubrics and transfer tests. This cross-cutting curriculum axis does not replace earlier scenario quotas. New behavior unmeasured. Apply T1 renderer and T2/T3 dataset/evaluation gates; legacy hold remains.

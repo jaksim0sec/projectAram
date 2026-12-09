@@ -33,3 +33,8 @@ C11–C13 added to [governing charter](../../architecture/COGNITIVE_CONTINUITY_C
 ### Owner refinement — natural-language interface and capability comprehension
 
 C14–C16 registered. [Detailed model/runtime interaction contract](../../architecture/CHAIN_RUNTIME_INTERFACE.md) specifies logical input/state kinds and ownership, compact Korean rendering, exact command extraction and receipt grouping, versioned capability registry/manual and adaptation, proposed park/finish/default bounded continuation, no-command reasoning and resolved/parked outcomes. G1–G8 extended by direct tests in §7 of contract. Existing T1–T4 and hold unchanged; implementation, dataset generation and model evaluation NOT RUN. Candidate choices explicitly separated from approved owner principles. Next: owner review then T1 if authorized.
+
+
+### Owner refinement — natural continuity and subjective insight
+
+C17–C18 registered. [Interface §9](../../architecture/CHAIN_RUNTIME_INTERFACE.md#9-natural-continuation-and-open-ended-insight) prioritizes natural-flow rendering while preserving typed sources and exact conclude; sectioned input is an experimental control. Open-ended/mixed judgment, perspective development, insights and later transfer are cross-cutting learning requirements, evaluated by independent multi-valid-outcome rubric rather than teacher agreement. Proposed 25–35% pilot exposure is unmeasured. T1 renderer origin tests, T2 author/replay metadata and T3 matched renderer and subjective free-rollout checks added to existing gates. No code, corpus, training or legacy hold changes; implementation remains pending owner approval.

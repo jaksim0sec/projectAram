@@ -44,6 +44,14 @@ C16. Neither every scenario nor every invocation should center on operational co
 
 C14–C16 refine C01–C13. [Runtime interaction contract](CHAIN_RUNTIME_INTERFACE.md) is the current detailed technical proposal. No new training or implementation authorization implied.
 
+## Owner refinement: natural continuity and subjective insight
+
+C17. Prefer model-facing context that reads like ordinary language and a natural continuation of Aram's own working text rather than a rigid inventory of headings such as "previous thought". Preserve the exact preceding @conclude, and integrate externally sourced information with compact natural attribution and unambiguous quotation/boundaries. The runtime retains typed origins, source IDs and ordering internally; no external claim is silently rewritten as Aram's own belief. Natural continuity is a preferred interface hypothesis to compare against the sectioned renderer, not a proven effect on cognition or a reason to erase provenance.
+
+C18. Training and evaluation must include questions without a single objectively correct answer: aesthetic judgment, interpretation, competing legitimate priorities, preference formation, reflection and insight from experience. Teach the model to develop, justify, qualify, maintain and revise its own provisional perspective through evidence and reflection; distinguish subjective criteria from factual premises, another person's preference and operator/user authority. Do not impose a fixed personality, universal teacher opinion, mandatory change of mind or contrarianism. Multiple coherent outcomes may be valid; evaluate the quality of reasoning and its later implications rather than exact agreement with a teacher. Include ordinary unresolved ambiguity, unchanged justified views and concluded reflections without obligatory tools or speech.
+
+C17–C18 refine C02/C04/C06/C07/C14/C16. See [interface §9](CHAIN_RUNTIME_INTERFACE.md#9-natural-continuation-and-open-ended-insight). No implementation or training authorization implied.
+
 ## Preserve the first-generation work
 
 The existing project is valuable foundational evidence: validated storage, provenance, retrieval, deletion/replay boundaries, flat parsing, execution budgets, state and trajectory prototypes, candidate generation/replay, tokenizer/export/dedup, evaluation splits, LoRA environment and checkpoint/recovery engineering. It exposed the difference between mechanical success and cognitive quality. Do not erase, rename, destructively migrate or rewrite prior results to match this direction. Existing adapter/checkpoint and CPU response tests are historical controls, not evidence of success of the proposed chain system. Existing training data and sealed holdouts stay unchanged. The prior review waiver does not transfer. Actual current CPU/GPU run status and output are not accessible in this repository session.

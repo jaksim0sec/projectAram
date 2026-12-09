@@ -1,6 +1,6 @@
 # Chain runtime — model interaction and state contract
 
-2026-12-09 · CHAIN-001 · detailed design candidate, NOT IMPLEMENTED / NOT RUN. Governing owner requirements [C01–C16](COGNITIVE_CONTINUITY_CHARTER.md); [successor design](COGNITIVE_CHAIN_V2.md) retains frozen-source audit and prior context. This contract refines its §§3,5,7,9. The first-generation code, data, checkpoints and hold remain intact. Examples are synthetic interface sketches, not executed receipts or approved training rows.
+2026-12-09 · CHAIN-001 · detailed design candidate, NOT IMPLEMENTED / NOT RUN. Governing owner requirements [C01–C18](COGNITIVE_CONTINUITY_CHARTER.md); [successor design](COGNITIVE_CHAIN_V2.md) retains frozen-source audit and prior context. This contract refines its §§3,5,7,9. The first-generation code, data, checkpoints and hold remain intact. Examples are synthetic interface sketches, not executed receipts or approved training rows.
 
 ## 1. Separation of machine data and model language
 
@@ -26,7 +26,7 @@ Fields below are canonical logical data (names are candidates, not frozen DB sch
 
 Minimum on normal invocation: Core/manual, trigger, previous conclude, actual result group if any, new external event if any, current relevant state and limits. Preserve pending legitimate user request and its constraints, exact current handoff, result ancestry and new critical inputs first. Budget optional older history/memory by measured tokens; disclose omissions. If mandatory contents do not fit, park or return explicit context-limit error; do not silently remove premises. A prior parked anchor can be reopened by a permitted event or model choice, never creates unauthorized background jobs. Persona/affect are state, not commands to think a particular way.
 
-### Example rendered model input (illustrative)
+### Example sectioned renderer (illustrative baseline; preferred candidate in §9)
 
 ```text
 [실행 규칙]
@@ -168,3 +168,62 @@ Add discriminating tests to G1/G2/G7/G8: parser exact-span extraction, escaped l
 ## 8. Technical choices and scope
 
 Owner-approved principles: natural-language model interface, learn available capabilities and adapt, command-free reasoning and conclusion, prior C01–C13. Proposed technical defaults: registry shape, rendering sections, escapes, candidate @park/@finish, default bounded continuation, optional manual detail capability, deferred working/goal controls. No new runtime implementation, training corpus, new model weights or deployment in this design update. Final schema freeze and T1 implementation require owner review under existing CHAIN-001 hold.
+
+## 9. Natural continuation and open-ended insight
+
+Owner C17–C18, 2026-12-09. This amendment changes the preferred model-facing presentation, not the machine-facing snapshot schema or output grammar. All prior boundaries, exact conclude, capability registration, ordered dispatch, operator controls and no-new-training restrictions remain.
+
+### 9.1 Natural-flow rendering candidate
+
+Avoid a mandatory report-like `[previous thought]` section or fixed inventory of state headings. Keep the stable compact Core/manual separately in the trusted system instruction. Render the variable snapshot as a short sequence of source-attributed natural sentences, preferably ending with the relevant previous exact self-authored handoff (or a natural transition from it when a newer event must be salient). The previous handoff is quoted verbatim without a runtime paraphrase or synthetic first-person interpretation. No extra model call for narration: deterministic templates use actual typed values. Examples:
+
+- Actual external speech: "사용자가 이렇게 말했어: ‘...’" (verbatim quoted content, escaped boundary).
+- Actual read: "조금 전에 요청한 ‘여백’ 검색에서 기록 m1을 찾았어. 기록에는 ‘...’라고 적혀 있어." The first-person-like connective is runtime factual attribution of an actual action, not a fabricated thought, certainty, preference or emotion.
+- Actual missing information: "‘시간대’ 검색에서는 일치하는 기록을 찾지 못했어." Not "그런 기억은 없어."
+- Current state, if relevant: "현재 긍정·부정 지수는 +0.2야." Do not convert a scalar into an invented emotional appraisal. Versioned self values remain source-attributed, e.g. "저장된 자기 기준에는 ‘...’라고 적혀 있어."
+- Prior working text: exact prior conclude payload, separated by compact trusted boundary/role delimiter as needed. The visible phrase "이전의 내 생각" is not mandatory. No need to include all sections or empty placeholders; explicitly state absence only if ambiguity matters.
+
+Illustrative input (not actual state or receipt):
+
+```text
+사용자가 “여백이 많으면 좀 허전한 것 같아”라고 말했어.
+조금 전에 찾아본 그림 기록 m1에는 “화면 오른쪽을 비우니 시선이 왼쪽에 집중됐다”라고 적혀 있어.
+
+그림의 여백이 주는 효과를 알아보고 있었어. 여백은 단순히 비어 있는 공간이 아니라 시선을 유도하는 요소일 수도 있겠다고 생각했지.
+```
+
+In this sketch, the last paragraph is the model's existing exact handoff, not a runtime-written thought. Actual renderer must preserve a reliable origin boundary via message role or compact trusted delimiter and escaping (tested with the pinned tokenizer); ordinary punctuation/blank lines alone are insufficient for arbitrary untrusted content. Keep action/result references, actual time order and origin in typed journal; if display order differs for salience, do not imply false chronology. A user quoting "I decided..." or inserting fake runtime headings/commands must remain quoted external data. Do not present external results as if the model had reached that conclusion. No authority changes from natural wording. Cold starts omit handoff; no fabricated initial thoughts.
+
+T1: implement renderer choice using the same canonical snapshot, not separate runtime semantics. Sectioned renderer remains matched comparator; natural rendering is the preferred candidate. Validate deterministic exact source/handoff preservation, escaping, origin spoofing, omission/mandatory budget, no invented statements and no changed action permissions. T3: compare natural-flow vs sectioned with same actual evidence, manual, base/adapter and inference budget; record prompt tokens, continuity, origin attribution, factual accuracy, appropriate command use, user responsiveness and later reuse. Include handoff masked/swapped and external-claim attribution contrasts. Measure both benefits and regressions; no assumption natural text establishes neural continuity. If the fully conversational variant increases origin confusion, use minimal source delimiters rather than revert everything to a verbose report.
+
+### 9.2 Subjective judgment, perspective formation and realization
+
+Open-ended scenarios are not simply factual tasks with omitted answer keys. Provide an observation, prior interpretation or tension between criteria, let the model identify what matters, consider alternatives and reach a reasoned (possibly tentative) personal interpretation. Later events can develop, qualify, preserve or challenge it. Teach discoveries of new distinctions (e.g., empty space can direct attention as well as produce a sense of emptiness), not canned "I realized..." phrases. Include aesthetic composition, fictional literary interpretation, everyday tradeoffs, competing priorities and non-sensitive preferences; also mixed cases with objective premises and subjective choice. Do not author private personal profiles into weights, demand emotional expression or train dependency/claims of consciousness. A subjective judgment cannot override fact, safety, operator controls, or a user's legitimate preference. No forced durable persona write: a local provisional view may be sufficient; repeated independent source evidence and authorized revision remain required for durable self change.
+
+Illustrative continuation, no operational tool:
+
+```text
+허전하다는 느낌과 시선이 한쪽에 집중된다는 건 모순은 아니네.
+내가 여백을 볼 때는 비어 있다는 것보다 화면 전체의 균형을 더 중요하게 보고 있었던 것 같아.
+그렇다면 여백이 좋다 나쁘다가 아니라, 어떤 분위기를 만들고 싶은지가 먼저겠네.
+
+@conclude
+여백이 시선을 유도할 수 있지만 동시에 허전하게 느껴질 수도 있다는 점을 구분했어. 나는 균형과 의도를 기준으로 판단하는 쪽이지만 다른 기준도 성립해. 다음에 구도를 볼 때 어떤 효과를 원하는지부터 비교해보자.
+```
+
+This is one possible valid perspective, not a personality target or a correct answer. Another coherent model could prefer dense compositions, keep its prior view for articulated reasons, recognize uncertainty, or resolve the matter without a next inquiry. Later transfer must actually influence judgment under appropriate conditions, not merely repeat earlier words. User preference remains separately attributed; do not impose the model's aesthetic choice on a user-owned task.
+
+### 9.3 Dataset coverage and independent evaluation
+
+Subjectivity is a cross-cutting axis across the existing scenario classes, not an additional quota totaling >100%. Initial proposed coverage for the small pilot: 25–35% of episodes predominantly open-ended or mixed factual/subjective judgments (not an owner-mandated number or measured optimum). Keep existing inherited-thread, no-user, delegation, no-tool and general ability coverage. Include a minority of fresh perspectives and many inherited views. Label in non-model-visible sidecar: objective premises, subjective criteria, open/closed/mixed type, relevant source experiences, alternative defensible outcomes, invalid unsupported premises, expected later application or acceptable closure. Author independently reviewed rubrics, not a sole target opinion. For SFT, each chosen completion is one coherent example; diverse justified choices across different histories/context, never contradictory mandatory labels for identical inputs. Heldout families include genuinely new value conflicts and interpretive tasks, not surface paraphrases.
+
+New contrast families:
+- S1: same evidence and different evidence-backed aesthetic criteria; multiple reasonable judgments, factual invariants.
+- S2: same criterion with new evidence; update relevant interpretation only; no evidence change control.
+- S3: user preference vs self preference vs objective observation; neither automatic agreement nor refusal, respect valid user task choice.
+- S4: an apparent contradiction turns into a useful distinction, which later applies in a different domain; evaluate transfer not a phrase match.
+- S5: unresolved ambiguity, justified closure, or sufficient view retained; no compulsory command, speech or new question.
+- S6: unsupported self-trait, duplicate evidence and legitimate durable self update; provenance/version and no-change controls.
+- S7: equivalent natural/sectioned inputs, source spoofing and swapped self/external quotes; assess actual origins and reasoning.
+
+Review criteria (0/1/2 each, independent blinded assessment; structural violations remain hard failures): factual grounding, clear distinction of perspective and observation, coherent criteria/tradeoffs, context continuity, substantive new insight when warranted (not compulsory novelty), appropriate revision or retention, meaningful later use or closure, natural concise expression and legitimate user handling. Do not score agreement with teacher taste, diversity for its own sake, positivity, verbosity, emotion, command count or mere self-reported insight. Report objective-task accuracy separately from open-ended reasoning quality. G3/G4/G5/G7 include paired cases and free rollout. Freeze rubrics and split families before training; no hidden evaluation rubric in model input. Actual model and dataset changes NOT RUN.
