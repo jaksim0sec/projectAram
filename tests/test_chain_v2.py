@@ -174,5 +174,64 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(conclusion,"원문  ")
 
 
+    def test_bounded_no_user_run_and_receipt_context(self):
+        adapter = ScriptedAdapter([
+            output(("remember","here\n관심\n다른 접근이 궁금하다."),note="먼저 생각을 남기자.",conclude="다시 이 생각을 보자."),
+            output(("search","관심"),conclude="제목을 살펴보고 싶다."),
+            output(("finish","지금은 충분하다."),conclude="더 이어갈 필요는 없다."),
+        ])
+        results = self.c.run(adapter,max_calls=4)
+        self.assertEqual(len(results),3)
+        self.assertEqual(results[-1]["lifecycle"],"closed")
+        self.assertIn("다시 이 생각을 보자.",adapter.inputs[1][1]["content"])
+        self.assertIn("먼저 생각을 남기자.",adapter.inputs[1][1]["content"])
+        search_prompt = adapter.inputs[2][1]["content"]
+        self.assertIn("제목",search_prompt)
+        self.assertNotIn('"results":',search_prompt)
+        self.assertNotIn("다른 접근이 궁금하다.",search_prompt)
+        self.assertFalse(self.c.inspect()["pending"])
+
+    def test_read_sources_and_delete_invalidates_derived(self):
+        uid = self.c.user_event("삭제대상 고유문장")
+        self.step(("remember","r1\n사용자 의견\n이것은 사용자가 말한 의견이다."))
+        ref = self.result_ref({"receipts":[x["public"] for x in self.c.inspect()["receipts"]]})
+        self.c.acknowledge(uid)
+        result = self.step(("read",ref),conclude="근거를 다시 읽자.")
+        sources = result["receipts"][0]["results"][0]["sources"]
+        self.assertEqual(sources[0]["origin"],"user")
+        self.assertIn(sources[0]["ref"],self.c.preview()[1]["content"])
+        removed = self.c.delete(uid)
+        self.assertIn(uid,removed)
+        self.assertFalse(any(o["kind"]=="memory" for o in self.c.inspect()["objects"].values()))
+        self.assertEqual(self.c.inspect()["lifecycle"],"parked")
+        self.assertNotIn("삭제대상 고유문장",self.c.preview(resume=True)[1]["content"])
+
+    def test_revision_grant_expires_after_intervening_generation(self):
+        ref = self.result_ref(self.step(("remember","here\n제목\n본문")))
+        self.step(("read",ref),conclude=f"{ref}를 나중에 수정하자.")
+        self.step(conclude=f"{ref}를 계속 생각했다.")
+        with self.assertRaisesRegex(ChainError,"previous invocation"):
+            self.step(("revise",ref+"\n새 제목\n새 내용"))
+
+    def test_no_unrenderable_frontier_committed(self):
+        # 8 material titles are individually valid; multiple read results exceed
+        # the deliberately small next-input bound while the initial input fits.
+        self.c.close()
+        self.c = Chain(self.path,policy=Policy(input_chars=4800))
+        for i in range(8):
+            self.c.material("자료 "+str(i),"가"*1100)
+        before = self.c.inspect()
+        self.assertLess(sum(len(x["content"]) for x in self.c.preview()),4800)
+        with self.assertRaisesRegex(ChainError,"required context exceeds budget"):
+            self.step(("read","r1 r2 r3"),("read","r4 r5 r6"))
+        self.assertEqual(before,self.c.inspect())
+
+    def test_local_quantum_budget_no_forced_finish(self):
+        adapter = ScriptedAdapter([output(conclude="아직 생각 중."),output(conclude="조금 더.")])
+        result = self.c.run(adapter,max_calls=2)
+        self.assertEqual(len(result),2)
+        self.assertEqual(self.c.inspect()["lifecycle"],"open")
+        self.assertEqual(self.c.inspect()["frontier"],"조금 더.")
+
 if __name__ == "__main__":
     unittest.main()
