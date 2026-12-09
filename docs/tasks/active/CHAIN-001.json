@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: owner-authorized Phase P lexical projection, sealed ticket, source/exposure and token admission implemented; run/inspect IP01–09 and full regression CI, fix failures before closing bounded implementation. ET01–12, actual model/tokenizer, training and dense/migration remain outside scope."
+  "next": "CHAIN-001/T1 PARTIAL: Phase P implemented; first CI 143/143 and 9 IP cases PASS, hardening for transitive version validity, mandatory counter and bounded rank heaps added; inspect new CI/edge cases and record exact evidence. Actual model/tokenizer/ET and training not authorized."
 }

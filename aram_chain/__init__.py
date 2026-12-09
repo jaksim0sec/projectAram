@@ -1049,6 +1049,8 @@ class Chain:
         if pilot:
             require(hmac.compare_digest(ticket.experience_seal,self._experience_signature(ticket)),
                     "experience ticket mismatch")
+            require(ticket.experience_cost is None or input_check is not None,
+                    "counted experience ticket requires next input check")
         exposure_rows = [] if pilot else None
         messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer,
             experience_plan=ticket.experience_plan,exposure_rows=exposure_rows)
@@ -1139,8 +1141,9 @@ class Chain:
             if input_check is not None:
                 checked = input_check(next_messages)
                 if pilot:
-                    require(isinstance(checked,(list,tuple)) and 0<len(checked)<=4096,
-                            "input token budget exceeded")
+                    require(isinstance(checked,(list,tuple)) and all(type(x) is int for x in checked),
+                            "expected token IDs from input check")
+                    require(0<len(checked)<=4096,"input token budget exceeded")
             require(not self.stopped and time.monotonic() <= deadline, "operator stopped or dispatch budget exceeded")
             self._commit(revision, state)
             self.db.execute("COMMIT")

@@ -121,9 +121,13 @@ adapters without an encoder show required-only input. Optional exposure is
 bounded by two records, 700 characters, 24 total references and the measured
 marginal token cap. The counter is trusted; fake counters are structural tests,
 not Kanana token estimates. Mandatory overflow rejects, no silent truncation.
-Submit reuses the sealed plan, never ranks again. New opt-in generations retain
+Submit reuses the sealed plan, never ranks again. When a prepare token counter
+was supplied, external submit must supply input_check for the next mandatory
+context; step supplies it automatically. New opt-in generations retain
 source-version exposure hashes, and new citations track visible versions;
-legacy unknown citations are not upgraded, and whole-word revised fields are
+legacy unknown citations are not upgraded, stale upstream source versions
+invalidate automatic recall of dependent records transitively (not their history),
+and whole-word revised fields are
 conservatively excluded from automatic recall. No evidence claim from titles,
 repetition or mere visibility; explicit full read is still required to revise.
 The projection is disposable; the authoritative SQLite state and deletion
