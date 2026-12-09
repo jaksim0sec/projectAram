@@ -6,7 +6,7 @@ Status: in_progress — T1 score-free runtime and revised memory/interface imple
 
 Audit actual runtime, protocol, storage and dataset pipeline against C01–C10; separate demonstrated facts, risks and proposed changes. Deliver a concrete successor execution/data/learning design, preservation matrix, meaningful technical stages and discriminating acceptance tests. First-generation assets remain untouched. Actual successor implementation and model validation NOT RUN. Owner approval required for incompatible implementation and new training.
 
-Next: experience-transfer design registered; run actual supplied Kanana tokenizer/checkpoint probe and independent §16 calibration, then ET oracle/no-memory and current-runtime comparisons; preserve 134 tests and 51/53 historical LC replay. No major runtime change/training without separate approval.
+Next: owner-clarified architecture/technology research complete (§7); implementation and actual Kanana/tokenizer execution are outside this research scope. Await separate owner direction for bounded experience-projection pilot or future L3/ET validation; preserve prior LC/DY tests, historical failures and legacy holds.
 
 
 ## 2026-12-09 source audit and technical design outcome
@@ -177,3 +177,8 @@ Verified §16 at 300b39bd945dbb04e11dd08dd3f33f5122aa443c [CI 48345043892](https
 ### Experience-conditioned cognitive improvement research — 2026-12-10
 
 [Experience transfer research and acceptance](../../architecture/ARAM_V2_EXPERIENCE_TRANSFER.md) registered at baseline f69b9ebfadd11f4f5d4291e29ac81827444808f2. Actual Chain search/storage/prepare/submit and dynamics, owner handoff, LC/DY contract and archived source-bound replay inspected. Pinned public Kanana config directly retrieved: full attention on all 32 layers despite model-card SWA statement; estimates use pinned config, not measured RAM. Selected minimal evidence-linked retrieval, optional authored scoped meaning and revision; oracle/actual/irrelevant/contradiction/H-V controls and ET01–ET09 acceptance with accumulation curves. Analytical attack review complete; independent empirical review, actual Kanana/tokenizer, all ET tests NOT RUN. No runtime/weights/data/training change; historical 134 tests and 51/53 replay evidence retained, T1 remains PARTIAL. TRACE compatible, no migration. Next: actual local checkpoint/tokenizer and independent §16 calibration plus ET oracle/no-memory controls; new incompatible implementation/training requires approval.
+
+
+### Experience-transfer literature triangulation and concrete candidate — owner scope clarification
+
+Owner explicitly excluded actual model execution from this research. [Experience transfer §7](../../architecture/ARAM_V2_EXPERIENCE_TRANSFER.md) compares directly reported Qwen2.5-3B positive ExpRAG and adverse factual RAG results, small-backbone A-MEM, LongMemEval, HippoRAG 2, Nemori and ICL/RAFT limitations. Source audit identified cumulative object-ID parent cycles, title exposure versus explicit source evidence, and version-specific projection need; specifies eligible evidence locators, sparse relation traversal, lexical+dense RRF candidate, calibrated abstention, bounded context/refresh, correction and learning gates. Previous documentation CI 48347789609 SUCCESS. Research scope complete; product implementation, model inference/tokenization, training and ET/L3/L4 NOT RUN by scope, not research blocker. T1 remains PARTIAL. No new runtime/weights/data or legacy changes. Await separate owner direction for implementation or empirical evaluation.

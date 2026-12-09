@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: experience-transfer design registered; run actual supplied Kanana tokenizer/checkpoint probe and independent §16 calibration, then ET oracle/no-memory and current-runtime comparisons; preserve 134 tests and 51/53 historical LC replay. No major runtime change/training without separate approval."
+  "next": "CHAIN-001/T1 PARTIAL: owner-clarified architecture/technology research complete (§7); implementation and actual Kanana/tokenizer execution are outside this research scope. Await separate owner direction for bounded experience-projection pilot or future L3/ET validation; preserve prior LC/DY tests, historical failures and legacy holds."
 }
