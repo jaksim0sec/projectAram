@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: opt-in temperament rate integration and real natural-language appraisal trajectory driver added; verify KAPPA_RESULT logs and prior regressions, archive measured curves. Actual model and learned trait calibration NOT RUN. Preserve ES 94/96, lexical adverse and LC 51/53."
+  "next": "CHAIN-001/T1 PARTIAL: temperament-rate pilot verified at 6c7a278, CI 48429337318 (156/156; four actual Chain profiles, three reviewed natural-text appraisal events each, H/V replay/reopen/delete and neutral-rate parity). Source-linked proposer and reviewer are fixtures, not model inference. Preserve ES 94/96 and LC 51/53; no automatic trait learning or combined H/V/experience experiment. Next separately authorized compatible model/independent semantic evaluation."
 }

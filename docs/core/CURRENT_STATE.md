@@ -100,3 +100,6 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 
 
 2026-12-10 — CHAIN-001/T1: final bounded runtime and delivery verification 153/153 Python at b963f09; 16/16 matched delivery arms, actual historical self-choice fixture, two uncalibrated lexical hard-negative selections. See task and replay for evidence. Default off; no actual model or semantic validation.
+
+
+- V2 temperament pilot: operator-selected sign-specific rate multipliers .25–4, neutral default, per-event frozen rate. Real Chain natural-text fixture replay 4 profiles/12 reviewed appraisals, CI 48429337318 156/156. [Measured record](../../aram_chain/diagnostics/temperament-replay.json). Actual model and automatic personality learning NOT RUN; legacy holds unchanged.
