@@ -1,12 +1,12 @@
 # CHAIN-001 — cognitive continuity successor
 
-Status: in_progress (design/audit only). Baseline: `832098f7dbf780600099a889293daa4710418634`. Governing [charter](../../architecture/COGNITIVE_CONTINUITY_CHARTER.md). Existing tasks held; no code or training changes authorized.
+Status: blocked for implementation (design/audit registered; owner approval pending). Baseline: `832098f7dbf780600099a889293daa4710418634`. Governing [charter](../../architecture/COGNITIVE_CONTINUITY_CHARTER.md). Existing tasks held; no code or training changes authorized.
 
 ## Objective and completion gate
 
 Audit actual runtime, protocol, storage and dataset pipeline against C01–C10; separate demonstrated facts, risks and proposed changes. Deliver a concrete successor execution/data/learning design, preservation matrix, meaningful technical stages and discriminating acceptance tests. First-generation assets remain untouched. Actual successor implementation and model validation NOT RUN. Owner approval required for incompatible implementation and new training.
 
-Next: inspect pinned actual source and candidate schema/export/encoding; record root cause and design in the architecture document. No automatic restart of RUNTIME-001 or ICD-001.
+Next: review the concept-first interaction model and obtain explicit implementation authorization for the isolated T1. The earlier source audit is recorded below. No automatic restart of RUNTIME-001 or ICD-001.
 
 
 ## 2026-12-09 source audit and technical design outcome
@@ -63,3 +63,7 @@ C26–C27 registered. [Interface §13](../../architecture/CHAIN_RUNTIME_INTERFAC
 ### Claude consultation review — competing progress feedback candidate
 
 Owner supplied external consultation; [interface §14](../../architecture/CHAIN_RUNTIME_INTERFACE.md#14-external-consultation-review-progress-feedback-versus-maintenance-tendency) records recommendation, unresolved semantic change, prediction/outcome feasibility, failure of proxy metrics, optional bounded runtime consumer, and factorial controls. C26–C27 unchanged. T1 remains score-free; T2/T3 optional test only after review and authorization. No hard score-driven lifecycle, arbitrary semantic score, mandatory prediction grammar, fixed command/token quota, or production direct state prediction. All product tests NOT RUN; legacy holds unchanged.
+
+### Owner handoff reconciliation — concept-first interface and state model
+
+[Owner handoff](../../architecture/ARAM_V2_OWNER_HANDOFF.md) registered verbatim in body; [reconciled interaction model](../../architecture/ARAM_V2_INTERACTION_MODEL.md) corrects earlier premature technical assumptions, especially maintenance scope, input order, meaningful use of optional state, self-as-subject experience, and parameter semantics. Previous HEAD d381c7502ef2a0ed22ce6ea588c5aa8d0e71ac90 was confirmed before registration. Existing TRACE integration is compatible; no migration. Actual V1 flat source manual 1,177 code points/28 lines; short candidate 419/12 (incomplete equivalent coverage, not tokenizer measurement). Local JavaScript arithmetic probe of anchored bounded log curve confirmed sampled continuity and bounds; no model behavior measured. No new code, data, training, deployment or external process action. Existing hold and G1–G8 retained. T1 first compares complete protocol/manual token and actual generation behavior, then validates isolated score-free chain. T2/T3 optional controlled state experiments only after core and approval; T4 remains separately gated. Current blocker: owner implementation approval, then actual tokenizer/model access for behavioral measurements; not a claim of unavailable access. No automated TRACE check run in this connector session; verify CI separately. Historical design outcomes above are not superseded as evidence.
