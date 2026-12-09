@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: runtime-first bounded implementation verified at b963f09, CI 48356942002 (153/153; 16/16 matched delivery, actual self-choice, 2/2 lexical distractor observations). ET01 semantic retrieval quality NOT PASS; automatic recall stays off/uncalibrated. Next actual-model oracle/no-history ET and independent calibration when compatible artifacts/approval available; no automatic dense upgrade, combined H/V or training. Preserve LC 51/53 and all historical evidence."
+  "next": "CHAIN-001/T1 PARTIAL: owner-source-bound concrete scenario register §12 added (ED01–02 actual retrospective, ES01–08 proposed; exact original wording, adoption reason, sequence, runtime/behavioral oracles and counterexamples, separate H/V meaning/transition/adjustment/turn mapping). Next construct independently reviewed concrete fixtures/oracles and execute authorized runtime checks; actual Kanana/semantic ET requires separate prerequisites. Preserve b963f09 153/153, 16/16 delivery, lexical 2/2 adverse, LC 51/53; no dense/combined H/V/training authorization."
 }

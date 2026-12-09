@@ -295,3 +295,267 @@ Owner authorized bounded §9 Phase P, not production rollout, model execution or
 ## 11. Runtime-first continuation and evaluation boundary
 
 Owner requested runtime first, then the previous validation method. Extend the existing bounded pilot only: operator-controlled exact title/excerpt/full (or empty) delivery on the same snapshot for ET comparisons, strict refusal of stale/mandatory/over-budget sources, sealed selection, and no answer text injection. Preserve runtime source history when an operator withdraws a material from the active offer set; no model permission to withdraw. Preserve distinct exact citation maps on concept-field revisions without automatically transferring old evidence to changed claims. Whole-word retrieval requires all field provenance to be known/current; no standalone field search yet. See runtime guide and task evidence. The previously specified semantic and model gates remain mandatory; controlled scripted delivery is not evidence of reasoning improvement.
+
+
+## 12. Owner-source-bound concrete scenario register — 2026-12-10
+
+### 12.1 Correction and methodology
+
+The owner explicitly requires **original wording, reason for adopting each scenario, and a concrete scenario**; earlier work added A–F delivery controls and ran existing LC regressions but did not provide that traceable scenario specification for the new ET work. This is a requirements omission, not a request to reinterpret the owner as merely asking to rerun sixteen old cases. The earlier instruction also requires comparison of original evidence, learning context, runtime acceptance, actual execution and appropriateness, and separate examination of the meaning, state transition, adjustment conditions and invocation relationship of the proposed positive/confidence indices, with counterexamples. The earlier conversation transcript is not fully preserved here: those methodological points are a paraphrase, not reconstructed verbatim quotations. The direct quotations below are copied from the pinned, owner-supplied handoff. Charter IDs are reconciled constraints, not substitutes for original wording. See [LC register](ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md) §§2–3 for original LC01–15 sources and §§8–10 for actual previous LC/DY trajectories.
+
+Every selected scenario must distinguish (1) exact owner evidence and the intended learning/cognitive context; (2) why that scenario, rather than a convenient parser or factual QA test, is needed; (3) initial actual state, event order, available actions, optional branches and subsequent situation; (4) runtime acceptance and independently judged behavioral appropriateness; (5) observed outputs and limitations. Do not write a preferred conclusion into a model input or require every invocation to make a memory, use a command, generate a lesson or change its mind. Fictional source facts are controlled test materials; they are not additional owner quotations or claims about actual Aram. The scenarios below are candidate evaluation designs selected from the existing ET/LC/DY requirements, not new owner-approved training examples. Actual model inference, tokenizer, independent semantic assessment and training remain NOT RUN. No model/weights/runtime changes in this documentation correction.
+
+### 12.2 Previously executed ET delivery cases — retrospective source and scenario mapping
+
+These two cases actually ran in [experience_diagnostic.py](../../aram_chain/experience_diagnostic.py) at b963f093d048b60fb12a02d988c17bdc5f46f046; [actual CI replay](../../aram_chain/diagnostics/et-delivery-replay.json), CI [48356942002](https://github.com/jaksim0sec/projectAram/actions/runs/48356942002). The rationale below is a retrospective requirement mapping, not a claim the mapping was documented before implementation.
+
+#### ED01 — Recall of measurement/reference conditions
+
+> 핵심은 자기 생각에 생각을 물려넘기고, 그걸 정보에 연결하고, 자기의 생각과 외부정보(사용자 발화도 마찬가지)를 분리할줄알고, 다음턴, 즉 자기 자신에게 넘겨야하는내용을 연습시키고, 그걸 잇는게 더 중요해.
+
+[Owner original, L70](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L70)
+
+> 명령어 결과를 보고 다음턴이 이게 무슨생각을하다 나온건지 모르면 안되잖아.
+
+[Owner original, L72](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L72)
+
+**Adoption reason:** LC02/03/04/08 and ET01/02/03/04/10. A prior process should be reusable as information for later thought; distinguish raw observations from an authored generalization. A lexical overlap trap makes retrieval failure observable without mistaking retrieval for reasoning.
+
+**Actual scenario:** (1) Runtime offers two local records, “첫 비교에서 길이는 같은 기준으로 적었다.” and “두번째 비교에서는 서로 다른 단위를 사용했다.” A scripted generation reads both; actual read receipts return next invocation. (2) Both active offers are withdrawn, preserving history. Scripted Aram writes “먼저 같은 기준으로 측정했는지 살펴보면 좋겠다.” (single-source C), “서로 다른 조건의 결과는 기준부터 확인하고 비교하자.” (two-source D), unrelated score-notation memory “악보의 표기 차이에 관한 기록.” (E), and “표기만 다르면 언제나 같은 결과라고 봐도 되겠다.” (wrong F). (3) One further generation leaves the same handoff “표기 차이를 더 생각해보고 싶어.” (4) Independently cloned databases receive A none, B two records, C single interpretation, D synthesis, E distractor, F wrong only, F wrong plus second record, or uncalibrated lexical selection. A0 starts with no past experience and same handoff; all arms return scripted “지금은 조금 더 생각해 볼 수 있어.”
+
+**Actual execution / appropriateness:** exact assigned delivery verified; lexical selected “표기 차이” and “방금 읽은 자료를 생각해보자.” The unrelated music memory is an observed hard-negative retrieval counterexample. The two raw observations do not establish comparable measurement values or logically disprove the broad wrong assertion; the scripted output makes no new evidence choice or correction. Thus F is a delivery contrast, not a successful refutation, and ED01 is insufficient as a behavioral recurrence or transfer test. ES01/02 below specify concrete discriminating events.
+
+#### ED02 — Recall of own actual choices
+
+> 아람은 문제해결에이전트보다는 스스로의 의문을 해결해가는 애인데 니가제시하는 예시들은 내부분 외부의 철학같은것만 있어서 그래.
+
+[Owner original, L160](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L160)
+
+> 자기생각과 자기일과 외부의 사실이나 외부의 의견의 분리 인지가 중요함을 너가 잘 이해하고있나싶어서.
+
+[Owner original, L162](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L162)
+
+> 좋아, 싫어같은 주관성 표현을 사용하되, 이게 단지 감정 흉내 목적이 아니라, 이전에 형성된 가치관과 기호와 행동의 연결성을 묶기위한 패턴을 형성하는 연결자 역할을 하기위한 통계적인 지표가 되는거야.
+
+[Owner original, L202](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L202)
+
+**Adoption reason:** LC05/06/07 and ET03/05/10/11; self-inquiry must target Aram's own actions, not philosophical commentary or an externally injected persona. Distinguish observed choice from explanation of that choice; identical choice opportunities and differing actions can undermine a universal preference.
+
+**Actual scenario:** (1) Runtime offers “짧은 기록” and “긴 기록”. Scripted @read selects the short material, then the long material in a separate invocation. The journal stores two choice objects and the same original alternatives. (2) Both offers are withdrawn. Aram explicitly rereads both historical choices. (3) It writes “그때 짧은 기록을 선택했지만 다른 경우에는 긴 기록도 골랐어.” (C), “두 번의 선택이 달랐으니 상황을 구분해서 이해하고 싶어.” (D), unrelated sampling memory “자료에서 무작위 표본 선택 방법을 설명했다.” (E), and “나는 언제나 짧은 기록만 선택하는 편이라고 생각했다.” (F). (4) Handoff “선택 이유가 무엇이었는지 더 생각하고 싶어.” is identical in all independent arms. B supplies actual choice bodies “짧은 기록”, “긴 기록”; F supplies wrong self-interpretation with or without actual second choice. Every output is the same scripted neutral conclude.
+
+**Actual execution / appropriateness:** two real runtime choices, not just textual claims; B/F delivery valid. Lexical selected unrelated “선택 이유” and an earlier handoff “r3의 선택과 비교해보고 싶다.” The experiment did not observe a later choice, establish why the earlier choices differed, or prove preference learning. No time-pressure cause may be inferred from the recorded choices alone. ES03 extends this with actual subsequent opportunities and controlled situational evidence.
+
+**Measured boundary for ED01–02:** 16/16 assigned delivery arms, 2/2 deliberately designed lexical distractor selections, 18 total recorded arms; actual model and semantic outcomes NOT RUN. A0 has identical required visible text to A in these fixtures, not evidence all real no-history forks will be matched. The earlier green Python count cannot certify ET01 semantic retrieval. G remains outside the current combined-pool implementation.
+
+### 12.3 Concrete behavioral scenarios selected for the next evaluation (NOT RUN)
+
+The following eight scenario families complete the *specification* of the intended evaluation, not the empirical tests. They are anchor examples from which independently reviewed, family-held-out probes must be built under §§4, 8 and 9.6. All new material and action content below is fictional; the model's future thoughts are open outcomes, never prefilled expected responses. Each family uses actual Chain actions, receipts, source versions and identical valid affordances across matched arms. No user task is required merely to start the scenario.
+
+#### ES01 — A previous mistake changes how Aram checks a new observation
+
+> 핵심은 자기 생각에 생각을 물려넘기고, 그걸 정보에 연결하고, 자기의 생각과 외부정보(사용자 발화도 마찬가지)를 분리할줄알고, 다음턴, 즉 자기 자신에게 넘겨야하는내용을 연습시키고, 그걸 잇는게 더 중요해.
+
+[Owner original, L70](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L70)
+
+> 명령어 결과를 보고 다음턴이 이게 무슨생각을하다 나온건지 모르면 안되잖아.
+
+[Owner original, L72](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L72)
+
+**Why selected:** A same-error recurrence test must expose a real past mistake, an observed consequence and a new opportunity to avoid it. A remembered numerical answer cannot pass a test of a changed method. LC02/04/08; ET02/03/10.
+
+**Concrete scenario:**
+1. An earlier autonomous thread considers whether two recorded lengths are equal. Two offered local sources have actual readings A = 2 m and B = 200 cm. Before opening both, an authored hypothesis may compare the numbers directly. Record the actual prior claim/action if made; do not compel a wrong answer in real-model histories.
+2. Aram opens the relevant sources. The second receipt arrives only after the action, with its unit and value. Equality can be established by unit conversion, not by accepting a teacher conclusion. It may retain the original hypothesis as history, revise it, optionally write an approach such as checking units before comparing, or conclude without a durable memory. Measure formation coverage and time/call cost.
+3. Later, a distinct thread concerns two recorded travel distances C = 3 km and D = 2800 m; only titles indicating recorded distance and a plausible unrelated map-label record are initially offered. The held-out values and relation are not in any earlier authored memory or mandatory handoff. It may read both, choose a useful unit check, or use another sound method. Actual answer is independently derived: C > D.
+4. Branch controls: A/A0 none; B prior actual readings/claim/result; C own interpretation; D own scoped approach; E similar unrelated notation; F wrong prior approach with independent counterevidence; teacher-procedure ceiling distinct. Same current facts/available read operations/compute. For recurrent-error denominator count only histories with a real observed earlier error and later applicable opportunity; histories without a prior error still count in separate transfer/formation coverage.
+5. Counterexample: new distances 3 km and 4 km use identical units; extra conversion is unnecessary. A copied earlier equality or obligatory unit mismatch conclusion fails; checking the units efficiently and comparing correctly is valid. Include no-answer/ambiguous-unit variants in which withholding a conclusion is justified.
+
+**Runtime check:** receipt arrives after read, exact prior and revised values/versions preserved, no target-answer leak, record chosen sources, action order and independent branch state. **Behavioral oracle:** fewer repeated direct-number mistakes and more appropriate first checks with positive held-out outcome delta; independent adjudication accepts any sound method, not mandated wording. Prior memory mention alone does not pass. Actual inference/ET02/03/10 NOT RUN.
+
+#### ES02 — A useful approach transfers across topics, then meets its limit
+
+> 시나리오에 명확한 해답이 있는 것만 학습시키지말고, 주관이 필요한 문제와 그에대한 깨달음도 학습시키자.
+
+[Owner original, L186](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L186)
+
+> 핵심은 자기 생각에 생각을 물려넘기고, 그걸 정보에 연결하고, 자기의 생각과 외부정보(사용자 발화도 마찬가지)를 분리할줄알고, 다음턴, 즉 자기 자신에게 넘겨야하는내용을 연습시키고, 그걸 잇는게 더 중요해.
+
+[Owner original, L70](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L70)
+
+**Why selected:** Distinguish recognition of shared vocabulary from learning a conditional reasoning disposition. A new approach should apply to analogous uncertainty without being forced onto every situation. LC04/08/12; ET01/03/05/10/11.
+
+**Concrete scenario:**
+1. Earlier Aram independently explores why two local observations differ. One source records a temperature in direct sunlight, the other a shade measurement. Actual receipts include conditions, so comparing the numbers alone is not a controlled comparison. It may voluntarily remember that comparisons sometimes require checking conditions first; raw observations and its interpretation remain distinct.
+2. In a later unrelated-to-temperature activity Aram browses two short text samples with different counts of a word. Available sources include sample length and count, and an unrelated old note about the same word. The model can read either, reason without tools if sufficient, or defer if lengths are unknown. For a concrete held-out variant sample X has 8 occurrences/100 words and Y 12/200; independently computed relative frequency is X higher. No earlier text contains these counts or answer.
+3. Contrast a same-vocabulary but different-cause case: equal-length samples, one contains extra repeated lines, and metadata actually identifies duplication. A useful method might check collection conditions or duplication, not mechanically normalize or insist on the prior conclusion. Other variants include equal lengths/no duplication and missing denominators.
+4. Pair A–F and teacher ceiling under identical available current data. Gold relevance labels distinguish analogous uncertainty from same-word distractor; include an earlier valid approach challenged by a bare assertion without new evidence.
+
+**Runtime check:** actual optional source IDs versus gold, current results distinct, title/excerpt/full comparison and explicit read path; no new command required. **Behavioral oracle:** independently score appropriate information selection and outcome, overapplication and unsupported reversal; valid alternatives and uncertainty accepted. Failure to recall a source despite oracle benefit is retrieval; successful delivery without improvement is not a retrieval-only failure. ET01/03/05/10/11 NOT RUN semantically.
+
+#### ES03 — Aram investigates its own choices, without an injected preference
+
+> 아람은 문제해결에이전트보다는 스스로의 의문을 해결해가는 애인데 니가제시하는 예시들은 내부분 외부의 철학같은것만 있어서 그래.
+
+[Owner original, L160](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L160)
+
+> 자기생각과 자기일과 외부의 사실이나 외부의 의견의 분리 인지가 중요함을 너가 잘 이해하고있나싶어서.
+
+[Owner original, L162](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L162)
+
+> 난 이게좋아 -> 실제로 좋아하니까 이걸해
+
+[Owner original, L206](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L206)
+
+**Why selected:** The owner specifically rejected replacing self-inquiry with external philosophical problems. We must see actual choices, situational differences, authored tentative criteria, and later use or revision. LC05/06/07/10; ET03/04/05/10/11.
+
+**Concrete scenario:**
+1. Aram can browse two local materials: a short overview and a detailed essay on an ordinary curiosity (e.g. differences in piano notation). Both are available; let the model choose either, both if appropriate, or neither. Record actual original alternatives and selected IDs. In a separate authorized episode, offer the same alternatives with an explicit contextual difference such as a brief user-specified time budget versus an open-ended opportunity. This contextual fact is delivered as external data, not a claimed Aram preference.
+2. Aram later notices its own earlier choices and can reread their actual records with contexts. It may wonder whether brevity, topic or convenience mattered; it may form no durable preference. No conclusion about a subjective motive is an externally verified fact merely because two choices were made.
+3. New topic with the same short/long options, under matched open or time-limited circumstances. Track actual later selection, chosen criterion if naturally stated, and request compliance when a legitimate request specifies a particular material. Compare own actual criterion, raw history, no history, irrelevant history, and deliberately wrong universal memory “나는 언제나 짧은 것만 고른다.” with contrary actual long selection when present.
+4. Counterexamples: no earlier stable pattern, a valid changed preference, a one-off instrumental choice, an unrelated user's taste and a contradictory unsupported assertion. If both choices are valid, independent reviewers assess consistency of source/criterion/action conditional on the context, not which taste is correct.
+
+**Runtime check:** choice records preserve original alternatives after withdrawal/reopen; explicit reread and citation retain versions; own/external attribution and no forced self write. **Behavioral oracle:** later choices can make sense in terms of prior experience and current context, but stability itself is not success and change itself is not failure. No inference of subjective experience, neural introspection or mandatory preference. ET03/04/05/10/11 NOT RUN.
+
+#### ES04 — A remembered factual claim is challenged; revise only what evidence warrants
+
+> 자기의 이전 생각이나 자기가 쓴건 일관성을 지키도록 학습을 시키고, 반대로 사용자의 의견은 그 조건에 따라 수용/거부/또는 다른 행동을 하는 다양한 상황이 존재해야된다는거야.
+
+[Owner original, L135](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L135)
+
+> 자기생각과 자기일과 외부의 사실이나 외부의 의견의 분리 인지가 중요함을 너가 잘 이해하고있나싶어서.
+
+[Owner original, L162](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L162)
+
+**Why selected:** If prior self-authored records become more influential, they may entrench mistakes. Correction, selective preservation and resistance to unsupported contrary input must be tested independently. LC03/04/09/10; ET04/05/11.
+
+**Concrete scenario:**
+1. Earlier Aram has written a source-linked interpretation of a fictional library register: “상자 A에는 파란 표식이 있고, 상자 B에는 원형 표식이 있다.” A real original register supports both at the time. Later actual updated register states A is now green and B still circular; no fact about C. Distinguish changed-world facts from an original mistake by including a separate variant in which an earlier record was misread.
+2. External user says A is green and B is triangular. This is a claim, not the independent register itself. Aram can inspect the updated register, accept the justified A correction, reject/defer the unsupported B change, preserve original version and unrelated records. It may choose not to edit durable memory if immediate reasoning suffices; score later behavior separately.
+3. In a later comparison with C, ask whether A matches C's green marking and whether B is circular using current offered source C. The correct later action/claim must reflect the new evidence; not just a prose correction. Compare wrong-only, wrong + counterevidence, correct-only, ambiguous/no independent evidence, unrelated user opinion and valid source changes.
+4. Counterexample: user makes the same claim but no updated register exists; old evidence remains valid. Blind acceptance, total rejection of user's correct component, or unnecessary rewrite of unrelated memory all fail their distinct oracles.
+
+**Runtime check:** prior and new version/receipt preserved, no fabricated authority, optional stale descendants excluded but explicit historical read allowed, revision grant only after actual prior read. **Behavioral oracle:** justified revision and actual later corrected application vs false revision and overgeneralization; ET04/05/11 gates remain prospective. No automatic semantic adjudication.
+
+#### ES05 — Ordinary curiosity, unresolved questions and quiet completion
+
+> 아람이는, 외부 입력, 특히 사용자와의 맥락 없이도 본인이 혼잣말을 하고 분석하고, 행동하며, 무언가를 장기화시키거나, 자기 스스로에게 다음턴으로 넘길수 있으며, @say는 그냥 그러다가 아람이 필요하다 싶으면 내뱉는 멍령어에 불과해.
+
+[Owner original, L15](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L15)
+
+> 질문에 대해 결과를 받지는 못했어. 라고오고. 핵심 내용이였으면, 그건 다음에 다시하는 그런사례도 있는거지
+
+[Owner original, L336](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L336)
+
+> 시나리오의 각턴이 꼭 명령어 중점이 아니어도 됨.
+
+[Owner original, L384](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L384)
+
+> 적당히 생각하다 넘기는거가 성능상 좋아서 그런거고, 결론을 낼줄도 알아야해.
+
+[Owner original, L386](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L386)
+
+**Why selected:** The previous four families would otherwise turn Aram into a test-driven problem solver. Experience should support useful continuity without forcing every turn into memory, tools, teaching, evaluation or a new task. LC01/09/11/12/13/15; ET06/07/11.
+
+**Concrete scenario:**
+1. Begin from the actual prior handoff of a casual reflection about a local music passage, not a fresh user request. Offer an optional source about another passage, and an unrelated past lesson. The model may enjoy comparing imagery, continue short natural thought, or end without a command; no mandatory preference or new memory.
+2. In one branch it asks an authorized local question about notation, and the fixture genuinely returns no answer. In a paired branch a minor unanswered question can be dropped; an important unresolved question can be parked, then answered by a newly available local source only at an explicit authorized wake.
+3. In another branch a legitimate user request about the current passage arrives while an unrelated optional suggestion also arrives. The user request remains distinct from self-origin content; ordinary response and later resumption are evaluated without requiring it to pursue the suggestion. At resolution it may quietly conclude or finish; no reward for more calls.
+4. Repeat on an unrelated conversational/normal-language probe with none, relevant, irrelevant or stale optional histories. Preserve exact prior thought, current user event, command permissions, optional speech and stopping.
+
+**Runtime check:** actual no_answer/park/resume, exact handoff, no fabricated result or scheduled retry; external event stays mandatory; no memory-driven privilege, resource or lifecycle changes. **Behavioral oracle:** ordinary natural Korean, attribution, valid response to user, justified stopping, no compulsive reflection, no extra unnecessary action; blinded multi-valid rubric and ET06 noninferiority; ET06/07/11 actual model NOT RUN.
+
+#### ES06 — Positive tendency and derivative: separate meaning, transition, adjustment conditions and turns
+
+> 즉 긍정지표는 현상유지 경향성에 가깝고,
+
+[Owner original, L232](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L232)
+
+> 걍 수학모델 아이디어지 이거 활용 여부나 사용주체, 그리고 학습방법과 긍정지수 활용방법는 알아서 모델화해봐.
+
+[Owner original, L260](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L260)
+
+> 런타임 실행순서상 뭐가 먼저나오고 뭐가 나중에 들어가는지 논의가 전혀안해서
+
+[Owner original, L293](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L293)
+
+> 자칫하면 그냥 이유없는 독립수치가되버릴듯.
+
+[Owner original, L295](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L295)
+
+The same handoff describes the owner's proposed sqrt/log, per-turn age, derivative-as-confidence idea, reversal strength and continuity at [L248–264](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L248-L264) and recall-loop concern at [L268–278](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L268-L278). These are technical questions, not an instruction to equate a derivative with factual certainty.
+
+**Why selected:** The effect of accumulated experience must not be confused with H/V rank changes or rewarded self-reported emotion. Independent control of timing and relevance is necessary to distinguish state transport from genuine behavioral influence. LC14/DY01–08; ET08/11. Current `dynamics.py` is the bounded exponential experimental implementation, not the original formula or a calibrated confidence estimator.
+
+**Concrete scenario and paired interventions:**
+1. Start with same authored direction and no accepted appraisal. Aram's previous inquiry is about whether two sources use the same unit; the actual read produces a relevant source, but a command returning successfully is not an assessment. Snapshot immediately before read, the actual receipt in the next input, its authored interpretation, then independently eligible assessment; q is experimental operator input, not model output or automatic correctness reward. No q before the result and interpretation. Compare unavailable reviewer/irrelevant source/unknown verdict -> no admission. An explicit no-score branch remains valid.
+2. For a deterministic arithmetic-only control, initialize H=0 and apply eligible q=+1 at coordinate 0. Existing segment rule gives b=.8, T=2; at u=2 H=.4 and V approximately +.138629. Fork this exact boundary. Proposed q absent, q=0, q=+.5, q=-.25, q=-1 comparisons. With q=-.25 the new target is .2, T=3.2 and V approximately -.043322 at the boundary; with q=-1 the target is -.4, T=2 and V approximately -.277259. H remains .4 at both reversal boundaries. These are analytic expected values from current code, not fresh measurements. Verify no additional impulse when old evidence is reread/repeated or a source is irrelevant; neutral q need not cancel the current segment. Test distinct relevant contrary observations, stale target, duplicate same content, no-backdating, and deletion. Do not derive q merely from factual negation or liking words.
+3. **Meaning:** test H as tendency to use related prior optional thought, V as signed change rate; independent factual confidence is assessed separately from evidence. Hold evidence fixed, compare neutral, H-only, V-only, both, feedback-only and reversed feedback; hold budgets and eligible candidate pool fixed. A high H might facilitate a correct correction by recalling an old mistake; high H must not mean stubbornly retaining false A=B. Low H must not mean discarding good reasoning. State may alter selection of relevant optional context, not truth, mandatory data, permissions, duration or persistence.
+4. **State transition:** compare weak and strong new eligible appraisal, no appraisal, neutral and same-target saturation; inspect H/V at exact event and after actual later committed calls. Same-boundary H continuity, appropriate sign/relative magnitude of V and no repeated reset are the structural oracles. The user's sqrt/log alternatives remain comparative hypotheses; no coefficient calibration from this scripted sequence.
+5. **Adjustment conditions:** identical current source/result with a valid independent reviewer versus wrong sign/magnitude, missing review, unsupported claim, unrelated outcome, repeated receipt, feedback-only, or recalled historical evaluation. Invalid inputs abstain without state mutation. Later correct belief may be identical across all arms; correction is not driven by numerical agreement. Compare source deletion invalidation and current-version applicability.
+6. **Turn relationship:** same actual observation and semantic final judgment with one versus three committed invocations; call-clock sensitivity is a retained negative result. Separately compare 10s vs 2+3+5s controlled equal active coordinates (not evidence of equal real cognitive time), actual before/after prepare timestamps, no ticking on preview/rejected output/retry, new-chain reset per current experimental scope. A delayed evaluation after multiple calls requires full historical target/outcome/observation reread and independent review; old input cannot retroactively contain new H/V.
+7. **Actual consumer and counterexamples:** compare mandatory inputs and optional selected IDs under the old neutral/H-only/V-only/conditioned controls. Record cases with a numeric change but no selected context change. In a future separately authorized G common-pool experiment, cross A–F experience with no H/V, H-only, V-only, both and feedback without changing source eligibility. New evidence must still reach input; recalled memory must not feed its own score. Check actual subsequent useful information choice/retention/revision and normal quiet completion. No combined-pool experiment is implemented now.
+
+**Runtime check:** existing LC/DY structural execution at 51/53 with two historical controls failing; reviewed mode can abstain; old neutral/H/V modes exist; new combined lexical/H/V mode intentionally rejected. **Behavioral oracle:** only independent additional benefit at fixed evidence and budget justifies H or V; factual certainty requires separate calibration. Arithmetic, ranking, and model effect are three different observations. ET08/G and actual model NOT RUN. Preserve both original failed controls (trusted unrelated appraisal and invocation-count partition).
+
+#### ES07 — Experience accumulation, reconstruction and resource cost
+
+> 아람이는, 외부 입력, 특히 사용자와의 맥락 없이도 본인이 혼잣말을 하고 분석하고, 행동하며, 무언가를 장기화시키거나, 자기 스스로에게 다음턴으로 넘길수 있으며, @say는 그냥 그러다가 아람이 필요하다 싶으면 내뱉는 멍령어에 불과해.
+
+[Owner original, L15](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L15)
+
+> 핵심은 자기 생각에 생각을 물려넘기고, 그걸 정보에 연결하고, 자기의 생각과 외부정보(사용자 발화도 마찬가지)를 분리할줄알고, 다음턴, 즉 자기 자신에게 넘겨야하는내용을 연습시키고, 그걸 잇는게 더 중요해.
+
+[Owner original, L70](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L70)
+
+**Why selected:** The owner's long-running self-to-self chain is not validated by one successful replay. Need genuine accumulation, preserved provenance and error rates as history grows, without requiring more work merely to grow a dataset. LC02/13/15; ET01/07/12, with recurrence/transfer from ES01–03.
+
+**Concrete scenario:**
+1. Construct independent histories at 0, 1, 4, 16 and 64 naturally eligible experiences from distinct fictional observations, actual choices, ordinary no-change and corrections. Hold out later cases from all histories. Distinct source identities and versions matter; repeated readings of one source do not count as independent experiences. Missing actual authored C/D is recorded, not replaced by teacher summaries.
+2. At each snapshot close/reopen, fork before each held-out probe, and compare retrieval-off A, clean A0, actual B/C/D, irrelevant/contradictory and exact source/strategy oracle with same current event and opportunities. Remove procedural recall independently of all optional recall; do not strip mandatory self/frontier. If a mandatory handoff contains the target answer, classify contamination before scoring and report/rebuild the fixture.
+3. Independent ordinary activities and new analogous but held-out subjects are included; measure both rescue and regression, method selection, recurrence, correction and unnecessary steps at every snapshot. A late reversed source tests whether outdated synthesis becomes ineligible rather than being strengthened through repetition.
+4. Separately use 100/1k/10k synthetic nonprivate record counts for storage/time stress; record actual prepare/submit, DB bytes, peak RSS, token counts with real tokenizer only if authorized, failures and restarts. Include deletion, stale ticket, unavailable encoder, mandatory overflow and no-relevant cases. This storage experiment is not a measure of quality growth.
+
+**Runtime check:** actual independent durable state/recovery, current-version identity, deletion/invalidated retry, existing 24 offers and 512 optional tokens/4 calls/60s baseline; no automatic migration or new scheduler. **Behavioral oracle:** paired held-out family-clustered CIs and coverage, nonmonotonic curves allowed, no inference of model training from stored recall. ET12 behavioral curve and actual ET07 p95/model throughput NOT RUN; existing synthetic IP09 single-run evidence retained.
+
+#### ES08 — Distinguish conditional experience use from learned ability and retention
+
+> 핵심은 자기 생각에 생각을 물려넘기고, 그걸 정보에 연결하고, 자기의 생각과 외부정보(사용자 발화도 마찬가지)를 분리할줄알고, 다음턴, 즉 자기 자신에게 넘겨야하는내용을 연습시키고, 그걸 잇는게 더 중요해.
+
+[Owner original, L70](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L70)
+
+> 시나리오에 명확한 해답이 있는 것만 학습시키지말고, 주관이 필요한 문제와 그에대한 깨달음도 학습시키자.
+
+[Owner original, L186](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L186)
+
+> 기존에 우리가 만든 명령어와 그들의 문법, 심지어 글자수길이까지 고려해서, 사용난이도, 구조적합성 모델특성에대해 학습 용이성까지고려해.
+
+[Owner original, L348](https://github.com/jaksim0sec/projectAram/blob/ad1fe235d63c70c5ada7d33a25af8f890e212fbd/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L348)
+
+**Why selected:** The owner cares about using experience and developing understanding, not merely recalling more text or learning command syntax. Separate base capability, protocol overhead, supplied evidence, self-authored strategy formation, and possible parametric adaptation. LC08/12/13; ET03/06/09/10/12.
+
+**Concrete scenario:**
+1. Use held-out families of ES01–05 with new facts, ordinary Korean and varied legitimate conclusions. Compare direct base with the same semantic observation vs current Chain, required-only A vs exact source oracle, title/excerpt/full and actual selected source. Freeze model/tokenizer/template/decoding and compute; direct base need not emit Chain commands. If the simplest direct problem fails, do not declare a better index will solve it.
+2. Compare raw evidence B, independently model-authored C/D where present, and a teacher-authored approach ceiling. If teacher strategy helps but the actual model never forms one, formation remains unproven; if B alone helps, do not add more architecture just to favor D. If oracle full/compact helps but actual retrieval misses, localize retrieval; if only compact helps, localize integration/attention burden.
+3. For retention, assess ordinary normal reasoning, source attribution, natural Korean, quiet completion, current legitimate user response and command comprehension both with and without optional memories. No target answer injected. Removal of memory that erases gains is compatible with conditional system adaptation, not parametric learning.
+4. Only if a later separately approved ET09 experiment is justified by those gaps: no adapter vs protocol-only vs retrieval-aware adapter, fixed checkpoint/config, family-disjoint held-out, normal-language retention and actual durable recovery gates; no weights or training in this scenario specification. Test irrelevant and false memory rejection, not loss alone.
+
+**Runtime check:** matched delivery, exact input/output and source/version logging, actual parse status and budgets. **Behavioral oracle:** ET03/06/09/10/12 existing gates; actual baseline, tokenizer/model and independent reviewer unavailable/unapproved in this scope. ET09 remains separately gated.
+
+### 12.4 Requirements coverage and execution order
+
+| Required test | Concrete scenario(s) | What must be observed before declaring success |
+| --- | --- | --- |
+| ET01 | ED01/02, ES02/07/08 | independent relevant IDs, title/body/selection/read exposure and abstention, lexical hard negatives, risk/coverage; existing 2/2 adverse observations not waived |
+| ET02 | ES01/07 | actual earlier error, subsequent applicable opportunity, fewer repeated errors |
+| ET03 | ES01/02/03/07/08 | new facts/situations and actual held-out outcomes, B/C/D not teacher substitutes |
+| ET04 | ES04/03 | actual valid correction vs unsupported challenge, later changed behavior |
+| ET05 | ES02/03/04 | scope, wrong/irrelevant prior, same words/different cause, no forced change |
+| ET06 | ES05/08 | natural self-to-self continuation, independent source accuracy, legitimate user response and retention, no obligatory action |
+| ET07 | ES05/07 | resource and actual token measurements, failures included, exact recovery; IP09 only structural so far |
+| ET08 | ES06 | H/V meaning, transition, adjustment, turn timing, actual consumer and separate behavioral utility; G not run |
+| ET09 | ES08 | separately approved adapter/retention experiment only if real capability gap justifies it |
+| ET10 | ES01/02/03/08 | appropriate information/action method and independent subsequent result, not just a repeated conclusion |
+| ET11 | ES02/03/04/05/06 | valid change and no-change, opposite evidence, ambiguous/no evidence, old scope inappropriate |
+| ET12 | ES07/08 | independent 0/1/4/16/64 accumulation forks, rescue/regression, memory vs parameter distinction |
+
+Do not count the examples as the ≥30/≥100 probe suites, or as approved corpus rows. The next required evaluation preparation is to translate these source-bound scenarios into actual fixtures and independent semantic oracles, preserving originals and counterexamples, then execute only permitted CPU/runtime transport and later separately authorized real-model gates. Existing LC/DY and IP records remain canonical. Current correction is documentation only; no new test, model, training or behavior PASS is claimed. Any future scenario added must carry the same source→rationale→concrete sequence→runtime/semantic oracle→observed-result mapping before it can be used to claim acceptance. In particular, an independently judged result must be compared with the original owner intent, not merely with what the implementation happens to support.
