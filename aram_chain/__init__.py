@@ -58,6 +58,8 @@ class PreparedInvocation:
     tendency: tuple | None = None
     context_mode: str = "off"
     feedback_context: bool = False
+    clock_mode: str = "calls"
+    assessment_mode: str = "trusted"
 
     def model_input(self):
         return [{"role":role,"content":content} for role,content in self.messages]
@@ -73,10 +75,14 @@ class Policy:
     max_calls: int = 4
     context_mode: str = "off"
     feedback_context: bool = False
+    clock_mode: str = "calls"
+    assessment_mode: str = "trusted"
 
     def __post_init__(self):
         require(self.context_mode in ("off","neutral","conditioned","h-only","v-only") and type(self.feedback_context) is bool,
                 "invalid context experiment")
+        require(self.clock_mode in ("calls","active") and self.assessment_mode in ("trusted","reviewed"),
+                "invalid dynamics policy")
         require(isinstance(self.commands, tuple) and len(set(self.commands)) == len(self.commands)
                 and set(self.commands) <= set(COMMANDS), "invalid capabilities")
         require(1 <= self.input_chars <= 100000 and 1 <= self.output_chars <= MAX_OUTPUT
@@ -162,7 +168,7 @@ def _empty():
     return {"next_id": 1, "next_alias": 1, "objects": {}, "aliases": {},
             "frontier": "", "frontier_id": None, "lifecycle": "open", "condition": "",
             "receipts": [], "pending": [], "outbox": [], "materials": [],
-            "offered": {}, "read_grants": {}, "history": [], "requests": {}, "chain": 1, "next_self": 1, "next_later": 1, "dynamics_clock":0}
+            "offered": {}, "read_grants": {}, "history": [], "requests": {}, "chain": 1, "next_self": 1, "next_later": 1, "dynamics_clock":0, "dynamics_active_seconds":0.}
 
 
 def _object(state, kind, title, body, origin, subject, status, parents=(), **extra):
@@ -394,8 +400,10 @@ def _search(state, cutoff, query):
 
 
 class Chain:
-    def __init__(self, path, *, policy=Policy(), answers=None):
+    def __init__(self, path, *, policy=Policy(), answers=None, reviewer=None):
         self.policy = policy
+        require(reviewer is None or callable(reviewer),"invalid local appraisal reviewer")
+        self.reviewer = reviewer
         require(answers is None or isinstance(answers, dict), "local answers must be a mapping")
         self.answers = dict(answers or {})
         for key, value in self.answers.items():
@@ -429,6 +437,7 @@ class Chain:
         rev, raw = self.db.execute("SELECT revision,data FROM chain_state WHERE id=1").fetchone()
         state = json.loads(raw)
         state.setdefault("dynamics_clock",len(state["history"]))
+        state.setdefault("dynamics_active_seconds",0.)
         # Additive upgrade of previously stored V2 records; no V1 migration.
         for kind in ("self","later"):
             counter = "next_"+kind
@@ -461,9 +470,10 @@ class Chain:
 
     def tendency(self):
         """Operator diagnostics; does not generate or mutate."""
-        return dynamics.projection(self._load()[1])
+        return dynamics.projection(self._load()[1],clock_mode=self.policy.clock_mode,
+                                   assessment_mode=self.policy.assessment_mode)
 
-    def _record_context_evidence(self, kind, target, version, outcome, reason, q=None):
+    def _record_context_evidence(self, kind, target, version, outcome, reason, q=None, *, interpreted_by=None):
         """Trusted local evaluator boundary, never exposed in generated grammar.
 
         A receipt is evidence that a result exists, not proof of its utility.
@@ -483,7 +493,8 @@ class Chain:
             if previous:
                 key,obj=previous[0]
                 require(obj["target"]==target and obj["target_version"]==version
-                        and obj["body"]==reason and obj.get("q")==q,
+                        and obj["body"]==reason and obj.get("q")==q
+                        and obj.get("interpreted_by")==interpreted_by,
                         "conflicting outcome assessment")
                 return key
             objects = s["objects"]
@@ -494,8 +505,20 @@ class Chain:
             require(receipt is not None and receipt["kind"]=="action_result"
                     and receipt["origin"]=="runtime" and receipt["status"]=="observed"
                     and receipt.get("action") in READS and s["history"]
-                    and receipt.get("invocation")==s["history"][-1],
-                    "actual latest read outcome required")
+                    and receipt.get("invocation") in s["history"],
+                    "actual read outcome required")
+            original=receipt["invocation"]
+            if interpreted_by is None:
+                require(original==s["history"][-1],"actual latest read outcome required")
+            else:
+                require(kind=="context_assessment" and s["lifecycle"]=="open" and len(s["history"])>=2
+                        and s["history"][-2:]==[original,interpreted_by],
+                        "interpretation must immediately follow actual outcome in current open chain")
+                interpreted=objects.get(interpreted_by)
+                require(interpreted is not None and interpreted["kind"]=="generation"
+                        and interpreted.get("chain_number")==s["chain"]
+                        and outcome in interpreted.get("visible_outcomes",[]),
+                        "actual outcome not visible to interpretation")
             require(kind!="context_assessment" or receipt["action_status"]=="ok",
                     "unavailable result is not a signed assessment")
             inv=objects[receipt["invocation"]]
@@ -503,6 +526,7 @@ class Chain:
                     "target text not present at evaluated invocation")
             evidence = []
             signatures = []
+            review = None
             if kind=="context_assessment":
                 # Receipt identity alone is not independent evidence. For this
                 # initial local controlled producer admit actual newly returned
@@ -520,15 +544,37 @@ class Chain:
                            and o["target_version"]==version and o["chain"]==s["chain"]
                            for sig in o.get("evidence_signatures",[])}
                 require(not earlier.intersection(signatures),"observation already assessed")
+                # A reviewed assessment has a separate, operator-configured
+                # semantic authority. The runtime does not infer semantics from
+                # keyword overlap, sign, tool success or generated text.
+                if self.policy.assessment_mode=="reviewed" or interpreted_by is not None:
+                    require(self.reviewer is not None,"independent appraisal review unavailable; abstain")
+                    bundle=deepcopy({"target_id":target,"target":prior,"outcome_id":outcome,
+                                    "outcome":receipt,"evidence":[objects[k] for k in evidence],
+                                    "action_generation":inv,
+                                    "interpretation":objects[interpreted_by] if interpreted_by else None,
+                                    "q":q,"reason":reason})
+                    review=self.reviewer(bundle)
+                    require(isinstance(review,dict) and set(review)=={"verdict","reviewer","reason"}
+                            and review["verdict"] in ("eligible","ineligible","unknown"),
+                            "invalid independent review; abstain")
+                    valid_text(review["reviewer"],120)
+                    valid_text(review["reason"],MAX_RECORD)
+                    require(review["verdict"]=="eligible","independent appraisal not eligible; abstain")
+                    review=deepcopy(review)
             return _object(s,kind,"맥락 활용 평가" if kind=="context_assessment" else "행동 결과에 대한 평가",
-                           reason,"operator","aram","reported",[target,outcome,receipt["invocation"]]+evidence,
+                           reason,"operator","aram","reported",[target,outcome,receipt["invocation"]]+evidence+
+                           ([interpreted_by] if interpreted_by else []),
                            target=target,target_version=version,outcome=outcome,evidence=evidence,
-                           evidence_signatures=signatures,q=q,chain=s["chain"],
+                           evidence_signatures=signatures,q=q,chain=s["chain"],interpreted_by=interpreted_by,
+                           review=review,clock_mode=self.policy.clock_mode,
+                           active_clock=s["dynamics_active_seconds"]/dynamics.ACTIVE_UNIT_SECONDS,
                            clock=s["dynamics_clock"],policy=dynamics.VERSION)
         return self._mutate(op)
 
-    def record_assessment(self, target, version, outcome, q, reason):
-        return self._record_context_evidence("context_assessment",target,version,outcome,reason,q)
+    def record_assessment(self, target, version, outcome, q, reason, *, interpreted_by=None):
+        return self._record_context_evidence("context_assessment",target,version,outcome,reason,q,
+                                             interpreted_by=interpreted_by)
 
     def record_feedback(self, target, version, outcome, reason):
         """Independent attributed consequence; no reward maximizer or H/V update."""
@@ -705,7 +751,8 @@ class Chain:
             words = _grams(_norm(obj["title"]+" "+obj["body"]))
             return len(query & words)/max(1,len(query | words))
         ranked = dynamics.rank_context(s,relevance,new=new,mode=self.policy.context_mode,
-                                      feedback=self.policy.feedback_context)
+                                      feedback=self.policy.feedback_context,clock_mode=self.policy.clock_mode,
+                                      assessment_mode=self.policy.assessment_mode)
         excerpts = []
         for key in ranked:
             if len(excerpts)>=dynamics.MAX_OPTIONAL or len(offered)>=MAX_OFFERS:
@@ -749,10 +796,12 @@ class Chain:
         require(time.monotonic()<deadline,"generation budget exceeded")
         revision,state = self._load()
         messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
-        p = dynamics.projection(state,new=new) if self.policy.context_mode!="off" else None
+        p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
+                                assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
         return PreparedInvocation(revision,tuple((m["role"],m["content"]) for m in messages),
                                   resume,new,renderer,deadline,None if p is None else (p["H"],p["V"]),
-                                  self.policy.context_mode,self.policy.feedback_context)
+                                  self.policy.context_mode,self.policy.feedback_context,self.policy.clock_mode,
+                                  self.policy.assessment_mode)
 
     def _retry(self, state, request_id):
         if request_id is not None:
@@ -788,11 +837,14 @@ class Chain:
         if retry is not None:
             return retry
         ticket = self.prepare(resume=resume,new=new,renderer=renderer,_deadline=_deadline)
+        start = time.monotonic()
         generation = adapter.generate(ticket.model_input())
+        elapsed = time.monotonic()-start
         return self.submit(ticket,generation,request_id=request_id,
-                           input_check=getattr(adapter,"encode",None))
+                           input_check=getattr(adapter,"encode",None),
+                           active_seconds=elapsed if self.policy.clock_mode=="active" else None)
 
-    def submit(self, ticket, generation, *, request_id=None, input_check=None):
+    def submit(self, ticket, generation, *, request_id=None, input_check=None, active_seconds=None):
         """Apply actual completed model output to its frozen input, atomically.
 
         The trusted local operator supplies the ticket and completion metadata.
@@ -808,12 +860,19 @@ class Chain:
         require(revision==ticket.revision,"stale snapshot; new event retained")
         deadline,new,renderer = ticket.deadline,ticket.new,ticket.renderer
         messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer)
-        p = dynamics.projection(state,new=new) if self.policy.context_mode!="off" else None
+        p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
+                                assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
         require(messages==ticket.model_input() and ticket.context_mode==self.policy.context_mode
                 and ticket.feedback_context==self.policy.feedback_context
+                and ticket.clock_mode==self.policy.clock_mode and ticket.assessment_mode==self.policy.assessment_mode
                 and ticket.tendency==(None if p is None else (p["H"],p["V"])),"input ticket mismatch")
         require(isinstance(generation, Generation) and len(generation.text) <= self.policy.output_chars,
                 "generation exceeds output budget")
+        if self.policy.clock_mode=="active":
+            require(type(active_seconds) in (int,float) and isfinite(active_seconds)
+                    and 0<=active_seconds<=self.policy.max_seconds,"actual active duration required")
+        else:
+            require(active_seconds is None,"duration only valid for active clock")
         notes, actions, conclude, order = parse(generation, self.policy.commands)
         _prepare(actions, offered, grants, numbers, self.policy.commands)
         # Single transaction: local effects and receipts either all persist or none.
@@ -832,6 +891,11 @@ class Chain:
             state["condition"] = ""
             state["offered"] = offered
             state["read_grants"] = {}
+            # Receipt summaries in this actual input are the causal boundary
+            # for a subsequent result-informed appraisal. No inferred visibility.
+            receipt_coordinates={(r["invocation"],r["public"]["order"]) for r in state["receipts"]}
+            visible_outcomes=[k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                              and (o.get("invocation"),o.get("order")) in receipt_coordinates]
             state["receipts"] = []
             if p is not None:
                 prior = list(dict.fromkeys(prior+p["sources"]))
@@ -842,6 +906,8 @@ class Chain:
                                  context_visible_versions=({v["id"]:v["version"] for v in offered.values()
                                      if v.get("context_visible")} | ({state["frontier_id"]:
                                      state["objects"][state["frontier_id"]]["version"]} if state["frontier_id"] else {})),
+                                 visible_outcomes=visible_outcomes,
+                                 clock_mode=self.policy.clock_mode,active_seconds=active_seconds,
                                  dynamics_input=p,context_mode=self.policy.context_mode,
                                  feedback_context=self.policy.feedback_context,
                                  optional_context=[v["id"] for v in offered.values() if v.get("optional_context")])
@@ -859,6 +925,8 @@ class Chain:
             state["frontier"], state["frontier_id"] = conclude, frontier
             state["history"].append(invocation)
             state["dynamics_clock"] += 1
+            if active_seconds is not None:
+                state["dynamics_active_seconds"] += active_seconds
             result = {"conclude":conclude, "lifecycle":state["lifecycle"],
                       "receipts":[r["public"] for r in state["receipts"]]}
             if p is not None:

@@ -940,5 +940,97 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         # This test verifies that the audit runs and reports results, not
         # that every semantic requirement has passed.
 
+    def test_reviewed_delayed_appraisal_and_invalidation(self):
+        self.c.close()
+        calls=[]
+        def reviewer(bundle):
+            calls.append(bundle)
+            ok=(bundle["target"]["body"]=="문장 비교" and
+                bundle["evidence"][0]["body"]=="두 문장이 구별된다." and
+                bundle["interpretation"] is not None and bundle["q"]==.5)
+            return {"verdict":"eligible" if ok else "unknown","reviewer":"local test rubric",
+                    "reason":"independent controlled comparison"}
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",assessment_mode="reviewed"),reviewer=reviewer)
+        self.c.material("관찰","두 문장이 구별된다.")
+        self.step(conclude="문장 비교")
+        anchor=self.c.inspect()["frontier_id"]
+        self.step(("read","r1"),conclude="관찰을 확인하자.")
+        st=self.c.inspect()
+        receipt=next(k for k,o in st["objects"].items() if o["kind"]=="action_result")
+        self.assertEqual(self.c.tendency()["sources"],[])
+        self.step(note="문장이 구별된다는 결과를 읽었어.",conclude="문장 비교에 도움이 되었어.")
+        interpreted=self.c.inspect()["history"][-1]
+        old=self.c.prepare()
+        with self.assertRaises(ChainError):
+            self.c.record_assessment(anchor,1,receipt,.5,"결과 평가")
+        self.assertEqual(calls,[])
+        event=self.c.record_assessment(anchor,1,receipt,.5,"결과 평가",interpreted_by=interpreted)
+        self.assertEqual(len(calls),1)
+        self.assertEqual(self.c.inspect()["objects"][event]["interpreted_by"],interpreted)
+        self.assertEqual(self.c.tendency()["H"],0.)
+        self.assertGreater(self.c.tendency()["V"],0.)
+        with self.assertRaisesRegex(ChainError,"stale snapshot"):
+            self.c.submit(old,Generation(output(),True))
+        self.assertEqual(event,self.c.record_assessment(anchor,1,receipt,.5,"결과 평가",interpreted_by=interpreted))
+        self.assertEqual(len(calls),1)
+        self.step(conclude="문장 비교를 이어가자.")
+        self.assertGreater(self.c.tendency()["H"],0.)
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",assessment_mode="reviewed"),reviewer=reviewer)
+        self.assertEqual(self.c.tendency()["sources"],[event])
+        self.c.delete(interpreted)
+        self.assertEqual(self.c.tendency()["sources"],[])
+
+    def test_reviewed_mode_abstains_and_does_not_replay_unreviewed_impulse(self):
+        target,receipt=self.dynamics_setup()
+        strict=Chain(":memory:",policy=Policy(context_mode="conditioned",assessment_mode="reviewed"))
+        try:
+            self.c.db.backup(strict.db)
+            before=strict.inspect()
+            with self.assertRaisesRegex(ChainError,"review unavailable"):
+                strict.record_assessment(target,1,receipt,1,"unsupported relevance")
+            self.assertEqual(before,strict.inspect())
+            self.c.record_assessment(target,1,receipt,1,"trusted control")
+            self.c.db.backup(strict.db)
+            self.assertEqual(strict.tendency()["sources"],[])
+            self.assertGreater(self.c.tendency()["V"],0.)
+        finally:
+            strict.close()
+
+    def test_active_clock_actual_commit_and_partition(self):
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",clock_mode="active"))
+        self.c.material("실제 자료","두 표현이 구별된다.")
+        self.step(conclude="표현 비교")
+        anchor=self.c.inspect()["frontier_id"]
+        self.step(("read","r1"),conclude="표현 비교 자료를 확인했어.")
+        state=self.c.inspect()
+        receipt=next(k for k,o in state["objects"].items() if o["kind"]=="action_result")
+        self.c.record_assessment(anchor,1,receipt,1,"독립 평가: 비교에 유용했다.")
+        initial=self.c.inspect()["dynamics_active_seconds"]
+        observed=[]
+        for durations in ((10.,),(2.,3.,5.)):
+            c=Chain(":memory:",policy=self.c.policy)
+            try:
+                self.c.db.backup(c.db)
+                for delta in durations:
+                    ticket=c.prepare()
+                    before=c.inspect()
+                    with self.assertRaisesRegex(ChainError,"active duration"):
+                        c.submit(ticket,Generation(output(),True))
+                    self.assertEqual(before,c.inspect())
+                    with self.assertRaises(ChainError):
+                        c.submit(ticket,Generation("@read\nr99999\n\n@conclude\n실패",True),active_seconds=delta)
+                    self.assertEqual(before,c.inspect())
+                    c.submit(ticket,Generation(output(conclude="표현 비교를 마쳤어."),True),active_seconds=delta)
+                self.assertAlmostEqual(c.inspect()["dynamics_active_seconds"]-initial,10.)
+                observed.append(c.tendency())
+            finally:
+                c.close()
+        self.assertAlmostEqual(observed[0]["H"],observed[1]["H"])
+        self.assertAlmostEqual(observed[0]["V"],observed[1]["V"])
+        self.assertGreater(observed[0]["H"],0.)
+        self.assertEqual(self.c.inspect()["dynamics_active_seconds"],initial)
+
 if __name__ == "__main__":
     unittest.main()

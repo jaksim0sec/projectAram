@@ -9,7 +9,7 @@ import json
 import re
 import tempfile
 from pathlib import Path
-from . import Chain, ChainError, Policy, ScriptedAdapter
+from . import Chain, ChainError, Policy, ScriptedAdapter, Generation
 
 SOURCE_REV = "162abcce44c98ed31c58e39dbdf7edacd0112cea"
 REGISTER = "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
@@ -475,23 +475,52 @@ def appraisal_boundary(r):
         s=c.inspect()
         return next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
     receipt=latest(r.c)
-    # Fresh delayed assessment: no previously admitted q, unlike duplicate case.
-    delayed=Chain(":memory:",policy=r.c.policy,answers={})
+    # A controlled independent semantic oracle was defined from the authored
+    # world's observation and criterion before the proposed score. This is
+    # deliberately NOT a general semantic judge or a model-based evaluator.
+    def reviewer(bundle):
+        valid=(bundle["target"]["body"]=="문장 구분 방법: 실제 표현을 비교하자."
+               and len(bundle["evidence"])==1
+               and bundle["evidence"][0]["body"]=="문장을 끊으면 사건 두 개가 구별되어 보였다."
+               and bundle["q"]==.5)
+        return {"reviewer":"LC14 controlled local world rubric",
+                "verdict":"eligible" if valid else "unknown",
+                "reason":"관찰과 기존 비교 기준이 일치한다." if valid else "이 관찰로 해당 평가를 뒷받침할 수 없다."}
+    reviewed=Policy(commands=DEFAULT.commands,context_mode="conditioned",assessment_mode="reviewed")
+    # Fresh delayed appraisal; the interpreting generation actually received
+    # the source before the operator can admit an independently reviewed score.
+    delayed=Chain(":memory:",policy=reviewed,answers={},reviewer=reviewer)
     try:
         r.c.db.backup(delayed.db)
         actor=ScriptedAdapter([output("실제 관찰을 보니 사건 구분에 도움이 됐네.",
                                      "문장 구분 방법은 여기에서는 유용했다고 생각해.")])
-        delayed.step(actor)
+        interpreted=delayed.step(actor)
+        interpretation_id=delayed.inspect()["history"][-1]
+        before=delayed.tendency()
+        old_ticket=delayed.prepare()
         try:
-            delayed.record_assessment(anchor,1,receipt,.5,"독립 평가: 결과를 읽은 뒤 실제 방법의 유용성을 평가했다.")
+            delayed.record_assessment(anchor,1,receipt,.5,"독립 평가: 결과를 읽은 뒤 실제 방법의 유용성을 평가했다.",
+                                      interpreted_by=interpretation_id)
             admitted=True
             error=None
         except ChainError as exc:
             admitted=False
             error=str(exc)
+        after=delayed.tendency()
         r.events.append({"kind":"fresh_delayed_appraisal","input":actor.inputs[0],"admitted":admitted,
-                         "error":error,"tendency":delayed.tendency()})
-        r.check("LC14","delayed result-informed appraisal can be admitted without backdating",admitted)
+                         "error":error,"before":before,"tendency":after,"interpretation":interpretation_id,
+                         "interpreted_input":interpreted.get("dynamics_input")})
+        r.check("LC14","delayed result-informed appraisal can be admitted without backdating",
+                admitted and before["sources"]==[] and after["H"]==0 and after["V"]>0
+                and interpreted["dynamics_input"]["sources"]==[] and after["clock"]==before["clock"])
+        if admitted:
+            try:
+                delayed.submit(old_ticket,Generation(output("","이전 입력"),True))
+                stale=False
+            except ChainError:
+                stale=True
+            r.check("LC14","delayed admission invalidates pre-assessment input ticket",stale)
+            r.check("LC14","next actual prepared input receives delayed V",delayed.prepare().tendency==(after["H"],after["V"]))
         if not admitted:
             r.gap("LC14","delayed producer unavailable",error)
     finally:
@@ -531,6 +560,8 @@ def appraisal_boundary(r):
     r.step("달력 자료가 뭐였는지 잠깐 읽자.","문장 구분 방법과 달력은 별개야.",
            ("read",r.ref("무관한 관찰","자료")))
     unrelated=latest(r.c)
+    control=Chain(":memory:",policy=r.c.policy,answers={})
+    r.c.db.backup(control.db)
     try:
         r.c.record_assessment(anchor2,1,unrelated,1,"독립 평가라고 주장: 달력은 문장 구분의 유용성을 증명했다.")
         accepted=True
@@ -538,10 +569,32 @@ def appraisal_boundary(r):
         accepted=False
         r.events.append({"kind":"unrelated_rejected","error":str(exc)})
     r.events.append({"kind":"unrelated_appraisal","accepted":accepted,"tendency":r.c.tendency()})
-    r.check("LC14","irrelevant actual result cannot justify numeric appraisal",not accepted)
+    r.check("LC14","irrelevant actual result cannot justify numeric appraisal (trusted-control)",not accepted)
+    # Reproduce the original failure above, then compare the reviewed mode
+    # with no reviewer, and with the predeclared independent world rubric.
+    # Reconstruct from the actual pre-assessment state using a saved copy below.
+    for label,callback in (("missing",None),("independent",reviewer)):
+        strict=Chain(":memory:",policy=reviewed,answers={},reviewer=callback)
+        try:
+            control.db.backup(strict.db)
+            before=strict.inspect()
+            try:
+                strict.record_assessment(anchor2,1,unrelated,1,"독립 평가라고 주장: 달력은 문장 구분의 유용성을 증명했다.")
+                admitted=True
+                error=None
+            except ChainError as exc:
+                admitted=False
+                error=str(exc)
+            r.events.append({"kind":"reviewed_unrelated","mode":label,"admitted":admitted,
+                             "error":error,"state":strict.tendency()})
+            r.check("LC14","reviewed appraisal abstains on unrelated or unavailable review: "+label,
+                    not admitted and before==strict.inspect() and strict.tendency()["sources"]==[])
+        finally:
+            strict.close()
+    control.close()
     if accepted:
-        r.gap("LC14","trusted evaluator can submit semantically unrelated appraisal",
-              "Structural provenance is verified, but runtime does not verify the evaluator's semantic attribution. DY02 semantic eligibility is incomplete.")
+        r.gap("LC14","trusted evaluator control still admits semantically unrelated appraisal",
+              "Reviewed mode can require a separately configured oracle, but a general semantic reviewer is not implemented or calibrated.")
     r.gap("LC14","behavioral probability and normal language quality",
           "Matched feedback inputs exist; actual subsequent behavior and model quality require a real checkpoint.")
 
@@ -553,6 +606,10 @@ def clock_partition(r):
     r.step("실제 자료를 보자.","문장 구분 방법을 확인했어.",("read",r.ref("문장 실측","자료")))
     s=r.c.inspect()
     result=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
+    # Keep identical actual pre-assessment history for the active clock branch.
+    active=Chain(":memory:",policy=Policy(commands=DEFAULT.commands,context_mode="conditioned",clock_mode="active"),answers={})
+    r.c.db.backup(active.db)
+    active.record_assessment(anchor,1,result,1,"독립 평가: 기존 방식이 사례를 구분하는 데 도움이 되었다.")
     r.c.record_assessment(anchor,1,result,1,"독립 평가: 기존 방식이 사례를 구분하는 데 도움이 되었다.")
     observed={}
     for n,notes in ((1,["두 사건이 구별되지만 맥락도 이어질 수 있겠어."]),
@@ -572,7 +629,29 @@ def clock_partition(r):
     r.check("LC14","call partition invariance for comparable final semantic judgment",
             abs(observed["1"]["state"]["H"]-observed["3"]["state"]["H"])<1e-12)
     r.gap("LC14","call-count clock changes tendency when the same thought is split",
-          "Current invocation-count clock is an experimental policy. This demonstrates sensitivity, not that the two episodes have measured equal physical time.")
+          "Original invocation-count control retained. This demonstrates sensitivity, not equal real cognitive elapsed time.")
+    timed={}
+    try:
+        for durations in ((10.,),(2.,3.,5.)):
+            c=Chain(":memory:",policy=active.policy,answers={})
+            try:
+                active.db.backup(c.db)
+                for i,elapsed in enumerate(durations):
+                    ticket=c.prepare()
+                    raw=output("사건은 구분되지만 흐름은 이어질 수 있어.",
+                               "문장 구분과 연결은 양립할 수 있어." if i==len(durations)-1 else "문장 구분 방법을 생각 중이야.")
+                    c.submit(ticket,Generation(raw,True),active_seconds=elapsed)
+                timed[str(len(durations))]={"state":c.tendency(),"input":c.preview(),
+                                            "seconds":c.inspect()["dynamics_active_seconds"]}
+            finally:
+                c.close()
+    finally:
+        active.close()
+    r.events.append({"kind":"active_clock_partition","durations":"controlled 10s vs 2+3+5s; not measured inference",
+                     "variants":timed})
+    r.check("LC14","active clock gives same H,V at equal supplied elapsed coordinate",
+            timed["1"]["seconds"]==timed["3"]["seconds"]==10. and
+            all(abs(timed["1"]["state"][k]-timed["3"]["state"][k])<1e-12 for k in ("H","V")))
 
 CASES=(("continuity",continuity,DEFAULT),("preferences",preferences,DEFAULT),
        ("transfer",transfer,DEFAULT),("interruption",interruption,DEFAULT),

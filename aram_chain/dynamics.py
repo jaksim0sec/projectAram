@@ -6,6 +6,7 @@ module has no scheduler, independent store, model calls or policy optimizer.
 from math import isfinite, log
 
 VERSION = "exponential-context-v1"
+ACTIVE_UNIT_SECONDS = 10.0  # initial comparison scale, not calibrated
 TARGET_KINDS = frozenset(("note", "handoff", "memory"))
 MAX_OPTIONAL = 2
 OPTIONAL_CHARS = 700
@@ -28,44 +29,51 @@ def evaluate(seg, u):
     return (H, -log(2.)/T*(H-b))
 
 
-def projection(state, *, new=False):
+def projection(state, *, new=False, clock_mode="calls", assessment_mode="trusted"):
     """One pair for the latest assessed context, no carry to a new chain.
 
     Neutral assessments are retained but do not cancel an existing segment.
     Replay uses original committed clock coordinates, not count of retained
     records or elapsed wall time. Target versions and sources must still exist.
     """
+    coordinate = "active_clock" if clock_mode=="active" else "clock"
+    now = (state.get("dynamics_active_seconds",0.)/ACTIVE_UNIT_SECONDS if clock_mode=="active"
+           else state.get("dynamics_clock",0))
     zero = {"H":0., "V":0., "m":0., "target":None, "outcome":None,
-            "sources":[], "clock":state.get("dynamics_clock",0),
-            "policy":VERSION}
+            "sources":[], "clock":now, "policy":VERSION}
+    if clock_mode=="active":
+        zero["clock_mode"]="active"
     if new:
         return zero
     objects = state["objects"]
     events = [(k,o) for k,o in objects.items()
               if o["kind"]=="context_assessment" and o["chain"]==state["chain"]
               and o["policy"]==VERSION and o["q"]!=0
+              and o.get("clock_mode","calls")==clock_mode
+              and (assessment_mode!="reviewed" or (o.get("review") or {}).get("verdict")=="eligible")
               and o["target"] in objects and o["outcome"] in objects
               and objects[o["target"]]["version"]==o["target_version"]]
     if not events:
         return zero
-    events.sort(key=lambda item: (item[1]["clock"],int(item[0])))
+    events.sort(key=lambda item: (item[1][coordinate],int(item[0])))
     target = events[-1][1]["target"]
     events = [(k,o) for k,o in events if o["target"]==target]
     seg, at = (0.,0.,4.), 0
     used = []
     for key,event in events:
-        h,_ = evaluate(seg,event["clock"]-at)
+        h,_ = evaluate(seg,event[coordinate]-at)
         candidate = segment(h,event["q"])
         # Saturation or the same target must not reset an active segment.
         if candidate[1] != seg[1]:
-            seg,at = candidate,event["clock"]
+            seg,at = candidate,event[coordinate]
         used.append(key)
     H,V = evaluate(seg,zero["clock"]-at)
     return zero | {"H":H,"V":V,"target":target,
                    "outcome":events[-1][1]["outcome"],"sources":used}
 
 
-def rank_context(state, relevance, *, new=False, mode="off", feedback=False):
+def rank_context(state, relevance, *, new=False, mode="off", feedback=False,
+                 clock_mode="calls", assessment_mode="trusted"):
     """Rank only optional historical excerpts. Mandatory context is external.
 
     Same candidate pool and caps in neutral/conditioned modes. H changes the
@@ -75,7 +83,7 @@ def rank_context(state, relevance, *, new=False, mode="off", feedback=False):
     """
     if mode=="off" and not feedback:
         return []
-    p = projection(state,new=new)
+    p = projection(state,new=new,clock_mode=clock_mode,assessment_mode=assessment_mode)
     objects = state["objects"]
     anchor = p["target"]
     related = anchor is not None and relevance(objects[anchor]) > 0

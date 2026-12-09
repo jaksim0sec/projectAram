@@ -24,11 +24,14 @@ def main(argv=None):
     p.add_argument("--run-id",help="Unique operator retry ID; reuse only for the same run")
     p.add_argument("--context-mode",choices=["off","neutral","conditioned","h-only","v-only"],default="off")
     p.add_argument("--feedback-context",action="store_true")
+    p.add_argument("--clock-mode",choices=["calls","active"],default="calls")
+    p.add_argument("--assessment-mode",choices=["trusted","reviewed"],default="reviewed")
     args=p.parse_args(argv)
     chain=None
     try:
         policy=Policy(max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
-                      feedback_context=args.feedback_context)
+                      feedback_context=args.feedback_context,clock_mode=args.clock_mode,
+                      assessment_mode=args.assessment_mode)
         # Load before mutating state, so a missing model does not append input.
         if args.model:
             adapter=KananaAdapter.from_local(args.model,device=args.device,
