@@ -156,3 +156,14 @@ Revised concept fields keep distinct versioned citation maps; a changed
 grounded field without a new explicit citation is unknown, not automatically
 supported by old evidence. Whole-record automatic recall requires every
 field's known source integrity; standalone field retrieval remains deferred.
+
+
+Run `python -m aram_chain.experience_diagnostic` for fictional A/A0/B/C/D/E/F
+and lexical delivery comparisons on independent SQLite forks. It records actual
+input, output, selected IDs/versions and artificial token counts. The fixture
+does not score cognition; C/D are scripted self-attributed interpretations,
+F is a source-delivery control, G new combined dynamics is not run. The helper
+`prepare_and_submit` can later consume a supplied adapter's generate and encode
+on an independently prepared experimental snapshot. A full independent,
+held-out real-model ET experiment still requires the previously defined
+calibration, artifact and semantic review gates.

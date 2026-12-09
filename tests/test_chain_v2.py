@@ -1517,6 +1517,22 @@ c.submit(ticket,Generation(sys.argv[2],True),input_check=count,request_id="pilot
         result = self.c.step(ScriptedAdapter([output(("read",choice_ref))]))
         self.assertEqual(result["receipts"][0]["results"][0]["alternatives"],["초기 자료","대안 자료"])
 
+    def test_experience_et_delivery_controls(self):
+        import json
+        from aram_chain.experience_diagnostic import run_diagnostic
+        report = run_diagnostic()
+        arms = report["arms"]
+        self.assertEqual(len(arms),18)
+        self.assertEqual(sum(x["delivery"]=="PASS" for x in arms),16)
+        self.assertTrue(all(x["semantic"]=="NOT RUN" for x in arms))
+        for arm in arms:
+            if arm["arm"]=="lexical":
+                # An independent lexically similar distractor was deliberately
+                # included. Uncalibrated rank must not be reported as semantic pass.
+                self.assertTrue(arm["irrelevant_control_selected"])
+            print("ET_DELIVERY",json.dumps({k:v for k,v in arm.items()
+                                         if k not in ("actual_input","actual_output")},ensure_ascii=False))
+
     def test_experience_ip09_scale(self):
         import time
         import json
