@@ -24,5 +24,5 @@
     "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1: first LC replay verified 129 tests and archived 43 events at d97ebbb; verify expanded 12-case diagnostic, retain actual delayed appraisal/unrelated evidence/clock failures, record LC/DY status and full trace. Actual Kanana and independent semantic review remain NOT RUN; no training/provider/deployment."
+  "next": "CHAIN-001/T1 PARTIAL: source-grounded expanded replay at d040520bfca1673927922c5e9507cda72c3831b6, CI 48331668199, 129/129 regression PASS, 39/42 LC oracles PASS with 3 LC14 FAIL. Actual logs archived in aram_chain/diagnostics/lc-expanded-replay.json and requirement-level LC/DY dispositions in acceptance §8. Next integrate and verify delayed result-informed assessment in existing Chain with original source/target/interpretation, no backdating, dedup/deletion/stale checks; resolve trusted semantic eligibility/abstention and compare clock coordinates; extend remaining LC02/04/05 controls. Actual local Kanana/tokenizer, independent semantic review and training effects NOT RUN; no training/provider/deployment, preserve legacy holds."
 }
