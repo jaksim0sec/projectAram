@@ -13,7 +13,8 @@
     "docs/architecture/ARAM_V2_INTERACTION_MODEL.md",
     "aram_chain",
     "tests/test_chain_v2.py",
-    "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
+    "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md",
+    "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -21,8 +22,9 @@
     "docs/architecture/CHAIN_RUNTIME_INTERFACE.md",
     "docs/architecture/ARAM_V2_OWNER_HANDOFF.md",
     "docs/architecture/ARAM_V2_INTERACTION_MODEL.md",
-    "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
+    "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md",
+    "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: §16 source-bound proposal, longer-delay actual reread and LC02/04/05 scripted counterexamples verified at 300b39bd945dbb04e11dd08dd3f33f5122aa443c (CI 48345043892, 134/134 Python, 51/53 LC, 99 events; two original control failures). Actual archived replay aram_chain/diagnostics/lc-source-bound-replay.json, acceptance §10. Next requires compatible local Kanana checkpoint/tokenizer/dependencies and independently reviewed calibration/holdout evidence for semantic proposal/judge, actual language/behavior/condition effects. No training/provider/deployment; preserve legacy holds."
+  "next": "CHAIN-001/T1 PARTIAL: experience-transfer design registered; run actual supplied Kanana tokenizer/checkpoint probe and independent §16 calibration, then ET oracle/no-memory and current-runtime comparisons; preserve 134 tests and 51/53 historical LC replay. No major runtime change/training without separate approval."
 }
