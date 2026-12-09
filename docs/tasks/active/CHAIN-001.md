@@ -129,3 +129,8 @@ Verification at `eeef644e0491564ffd5a42c8b7bd7ffe9cf34b27`: [CI 48306071195](htt
 ### Owner counterexample and reward research — design record only
 
 [Interaction model §13](../../architecture/ARAM_V2_INTERACTION_MODEL.md#13-owner-counterexample-reversal-eligibility-and-behavioral-reinforcement-research) records the A=B/A≠B counterexample, scoped reversal eligibility, weak tendency generation, slow bounded sensitivity and separate behavioral feedback candidates with research references. [LC14 refinement](../../architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md#51-reversal-and-reinforcement-counterexamples-lc14-refinement) adds discriminating scenarios without claiming execution. Earlier exact owner reward wording unavailable; historical V1 and Claude proposals distinguished from new suggestions. No runtime/weights/training modifications. T1 PARTIAL; diagnostic data/replay and actual model gates remain open.
+
+
+### Integrated dynamics authorization and anti-reduction acceptance
+
+Owner authorized implementation inside existing Chain runtime, with prior runtime changes preserved. [Interaction model §14](../../architecture/ARAM_V2_INTERACTION_MODEL.md#14-owner-authorized-integrated-dynamics-implementation--2026-12-09) freezes DY01–DY08 and test names before code. Current HEAD baseline 2e0e86985c220f8da40ff942ab86609de9255428; TRACE compatible, no scope migration. Score-free remains default/control, opt-in bounded context experiment authorized. No actual new product evidence yet. D1/D2 integrate with existing T1; actual tokenizer/model and LC01–LC15 suitability remain required, no training/provider/deployment or legacy changes.

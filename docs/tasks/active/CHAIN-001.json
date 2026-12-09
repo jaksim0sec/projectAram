@@ -24,5 +24,5 @@
     "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1: owner-requested learning-context suitability register documented in docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md; upon authorization, create source-grounded diagnostic trajectories and execute real scripted runtime replay against LC01–LC15, record gaps and independent semantic review. Document only; diagnostics NOT RUN. Preserve actual Kanana/tokenizer gate, score-free implementation boundary, no production corpus/training/provider/deployment and legacy holds. LC14 refined in interaction model §13 and acceptance §5.1: owner contradiction case, qualified reversal, bounded slow sensitivity, separate contextual reward/feedback controls; design only, no numeric/reward integration or training authorized."
+  "next": "CHAIN-001/T1: implement §14 DY01–DY06 integrated local optional dynamics with actual Chain input/receipt/persistence and distinct feedback, preserve DY07–DY08 unmet gates and LC01–LC15. Verify actual regression and integrated behavior; no training/provider/deployment. Legacy holds."
 }
