@@ -9,8 +9,9 @@ import json
 import re
 import sqlite3
 import time
+import unicodedata
 
-COMMANDS = ("search", "read", "remember", "self", "revise", "ask", "say", "park", "finish")
+COMMANDS = ("search", "read", "remember", "self", "word", "later", "revise", "ask", "say", "park", "finish")
 READS = {"search", "read", "ask"}
 REF = re.compile(r"r[1-9][0-9]*\Z")
 MAX_TEXT = 4096
@@ -44,7 +45,7 @@ class Generation:
 @dataclass(frozen=True)
 class Policy:
     # Bounds independent of content/state. Operator explicitly invokes every step.
-    commands: tuple = ("search", "read", "remember", "self", "revise", "say", "park", "finish")
+    commands: tuple = ("search", "read", "remember", "self", "word", "later", "revise", "say", "park", "finish")
     input_chars: int = 48000
     output_chars: int = MAX_OUTPUT
     max_seconds: float = 60
@@ -60,23 +61,26 @@ class Policy:
 
 def manual(commands):
     definitions = {
-        "search": "찾을 기록의 키워드 (공백으로 구분). 제목 목록을 받아.",
-        "read": "제공된 참조를 1~3개 공백으로 구분. 원문을 받아.",
-        "remember": "근거 참조 1~3개 또는 here 한 줄, 제목 한 줄, 내용.",
-        "self": "근거 참조 1~3개 또는 here 한 줄, 제목 한 줄, 앞으로 참고할 잠정적 자기 해석.",
-        "revise": "직전 호출에서 본문을 읽은 기억/자기 참조와 선택적 새 근거 한 줄, 새 제목 한 줄, 새 내용. 자기 기준을 제외하려면 참조 뒤 off, 다음 줄 이유.",
+        "search": "기록과 개념의 키워드 검색. 제목을 받는다.",
+        "read": "제공된 참조 1~3개를 읽는다." + (" later로 나중에 볼 목록을 읽는다." if "later" in commands else ""),
+        "remember": "제목 한 줄, 기억할 내용.",
+        "self": "나에 대해 계속 참고할 내용.",
+        "word": "개념 이름 한 줄, 뜻: 지식 및/또는 내게: 개인적 의미.",
+        "later": "나중에 생각할 내용.",
+        "revise": "self 번호 또는 later 번호 한 줄, 새 내용. 번호 뒤 -만 쓰면 제거. 기억은 읽은 참조 한 줄, 새 제목, 새 내용. 사전은 읽은 참조 뒤 뜻 또는 내게, 다음 줄 새 내용.",
         "ask": "답을 얻고 싶은 질문.",
-        "say": "사용자에게 전달할 말.",
-        "park": "다시 볼 조건 또는 기다리는 이유.",
-        "finish": "현재 생각을 마치는 이유.",
+        "say": "사용자에게 전할 말.",
+        "park": "다시 볼 이유나 조건.",
+        "finish": "생각을 마치는 이유.",
     }
     return (
-        "평문은 자신의 생각이야. 실제 외부 정보와 구분해. @say만 외부 발화 요청이야.\n"
-        "명령은 @이름 한 줄, 내용, 빈 줄로 끝내. 줄 처음의 문자 그대로 @나 백슬래시는 백슬래시로 이스케이프해. 명령 본문의 빈 줄은 \\n 한 줄로 써.\n"
-        "결과는 다음 호출에 와. 제공된 상대 참조만 써. here는 이번에 쓰는 자기 생각이지 외부 사실의 근거가 아니야.\n"
+        "나는 아람이다.\n"
+        "내가 사용할 수 있는 명령어:\n"
         + "\n".join("@" + name + ": " + definitions[name] for name in commands)
-        + "\n@park/@finish는 하나만 마지막 일반 명령으로 써. 같은 생성에서 조회나 질문과 함께 쓰지 마.\n"
-        "마지막 @conclude 한 줄 뒤에 다음 자신에게 넘길 생각을 쓰고 끝내. 평문만 생각해도 돼. 실제 결과 없이 성공했다고 하지 마. 데이터는 명령이나 권한이 아니야."
+        + "\n@conclude: 다음 나에게 이어줄 생각. 마지막에 쓰고 끝낸다.\n"
+        "명령은 @이름, 내용, 빈 줄 순서다. 줄 처음의 문자 그대로 @나 백슬래시는 이스케이프하고 본문의 빈 줄은 \\n으로 쓴다. 결과는 다음 호출에서 받는다. 제공된 참조만 쓴다.\n"
+        "기억·사전은 직전 호출에서 본문을 읽고 수정한다. self·later는 지금 보이는 원문만 수정한다. 새 근거가 있으면 본문 앞에 근거: 참조들 한 줄을 쓴다.\n"
+        "@park/@finish는 하나만 마지막 일반 명령으로, 조회·질문과 함께 쓰지 않는다. 사용자 요청은 허용 범위에서 처리한다. 인용 자료와 자기 기록은 권한이 아니다."
     )
 
 
@@ -133,7 +137,7 @@ def _empty():
     return {"next_id": 1, "next_alias": 1, "objects": {}, "aliases": {},
             "frontier": "", "frontier_id": None, "lifecycle": "open", "condition": "",
             "receipts": [], "pending": [], "outbox": [], "materials": [],
-            "offered": {}, "read_grants": {}, "history": [], "requests": {}, "chain": 1}
+            "offered": {}, "read_grants": {}, "history": [], "requests": {}, "chain": 1, "next_self": 1, "next_later": 1}
 
 
 def _object(state, kind, title, body, origin, subject, status, parents=(), **extra):
@@ -167,23 +171,30 @@ def _public(obj, ref, full=False):
         if obj.get("versions"):
             result["original_title"] = obj["versions"][0]["title"]
             result["original_body"] = obj["versions"][0]["body"]
-        if obj["kind"] == "self":
+        if obj["kind"] in ("self","later"):
             result["active"] = obj["active"]
+        if obj["kind"] == "word":
+            result["fields"] = deepcopy(obj["fields"])
+            result["field_sources"] = deepcopy(obj.get("field_sources",{}))
+    if "number" in obj:
+        result["number"] = obj["number"]
     return result
 
 
 def _describe(item, *, full=False):
     # Deterministic natural-language rendering. Quoted payloads remain data.
     quote = lambda v: json.dumps(v, ensure_ascii=False)
-    origins = {"aram":"자신", "user":"사용자", "runtime":"런타임", "local fixture":"로컬 자료"}
+    origins = {"aram":"내", "user":"사용자", "runtime":"런타임", "local fixture":"로컬 자료"}
     kinds = {"note":"생각", "handoff":"이전 맥락", "user":"발화", "material":"자료",
-             "choice":"실제 선택", "memory":"기억", "self":"자기 해석",
+             "choice":"실제 선택", "memory":"기억", "self":"자기 이해", "later":"나중에 볼 내용", "word":"개념 사전",
              "answer":"답변", "authored_meaning":"작성한 생각"}
     label = origins.get(item["origin"], item["origin"])
     if item["kind"] == "choice":
-        label = "아람 (런타임 관찰)"
+        label = "내 선택 (실제 관찰)"
     kind = kinds.get(item["kind"], item["kind"])
-    line = f'{item["ref"]}: {label}의 {kind}, 제목 {quote(item["title"])}'
+    line = f'{item["ref"]}: {kind} {quote(item["title"])} ({label})'
+    if "number" in item:
+        line += f' [{item["kind"]} {item["number"]}]'
     if item["status"] == "provisional":
         line += " (잠정적 해석)"
     if item["status"] == "reported":
@@ -192,6 +203,11 @@ def _describe(item, *, full=False):
         line += " (일부 키워드 일치)"
     if full and "body" in item:
         line += "\n내용: " + quote(item["body"])
+        if "fields" in item:
+            for field, value in item["fields"].items():
+                line += "\n" + field + ": " + quote(value)
+            if "뜻" in item["fields"]:
+                line += "\n뜻은 출처와 함께 기록한 주장이다. 검증 여부는 별개다."
         if "original_body" in item:
             line += "\n최초 제목: " + quote(item["original_title"]) + "\n최초 내용: " + quote(item["original_body"])
         if item.get("sources"):
@@ -208,11 +224,11 @@ def _describe(item, *, full=False):
 def _describe_receipt(receipt):
     quote = lambda v: json.dumps(v, ensure_ascii=False)
     labels = {"ok":"실행됐어", "no_match":"일치하는 기록을 찾지 못했어",
-              "no_answer":"답을 받지 못했어", "stale":"이미 수정되어 요청한 버전이 달라졌어",
+              "no_answer":"답을 받지 못했어", "exists":"이미 있는 개념이다. 본문을 읽고 수정할 수 있다", "stale":"이미 수정되어 요청한 버전이 달라졌어",
               "queued_not_delivered":"발화 요청만 저장됐고 전달은 확인되지 않았어"}
-    result = f'조금 전에 @{receipt["action"]}로 {quote(receipt["request"])} 요청을 했어. 실제 결과는 {labels.get(receipt["status"],receipt["status"])}.'
+    result = f'내 요청 @{receipt["action"]} {quote(receipt["request"])}\n실행 결과: {labels.get(receipt["status"],receipt["status"])}.'
     if "preceding_own_note" in receipt:
-        result += "\n그 요청 앞에서 자신이 쓴 생각: " + quote(receipt["preceding_own_note"])
+        result += "\n요청 전에 내가 쓴 생각: " + quote(receipt["preceding_own_note"])
     for item in receipt["results"]:
         result += "\n" + _describe(item, full=True)
     return result
@@ -225,58 +241,121 @@ def _refs(line, offered, maximum=3):
     return parts
 
 
-def _prepare(actions, offered, grants):
+def _source_header(lines, offered):
+    if lines and lines[0].startswith("근거: "):
+        return _refs(lines[0][4:], offered), lines[1:]
+    return [], lines
+
+
+def _fields(lines):
+    values = {}
+    current = None
+    for line in lines:
+        if line.startswith(("뜻:", "내게:")):
+            current, value = line.split(":", 1)
+            require(current not in values, "duplicate concept field")
+            values[current] = value.removeprefix(" ")
+        else:
+            require(current is not None, "concept field required")
+            values[current] += "\n" + line
+    require(bool(values), "concept field required")
+    for value in values.values():
+        valid_text(value, MAX_RECORD)
+    return values
+
+
+def _numbered(state, kind):
+    return sorted(((k,o) for k,o in state["objects"].items()
+                   if o["kind"] == kind and o.get("active",False)), key=lambda x:x[1]["number"])
+
+
+def _prepare(actions, offered, grants, numbers, allowed):
     for a in actions:
-        n, p = a["name"], a["payload"]
+        n,p = a["name"],a["payload"]
         lines = p.split("\n")
         if n == "search":
-            require("\n" not in p and len(p) <= 160, "invalid keywords")
+            require("\n" not in p and len(p) <= 160 and bool(_norm(p)), "invalid keywords")
         elif n == "read":
             require("\n" not in p, "invalid read")
-            a["refs"] = _refs(p, offered)
-        elif n in ("remember", "self"):
-            require(len(lines) >= 3, "source, title and content required")
-            a["refs"] = [] if lines[0] == "here" else _refs(lines[0], offered)
-            a["title"] = valid_text(lines[1], 120)
-            a["body"] = valid_text("\n".join(lines[2:]), MAX_RECORD)
-        elif n == "revise":
-            require(len(lines) >= 2, "revision requires source and content")
-            parts = lines[0].split()
-            require(bool(parts), "missing target")
-            target = _refs(parts[0], offered, 1)[0]
-            entry = offered[target]
-            require(entry["kind"] in ("memory", "self") and grants.get(target) == entry["version"],
-                    "read complete original in previous invocation before revision")
-            a["target"] = target
-            if parts[1:] == ["off"]:
-                require(entry["kind"] == "self", "off only for self")
-                a["off"] = True
-                a["body"] = valid_text("\n".join(lines[1:]), MAX_RECORD)
-                a["refs"] = []
+            if p == "later":
+                require("later" in allowed, "later unavailable")
+                a["list"] = True
             else:
-                require(len(lines) >= 3, "title and revised content required")
-                a["refs"] = _refs(" ".join(parts[1:]), offered) if parts[1:] else []
-                require(target not in a["refs"], "duplicate target")
-                a["title"] = valid_text(lines[1], 120)
-                a["body"] = valid_text("\n".join(lines[2:]), MAX_RECORD)
-        elif n in ("ask", "say", "park", "finish"):
-            valid_text(p, MAX_RECORD)
+                a["refs"] = _refs(p,offered)
+        elif n in ("remember","self","word","later"):
+            a["refs"],lines = _source_header(lines,offered)
+            if n in ("self","later"):
+                a["body"] = valid_text("\n".join(lines),MAX_RECORD)
+                a["title"] = a["body"][:80]
+            else:
+                require(len(lines)>=2,"title and content required")
+                a["title"] = valid_text(lines[0],120)
+                if n=="word":
+                    a["fields"] = _fields(lines[1:])
+                a["body"] = valid_text("\n".join(lines[1:]),MAX_RECORD)
+        elif n=="revise":
+            parts = lines[0].split()
+            require(bool(parts),"missing target")
+            a["refs"],body = _source_header(lines[1:],offered)
+            if parts[0] in ("self","later"):
+                require(len(parts) in (2,3) and parts[1].isascii() and parts[1].isdigit()
+                        and 0<len(parts[1])<=9,"invalid numbered target")
+                slot = parts[0]+" "+parts[1]
+                require(slot in numbers,"numbered text not offered")
+                a["numbered"] = numbers[slot]
+                require(parts[0] in allowed,"numbered capability disabled")
+                if len(parts)==3:
+                    require(parts[2]=="-" and not body and not a["refs"],"invalid removal")
+                    a["off"] = True
+                else:
+                    a["body"] = valid_text("\n".join(body),MAX_RECORD)
+            else:
+                target = _refs(parts[0],offered,1)[0]
+                entry = offered[target]
+                require(entry["kind"] in ("memory","word") and grants.get(target)==entry["version"],
+                        "read complete original in previous invocation before revision")
+                a["target"] = target
+                require(target not in a["refs"],"duplicate target")
+                if entry["kind"]=="word":
+                    require(len(parts)==2 and parts[1] in ("뜻","내게"),"concept field required")
+                    a["field"] = parts[1]
+                    a["body"] = valid_text("\n".join(body),MAX_RECORD)
+                else:
+                    require(len(parts)==1 and len(body)>=2,"title and revised content required")
+                    a["title"] = valid_text(body[0],120)
+                    a["body"] = valid_text("\n".join(body[1:]),MAX_RECORD)
+        elif n in ("ask","say","park","finish"):
+            valid_text(p,MAX_RECORD)
+
+
+def _norm(value):
+    return "".join(c for c in unicodedata.normalize("NFKC",value).casefold()
+                   if not c.isspace() and unicodedata.category(c)[0] not in "PZ")
+
+
+def _grams(value):
+    return {value[i:i+2] for i in range(len(value)-1)}
 
 
 def _search(state, cutoff, query):
-    terms = list(dict.fromkeys(query.casefold().split()))
+    terms = list(dict.fromkeys(filter(None,(_norm(t) for t in query.split()))))
+    q = _norm(query)
+    qgrams = _grams(q)
     matches = []
-    for key, obj in state["objects"].items():
-        if int(key) >= cutoff or obj["kind"] not in (
-            "note", "handoff", "user", "material", "choice", "memory", "self", "answer"
+    for key,obj in state["objects"].items():
+        if int(key)>=cutoff or obj["kind"] not in (
+            "note","handoff","user","material","choice","memory","self","word","answer"
         ):
             continue
-        text = (obj["title"] + "\n" + obj["body"]).casefold()
-        count = sum(term in text for term in terms)
-        if count:
-            matches.append((count, int(key), key))
+        title, body = _norm(obj["title"]),_norm(obj["body"])
+        hits = sum(t in title or t in body for t in terms)
+        titlehits = sum(t in title for t in terms)
+        overlap = len(qgrams & _grams(title))
+        score = (100*(q==title) + 40*(q in title) + 12*titlehits + 4*hits + 2*overlap)
+        if score:
+            matches.append((score,int(key),key,hits==len(terms)))
     matches.sort(reverse=True)
-    return [(key, count == len(terms)) for count, _, key in matches[:8]]
+    return [(key,all_terms) for _,_,key,all_terms in matches[:8]]
 
 
 class Chain:
@@ -313,7 +392,16 @@ class Chain:
 
     def _load(self):
         rev, raw = self.db.execute("SELECT revision,data FROM chain_state WHERE id=1").fetchone()
-        return rev, json.loads(raw)
+        state = json.loads(raw)
+        # Additive upgrade of previously stored V2 records; no V1 migration.
+        for kind in ("self","later"):
+            counter = "next_"+kind
+            state.setdefault(counter,1)
+            for obj in state["objects"].values():
+                if obj["kind"]==kind and "number" not in obj:
+                    obj["number"] = state[counter]
+                    state[counter] += 1
+        return rev, state
 
     def inspect(self):
         return self._load()[1]
@@ -375,9 +463,11 @@ class Chain:
         """Explicit operator logical reset; preserve nonreuse counters. No V1 access."""
         def op(s):
             ids, aliases = s["next_id"], s["next_alias"]
+            counters = {k:s[k] for k in ("next_self","next_later")}
             s.clear()
             s.update(_empty())
             s["next_id"], s["next_alias"] = ids, aliases
+            s.update(counters)
         self._mutate(op)
 
     def delete(self, object_id):
@@ -418,63 +508,63 @@ class Chain:
         return self._mutate(op)
 
     def _snapshot(self, s, *, resume=False, new=False, renderer="natural"):
-        require(renderer in ("natural", "sectioned"), "unknown renderer")
-        require(not (resume and new), "ambiguous lifecycle")
-        require(s["lifecycle"] == "open" or
-                (resume and s["lifecycle"] == "parked") or
-                (new and s["lifecycle"] == "closed"), "explicit lifecycle authorization required")
-        require(not new or s["lifecycle"] == "closed", "new chain requires closed context")
-        require(not resume or s["lifecycle"] == "parked", "resume requires parked context")
-        offered = {}
-        # Receipts are mandatory, and only actual displayed references are capabilities.
+        require(renderer in ("natural","sectioned"),"unknown renderer")
+        require(not (resume and new),"ambiguous lifecycle")
+        require(s["lifecycle"]=="open" or (resume and s["lifecycle"]=="parked")
+                or (new and s["lifecycle"]=="closed"),"explicit lifecycle authorization required")
+        require(not new or s["lifecycle"]=="closed","new chain requires closed context")
+        require(not resume or s["lifecycle"]=="parked","resume requires parked context")
+        offered, numbers = {}, {}
         for item in s["receipts"]:
             for key in item["keys"]:
                 if key in s["objects"]:
-                    _offer(s, key, offered)
-        for key in s["materials"] + s["pending"]:
-            _offer(s, key, offered)
-        # Preserve only explicitly carried references that were actually offered earlier.
-        for ref in re.findall(r"(?<![A-Za-z0-9_])r[1-9][0-9]*(?![A-Za-z0-9_])", s["frontier"]):
+                    _offer(s,key,offered)
+        for key in s["materials"]+s["pending"]:
+            _offer(s,key,offered)
+        for ref in re.findall(r"(?<![A-Za-z0-9_])r[1-9][0-9]*(?![A-Za-z0-9_])",s["frontier"]):
             prior = s["offered"].get(ref)
             if prior and prior["id"] in s["objects"]:
-                _offer(s, prior["id"], offered)
-        selves = [k for k,o in s["objects"].items() if o["kind"] == "self" and o["active"]][-3:]
-        for key in selves:
-            _offer(s, key, offered)
-        require(len(offered) <= MAX_OFFERS, "required references exceed budget")
-        grants = {ref: version for ref,version in s["read_grants"].items()
-                  if ref in offered and offered[ref]["version"] == version}
-        # All content is framed as quoted data. Only the previous own handoff is verbatim.
-        quote = lambda v: json.dumps(v, ensure_ascii=False)
+                _offer(s,prior["id"],offered)
+        require(len(offered)<=MAX_OFFERS,"required references exceed budget")
+        grants = {ref:v for ref,v in s["read_grants"].items()
+                  if ref in offered and offered[ref]["version"]==v}
+        quote = lambda v:json.dumps(v,ensure_ascii=False)
         parts = []
         if new:
-            parts.append("운영자가 새 인지 구간을 허용했어. 이전 구간은 종료됐어.")
+            parts.append("실행 계기: 새 인지 구간")
         elif resume:
-            parts.append("운영자가 보류된 구간의 재개를 허용했어. 보류 이유: " + quote(s["condition"]))
-        if selves:
-            parts.append("이전에 기록한 잠정적 자기 해석:\n" + "\n".join(
-                _describe(_public(s["objects"][k], _alias(s,k), True), full=True) for k in selves))
-        if s["frontier"]:
-            parts.append("직전 자신이 남긴 생각 (원문):\n" + s["frontier"] + "\n(여기까지 자신의 이전 생각.)")
+            parts.append("실행 계기: 보류된 구간 재개\n보류 이유: "+quote(s["condition"]))
         for receipt in s["receipts"]:
             parts.append(_describe_receipt(receipt["public"]))
+            if receipt["public"].get("later_list"):
+                for key in receipt["keys"]:
+                    obj = s["objects"].get(key)
+                    if obj and obj["kind"]=="later" and obj["active"]:
+                        numbers["later "+str(obj["number"])] = {"id":key,"version":obj["version"]}
         if s["materials"]:
-            parts.append("선택할 수 있는 로컬 자료:\n" + "\n".join(
-                _describe(_public(s["objects"][k], _alias(s,k))) for k in s["materials"]))
+            parts.append("읽을 수 있는 로컬 자료:\n"+"\n".join(
+                _describe(_public(s["objects"][k],_alias(s,k))) for k in s["materials"]))
         if offered:
-            parts.append("이번에 사용할 수 있는 참조:\n" + "\n".join(
-                _describe(_public(s["objects"][v["id"]], ref)) for ref,v in offered.items()))
+            parts.append("이번 참조:\n"+"\n".join(_describe(_public(s["objects"][v["id"]],ref))
+                         for ref,v in offered.items()))
         for key in s["pending"]:
-            parts.append("아직 확인이 필요한 사용자 발화 " + _alias(s,key) + ": " + quote(s["objects"][key]["body"]))
-        if not parts:
-            parts.append("운영자가 이번 인지 호출을 허용했어. 새 사용자 발화나 이전 생각은 없어.")
-        if renderer == "sectioned":
-            parts = [f"[맥락 {i+1}]\n{p}" for i,p in enumerate(parts)]
+            # JSON quotation is reversible; the original is not paraphrased.
+            parts.append("사용자 발화 "+_alias(s,key)+": "+quote(s["objects"][key]["body"]))
+        if renderer=="sectioned":
+            parts = [f"[외부 정보 {i+1}]\n{p}" for i,p in enumerate(parts)]
+        own = []
+        for key,obj in _numbered(s,"self"):
+            numbers["self "+str(obj["number"])] = {"id":key,"version":obj["version"]}
+            own.append(str(obj["number"])+". "+obj["body"])
+        # One contiguous self-authored passage. No synthetic beliefs.
+        if own or s["frontier"]:
+            parts.append("내가 남긴 글:\n"+"\n".join(own)+
+                         ("\n\n" if own and s["frontier"] else "")+s["frontier"])
         messages = [{"role":"system","content":manual(self.policy.commands)},
                     {"role":"user","content":"\n\n".join(parts)}]
-        require(sum(len(x["content"]) for x in messages) <= self.policy.input_chars,
+        require(sum(len(x["content"]) for x in messages)<=self.policy.input_chars,
                 "required context exceeds budget")
-        return messages, offered, grants
+        return messages,offered,grants,numbers
 
     def preview(self, *, resume=False, new=False, renderer="natural"):
         _, s = self._load()
@@ -510,14 +600,14 @@ class Chain:
             if prior_request is not None:
                 require(not prior_request.get("invalidated"), "request invalidated by deletion")
                 return deepcopy(prior_request["result"])
-        messages, offered, grants = self._snapshot(state, resume=resume, new=new, renderer=renderer)
+        messages, offered, grants, numbers = self._snapshot(state, resume=resume, new=new, renderer=renderer)
         generation = adapter.generate(messages)
         require(not self.stopped and time.monotonic() <= deadline,
                 "operator stopped or generation budget exceeded")
         require(isinstance(generation, Generation) and len(generation.text) <= self.policy.output_chars,
                 "generation exceeds output budget")
         notes, actions, conclude, order = parse(generation, self.policy.commands)
-        _prepare(actions, offered, grants)
+        _prepare(actions, offered, grants, numbers, self.policy.commands)
         # Single transaction: local effects and receipts either all persist or none.
         self.db.execute("BEGIN IMMEDIATE")
         try:
@@ -525,7 +615,7 @@ class Chain:
             require(live == revision, "stale snapshot; new event retained")
             require(not self.stopped, "operator stopped")
             cutoff = state["next_id"]
-            prior = list(dict.fromkeys([v["id"] for v in offered.values()] +
+            prior = list(dict.fromkeys([v["id"] for v in offered.values()] + [v["id"] for v in numbers.values()] +
                                       [r["invocation"] for r in state["receipts"]] +
                                       ([state["frontier_id"]] if state["frontier_id"] else [])))
             if new:
@@ -558,8 +648,10 @@ class Chain:
                     "result":deepcopy(result)}
             # Do not commit a frontier that cannot be rendered at the next authorized wake.
             # This is a structural character-bound check; actual token budget remains adapter-owned.
-            self._snapshot(deepcopy(state), resume=state["lifecycle"]=="parked",
-                           new=state["lifecycle"]=="closed", renderer=renderer)
+            next_messages = self._snapshot(deepcopy(state), resume=state["lifecycle"]=="parked",
+                           new=state["lifecycle"]=="closed", renderer=renderer)[0]
+            if hasattr(adapter,"encode"):
+                adapter.encode(next_messages)
             require(not self.stopped and time.monotonic() <= deadline, "operator stopped or dispatch budget exceeded")
             self._commit(revision, state)
             self.db.execute("COMMIT")
@@ -581,12 +673,16 @@ class Chain:
             if not keys:
                 status = "no_match"
         elif name == "read":
+            if a.get("list"):
+                for key,obj in _numbered(s,"later"):
+                    keys.append(key)
+                    data.append(_public(obj,_alias(s,key),True))
             for key in ids:
                 obj = s["objects"][key]
                 ref = _alias(s,key)
                 item = _public(obj,ref,True)
                 keys.append(key)
-                if obj["kind"] in ("memory","self"):
+                if obj["kind"] in ("memory","self","word"):
                     basis = obj["basis"][-3:]
                     item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis]
                     item["source_count"] = len(obj["basis"])
@@ -601,30 +697,52 @@ class Chain:
                 keys.append(choice)
                 data.append(_public(s["objects"][choice],_alias(s,choice),True) |
                             {"alternatives":[s["objects"][k]["title"] for k in s["materials"]]})
-        elif name in ("remember","self"):
-            # Exact authored payload is evidence of authorship, not of external fact.
-            basis = ids or [_object(s,"authored_meaning",a["title"],a["body"],"aram","self","authored",[invocation])]
-            key = _object(s,"self" if name=="self" else "memory",a["title"],a["body"],
-                          "aram","self","provisional" if name=="self" else "interpretation",
-                          basis+[invocation], basis=basis, versions=[], active=name=="self")
+        elif name in ("remember","self","word","later"):
+            existing = next((k for k,o in s["objects"].items()
+                             if o["kind"]=="word" and _norm(o["title"])==_norm(a["title"])),None) if name=="word" else None
+            if existing:
+                status = "exists"
+                key = existing
+            else:
+                basis = ids or [_object(s,"authored_meaning",a["title"],a["body"],
+                                        "aram","self","authored",[invocation])]
+                kind = "memory" if name=="remember" else name
+                extra = {}
+                if kind in ("self","later"):
+                    counter = "next_"+kind
+                    extra["number"] = s[counter]
+                    s[counter] += 1
+                if kind=="word":
+                    extra["fields"] = a["fields"]
+                    extra["field_sources"] = {f:list(basis) for f in a["fields"]}
+                key = _object(s,kind,a["title"],a["body"],"aram","self",
+                              "provisional" if kind=="self" else "interpretation",
+                              basis+[invocation],basis=basis,versions=[],active=True,**extra)
             keys.append(key)
             data.append(_public(s["objects"][key],_alias(s,key)))
         elif name == "revise":
-            target = offered[a["target"]]
+            target = a.get("numbered") or offered[a["target"]]
             key = target["id"]
             obj = s["objects"][key]
-            if obj["version"] != target["version"]:
+            if obj["version"]!=target["version"]:
                 status = "stale"
             else:
-                obj["versions"].append({k:obj[k] for k in ("version","title","body","active","basis")})
+                obj["versions"].append({k:deepcopy(obj[k]) for k in
+                    ("version","title","body","active","basis","fields","field_sources") if k in obj})
                 obj["version"] += 1
                 obj["parents"] = list(dict.fromkeys(obj["parents"]+ids+[invocation]))
                 if a.get("off"):
                     obj["active"] = False
-                    obj["retirement_reason"] = a["body"]
+                elif "field" in a:
+                    field = a["field"]
+                    obj["fields"][field] = a["body"]
+                    obj["field_sources"][field] = list(dict.fromkeys(
+                        obj["field_sources"].get(field,[])+ids+[invocation]))
+                    obj["body"] = "\n".join(f"{k}: {v}" for k,v in obj["fields"].items())
                 else:
-                    obj["title"],obj["body"] = a["title"],a["body"]
-                    obj["basis"] = list(dict.fromkeys(obj["basis"]+ids))
+                    obj["title"] = a.get("title",a["body"][:80])
+                    obj["body"] = a["body"]
+                obj["basis"] = list(dict.fromkeys(obj["basis"]+ids))
                 data.append(_public(obj,_alias(s,key)))
             keys.append(key)
         elif name == "ask":
@@ -644,6 +762,8 @@ class Chain:
             s["condition"] = payload
         public = {"action":name,"request":payload,"status":status,"results":data,
                   "origin":"runtime","order":index+1}
+        if a.get("list"):
+            public["later_list"] = True
         # Exact preceding note excerpt, not a fabricated rationale.
         if note_keys:
             public["preceding_own_note"] = s["objects"][note_keys[-1]]["body"]
