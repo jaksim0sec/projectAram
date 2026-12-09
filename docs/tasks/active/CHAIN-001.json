@@ -24,5 +24,5 @@
     "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1: verify positive-H/negative-V paired actual input intervention and retained negative-H zero-effect, plus historical action-result source retrieval. Prior CI 48328215947 FAIL (125/126) recorded; DY06 corrected and verified at dea28fc. Finish integrated LC14 structural evidence, preserve full LC01–LC15 diagnostics and actual model gates; no training/provider/deployment."
+  "next": "CHAIN-001/T1: verify actual independent observation admission, integrated reversal and active invalidation after 126/126 PASS at 086612d (CI 48328569800); retain all LC01–LC15 and actual model gates. No training/provider/deployment; legacy holds."
 }

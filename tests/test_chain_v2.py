@@ -858,5 +858,70 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertNotEqual(observed[-1]["neutral"][1],observed[-1]["v-only"][1])
 
 
+    def test_dynamics_integrated_reversal_and_active_invalidation(self):
+        target,receipt=self.dynamics_setup()
+        self.c.record_assessment(target,1,receipt,1,"자료 비교에서 기존 접근이 유용했다.")
+        self.step(("search","색 대비 비교"),conclude="색 대비 비교의 원문을 다시 확인하자.")
+        state=self.c.inspect()
+        ref=state["aliases"][target]
+        self.step(("read",ref),conclude="색 대비 비교 방법과 실제 결과를 구분하자.")
+        state=self.c.inspect()
+        mat=next(k for k,o in state["objects"].items() if o["kind"]=="material")
+        self.step(("read",state["aliases"][mat]),conclude="같은 색 대비 자료를 다시 읽었다.")
+        state=self.c.inspect()
+        repeat=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                    and o["invocation"]==state["history"][-1])
+        before=self.c.tendency()
+        with self.assertRaisesRegex(ChainError,"observation already assessed"):
+            self.c.record_assessment(target,1,repeat,1,"같은 자료를 다시 읽었다.")
+        self.assertEqual(before,self.c.tendency())
+        self.step(("search","색 대비 비교"),conclude="다른 사례를 비교하고 싶어.")
+        self.step(("read",ref),conclude="이전 색 대비 비교 방법을 확인했다.")
+        state=self.c.inspect()
+        self.c.material("새로운 색 대비 자료","배경이 달라질 때 기존 비교 방식은 잘못된 관계를 보인다.")
+        state=self.c.inspect()
+        # preview creates stable offered aliases only in its snapshot. Derive
+        # the actual visible reference from the real input, not a guessed ID.
+        import re
+        new_ref=re.search(r'(r\d+): 자료 "새로운 색 대비 자료"',self.c.preview()[1]["content"]).group(1)
+        self.step(("read",new_ref),conclude="새로운 색 대비 사례는 기존 방식과 맞지 않네.")
+        state=self.c.inspect()
+        new_result=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                        and o["invocation"]==state["history"][-1])
+        prior=self.c.tendency()
+        self.assertGreater(prior["H"],0)
+        self.assertGreater(prior["V"],0)
+        self.c.record_assessment(target,1,new_result,-1,"새 실제 사례에서 비교 방법의 적용 오류를 확인했다.")
+        reversed=self.c.tendency()
+        self.assertAlmostEqual(prior["H"],reversed["H"])
+        self.assertLess(reversed["V"],0)
+        self.assertEqual(len(reversed["sources"]),2)
+        self.step(conclude="색 대비 비교 방법의 조건을 다시 정해야겠다.")
+        self.assertLess(self.c.tendency()["H"],reversed["H"])
+        # Delete while the tendency is actually active, not after new-chain reset.
+        self.assertTrue(self.c.tendency()["sources"])
+        self.c.delete(new_result)
+        p=self.c.tendency()
+        self.assertEqual(len(p["sources"]),1)
+        self.assertGreaterEqual(p["V"],0)
+        self.assertNotIn(new_result,self.c.inspect()["objects"])
+        # Deleting the remaining actual source removes the last numeric cause.
+        self.c.delete(receipt)
+        self.assertEqual(self.c.tendency()["sources"],[])
+        self.assertEqual(self.c.tendency()["H"],0.)
+
+    def test_dynamics_self_recall_is_not_independent_observation(self):
+        target,receipt=self.dynamics_setup()
+        self.step(("search","색 대비 비교"),conclude="이전 색 대비 비교를 확인하자.")
+        ref=self.c.inspect()["aliases"][target]
+        self.step(("read",ref),conclude="색 대비 비교 방법을 읽었다.")
+        self.step(("read",ref),conclude="같은 자기 기록을 다시 읽었다.")
+        state=self.c.inspect()
+        result=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                    and o["invocation"]==state["history"][-1])
+        with self.assertRaisesRegex(ChainError,"independent observation"):
+            self.c.record_assessment(target,1,result,1,"기억을 다시 읽었다.")
+        self.assertEqual(self.c.tendency()["sources"],[])
+
 if __name__ == "__main__":
     unittest.main()

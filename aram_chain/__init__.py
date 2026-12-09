@@ -12,6 +12,7 @@ import time
 import unicodedata
 from . import dynamics
 from math import isfinite
+from hashlib import sha256
 
 COMMANDS = ("search", "read", "remember", "self", "word", "later", "revise", "ask", "say", "park", "finish")
 READS = {"search", "read", "ask"}
@@ -500,10 +501,30 @@ class Chain:
             inv=objects[receipt["invocation"]]
             require(inv.get("chain_number")==s["chain"] and inv.get("context_visible_versions",{}).get(target)==version,
                     "target text not present at evaluated invocation")
+            evidence = []
+            signatures = []
+            if kind=="context_assessment":
+                # Receipt identity alone is not independent evidence. For this
+                # initial local controlled producer admit actual newly returned
+                # source bodies, not self-recall, search titles or a repeated
+                # read of the same observation. A trusted evaluator still owns q.
+                require(receipt["action"] in ("read","ask"),"actual observation required")
+                evidence = [k for k in receipt["parents"] if k in objects
+                            and objects[k]["kind"] in ("material","answer")
+                            and objects[k]["origin"]=="local fixture"]
+                require(bool(evidence),"actual independent observation required")
+                signatures = sorted({sha256(_norm(objects[k]["body"]).encode("utf-8")).hexdigest()
+                                     for k in evidence})
+                earlier = {sig for o in objects.values()
+                           if o["kind"]=="context_assessment" and o["target"]==target
+                           and o["target_version"]==version and o["chain"]==s["chain"]
+                           for sig in o.get("evidence_signatures",[])}
+                require(not earlier.intersection(signatures),"observation already assessed")
             return _object(s,kind,"맥락 활용 평가" if kind=="context_assessment" else "행동 결과에 대한 평가",
-                           reason,"operator","aram","reported",[target,outcome,receipt["invocation"]],
-                           target=target,target_version=version,outcome=outcome,
-                           q=q,chain=s["chain"],clock=s["dynamics_clock"],policy=dynamics.VERSION)
+                           reason,"operator","aram","reported",[target,outcome,receipt["invocation"]]+evidence,
+                           target=target,target_version=version,outcome=outcome,evidence=evidence,
+                           evidence_signatures=signatures,q=q,chain=s["chain"],
+                           clock=s["dynamics_clock"],policy=dynamics.VERSION)
         return self._mutate(op)
 
     def record_assessment(self, target, version, outcome, q, reason):
