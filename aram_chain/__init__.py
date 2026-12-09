@@ -4,6 +4,7 @@ No scheduler, network, training, model-owned permission changes, or V1 migration
 One operator-invoked generation per step; scripted and supplied local LM adapters.
 """
 from dataclasses import dataclass
+from copy import deepcopy
 import json
 import re
 import sqlite3
@@ -47,12 +48,14 @@ class Policy:
     input_chars: int = 48000
     output_chars: int = MAX_OUTPUT
     max_seconds: float = 60
+    max_calls: int = 4
 
     def __post_init__(self):
         require(isinstance(self.commands, tuple) and len(set(self.commands)) == len(self.commands)
                 and set(self.commands) <= set(COMMANDS), "invalid capabilities")
         require(1 <= self.input_chars <= 100000 and 1 <= self.output_chars <= MAX_OUTPUT
-                and 0 < self.max_seconds <= 180, "invalid limits")
+                and 0 < self.max_seconds <= 180 and type(self.max_calls) is int
+                and 1 <= self.max_calls <= 16, "invalid limits")
 
 
 def manual(commands):
@@ -191,6 +194,8 @@ def _describe(item, *, full=False):
             line += "\n최초 제목: " + quote(item["original_title"]) + "\n최초 내용: " + quote(item["original_body"])
         if item.get("sources"):
             line += "\n연결된 근거:\n" + "\n".join(_describe(x) for x in item["sources"])
+            if item.get("source_count",len(item["sources"])) > len(item["sources"]):
+                line += "\n이전 근거 일부는 이번 표시에서 생략됐어."
         if "alternatives" in item:
             line += "\n당시 선택 가능했던 자료: " + ", ".join(quote(x) for x in item["alternatives"])
         if item.get("active") is False:
@@ -443,7 +448,7 @@ class Chain:
             parts.append("이전에 기록한 잠정적 자기 해석:\n" + "\n".join(
                 _describe(_public(s["objects"][k], _alias(s,k), True), full=True) for k in selves))
         if s["frontier"]:
-            parts.append("직전 자신이 남긴 생각 (원문):\n" + s["frontier"])
+            parts.append("직전 자신이 남긴 생각 (원문):\n" + s["frontier"] + "\n(여기까지 자신의 이전 생각.)")
         for receipt in s["receipts"]:
             parts.append(_describe_receipt(receipt["public"]))
         if s["materials"]:
@@ -468,13 +473,30 @@ class Chain:
         _, s = self._load()
         return self._snapshot(s, resume=resume, new=new, renderer=renderer)[0]
 
-    def step(self, adapter, *, resume=False, new=False, renderer="natural"):
+    def run(self, adapter, *, max_calls=None, resume=False, new=False, renderer="natural"):
+        """Finite, explicitly authorized local quantum; never schedules another run."""
+        limit = self.policy.max_calls if max_calls is None else max_calls
+        require(type(limit) is int and 1 <= limit <= self.policy.max_calls, "call budget exceeded")
+        deadline = time.monotonic() + self.policy.max_seconds
+        results = []
+        for i in range(limit):
+            if self.stopped or time.monotonic() >= deadline:
+                break
+            result = self.step(adapter, resume=resume and i==0, new=new and i==0,
+                               renderer=renderer, _deadline=deadline)
+            results.append(result)
+            if result["lifecycle"] != "open":
+                break
+        return results
+
+    def step(self, adapter, *, resume=False, new=False, renderer="natural", _deadline=None):
         require(not self.stopped, "operator stopped")
-        start = time.monotonic()
+        deadline = min(time.monotonic()+self.policy.max_seconds, _deadline) if _deadline is not None else time.monotonic()+self.policy.max_seconds
+        require(time.monotonic() < deadline, "generation budget exceeded")
         revision, state = self._load()
         messages, offered, grants = self._snapshot(state, resume=resume, new=new, renderer=renderer)
         generation = adapter.generate(messages)
-        require(not self.stopped and time.monotonic()-start <= self.policy.max_seconds,
+        require(not self.stopped and time.monotonic() <= deadline,
                 "operator stopped or generation budget exceeded")
         require(isinstance(generation, Generation) and len(generation.text) <= self.policy.output_chars,
                 "generation exceeds output budget")
@@ -501,7 +523,7 @@ class Chain:
                                  "aram", "self", "authored", prior)
             note_keys = []
             for kind,index in order:
-                require(not self.stopped and time.monotonic()-start <= self.policy.max_seconds,
+                require(not self.stopped and time.monotonic() <= deadline,
                         "operator stopped or dispatch budget exceeded")
                 if kind == "note":
                     body = notes[index]
@@ -512,6 +534,11 @@ class Chain:
                                "authored", [invocation])
             state["frontier"], state["frontier_id"] = conclude, frontier
             state["history"].append(invocation)
+            # Do not commit a frontier that cannot be rendered at the next authorized wake.
+            # This is a structural character-bound check; actual token budget remains adapter-owned.
+            self._snapshot(deepcopy(state), resume=state["lifecycle"]=="parked",
+                           new=state["lifecycle"]=="closed", renderer=renderer)
+            require(not self.stopped and time.monotonic() <= deadline, "operator stopped or dispatch budget exceeded")
             self._commit(revision, state)
             self.db.execute("COMMIT")
         except BaseException:
@@ -541,6 +568,7 @@ class Chain:
                 if obj["kind"] in ("memory","self"):
                     basis = obj["basis"][-3:]
                     item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis]
+                    item["source_count"] = len(obj["basis"])
                     keys.extend(basis)
                     s["read_grants"][ref] = obj["version"]
                 data.append(item)
