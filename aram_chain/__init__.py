@@ -59,7 +59,7 @@ class PreparedInvocation:
     context_mode: str = "off"
     feedback_context: bool = False
     clock_mode: str = "calls"
-    assessment_mode: str = "trusted"
+    assessment_mode: str = "reviewed"
 
     def model_input(self):
         return [{"role":role,"content":content} for role,content in self.messages]
@@ -76,7 +76,7 @@ class Policy:
     context_mode: str = "off"
     feedback_context: bool = False
     clock_mode: str = "calls"
-    assessment_mode: str = "trusted"
+    assessment_mode: str = "reviewed"
 
     def __post_init__(self):
         require(self.context_mode in ("off","neutral","conditioned","h-only","v-only") and type(self.feedback_context) is bool,
@@ -496,6 +496,12 @@ class Chain:
                         and obj["body"]==reason and obj.get("q")==q
                         and obj.get("interpreted_by")==interpreted_by,
                         "conflicting outcome assessment")
+                if kind=="context_assessment":
+                    require(obj.get("clock_mode","calls")==self.policy.clock_mode,
+                            "assessment belongs to another clock")
+                    require(self.policy.assessment_mode!="reviewed" or
+                            (obj.get("review") or {}).get("verdict")=="eligible",
+                            "existing assessment is unreviewed; abstain")
                 return key
             objects = s["objects"]
             prior,receipt=objects.get(target),objects.get(outcome)

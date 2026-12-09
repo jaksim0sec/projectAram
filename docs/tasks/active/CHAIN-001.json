@@ -24,5 +24,5 @@
     "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1: verify §15 integrated reviewed delayed appraisal and active clock against original and added regressions, preserve original failed controls and model/semantic gates. Inspect CI actual diagnostic records; no training/provider/deployment or legacy change."
+  "next": "CHAIN-001/T1: verify reviewed-by-default and cross-policy retry regression; prior 132-test PASS at 19769c1 and 45/47 LC checks (two historical control failures). Archive actual final trace. General independent semantic evaluation, model effects and alternate candidate calibration remain open; no training/provider/deployment."
 }

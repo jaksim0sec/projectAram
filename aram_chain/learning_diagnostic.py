@@ -531,7 +531,7 @@ def appraisal_boundary(r):
     for label,q,feedback in (("neither",None,None),("feedback_only",None,"독립 평가: 문장 구분에 도움이 됐다."),
                              ("state_only",.5,None),("both",.5,"독립 평가: 문장 구분에 도움이 됐다."),
                              ("reversed_feedback",.5,"독립 평가: 문장 구분에 도움이 되지 않았다.")):
-        c=Chain(":memory:",policy=Policy(commands=DEFAULT.commands,context_mode="conditioned" if q is not None else "off",
+        c=Chain(":memory:",policy=Policy(commands=DEFAULT.commands,context_mode="conditioned" if q is not None else "off",assessment_mode="trusted",
                                          feedback_context=feedback is not None),answers={})
         try:
             r.c.db.backup(c.db)
@@ -607,7 +607,7 @@ def clock_partition(r):
     s=r.c.inspect()
     result=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
     # Keep identical actual pre-assessment history for the active clock branch.
-    active=Chain(":memory:",policy=Policy(commands=DEFAULT.commands,context_mode="conditioned",clock_mode="active"),answers={})
+    active=Chain(":memory:",policy=Policy(commands=DEFAULT.commands,context_mode="conditioned",clock_mode="active",assessment_mode="trusted"),answers={})
     r.c.db.backup(active.db)
     active.record_assessment(anchor,1,result,1,"독립 평가: 기존 방식이 사례를 구분하는 데 도움이 되었다.")
     r.c.record_assessment(anchor,1,result,1,"독립 평가: 기존 방식이 사례를 구분하는 데 도움이 되었다.")
@@ -656,11 +656,11 @@ def clock_partition(r):
 CASES=(("continuity",continuity,DEFAULT),("preferences",preferences,DEFAULT),
        ("transfer",transfer,DEFAULT),("interruption",interruption,DEFAULT),
        ("syntax",syntax,DEFAULT),("tendency",tendency,
-        Policy(commands=DEFAULT.commands,context_mode="conditioned",feedback_context=True)),
+        Policy(commands=DEFAULT.commands,context_mode="conditioned",feedback_context=True,assessment_mode="trusted")),
        ("corrections",corrections,DEFAULT),("choice_counterfactual",choice_counterfactual,DEFAULT),
        ("competing_events",competing_events,DEFAULT),("recovery_pair",recovery_pair,DEFAULT),
-       ("appraisal_boundary",appraisal_boundary,Policy(commands=DEFAULT.commands,context_mode="conditioned")),
-       ("clock_partition",clock_partition,Policy(commands=DEFAULT.commands,context_mode="conditioned")))
+       ("appraisal_boundary",appraisal_boundary,Policy(commands=DEFAULT.commands,context_mode="conditioned",assessment_mode="trusted")),
+       ("clock_partition",clock_partition,Policy(commands=DEFAULT.commands,context_mode="conditioned",assessment_mode="trusted")))
 
 def run():
     reports=[]

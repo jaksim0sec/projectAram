@@ -578,7 +578,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
 
     def dynamics_setup(self, *, mode="conditioned", feedback=False):
         self.c.close()
-        self.c=Chain(self.path,policy=Policy(context_mode=mode,feedback_context=feedback))
+        self.c=Chain(self.path,policy=Policy(context_mode=mode,feedback_context=feedback,assessment_mode="trusted"))
         self.c.material("색 대비 관찰","같은 배경에서 다른 색을 비교한다.")
         self.step(("remember","색 대비 비교\n색 대비를 이전 사례와 비교하면 관계를 알 수 있을까?"),
                   conclude="색 대비 비교를 이어가자.")
@@ -655,7 +655,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertLess(rank("h-only").index(receipt),rank("h-only").index(target))
         self.assertEqual(set(rank("v-only")),set(rank("neutral")))
         off=Chain(":memory:")
-        neutral=Chain(":memory:",policy=Policy(context_mode="neutral"))
+        neutral=Chain(":memory:",policy=Policy(context_mode="neutral",assessment_mode="trusted"))
         try:
             self.c.db.backup(off.db)
             self.c.db.backup(neutral.db)
@@ -684,7 +684,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
 
     def test_dynamics_refutation_story(self):
         self.c.close()
-        self.c=Chain(self.path,policy=Policy(context_mode="conditioned"))
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",assessment_mode="trusted"))
         self.c.material("반증","A는 2이고 B는 3이다. 따라서 A와 B는 같지 않다.")
         self.step(("remember","A와 B 비교 방법\n전에 A=B라고 생각했어. 직접 값을 확인해 봐야지."),
                   conclude="A와 B의 값을 확인하자.")
@@ -720,7 +720,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.step(conclude="색 대비 비교를 이어가자.",request_id="dy-one")
         p=self.c.tendency()
         self.c.close()
-        self.c=Chain(self.path,policy=Policy(context_mode="conditioned"))
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",assessment_mode="trusted"))
         self.assertEqual(p,self.c.tendency())
         self.c.step(ScriptedAdapter([]),request_id="dy-one")
         self.assertEqual(p,self.c.tendency())
@@ -745,7 +745,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         feedback=self.c.record_feedback(target,1,receipt,"이 비교 방법에서 실제 차이를 발견했다는 평가.")
         self.assertEqual(p,self.c.tendency())
         self.step(conclude="색 대비 비교를 다시 생각하자.")
-        plain=Chain(":memory:",policy=Policy(context_mode="conditioned"))
+        plain=Chain(":memory:",policy=Policy(context_mode="conditioned",assessment_mode="trusted"))
         try:
             self.c.db.backup(plain.db)
             self.assertNotIn("이 비교 방법에서 실제 차이를 발견했다는 평가.",plain.preview()[1]["content"])
@@ -766,7 +766,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
 
     def test_dynamics_title_is_not_context_and_unknown_is_not_reversal(self):
         self.c.close()
-        self.c=Chain(self.path,policy=Policy(commands=Policy().commands+("ask",),context_mode="conditioned"),answers={})
+        self.c=Chain(self.path,policy=Policy(commands=Policy().commands+("ask",),context_mode="conditioned",assessment_mode="trusted"),answers={})
         self.c.material("색 자료","색 비교 실제 관찰")
         self.step(("remember","색 비교\n두 색을 같은 배경에서 비교하자."),conclude="색 비교를 생각하자.")
         state=self.c.inspect()
@@ -799,7 +799,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
     def test_dynamics_consumer_ablation_actual_input(self):
         # Actual journal and actual prior thought, not a fabricated state.
         self.c.close()
-        self.c=Chain(self.path,policy=Policy(context_mode="conditioned"))
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",assessment_mode="trusted"))
         self.c.material("색 관찰","같은 배경에서 색을 비교한 실제 기록")
         self.step(conclude="색 비교 방법")
         anchor=self.c.inspect()["frontier_id"]
@@ -821,7 +821,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
                 trajectory.step(ScriptedAdapter([output(conclude="색 비교 방법")]))
                 observed[q]={}
                 for mode in ("off","neutral","h-only","v-only","conditioned"):
-                    c=Chain(":memory:",policy=Policy(context_mode=mode))
+                    c=Chain(":memory:",policy=Policy(context_mode=mode,assessment_mode="trusted"))
                     try:
                         trajectory.db.backup(c.db)
                         adapter=ScriptedAdapter([output(conclude="색 비교 방법")])
@@ -983,7 +983,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
 
     def test_reviewed_mode_abstains_and_does_not_replay_unreviewed_impulse(self):
         target,receipt=self.dynamics_setup()
-        strict=Chain(":memory:",policy=Policy(context_mode="conditioned",assessment_mode="reviewed"))
+        strict=Chain(":memory:",policy=Policy(context_mode="conditioned"))
         try:
             self.c.db.backup(strict.db)
             before=strict.inspect()
@@ -994,12 +994,22 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
             self.c.db.backup(strict.db)
             self.assertEqual(strict.tendency()["sources"],[])
             self.assertGreater(self.c.tendency()["V"],0.)
+            with self.assertRaisesRegex(ChainError,"unreviewed"):
+                strict.record_assessment(target,1,receipt,1,"trusted control")
+            other=Chain(":memory:",policy=Policy(context_mode="conditioned",clock_mode="active",assessment_mode="trusted"))
+            try:
+                self.c.db.backup(other.db)
+                with self.assertRaisesRegex(ChainError,"another clock"):
+                    other.record_assessment(target,1,receipt,1,"trusted control")
+                self.assertEqual(other.tendency()["sources"],[])
+            finally:
+                other.close()
         finally:
             strict.close()
 
     def test_active_clock_actual_commit_and_partition(self):
         self.c.close()
-        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",clock_mode="active"))
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned",clock_mode="active",assessment_mode="trusted"))
         self.c.material("실제 자료","두 표현이 구별된다.")
         self.step(conclude="표현 비교")
         anchor=self.c.inspect()["frontier_id"]
