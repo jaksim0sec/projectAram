@@ -576,5 +576,181 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         # Printed only to make the measured fixture costs visible in CI logs.
         print("ARAM_PROBE_COSTS "+str({k:r[k] for k in ("legacy_manual","current_default_manual","current_fixture_manual","cases")}))
 
+    def dynamics_setup(self, *, mode="conditioned", feedback=False):
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(context_mode=mode,feedback_context=feedback))
+        self.c.material("색 대비 관찰","같은 배경에서 다른 색을 비교한다.")
+        self.step(("remember","색 대비 비교\n색 대비를 이전 사례와 비교하면 관계를 알 수 있을까?"),
+                  conclude="색 대비 비교를 이어가자.")
+        state=self.c.inspect()
+        target=next(k for k,o in state["objects"].items() if o["kind"]=="memory")
+        # Target is actually present through its previous write receipt.
+        material=next(k for k,o in state["objects"].items() if o["kind"]=="material")
+        self.step(("read",state["aliases"][material]),conclude="색 대비 비교는 자료를 다시 확인할 필요가 있겠어.")
+        state=self.c.inspect()
+        receipt=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                     and o["invocation"]==state["history"][-1])
+        return target,receipt
+
+    def test_dynamics_curve_partition_and_reversal(self):
+        from aram_chain.dynamics import segment,evaluate
+        for h in (-1,-.6,0,.6,1):
+            for q in (-1,-.25,0,.25,1):
+                seg=segment(h,q)
+                for u in (0,1,4,100):
+                    H,V=evaluate(seg,u)
+                    self.assertGreaterEqual(H,-1)
+                    self.assertLessEqual(H,1)
+                    _,b,T=seg
+                    self.assertAlmostEqual(evaluate(seg,u+2)[0],evaluate((H,b,T),2)[0])
+                    self.assertAlmostEqual(V,(b-H)*__import__("math").log(2)/T)
+        self.assertAlmostEqual(evaluate(segment(.6,-1),4)[0],0.)
+        self.assertGreater(evaluate(segment(.6,-.25),4)[0],.4)
+        h,v=evaluate(segment(0,1),1)
+        self.assertGreater(v,0)
+        h2,v2=evaluate(segment(h,-1),0)
+        self.assertEqual(h,h2)
+        self.assertLess(v2,0)
+
+    def test_dynamics_evidence_and_timing(self):
+        target,receipt=self.dynamics_setup()
+        ticket=self.c.prepare()
+        self.assertEqual(ticket.tendency,(0.,0.))
+        before=self.c.inspect()
+        with self.assertRaises(ChainError):
+            self.c.record_assessment(target,1,"999999",1,"자료를 확인했다.")
+        with self.assertRaises(ChainError):
+            self.c.record_assessment(target,2,receipt,1,"다른 버전")
+        self.assertEqual(before,self.c.inspect())
+        event=self.c.record_assessment(target,1,receipt,1,"이 비교는 자료의 차이를 찾는 데 도움이 되었다.")
+        self.assertEqual(event,self.c.record_assessment(target,1,receipt,1,"이 비교는 자료의 차이를 찾는 데 도움이 되었다."))
+        with self.assertRaises(ChainError):
+            self.c.record_assessment(target,1,receipt,-1,"반대 평가")
+        with self.assertRaisesRegex(ChainError,"stale snapshot"):
+            self.c.submit(ticket,Generation(output(),True))
+        now=self.c.prepare()
+        self.assertEqual(now.tendency[0],0.)
+        self.assertGreater(now.tendency[1],0.)
+        self.assertEqual(self.c.prepare().tendency,now.tendency)
+        self.step(conclude="색 대비 비교를 조금 더 생각하자.")
+        self.assertGreater(self.c.tendency()["H"],0)
+        self.assertEqual(len(self.c.tendency()["sources"]),1)
+        self.step(("search","색 대비"),conclude="색 대비 비교 기록을 봤어.")
+        self.assertEqual(len(self.c.tendency()["sources"]),1)
+
+    def test_dynamics_matched_consumer(self):
+        from aram_chain.dynamics import rank_context
+        target,receipt=self.dynamics_setup()
+        self.c.record_assessment(target,1,receipt,-1,"이 비교 방식은 중요한 차이를 놓쳤다.")
+        self.step(conclude="색 대비 비교를 다시 생각해 보자.")
+        state=self.c.inspect()
+        # Same actual saved state, same candidate set, distinct rank with H/V.
+        # A constant relatedness fixture isolates the two mathematical controls.
+        rank=lambda mode:rank_context(state,lambda o:1.,mode=mode)
+        self.assertEqual(set(rank("neutral")),set(rank("conditioned")))
+        self.assertLess(rank("conditioned").index(receipt),rank("conditioned").index(target))
+        off=Chain(":memory:")
+        neutral=Chain(":memory:",policy=Policy(context_mode="neutral"))
+        try:
+            self.c.db.backup(off.db)
+            self.c.db.backup(neutral.db)
+            base=off.preview()
+            n=neutral.preview()
+            x=self.c.preview()
+            self.assertEqual(base[0],x[0])
+            self.assertIn("색 대비 비교를 다시 생각해 보자.",x[1]["content"])
+            self.assertIn("읽을 수 있는 로컬 자료",x[1]["content"])
+            self.assertNotIn("관련 과거 기록 (참고)",base[1]["content"])
+            self.assertIn("관련 과거 기록 (참고)",x[1]["content"])
+            # Direct actual consumer difference, not merely inspect() numbers.
+            self.assertNotEqual(n,x)
+            adapter=ScriptedAdapter([output(conclude="색 대비를 다른 방식으로도 비교해보자.")])
+            r=self.c.step(adapter)
+            self.assertEqual(adapter.inputs[0],x)
+            self.assertLess(r["dynamics_input"]["V"],0)
+            inv=self.c.inspect()["objects"][self.c.inspect()["history"][-1]]
+            self.assertTrue(inv["optional_context"])
+            self.assertIn(receipt,inv["parents"]+inv["dynamics_input"]["sources"]+
+                          [self.c.inspect()["objects"][k]["outcome"] for k in inv["dynamics_input"]["sources"]])
+            print("DYNAMICS_CONTEXT_COMPARISON",{"neutral":n[1]["content"],"conditioned":x[1]["content"]})
+        finally:
+            off.close()
+            neutral.close()
+
+    def test_dynamics_refutation_story(self):
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned"))
+        self.c.material("반증","A는 2이고 B는 3이다. 따라서 A와 B는 같지 않다.")
+        self.step(("remember","A와 B 비교 방법\n전에 A=B라고 생각했어. 직접 값을 확인해 봐야지."),
+                  conclude="A와 B의 값을 확인하자.")
+        s=self.c.inspect()
+        target=next(k for k,o in s["objects"].items() if o["kind"]=="memory")
+        mat=next(k for k,o in s["objects"].items() if o["kind"]=="material")
+        self.step(("read",s["aliases"][mat]),conclude="A와 B의 실제 값을 보자.")
+        s=self.c.inspect()
+        outcome=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
+        self.assertEqual(self.c.tendency()["H"],0.)
+        for q in (None,-.5,.5):
+            clone=Chain(":memory:",policy=self.c.policy)
+            try:
+                self.c.db.backup(clone.db)
+                if q is not None:
+                    clone.record_assessment(target,1,outcome,q,"독립 평가자가 비교 방법을 평가했다.")
+                adapter=ScriptedAdapter([output(note="직접 값을 보니 전에 생각한 것과 다르네.",
+                                                 conclude="A≠B야. 이전 가설을 수정했어.")])
+                clone.step(adapter)
+                self.assertIn("A는 2이고 B는 3이다",adapter.inputs[0][1]["content"])
+                self.assertEqual(clone.inspect()["frontier"],"A≠B야. 이전 가설을 수정했어.")
+                if q is None:
+                    self.assertEqual(clone.tendency()["H"],0.)
+                else:
+                    self.assertGreater(clone.tendency()["H"]*q,0)
+            finally:
+                clone.close()
+
+    def test_dynamics_recovery_and_controls(self):
+        target,receipt=self.dynamics_setup()
+        self.c.record_assessment(target,1,receipt,1,"실제 자료 비교가 유용했다.")
+        self.step(conclude="색 대비 비교를 이어가자.",request_id="dy-one")
+        p=self.c.tendency()
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned"))
+        self.assertEqual(p,self.c.tendency())
+        self.c.step(ScriptedAdapter([]),request_id="dy-one")
+        self.assertEqual(p,self.c.tendency())
+        with self.assertRaises(ChainError):
+            self.c.step(ScriptedAdapter(["@read\nr999\n\n@conclude\n틀린 참조"]))
+        self.assertEqual(p,self.c.tendency())
+        self.step(("finish","여기까지 생각하자."),conclude="색 대비 비교를 마쳤어.")
+        self.assertEqual(self.c.prepare(new=True).tendency,(0.,0.))
+        self.step(conclude="새로운 생각",new=True)
+        self.assertEqual(self.c.tendency()["H"],0.)
+        self.c.delete(receipt)
+        self.assertEqual(self.c.tendency()["sources"],[])
+        self.c.reset()
+        self.assertEqual(self.c.tendency()["clock"],0)
+        self.c.stop()
+        with self.assertRaises(ChainError):
+            self.c.prepare()
+
+    def test_dynamics_feedback_separation(self):
+        target,receipt=self.dynamics_setup(feedback=True)
+        p=self.c.tendency()
+        feedback=self.c.record_feedback(target,1,receipt,"이 비교 방법에서 실제 차이를 발견했다는 평가.")
+        self.assertEqual(p,self.c.tendency())
+        self.step(conclude="색 대비 비교를 다시 생각하자.")
+        plain=Chain(":memory:",policy=Policy(context_mode="conditioned"))
+        try:
+            self.c.db.backup(plain.db)
+            self.assertNotIn("이 비교 방법에서 실제 차이를 발견했다는 평가.",plain.preview()[1]["content"])
+            # Feedback is an attributed optional source, not authored personality.
+            text=self.c.preview()[1]["content"]
+            self.assertIn("이 비교 방법에서 실제 차이를 발견했다는 평가.",text)
+            self.assertIn("평가자",text)
+            self.assertEqual(plain.tendency(),self.c.tendency())
+            self.assertEqual(self.c.inspect()["objects"][feedback]["origin"],"operator")
+        finally:
+            plain.close()
+
 if __name__ == "__main__":
     unittest.main()

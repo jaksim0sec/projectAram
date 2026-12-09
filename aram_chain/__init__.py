@@ -1,4 +1,4 @@
-"""Isolated, score-free CHAIN-001/T1 local reference runtime.
+"""Isolated CHAIN-001/T1 local runtime; score-free by default.
 
 No scheduler, network, training, model-owned permission changes, or V1 migration.
 One operator-invoked generation per step; scripted and supplied local LM adapters.
@@ -10,6 +10,8 @@ import re
 import sqlite3
 import time
 import unicodedata
+from . import dynamics
+from math import isfinite
 
 COMMANDS = ("search", "read", "remember", "self", "word", "later", "revise", "ask", "say", "park", "finish")
 READS = {"search", "read", "ask"}
@@ -52,6 +54,9 @@ class PreparedInvocation:
     new: bool
     renderer: str
     deadline: float
+    tendency: tuple | None = None
+    context_mode: str = "off"
+    feedback_context: bool = False
 
     def model_input(self):
         return [{"role":role,"content":content} for role,content in self.messages]
@@ -65,8 +70,12 @@ class Policy:
     output_chars: int = MAX_OUTPUT
     max_seconds: float = 60
     max_calls: int = 4
+    context_mode: str = "off"
+    feedback_context: bool = False
 
     def __post_init__(self):
+        require(self.context_mode in ("off","neutral","conditioned") and type(self.feedback_context) is bool,
+                "invalid context experiment")
         require(isinstance(self.commands, tuple) and len(set(self.commands)) == len(self.commands)
                 and set(self.commands) <= set(COMMANDS), "invalid capabilities")
         require(1 <= self.input_chars <= 100000 and 1 <= self.output_chars <= MAX_OUTPUT
@@ -152,7 +161,7 @@ def _empty():
     return {"next_id": 1, "next_alias": 1, "objects": {}, "aliases": {},
             "frontier": "", "frontier_id": None, "lifecycle": "open", "condition": "",
             "receipts": [], "pending": [], "outbox": [], "materials": [],
-            "offered": {}, "read_grants": {}, "history": [], "requests": {}, "chain": 1, "next_self": 1, "next_later": 1}
+            "offered": {}, "read_grants": {}, "history": [], "requests": {}, "chain": 1, "next_self": 1, "next_later": 1, "dynamics_clock":0}
 
 
 def _object(state, kind, title, body, origin, subject, status, parents=(), **extra):
@@ -199,10 +208,10 @@ def _public(obj, ref, full=False):
 def _describe(item, *, full=False):
     # Deterministic natural-language rendering. Quoted payloads remain data.
     quote = lambda v: json.dumps(v, ensure_ascii=False)
-    origins = {"aram":"내", "user":"사용자", "runtime":"런타임", "local fixture":"로컬 자료"}
+    origins = {"aram":"내", "user":"사용자", "runtime":"런타임", "operator":"평가자", "local fixture":"로컬 자료"}
     kinds = {"note":"생각", "handoff":"이전 맥락", "user":"발화", "material":"자료",
              "choice":"실제 선택", "memory":"기억", "self":"자기 이해", "later":"나중에 볼 내용", "word":"개념 사전",
-             "action_result":"실제 실행 기록",
+             "action_result":"실제 실행 기록", "context_feedback":"외부 평가",
              "answer":"답변", "authored_meaning":"작성한 생각"}
     label = origins.get(item["origin"], item["origin"])
     if item["kind"] == "choice":
@@ -367,7 +376,7 @@ def _search(state, cutoff, query):
     matches = []
     for key,obj in state["objects"].items():
         if int(key)>=cutoff or obj["kind"] not in (
-            "note","handoff","user","material","choice","memory","self","word","answer","action_result","later"
+            "note","handoff","user","material","choice","memory","self","word","answer","action_result","later","context_feedback"
         ):
             continue
         if obj["kind"] == "later" and not obj.get("active"):
@@ -418,6 +427,7 @@ class Chain:
     def _load(self):
         rev, raw = self.db.execute("SELECT revision,data FROM chain_state WHERE id=1").fetchone()
         state = json.loads(raw)
+        state.setdefault("dynamics_clock",len(state["history"]))
         # Additive upgrade of previously stored V2 records; no V1 migration.
         for kind in ("self","later"):
             counter = "next_"+kind
@@ -447,6 +457,61 @@ class Chain:
         except BaseException:
             self.db.execute("ROLLBACK")
             raise
+
+    def tendency(self):
+        """Operator diagnostics; does not generate or mutate."""
+        return dynamics.projection(self._load()[1])
+
+    def _record_context_evidence(self, kind, target, version, outcome, reason, q=None):
+        """Trusted local evaluator boundary, never exposed in generated grammar.
+
+        A receipt is evidence that a result exists, not proof of its utility.
+        The evaluator explicitly owns the interpretation. No automatic score.
+        """
+        require(not self.stopped,"operator stopped")
+        valid_text(reason,MAX_RECORD)
+        require(type(version) is int and version>0,"invalid target version")
+        if kind=="context_assessment":
+            require(self.policy.context_mode!="off","dynamics experiment disabled")
+            require(type(q) in (int,float) and isfinite(q) and -1<=q<=1,"invalid appraisal")
+        def op(s):
+            # Check identity before the latest-invocation boundary, so replay of
+            # an identical admitted event does not create another impulse.
+            previous = [(k,o) for k,o in s["objects"].items()
+                        if o["kind"]==kind and o["outcome"]==outcome]
+            if previous:
+                key,obj=previous[0]
+                require(obj["target"]==target and obj["target_version"]==version
+                        and obj["body"]==reason and obj.get("q")==q,
+                        "conflicting outcome assessment")
+                return key
+            objects = s["objects"]
+            prior,receipt=objects.get(target),objects.get(outcome)
+            require(prior is not None and prior["kind"] in dynamics.TARGET_KINDS
+                    and prior["origin"]=="aram" and prior["version"]==version,
+                    "unknown or stale self-context target")
+            require(receipt is not None and receipt["kind"]=="action_result"
+                    and receipt["origin"]=="runtime" and receipt["status"]=="observed"
+                    and receipt.get("action") in READS and s["history"]
+                    and receipt.get("invocation")==s["history"][-1],
+                    "actual latest read outcome required")
+            require(kind!="context_assessment" or receipt["action_status"]=="ok",
+                    "unavailable result is not a signed assessment")
+            inv=objects[receipt["invocation"]]
+            require(inv.get("chain_number")==s["chain"] and inv.get("input_versions",{}).get(target)==version,
+                    "target not present at evaluated invocation")
+            return _object(s,kind,"맥락 활용 평가" if kind=="context_assessment" else "행동 결과에 대한 평가",
+                           reason,"operator","aram","reported",[target,outcome,receipt["invocation"]],
+                           target=target,target_version=version,outcome=outcome,
+                           q=q,chain=s["chain"],clock=s["dynamics_clock"],policy=dynamics.VERSION)
+        return self._mutate(op)
+
+    def record_assessment(self, target, version, outcome, q, reason):
+        return self._record_context_evidence("context_assessment",target,version,outcome,reason,q)
+
+    def record_feedback(self, target, version, outcome, reason):
+        """Independent attributed consequence; no reward maximizer or H/V update."""
+        return self._record_context_evidence("context_feedback",target,version,outcome,reason)
 
     def user_event(self, text):
         require(isinstance(text,str) and bool(text.strip()) and len(text)<=min(16000,self.policy.input_chars)
@@ -595,6 +660,7 @@ class Chain:
             parts.append("사용자 발화 "+_alias(s,key)+": "+quote(s["objects"][key]["body"]))
         if renderer=="sectioned":
             parts = [f"[외부 정보 {i+1}]\n{p}" for i,p in enumerate(parts)]
+        optional_position = len(parts)
         own = []
         for key,obj in _numbered(s,"self"):
             numbers["self "+str(obj["number"])] = {"id":key,"version":obj["version"]}
@@ -608,7 +674,37 @@ class Chain:
             parts.append(passage)
         if not parts:
             parts.append("실행 계기: 초기 호출")
-        messages = [{"role":"system","content":manual(self.policy.commands)},
+        system_text = manual(self.policy.commands)
+        # Additional bounded, attributed history only; never displace required
+        # receipts, the exact conclude, user events, or full self document.
+        query = _grams(_norm(s["frontier"]))
+        def relevance(obj):
+            words = _grams(_norm(obj["title"]+" "+obj["body"]))
+            return len(query & words)/max(1,len(query | words))
+        ranked = dynamics.rank_context(s,relevance,new=new,mode=self.policy.context_mode,
+                                      feedback=self.policy.feedback_context)
+        excerpts = []
+        for key in ranked:
+            if len(excerpts)>=dynamics.MAX_OPTIONAL or len(offered)>=MAX_OFFERS:
+                break
+            if key in [v["id"] for v in offered.values()] or key in [v["id"] for v in numbers.values()]:
+                continue
+            obj = s["objects"][key]
+            # Stable reference plus an explicit excerpt; no full-read grant.
+            ref = _alias(s,key)
+            item = _public(obj,ref)
+            body = obj["body"]
+            line = _describe(item)+"\n"+quote(body[:220])+(" (일부)" if len(body)>220 else "")
+            candidate = "관련 과거 기록 (참고):\n"+"\n".join(excerpts+[line])
+            trial = parts[:optional_position]+[candidate]+parts[optional_position:]
+            if len(candidate)>dynamics.OPTIONAL_CHARS or len(system_text)+len("\n\n".join(trial))>self.policy.input_chars:
+                continue
+            _offer(s,key,offered)
+            offered[ref]["optional_context"] = True
+            excerpts.append(line)
+        if excerpts:
+            parts.insert(optional_position,"관련 과거 기록 (참고):\n"+"\n".join(excerpts))
+        messages = [{"role":"system","content":system_text},
                     {"role":"user","content":"\n\n".join(parts)}]
         require(sum(len(x["content"]) for x in messages)<=self.policy.input_chars,
                 "required context exceeds budget")
@@ -627,8 +723,10 @@ class Chain:
         require(time.monotonic()<deadline,"generation budget exceeded")
         revision,state = self._load()
         messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
+        p = dynamics.projection(state,new=new) if self.policy.context_mode!="off" else None
         return PreparedInvocation(revision,tuple((m["role"],m["content"]) for m in messages),
-                                  resume,new,renderer,deadline)
+                                  resume,new,renderer,deadline,None if p is None else (p["H"],p["V"]),
+                                  self.policy.context_mode,self.policy.feedback_context)
 
     def _retry(self, state, request_id):
         if request_id is not None:
@@ -684,7 +782,10 @@ class Chain:
         require(revision==ticket.revision,"stale snapshot; new event retained")
         deadline,new,renderer = ticket.deadline,ticket.new,ticket.renderer
         messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer)
-        require(messages==ticket.model_input(),"input ticket mismatch")
+        p = dynamics.projection(state,new=new) if self.policy.context_mode!="off" else None
+        require(messages==ticket.model_input() and ticket.context_mode==self.policy.context_mode
+                and ticket.feedback_context==self.policy.feedback_context
+                and ticket.tendency==(None if p is None else (p["H"],p["V"])),"input ticket mismatch")
         require(isinstance(generation, Generation) and len(generation.text) <= self.policy.output_chars,
                 "generation exceeds output budget")
         notes, actions, conclude, order = parse(generation, self.policy.commands)
@@ -706,8 +807,15 @@ class Chain:
             state["offered"] = offered
             state["read_grants"] = {}
             state["receipts"] = []
+            if p is not None:
+                prior = list(dict.fromkeys(prior+p["sources"]))
             invocation = _object(state, "generation", "생성 원문", generation.text,
-                                 "aram", "self", "authored", prior)
+                                 "aram", "self", "authored", prior,
+                                 chain_number=state["chain"],input_versions={v["id"]:v["version"] for v in
+                                     list(offered.values())+list(numbers.values())},
+                                 dynamics_input=p,context_mode=self.policy.context_mode,
+                                 feedback_context=self.policy.feedback_context,
+                                 optional_context=[v["id"] for v in offered.values() if v.get("optional_context")])
             note_keys = []
             for kind,index in order:
                 require(not self.stopped and time.monotonic() <= deadline,
@@ -721,8 +829,11 @@ class Chain:
                                "authored", [invocation])
             state["frontier"], state["frontier_id"] = conclude, frontier
             state["history"].append(invocation)
+            state["dynamics_clock"] += 1
             result = {"conclude":conclude, "lifecycle":state["lifecycle"],
                       "receipts":[r["public"] for r in state["receipts"]]}
+            if p is not None:
+                result["dynamics_input"] = p
             if request_id is not None:
                 state.setdefault("requests", {})[request_id] = {
                     "invocation":invocation, "keys":[k for r in state["receipts"] for k in r["keys"]],
@@ -876,7 +987,8 @@ class Chain:
                               ("body","original_body","fields","sources","field_refs")}
                               for item in data]
         _object(s,"action_result","실행 기록 @"+name, _describe_receipt(summary),
-                "runtime","aram","observed",[invocation]+keys)
+                "runtime","aram","observed",[invocation]+keys,action=name,action_status=status,
+                invocation=invocation,order=index+1)
 
 
 class ScriptedAdapter:

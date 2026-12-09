@@ -1,6 +1,6 @@
 # Aram V2 local runtime — CHAIN-001/T1
 
-The current executable contract is [interaction model §11](../docs/architecture/ARAM_V2_INTERACTION_MODEL.md#11-owner-approved-first-person-runtime-and-model-boundary). No scheduler, network inference, training, numeric state intervention, or V1 migration.
+The current executable contract is [interaction model §11](../docs/architecture/ARAM_V2_INTERACTION_MODEL.md#11-owner-approved-first-person-runtime-and-model-boundary). No scheduler, network inference, training, or V1 migration. Score-free by default; optional integrated prior-context experiment described below.
 
 ## Run
 
@@ -55,3 +55,26 @@ The test suite includes a fictional eight-invocation storyline driven by a scrip
 ## T1 interface cost and matched local probes
 
 `python -m aram_chain.probe` reports character/byte costs of actual runtime snapshots and V1/V2 command examples; tokenizer and inference remain explicitly NOT RUN. Use `--tokenizer /path/to/local/tokenizer` for actual template token counts without loading weights, or `--model /path/to/local/checkpoint --output-tokens 256` for the bounded six-generation paired diagnostic. The three fictional states are cold start, self-authored continuity, and an unanswered question with a new external claim. Each renderer receives the same saved state and each actual output is submitted to its own in-memory copy. The program records real output, actual runtime acceptance and errors, not automatic semantic scores. Review later reasoning/source attribution, ordinary Korean, correct action/closure and response to the user claim independently; valid alternative responses are allowed. No automatic retraining, external inference or downloads. Manual counts differ in capability coverage; V2 handoff overhead is reported separately. A small paired diagnostic is not a general ability or learnability benchmark.
+
+
+## Integrated local tendency experiment (DY01–DY06)
+
+The same Chain accepts an operator Policy(context_mode="neutral" or "conditioned",
+feedback_context=True). Off preserves the previous wire and required inputs.
+No new model commands. H and V are in the frozen operator ticket and committed
+generation metadata, not mandatory output tokens. Optional actual historical
+excerpts (up to two, 700 characters) are ranked after mandatory context; explicit
+read/search and required evidence are unchanged. The neutral mode uses the same
+candidate pool without H/V ranking. Feedback can be enabled separately.
+A committed invocation ticks the clock once; preview/retry/failed dispatch do not.
+Record assessments with Chain.record_assessment(target_id, target_version,
+outcome_id, q, reason) only after an actual eligible latest read result, with
+target visible in that invocation. IDs are operator-side inspect() IDs, not
+model-authored parameters. Chain.record_feedback(target_id,target_version,
+outcome_id,reason) stores separate attributed feedback and does not change H/V.
+Chain.tendency() reads current projection. Both methods verify source and version,
+reject conflicting duplicate events, and use the existing SQLite transaction.
+No automatic semantic judge, policy optimizer, slow trait adaptation or actual
+Kanana training; compare actual model effects separately. See interaction §14.
+CLI supports --context-mode and --feedback-context for an already populated
+experimental database. Operator assessment API remains local only.

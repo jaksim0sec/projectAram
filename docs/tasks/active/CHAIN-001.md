@@ -134,3 +134,8 @@ Verification at `eeef644e0491564ffd5a42c8b7bd7ffe9cf34b27`: [CI 48306071195](htt
 ### Integrated dynamics authorization and anti-reduction acceptance
 
 Owner authorized implementation inside existing Chain runtime, with prior runtime changes preserved. [Interaction model §14](../../architecture/ARAM_V2_INTERACTION_MODEL.md#14-owner-authorized-integrated-dynamics-implementation--2026-12-09) freezes DY01–DY08 and test names before code. Current HEAD baseline 2e0e86985c220f8da40ff942ab86609de9255428; TRACE compatible, no scope migration. Score-free remains default/control, opt-in bounded context experiment authorized. No actual new product evidence yet. D1/D2 integrate with existing T1; actual tokenizer/model and LC01–LC15 suitability remain required, no training/provider/deployment or legacy changes.
+
+
+### DY01–DY06 first integrated implementation
+
+Code enters the actual Chain.prepare/submit cycle and existing journal. Explicit local operator assessments with actual latest read outcome and target input version; no automatic q from model or tool success. Exponential state projection, distinct H and V rank consumers, optional actual feedback, default off and matched neutral, two bounded excerpts, no mandatory new syntax. Tests authored against §14 prior gates. CI pending; actual model, automatic semantic appraisal, calibrated personality, alternate curves/internal conditioning and measured reinforcement not implemented or tested. Full LC01–LC15 diagnostics remain open.
