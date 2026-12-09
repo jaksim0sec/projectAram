@@ -53,3 +53,8 @@ C22–C24 registered in governing charter. [Interface §11](../../architecture/C
 ### Owner refinement — evaluative language as statistical bridge
 
 C25 registered. [Interface §12](../../architecture/CHAIN_RUNTIME_INTERFACE.md#12-evaluative-language-as-a-statistical-bridge) specifies learnable criterion/appraisal/choice associations, distinguishes global affect, reward, external claims and facts, and adds conditional association and controlled intervention tests. Reuse existing journal, handoff and optional self proposals; no new mandatory sentiment field, quota, reward, implementation or training. Existing holds and approval boundaries unchanged.
+
+
+### Owner refinement — maintenance tendency and causal update
+
+C26–C27 registered. [Interface §13](../../architecture/CHAIN_RUNTIME_INTERFACE.md#13-state-maintenance-tendency-and-causal-update) distinguishes maintenance tendency from preference language and reward; documents actual legacy recall coupling, candidate bounded transition, assessment origin, exact generation/outcome/next-snapshot timing, no recall impulse, alternatives A–D and staged minimal validation. h equation, half-life, gain, score scale and lifecycle anchoring are proposed, not owner-approved. No mandatory score command or live state in T1; T2/T3 compare no-state and optional independent-assessment state, shadow model appraisal only if justified. All new behavior NOT RUN. Legacy holds, checkpoints and training authorization unchanged.

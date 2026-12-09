@@ -338,3 +338,8 @@ C22–C24 and [interface §11](CHAIN_RUNTIME_INTERFACE.md#11-self-directed-inqui
 ## 14. Evaluative language as an association bridge
 
 C25 and [interface §12](CHAIN_RUNTIME_INTERFACE.md#12-evaluative-language-as-a-statistical-bridge) clarify the functional role of subjective language: conditional links among prior criteria/preferences, contextual appraisal and subsequent optional choices. Separate appraisal from affect and reward, use matched choice and paraphrase/source/history controls, no mandatory emotion grammar or new state layer. T2/T3 evaluation extension only; legacy hold unchanged.
+
+
+## 15. Maintenance tendency instead of generic affect
+
+C26–C27 and [interface §13](CHAIN_RUNTIME_INTERFACE.md#13-state-maintenance-tendency-and-causal-update) supersede prior generic valence and recall impulse proposals. Scalar h conditions optional current-direction persistence, never reward or agent operation; compare no-state, independent fixture assessment with deterministic update, optional retrospective model appraisal in shadow, and low-priority direct state prediction. Specify source/event/anchor/time causality and no recall pulse. T1 keeps no numeric grammar; optional T2/T3 experiments after core gates, disabled by default. No implementation or training approval.
