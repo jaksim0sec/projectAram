@@ -133,7 +133,7 @@ def _empty():
     return {"next_id": 1, "next_alias": 1, "objects": {}, "aliases": {},
             "frontier": "", "frontier_id": None, "lifecycle": "open", "condition": "",
             "receipts": [], "pending": [], "outbox": [], "materials": [],
-            "offered": {}, "read_grants": {}, "history": [], "chain": 1}
+            "offered": {}, "read_grants": {}, "history": [], "requests": {}, "chain": 1}
 
 
 def _object(state, kind, title, body, origin, subject, status, parents=(), **extra):
@@ -141,7 +141,7 @@ def _object(state, kind, title, body, origin, subject, status, parents=(), **ext
     state["next_id"] += 1
     state["objects"][key] = dict(kind=kind, title=title, body=body, origin=origin,
                                 subject=subject, status=status, parents=list(dict.fromkeys(parents)),
-                                version=1, **extra)
+                                version=1, recorded_at=time.time(), **extra)
     return key
 
 
@@ -180,6 +180,8 @@ def _describe(item, *, full=False):
              "choice":"실제 선택", "memory":"기억", "self":"자기 해석",
              "answer":"답변", "authored_meaning":"작성한 생각"}
     label = origins.get(item["origin"], item["origin"])
+    if item["kind"] == "choice":
+        label = "아람 (런타임 관찰)"
     kind = kinds.get(item["kind"], item["kind"])
     line = f'{item["ref"]}: {label}의 {kind}, 제목 {quote(item["title"])}'
     if item["status"] == "provisional":
@@ -262,7 +264,7 @@ def _prepare(actions, offered, grants):
 
 
 def _search(state, cutoff, query):
-    terms = query.casefold().split()
+    terms = list(dict.fromkeys(query.casefold().split()))
     matches = []
     for key, obj in state["objects"].items():
         if int(key) >= cutoff or obj["kind"] not in (
@@ -403,6 +405,11 @@ class Chain:
             s["receipts"] = [item for item in s["receipts"]
                              if item["invocation"] not in removed and not set(item["keys"]) & removed]
             s["offered"] = {ref:v for ref,v in s["offered"].items() if v["id"] not in removed}
+            # Keep tombstones for acknowledged request IDs: a retry cannot recreate deleted data.
+            for item in s.get("requests", {}).values():
+                if item.get("invocation") in removed or set(item.get("keys", [])) & removed:
+                    item.clear()
+                    item["invalidated"] = True
             s["read_grants"] = {ref:v for ref,v in s["read_grants"].items() if ref in s["offered"]}
             if s["frontier_id"] in removed:
                 s["frontier"], s["frontier_id"] = "", None
@@ -427,7 +434,7 @@ class Chain:
         for key in s["materials"] + s["pending"]:
             _offer(s, key, offered)
         # Preserve only explicitly carried references that were actually offered earlier.
-        for ref in re.findall(r"\br[1-9][0-9]*\b", s["frontier"]):
+        for ref in re.findall(r"(?<![A-Za-z0-9_])r[1-9][0-9]*(?![A-Za-z0-9_])", s["frontier"]):
             prior = s["offered"].get(ref)
             if prior and prior["id"] in s["objects"]:
                 _offer(s, prior["id"], offered)
@@ -473,27 +480,36 @@ class Chain:
         _, s = self._load()
         return self._snapshot(s, resume=resume, new=new, renderer=renderer)[0]
 
-    def run(self, adapter, *, max_calls=None, resume=False, new=False, renderer="natural"):
+    def run(self, adapter, *, max_calls=None, resume=False, new=False, renderer="natural", run_id=None):
         """Finite, explicitly authorized local quantum; never schedules another run."""
         limit = self.policy.max_calls if max_calls is None else max_calls
         require(type(limit) is int and 1 <= limit <= self.policy.max_calls, "call budget exceeded")
         deadline = time.monotonic() + self.policy.max_seconds
+        if run_id is not None:
+            valid_text(run_id, 100)
         results = []
         for i in range(limit):
             if self.stopped or time.monotonic() >= deadline:
                 break
             result = self.step(adapter, resume=resume and i==0, new=new and i==0,
-                               renderer=renderer, _deadline=deadline)
+                               renderer=renderer, _deadline=deadline,
+                               request_id=f"{run_id}/{i+1}" if run_id is not None else None)
             results.append(result)
             if result["lifecycle"] != "open":
                 break
         return results
 
-    def step(self, adapter, *, resume=False, new=False, renderer="natural", _deadline=None):
+    def step(self, adapter, *, resume=False, new=False, renderer="natural", request_id=None, _deadline=None):
         require(not self.stopped, "operator stopped")
         deadline = min(time.monotonic()+self.policy.max_seconds, _deadline) if _deadline is not None else time.monotonic()+self.policy.max_seconds
         require(time.monotonic() < deadline, "generation budget exceeded")
         revision, state = self._load()
+        if request_id is not None:
+            valid_text(request_id, 120)
+            prior_request = state.get("requests", {}).get(request_id)
+            if prior_request is not None:
+                require(not prior_request.get("invalidated"), "request invalidated by deletion")
+                return deepcopy(prior_request["result"])
         messages, offered, grants = self._snapshot(state, resume=resume, new=new, renderer=renderer)
         generation = adapter.generate(messages)
         require(not self.stopped and time.monotonic() <= deadline,
@@ -534,6 +550,12 @@ class Chain:
                                "authored", [invocation])
             state["frontier"], state["frontier_id"] = conclude, frontier
             state["history"].append(invocation)
+            result = {"conclude":conclude, "lifecycle":state["lifecycle"],
+                      "receipts":[r["public"] for r in state["receipts"]]}
+            if request_id is not None:
+                state.setdefault("requests", {})[request_id] = {
+                    "invocation":invocation, "keys":[k for r in state["receipts"] for k in r["keys"]],
+                    "result":deepcopy(result)}
             # Do not commit a frontier that cannot be rendered at the next authorized wake.
             # This is a structural character-bound check; actual token budget remains adapter-owned.
             self._snapshot(deepcopy(state), resume=state["lifecycle"]=="parked",
@@ -544,8 +566,7 @@ class Chain:
         except BaseException:
             self.db.execute("ROLLBACK")
             raise
-        return {"conclude":conclude, "lifecycle":state["lifecycle"],
-                "receipts":[r["public"] for r in state["receipts"]]}
+        return result
 
     def _dispatch(self, s, a, offered, cutoff, invocation, index, note_keys):
         name, payload = a["name"], a["payload"]
