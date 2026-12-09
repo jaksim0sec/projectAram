@@ -584,8 +584,8 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
                   conclude="색 대비 비교를 이어가자.")
         state=self.c.inspect()
         target=next(k for k,o in state["objects"].items() if o["kind"]=="memory")
-        # Target is actually present through its previous write receipt.
         material=next(k for k,o in state["objects"].items() if o["kind"]=="material")
+        self.step(("read",state["aliases"][target]),conclude="색 대비 비교 방법 원문을 읽고 자료를 확인하자.")
         self.step(("read",state["aliases"][material]),conclude="색 대비 비교는 자료를 다시 확인할 필요가 있겠어.")
         state=self.c.inspect()
         receipt=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
@@ -649,6 +649,11 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         rank=lambda mode:rank_context(state,lambda o:1.,mode=mode)
         self.assertEqual(set(rank("neutral")),set(rank("conditioned")))
         self.assertLess(rank("conditioned").index(receipt),rank("conditioned").index(target))
+        # Both coefficients independently change the mathematical rank when
+        # eligibility and base scores are held constant. Actual input-level
+        # checks below use real lexical scoring and committed history.
+        self.assertLess(rank("h-only").index(receipt),rank("h-only").index(target))
+        self.assertEqual(set(rank("v-only")),set(rank("neutral")))
         off=Chain(":memory:")
         neutral=Chain(":memory:",policy=Policy(context_mode="neutral"))
         try:
@@ -686,6 +691,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         s=self.c.inspect()
         target=next(k for k,o in s["objects"].items() if o["kind"]=="memory")
         mat=next(k for k,o in s["objects"].items() if o["kind"]=="material")
+        self.step(("read",s["aliases"][target]),conclude="이전에 생각한 A와 B 비교 방법을 확인하고 실제 값을 보자.")
         self.step(("read",s["aliases"][mat]),conclude="A와 B의 실제 값을 보자.")
         s=self.c.inspect()
         outcome=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
@@ -749,8 +755,88 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
             self.assertIn("평가자",text)
             self.assertEqual(plain.tendency(),self.c.tendency())
             self.assertEqual(self.c.inspect()["objects"][feedback]["origin"],"operator")
+            # Actual feedback remains attributable to the real result and its target.
+            self.step(("search","행동 결과에 대한 평가"),conclude="평가의 실제 근거를 보자.")
+            state=self.c.inspect()
+            self.step(("read",state["aliases"][feedback]),conclude="외부 평가와 실제 결과를 구분하자.")
+            sources=self.c.inspect()["receipts"][0]["public"]["results"][0]["sources"]
+            self.assertEqual({o["kind"] for o in sources},{"memory","action_result"})
         finally:
             plain.close()
+
+    def test_dynamics_title_is_not_context_and_unknown_is_not_reversal(self):
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(commands=Policy().commands+("ask",),context_mode="conditioned"),answers={})
+        self.c.material("색 자료","색 비교 실제 관찰")
+        self.step(("remember","색 비교\n두 색을 같은 배경에서 비교하자."),conclude="색 비교를 생각하자.")
+        state=self.c.inspect()
+        target=next(k for k,o in state["objects"].items() if o["kind"]=="memory")
+        mat=next(k for k,o in state["objects"].items() if o["kind"]=="material")
+        self.step(("read",state["aliases"][mat]),conclude="색 비교 자료를 보았다.")
+        state=self.c.inspect()
+        result=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                    and o["invocation"]==state["history"][-1])
+        with self.assertRaisesRegex(ChainError,"target text not present"):
+            self.c.record_assessment(target,1,result,1,"제목만 제공되었다.")
+        # Exact prior handoff, not a generated third-person state, can be assessed.
+        anchor=state["frontier_id"]
+        self.step(("ask","색 비교가 언제 적합할까?"),conclude="색 비교에 답이 올까?")
+        state=self.c.inspect()
+        result=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                    and o["invocation"]==state["history"][-1])
+        with self.assertRaisesRegex(ChainError,"unavailable result"):
+            self.c.record_assessment(anchor,1,result,-1,"답 없음")
+        self.assertEqual(self.c.tendency()["H"],0.)
+        anchor=state["frontier_id"]
+        self.step(("read",state["aliases"][mat]),conclude="색 비교 자료에서 결론을 찾을 수 있을까?")
+        state=self.c.inspect()
+        result=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                    and o["invocation"]==state["history"][-1])
+        self.c.record_assessment(anchor,1,result,0,"이 자료로는 방법의 유용성 변화가 없다.")
+        self.assertEqual(self.c.tendency()["sources"],[])
+        self.assertTrue(any(o["kind"]=="context_assessment" and o["q"]==0 for o in self.c.inspect()["objects"].values()))
+
+    def test_dynamics_consumer_ablation_actual_input(self):
+        # Use actual local outcomes and actual stored earlier thought, not a
+        # hand-built state dictionary. The exact handoff is eligible evidence.
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned"))
+        self.c.material("색 관찰","같은 배경에서 색을 비교한 실제 기록")
+        self.step(conclude="색 비교 방법")
+        anchor=self.c.inspect()["frontier_id"]
+        state=self.c.inspect()
+        mat=next(k for k,o in state["objects"].items() if o["kind"]=="material")
+        self.step(("read",state["aliases"][mat]),conclude="색 비교 방법을 다시 생각하자.")
+        state=self.c.inspect()
+        outcome=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
+                     and o["invocation"]==state["history"][-1])
+        self.c.record_assessment(anchor,1,outcome,-1,"독립 비교에서 방법이 적합하지 않았다.")
+        self.step(conclude="색 비교 방법")
+        self.step(conclude="색 비교 방법")
+        observed={}
+        for mode in ("off","neutral","h-only","v-only","conditioned"):
+            c=Chain(":memory:",policy=Policy(context_mode=mode))
+            try:
+                self.c.db.backup(c.db)
+                adapter=ScriptedAdapter([output(conclude="색 비교 방법")])
+                r=c.step(adapter)
+                inv=c.inspect()["objects"][c.inspect()["history"][-1]]
+                observed[mode]=(inv["optional_context"],adapter.inputs[0],r.get("dynamics_input"))
+            finally:
+                c.close()
+        self.assertEqual(observed["neutral"][2],observed["conditioned"][2])
+        self.assertNotEqual(observed["off"][1],observed["conditioned"][1])
+        self.assertNotEqual(observed["neutral"][0],observed["h-only"][0])
+        # V-only is a distinct matched condition; effect can be zero if the
+        # relevant outcome already occupies the same rank. Record actual data,
+        # don't redefine success as a compulsory change in every situation.
+        self.assertEqual(observed["v-only"][2],observed["h-only"][2])
+        for mode,(_,messages,_) in observed.items():
+            self.assertIn("이어서 생각하던 내용:\n색 비교 방법",messages[1]["content"])
+            self.assertIn("읽을 수 있는 로컬 자료",messages[1]["content"])
+            self.assertEqual(messages[0],observed["off"][1][0])
+        print("DYNAMICS_ABLATION", {mode:{"optional":v[0],"H":v[2]["H"] if v[2] else None,
+                                          "V":v[2]["V"] if v[2] else None} for mode,v in observed.items()})
 
 if __name__ == "__main__":
     unittest.main()

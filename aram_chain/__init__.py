@@ -74,7 +74,7 @@ class Policy:
     feedback_context: bool = False
 
     def __post_init__(self):
-        require(self.context_mode in ("off","neutral","conditioned") and type(self.feedback_context) is bool,
+        require(self.context_mode in ("off","neutral","conditioned","h-only","v-only") and type(self.feedback_context) is bool,
                 "invalid context experiment")
         require(isinstance(self.commands, tuple) and len(set(self.commands)) == len(self.commands)
                 and set(self.commands) <= set(COMMANDS), "invalid capabilities")
@@ -498,8 +498,8 @@ class Chain:
             require(kind!="context_assessment" or receipt["action_status"]=="ok",
                     "unavailable result is not a signed assessment")
             inv=objects[receipt["invocation"]]
-            require(inv.get("chain_number")==s["chain"] and inv.get("input_versions",{}).get(target)==version,
-                    "target not present at evaluated invocation")
+            require(inv.get("chain_number")==s["chain"] and inv.get("context_visible_versions",{}).get(target)==version,
+                    "target text not present at evaluated invocation")
             return _object(s,kind,"맥락 활용 평가" if kind=="context_assessment" else "행동 결과에 대한 평가",
                            reason,"operator","aram","reported",[target,outcome,receipt["invocation"]],
                            target=target,target_version=version,outcome=outcome,
@@ -630,6 +630,8 @@ class Chain:
             # current title when the visible metadata still matches the store.
             if entry and all(item.get(k)==v for k,v in _public(s["objects"][entry["id"]],ref).items()):
                 displayed.add(ref)
+                if item.get("body")==s["objects"][entry["id"]]["body"]:
+                    entry["context_visible"] = True
             for source in item.get("sources",[]):
                 mark_current(source)
 
@@ -701,6 +703,9 @@ class Chain:
                 continue
             _offer(s,key,offered)
             offered[ref]["optional_context"] = True
+            # A clipped excerpt is not full evidence for an appraisal of the
+            # record as a whole. Explicit read remains available.
+            offered[ref]["context_visible"] = len(body)<=220
             excerpts.append(line)
         if excerpts:
             parts.insert(optional_position,"관련 과거 기록 (참고):\n"+"\n".join(excerpts))
@@ -813,6 +818,9 @@ class Chain:
                                  "aram", "self", "authored", prior,
                                  chain_number=state["chain"],input_versions={v["id"]:v["version"] for v in
                                      list(offered.values())+list(numbers.values())},
+                                 context_visible_versions=({v["id"]:v["version"] for v in offered.values()
+                                     if v.get("context_visible")} | ({state["frontier_id"]:
+                                     state["objects"][state["frontier_id"]]["version"]} if state["frontier_id"] else {})),
                                  dynamics_input=p,context_mode=self.policy.context_mode,
                                  feedback_context=self.policy.feedback_context,
                                  optional_context=[v["id"] for v in offered.values() if v.get("optional_context")])
@@ -895,6 +903,10 @@ class Chain:
                     item["source_count"] = len(set(all_basis))
                     keys.extend(basis)
                     s["read_grants"][ref] = obj["version"]
+                if obj["kind"]=="context_feedback":
+                    basis = [obj["target"],obj["outcome"]]
+                    item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis]
+                    keys.extend(basis)
                 data.append(item)
             chosen = [key for key in ids if key in s["materials"]]
             if chosen:

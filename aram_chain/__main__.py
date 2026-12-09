@@ -22,7 +22,7 @@ def main(argv=None):
     p.add_argument("--output-tokens",type=int,default=512)
     p.add_argument("--device",default="cpu",choices=["cpu","cuda","mps"])
     p.add_argument("--run-id",help="Unique operator retry ID; reuse only for the same run")
-    p.add_argument("--context-mode",choices=["off","neutral","conditioned"],default="off")
+    p.add_argument("--context-mode",choices=["off","neutral","conditioned","h-only","v-only"],default="off")
     p.add_argument("--feedback-context",action="store_true")
     args=p.parse_args(argv)
     chain=None

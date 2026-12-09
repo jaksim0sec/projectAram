@@ -79,7 +79,8 @@ def rank_context(state, relevance, *, new=False, mode="off", feedback=False):
     objects = state["objects"]
     anchor = p["target"]
     related = anchor is not None and relevance(objects[anchor]) > 0
-    H,V = (p["H"],p["V"]) if mode=="conditioned" and related else (0.,0.)
+    H = p["H"] if related and mode in ("conditioned","h-only") else 0.
+    V = p["V"] if related and mode in ("conditioned","v-only") else 0.
     choices = []
     for key,obj in objects.items():
         if key==state["frontier_id"]:
@@ -101,6 +102,11 @@ def rank_context(state, relevance, *, new=False, mode="off", feedback=False):
         delta = .25*H if related and key==anchor else 0.
         if is_outcome:
             delta += min(.25, max(0.,-V)*.5)
-        choices.append((base+delta,int(key),key))
+        choices.append((base+delta,int(key),key,is_feedback))
     choices.sort(reverse=True)
-    return [key for _,_,key in choices]
+    # An enabled feedback condition reserves at most one existing slot. It
+    # cannot silently lose both slots to ordinary history in a matched probe.
+    # No additional budget and no numerical reward ranking.
+    first = next((key for _,_,key,f in choices if f),None)
+    return ([first] if first is not None else [])+[key for _,_,key,f in choices
+                  if key!=first and not f]

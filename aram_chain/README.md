@@ -78,3 +78,5 @@ No automatic semantic judge, policy optimizer, slow trait adaptation or actual
 Kanana training; compare actual model effects separately. See interaction §14.
 CLI supports --context-mode and --feedback-context for an already populated
 experimental database. Operator assessment API remains local only.
+
+Matched coefficient isolation is available with `--context-mode h-only` or `v-only` on the same saved state. A feedback condition reserves at most one of the existing optional excerpt slots for a relevant attributed evaluation. An appraisal requires the actual full prior-context text to have been visible (exact handoff, full read or untruncated optional excerpt); a title-only record cannot justify it. Explicitly reading feedback exposes its actual target and outcome refs. Numeric state never grants read/revise privileges or alters required context.
