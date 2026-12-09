@@ -14,5 +14,5 @@
     "docs/architecture/COGNITIVE_CHAIN_V2.md"
   ],
   "dependencies": [],
-  "next": "Owner review of proposed successor design at docs/architecture/COGNITIVE_CHAIN_V2.md; after explicit implementation approval, CHAIN-001/T1 isolated causal-chain CPU vertical slice, G1/G2/G8 structural acceptance. Preserve legacy hold and artifacts; no training or external process changes."
+  "next": "Owner review of successor design including §9 and C11–C13; after explicit implementation approval, CHAIN-001/T1 isolated causal-chain CPU slice: mandatory @conclude, exact carry-forward, ordered mixed command groups, actual receipts, dependency and bounded lifecycle controls (G1/G2/G8). Preserve legacy hold and artifacts; no training or external process changes."
 }

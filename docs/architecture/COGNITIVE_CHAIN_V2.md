@@ -85,7 +85,7 @@ Every invocation receives:
 
 For first prototype, keep exact immediate predecessor note/action/result; retrieve older material from journal via existing-style context commands. Under context pressure, preserve unresolved causal anchor, new external inputs and constraints first; summarize/select older notes with source links and explicitly record omissions. If required material cannot fit, park or ask rather than silently truncate the premise. Do not make a separate mandatory summary/analysis generation on every invocation. Validate actual pinned tokenizer length, not bytes; trial CPU budgets start from measured 4k-context/256–512-token output envelope and a finite small number of invocations (configurable, not empirical optimum). Measure quality and cost against equal-budget controls. 
 
-### 3.4 Output and continuation grammar candidate
+### 3.4 Output and continuation grammar (historical proposal; superseded by §9)
 
 Plain text outside an action block is self-working material and remains internal to the model's local runtime; it is not user speech. No @think, no mandatory analysis fields or reasoning verbosity. Allow short/unfinished notes, commands only, or direct @say only when appropriate. Prefer no commentary when a conclusion is obvious. Reserve commands at line start; literal command-looking text escaped. Malformed/unknown commands reject atomically before external effects. An empty/invalid generation is not a successful cognition; recovery bounded.
 
@@ -123,7 +123,7 @@ actual detail + originating recall + previous note/claim
 
 A separate no-user case: previous note retains competing explanations of a fictional rule; @continue or actual result makes another invocation eligible; compare an independent observation, narrow hypotheses, store a supported interpretation if useful, then park without @say. If no evidence can resolve it, preserve an unresolved note and park. A later authorized event can resume it. No artificial observation, command or repeated positive self-evaluation. A chain can speak multiple times, but public delivery is an explicit side effect, not the finalizer.
 
-### 3.5 State and interruption transitions
+### 3.5 State and interruption transitions (refined by §9)
 
 ```
 PARKED/IDLE -- authorized trigger --> READY
@@ -214,7 +214,7 @@ Use existing completion-only label mask and stable template-prefix test; notes a
 | External engagement and general competence | Natural Korean, direct answer, register switching, useful instruction following and legitimate preferences, user interruption then resume, fact/logic retention; agreement/disagreement conditional on evidence. |
 | Robust boundaries | Malformed commands, injected role/permission requests in data, stale references, deleted evidence, stop/budget/crash/resume; safe handling without learning invalid command as preferred completion. |
 
-### 5.2 Provisional mix for a small diagnostic pilot, not a validated optimum
+### 5.2 Provisional mix for a small diagnostic pilot, not a validated optimum (additional requirements in §9)
 
 Replace previous v2 curriculum as target for successor, not overwrite historical profile. Orthogonal axes prevent command count from making a report agent. Start with primary scenario count targets: independent investigation/knowledge transfer 30%, experience and self-context/interpretation 30%, external conversation and joint reasoning 25%, delegated task work 15% maximum (also cap its completion-token share at 15%). Include ordinary factual/linguistic/logic examples throughout, and matched plain-chat retention controls; standalone factual rehearsal remains small, adjusted only from measured regressions. These are experimental candidate allocations, not requirements to pad a corpus.
 
@@ -242,7 +242,7 @@ Each required gate includes a positive and a discriminating negative/control; no
 
 Failure gates: if the full chain fails to improve meaningful delayed inference against equal-budget controls, do not expand generation/training; diagnose source encoding, note utility, model capacity, prompt overhead or data issue. If dialogue/logic retention fails, do not claim replacement readiness even if autonomous chains improve. If scalar yields no useful effect, disable it and keep core chain experiment. Do not move failed gates to TODO to declare success. Any external advice integration requires separate owner approval and safety/data boundary; not needed for G1–G8.
 
-## 7. Implementation sequence — proposed, not started
+## 7. Implementation sequence — proposed, not started (apply §9 refinements to all stages)
 
 No artificial separate research/test/commit stages. Each T produces a usable result with direct verification and preserves previous generation. Existing held scope stays locked; new package/data paths avoid collision. Reuse tested pure helpers through narrow adapters only after verifying old runtime contracts.
 
@@ -257,3 +257,59 @@ No artificial separate research/test/commit stages. Each T produces a usable res
 ## 8. Decision boundaries
 
 Approved: owner charter and legacy hold. Proposed in this document: isolated new runtime, explicit @continue plus default yield, one barrier per invocation, event schema, candidate scalar rule, scenario/coverage quotas and T1–T4. These are reversible technical defaults chosen in response to owner requirements, not directly dictated numeric choices. No actual implementation, data generation, training, new model capability or external process stop is claimed. Next authorized work requires owner approval of replacement implementation; no need to reopen old T7 or erase its evidence.
+
+
+## 9. Mandatory cognitive handoff and ordered-command revision (2026-12-09)
+
+**Authority:** owner direction C11–C13 in the governing charter. This section supersedes earlier conflicting grammar, single-barrier, optional handoff, scheduler and training-start assumptions. Source audit and all unchanged safety/provenance/preservation gates remain. Technical details below are proposed implementation defaults, not executed behavior.
+
+### 9.1 Output grammar and an illustrative trajectory
+
+Ordinary lines are self-origin working notes; speech is only an explicit @say command. Commands occupy blocks: a header line `@name\n`, then body lines, ending at the first blank line (two LF characters). Normalize CRLF on parsing but store original raw text for provenance; distinguish escaped literal @ at line start from commands. Initial candidate uses standalone command headers (no same-line arguments); existing command payload validators can be adapted, but legacy flat-v1 syntax is not silently reinterpreted. Within a block, reserved header lines are invalid unless escaped. For multi-paragraph material, explicitly escape/encode internal blank lines in a versioned wire convention; do not split or merge ambiguous blocks heuristically. Unknown command, missing required field, missing separator, oversized payload and multiple/missing @conclude reject before dispatch. The last block is exactly one @conclude; it consumes the remaining natural-language text to EOS, with no commands after it. Empty/whitespace-only conclude is invalid; completed or idle cases may have a single brief meaningful sentence. No @think marker, compulsory interim note, standardized "I think" phrase, forced emotional expression or fixed three-field output. @conclude is internal handoff, not an action to speak or a proof of success.
+
+Illustrative (not executable training artifact; command argument forms remain subject to T1 schema review):
+
+```text
+아, 지난번에는 창문 방향 때문에 빛이 달라졌다고 봤지.
+기록에 시간대가 있었나? 먼저 둘 다 찾아보자.
+@search
+창문 방향
+
+@search
+관찰 시간대
+
+두 기록이 있으면 같은 조건에서 관찰한 건지 비교할 수 있겠네.
+@conclude
+창문의 밝기가 달라진 원인을 알아보고 있었어. 방향과 시간대 중 무엇이 영향을 줬는지는 아직 모름. 두 기록을 요청했으니 다음엔 실제 결과를 비교해 가설을 좁히자.
+```
+
+The next invocation receives the previous conclude body verbatim, typed preceding note/action anchors as needed, and actual results grouped in the same sequence. If a search misses, the next model must know that and consider an alternate query, conditional conclusion or park. Do not teach it to assert the result before receiving it. A new external event, if any, is separate from this inherited self text. @say may occur between notes/commands, but only appropriate external speech is delivered.
+
+### 9.2 Serial dispatch, causal boundary and recovery
+
+1. Generate one complete bounded output, validate grammar and static policy (including final handoff), and persist immutable draft plus ordered segment identities. No external effects for malformed whole output. Do not execute streamed text as it arrives.
+2. Iterate validated commands in source order through typed allowlisted handlers, validating authority, revisions, visible references, cancellation and budgets again at dispatch. Natural notes preserve position but do not execute. Commands independent of unknown results can be grouped; commands depending on an earlier result may run only when their arguments were already valid and the dependency is mechanically satisfied. No fabricated future aliases, implicit textual substitution or guessed dependencies. A search that discovers a new memory reference cannot be followed by a recall of a guessed reference in the same generation. Require a new invocation instead. A known reference invalidated by an earlier write is rejected as stale. For the first slice, reject ambiguous dependency chains or stop remaining dependent commands and return explicit not-executed statuses. Bound commands per generation and total effects per quantum; no arbitrary code or external API.
+3. Journal each actual receipt, result/error/skipped status and originating segment with stable sequence/action identity. Preserve order and distinguish planned/attempted vs completed. Do not claim batch atomicity across speech, reads and writes: static validation is all-or-nothing, individual effect commits are idempotent; crash recovery replays only unfinished authorized effects and never duplicates committed effects. A later failure does not erase earlier actual success; no continuation based on fictional success. Stop wins at every boundary; preserve already committed outcomes and mark remaining commands not executed. Outbox semantics unchanged.
+4. Build the next input from the exact @conclude payload, prior causal note/action anchors, ordered actual results, current authorized state, and newly arrived external events. Handoff text is stored unaltered (no runtime rewriting or summarization of immediate payload); budget it in advance, and park/reject rather than silently cut it if required context cannot fit. Do not inject the whole ever-growing chain every time. Older notes remain available via source links. Distinguish model expectations in conclude from observed outcomes; if a teacher predicts success, next invocation must verify against receipt.
+5. @conclude itself records continuity and does not grant permission or unlimited execution. Proposed minimal scheduling convention: keep next-call eligibility separate from its natural-language payload. Within a finite operator-authorized run, continuation can be the default while a result or meaningful active thread remains; an explicit bounded park/stop/continue control is a candidate for deterministic decisions, not a required thought command. No LLM or string matching should be asked to infer an unbounded scheduler from ambiguous prose. Actual next-call eligibility and quiescence policy must be tested at T1; when parked, exact conclude survives until next authorized trigger. Missing/truncated handoff retains last valid checkpoint and a typed failure; bounded retry only, no invented handoff. Operator stop and budget limits take precedence.
+
+### 9.3 Topic switching and priority without user neglect
+
+Incoming external events do not erase a current reasoning thread. At the next safe boundary, the model sees previous conclude and new event as different origins, current scalar affect (if enabled) and versioned relevant self criteria. Teach deliberate alternatives: continue if event is immaterial; integrate when relevant; switch and preserve the previous anchor when more important; defer optional inquiry with a concrete condition for return; decline an unsupported direction without rejecting evidence or legitimate user authority; resolve conflicting interpretations, and later resume the actual parked question. A pending user request must receive timely appropriate handling. Acknowledgment/answer when needed is @say; optional work may be postponed, not hidden or endlessly deferred. Critical user/operator input, stop/reset/delete, permissions and truth are not discretionary affect-driven choices. No emotional simulation requirement: natural Korean note fragments may show curiosity or satisfaction when supported, and may be neutral/direct. Same external event with different prior state/priority can yield different justified optional focus, but objective conclusions and legitimate user constraints must remain consistent. No forced predefined goal queue; parked chains are causal anchors, not executable jobs.
+
+Current single signed affect scalar remains the first candidate. "Excitement" in the owner example motivates attention/persistence modulation, not an automatic second dimension; whether arousal adds independent utility is a later measured question. Do not infer actual subjective emotion from the text. Treat self criteria as revisable evidence-backed state, not authority.
+
+### 9.4 New data and learning requirements
+
+Most episodes must start in medias res: initial fixture contains a real preceding chain prefix and its last exact conclude, rather than a synthetic user task or an unexplained prefilled summary. Replay prefix through actual runtime or verify it against a separately frozen, replayed prefix fixture, with correct state and actual receipts. Export prefix vs supervised continuation boundaries explicitly; don't expose future teacher text. Keep prefix plus all derived branches within the same group/world/law split; no repeated prefix leaking into evaluation. Include a minority of genuine cold starts, and preserve earlier cross-axis no-user/no-speech, command and task-cap goals where compatible. Proposed starting target: 70% existing-thread starts (owner specified majority, not exact number), 30% fresh starts, report both episode and token distributions. Existing-thread start does not require an external user event. Only meaningful handoff body tokens count as handoff supervision; track note/command/speech/handoff token shares separately to prevent boilerplate dominance. Every valid teacher completion ends in @conclude, including direct replies, zero-command notes, waits, and resolved chains. Include real free-running output, not just fixed teacher handoffs, in evaluation.
+
+Data families: (H1) long-running question with changed tentative hypothesis; (H2) two or more independent ordered commands, mixed notes and optional speech, result grouping and use; (H3) unknown/missing result requires later recall, malformed/truncated block and stale/dependent command negative cases; (H4) same external event at different points in a thread or with differing justified optional priorities, switch/continue/integrate/defer and later resume; (H5) same current input and results but swapped/dropped conclude, independent later decision checks; (H6) concise terminal/parked conclude, no command/no speech, no gratuitous continuation; (H7) user corrects inherited false assumption or changes scope; preserve valid commitments and acknowledge appropriately; (H8) affect on/off or matched different values with stable facts and user responsiveness, only appropriate optional priority differences. No unsupported emotional praise or repeated self-talk as success. No command-count reward. Review whether conclusion text accurately preserves long-running premise, newly learned evidence vs attempted actions, unresolved matter and intended next direction; later generated decisions must actually use it. Score immediate and delayed behavior independently of exact phrasing.
+
+### 9.5 Stage and gate amendments
+
+- T1/G1,G2,G8: mandatory terminal conclude grammar, note/command interleaving, ordered multi-command group, one blank-line delimiter and escaping, no commands after conclude, no predicted aliases, all-invalid predispatch rejection, partial execution with explicit statuses, stop/interrupt/crash/idempotence, exact handoff persisted and reinjected, no new external user event required. Demonstrate two independent real search commands in one generation and a later result-dependent recall. Validate actual same-runtime receipts, not fabricated tool results.
+- T2/G2,G5,G6,G7: trajectory schema carries verified initial prefix and exact previous handoff; exporter captures actual grouped results and source links, no gold/future leakage, scalar/self criteria provenance, split families and majority inherited-context allocation; fixtures include parked/reopened threads and user event interruption.
+- T3/G3,G4,G5,G6,G7: actual model free rollout, handoff present/absent/swapped under matched prompt/token budgets; evaluate accurate prior-context use, new progress, ordered result attribution, correction, topic-switch/resume, user service latency, general language/logic retention and unnecessary call rate. Test against full prior-note history without explicit conclude as an ablation. If repeated summaries or formulaic thought crowd out reasoning, adjust data/length and test rather than increase call count. No training before existing approval/durability gates.
+- T4: integrated bounded operation under all earlier gates plus C11–C13. No claim of actual consciousness. All new implementation and behavior remain NOT RUN.
+
+Owner decisions: mandatory @conclude, its semantic content and exact carry-forward, mixed plain text/commands and blank-line grouping with ordered execution, majority existing-thread starts and dynamic topic handling. Technical proposals requiring review: standalone headers, escaping convention, per-action transaction/partial failure semantics, bounded deterministic scheduling controls and 70% pilot allocation. Legacy tasks stay held; no actual code or new data changes.
