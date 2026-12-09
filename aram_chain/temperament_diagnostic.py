@@ -40,7 +40,7 @@ def run_profile(path, rates):
     def sample(label):
         p=c.tendency()
         points.append({"turn":p["clock"],"H":p["H"],"V":p["V"],"phase":label})
-    def step(note="",conclude=ANCHOR,*actions):
+    def step(note="",conclude="표현 구분 방법을 생각하고 있어.",*actions):
         actor=ScriptedAdapter([output(note,conclude,*actions)])
         result=c.step(actor)
         events.append({"kind":"turn","input":actor.inputs[0],"output":actor.outputs[0] if hasattr(actor,"outputs") and isinstance(actor.outputs,list) and actor.outputs else output(note,conclude,*actions),
@@ -63,13 +63,14 @@ def run_profile(path, rates):
             if i:
                 # Explicit full reread of the original target before reading a
                 # distinct observation; it stays the same version throughout.
-                step("원래 방법을 찾자.",ANCHOR,("search",ANCHOR))
-                step("원래 방법을 다시 읽는다.",ANCHOR,("read",ref(anchor)))
+                step("원래 방법을 찾자.","원래 관찰을 다시 살펴보자.",("search",ANCHOR))
+                # The original target has a unique title; verify it is among the actual offers.
+                step("원래 방법을 다시 읽는다.","표현 구분 방법을 다시 시험하자.",("read",ref(anchor)))
             material=c.material(title,body)
-            step("실제 관찰을 읽어 보자.",ANCHOR,("read",ref(material)))
+            step("실제 관찰을 읽어 보자.","표현 구분 방법을 시험했어.",("read",ref(material)))
             s=c.inspect()
             receipt=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
-            step(own,ANCHOR)
+            step(own,"표현 구분 방법을 더 생각해보자.")
             interpreted=c.inspect()["history"][-1]
             before=c.tendency()
             ticket=c.prepare()
@@ -92,7 +93,7 @@ def run_profile(path, rates):
             events.append({"kind":"accepted_natural_appraisal","q":q,"record":record,"before":before,"after":after})
             sample("q="+str(q))
             c.withdraw_material(material)
-            for _ in range(4): step("","표현 구분 방법")
+            for _ in range(4): step("","표현 구분 방법을 생각하고 있어.")
         state=c.inspect();p=c.tendency();c.close()
         c=Chain(path,policy=policy,reviewer=review)
         assert c.inspect()==state and c.tendency()==p
