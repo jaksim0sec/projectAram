@@ -167,3 +167,5 @@ F is a source-delivery control, G new combined dynamics is not run. The helper
 on an independently prepared experimental snapshot. A full independent,
 held-out real-model ET experiment still requires the previously defined
 calibration, artifact and semantic review gates.
+
+Actual fictional replay: [ET delivery CI artifact](diagnostics/et-delivery-replay.json), from CI 48356942002. The two lexical observations selected unrelated hard negatives; do not enable production recall from this diagnostic.

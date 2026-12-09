@@ -97,3 +97,6 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 
 
 2026-12-10 — CHAIN-001/T1 runtime-first continuation: operator-controlled exact source delivery for matched probes, non-destructive withdrawal of active material offers, and per-field concept citation provenance implemented; structural verification passed (152/152, see CHAIN-001 evidence). No actual model, training, persistent index or default behavior change.
+
+
+2026-12-10 — CHAIN-001/T1: final bounded runtime and delivery verification 153/153 Python at b963f09; 16/16 matched delivery arms, actual historical self-choice fixture, two uncalibrated lexical hard-negative selections. See task and replay for evidence. Default off; no actual model or semantic validation.

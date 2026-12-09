@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: runtime-first CI 153/153; prior matched delivery 16/16 and uncalibrated lexical distractor selected in 2/2; improved actual self-choice fixtures and full replay logging pending CI/archive. ET semantic/model/tokenizer/G/training NOT RUN."
+  "next": "CHAIN-001/T1 PARTIAL: runtime-first bounded implementation verified at b963f09, CI 48356942002 (153/153; 16/16 matched delivery, actual self-choice, 2/2 lexical distractor observations). ET01 semantic retrieval quality NOT PASS; automatic recall stays off/uncalibrated. Next actual-model oracle/no-history ET and independent calibration when compatible artifacts/approval available; no automatic dense upgrade, combined H/V or training. Preserve LC 51/53 and all historical evidence."
 }
