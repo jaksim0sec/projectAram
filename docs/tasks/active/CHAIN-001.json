@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_INTERACTION_MODEL.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 interface economy and paired local probe implementation; verify CI and fixture costs, then run python -m aram_chain.probe --tokenizer or --model with an existing local checkpoint. Actual tokenizer/model and independent semantic evaluation remain required, no new corpus/training/scalar/external API/deployment. Preserve legacy holds."
+  "next": "CHAIN-001/T1: verified interface economy and local probe at eeef644e0491564ffd5a42c8b7bd7ffe9cf34b27 (CI 48306071195; 118/118 Python, 35 T1; TRACE PASS). T1 overall PARTIAL: actual Kanana tokenizer/template and paired real generation NOT RUN; supply existing local artifacts and run aram_chain.probe per README, independently review semantic quality, source/continuity, command use and token costs, with AGENTS persistence gates if long-running. Do not advance to new corpus/training until real gate and applicable approval. No scalar/provider/deployment; legacy holds unchanged."
 }
