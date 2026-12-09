@@ -7,3 +7,19 @@ Status: in_progress (design/audit only). Baseline: `832098f7dbf780600099a889293d
 Audit actual runtime, protocol, storage and dataset pipeline against C01–C10; separate demonstrated facts, risks and proposed changes. Deliver a concrete successor execution/data/learning design, preservation matrix, meaningful technical stages and discriminating acceptance tests. First-generation assets remain untouched. Actual successor implementation and model validation NOT RUN. Owner approval required for incompatible implementation and new training.
 
 Next: inspect pinned actual source and candidate schema/export/encoding; record root cause and design in the architecture document. No automatic restart of RUNTIME-001 or ICD-001.
+
+
+## 2026-12-09 source audit and technical design outcome
+
+[Owner charter](../../architecture/COGNITIVE_CONTINUITY_CHARTER.md) C01–C10 registered and legacy tasks held at `fa7faf3f903033e7f45a707596da64972ebc9c0b`. [Hold commit CI](https://github.com/jaksim0sec/projectAram/actions/runs/48258807344) success. Prior profile v2 CI [48243911841](https://github.com/jaksim0sec/projectAram/actions/runs/48243911841) success. These are existing checks, not proof of successor behavior.
+
+[Successor design and frozen-source audit](../../architecture/COGNITIVE_CHAIN_V2.md) records A01–A10, bias analysis, preservation/replacement matrix, proposed execution/event/wire/state/progress contracts, trajectory schema and learning mix, G1–G8 and T1–T4. Source audit inspected loop, context, flat/JSON protocol, adapter, store, dynamics, cognition, dataset schema/replay/export, SFT encoding/evaluation and candidate summary at `832098f7dbf780600099a889293daa4710418634`. Directly observed: user-event dependency, mandatory command-only parser, terminal speech, no previous raw note at read re-entry, mandatory user in replay and quote/source restrictions. Inferred risk (not measured): model/task bias and semantic drift. No actual new code, data or training. Existing 250 candidates and frozen artifacts remain unchanged; no live CPU/GPU process access.
+
+| Required design outcome | Evidence | Status |
+| --- | --- | --- |
+| Preserve owner's detailed direction, old evidence and explicit hold | C01–C10 and entrypoint/records/hold commit | PASS (repository records only) |
+| Audit actual runtime/data and distinguish faults from useful infrastructure | A01–A10 pinned source references and preservation matrix | PASS (source inspection) |
+| Concrete new runtime and data/learning architecture, progress and non-regression tests | proposed contracts §2–6 and G1–G8 | DESIGNED; implementation/behavior NOT RUN |
+| Technical stages with independent acceptance | proposed T1–T4 §7 | DESIGNED; all stage execution NOT RUN |
+
+Handoff: design deliverable registered. **Owner approval required for incompatible successor implementation**, not for further analysis; no new training or old task resumption. Proposed first implementation CHAIN-001/T1: isolated causal-chain CPU vertical slice under G1/G2/G8 with legacy preservation. Do not declare overall task complete or archive while stage gates remain open. No background work implied.

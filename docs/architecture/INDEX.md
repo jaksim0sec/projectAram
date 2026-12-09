@@ -4,7 +4,7 @@
 
 ## Current governing direction — 2026-12-09
 
-[Owner-approved cognitive continuity charter](COGNITIVE_CONTINUITY_CHARTER.md) takes priority over conflicting legacy runtime and curriculum proposals. [CHAIN-001](../tasks/active/CHAIN-001.md) is the new design route; existing implementation and past research are preserved as baselines, not declared invalid or complete. No replacement implementation yet.
+[Owner-approved cognitive continuity charter](COGNITIVE_CONTINUITY_CHARTER.md) takes priority over conflicting legacy runtime and curriculum proposals. [CHAIN-001](../tasks/active/CHAIN-001.md) is the new design route; existing implementation and past research are preserved as baselines, not declared invalid or complete. [Successor runtime/data design and source audit](COGNITIVE_CHAIN_V2.md) is the current technical proposal (DESIGNED / implementation NOT RUN); no replacement implementation yet.
 
 ## 구분해야 할 설계 영역 (결정 아님)
 

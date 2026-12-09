@@ -4,7 +4,7 @@
 
 ## P0 · Current route — 2026-12-09
 
-- [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): audit actual first-generation runtime/data and design chain-centered successor under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. No new model training or destructive migration.
+- [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): source audit and successor design registered ([technical design](../architecture/COGNITIVE_CHAIN_V2.md)); owner review, then T1 isolated causal-chain CPU vertical slice under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. No new model training or destructive migration.
 
 ## P1 · ICD-0 기술 검증
 

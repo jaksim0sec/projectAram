@@ -1,0 +1,259 @@
+# Aram — cognitive-chain runtime and trajectory learning (successor design)
+
+2026-12-09 · CHAIN-001 · **DESIGNED / PROPOSED technical realization / NOT RUN**. The [owner-approved governing charter](COGNITIVE_CONTINUITY_CHARTER.md) is authoritative. This is not an implementation, proof of cognition, new training approval or decision to discard existing assets. All first-generation source evidence below is pinned to `832098f7dbf780600099a889293daa4710418634`; relative links are navigation aids, not claims about future revisions. Existing RUNTIME-001 and ICD-001 remain held. The current request authorizes design and audit, not incompatible code deployment.
+
+## 1. What we were actually optimizing — source audit
+
+The original research direction was not entirely wrong. The architecture index already discussed optional speech, independent internal execution, experience and self revision; the implemented contract and training oracle drifted toward dialogue delivery. This is a mismatch between intended objective and executable learning environment, not evidence that earlier engineering was wasted.
+
+| ID | Observed implementation at frozen revision | Consequence / diagnosis | Change |
+| --- | --- | --- | --- |
+| A01 | [loop.py](../../aram_runtime/loop.py#L90-L132): Runtime.run(session_id,event_id,expect_reply=True), requires current user event, bounded synchronous call loop; no scheduler. Lines 181–216 finish or re-enter only read/update within one turn. | Runtime's lifecycle is a user's turn. A non-speech terminal finish is not an independent chain. | Replace coordinator, event identity and lifecycle. Retain budgets, locking, revision guards and typed dispatch concepts. |
+| A02 | [context.py](../../aram_runtime/context.py#L25-L44): role=user required; type USER/requestText obligatory; latest event must be user; goals visible only when title literally occurs in current user text. | No genuine inputless invocation or self-driven reopening; relevant goals can disappear on topic change. | Chain-first context with typed sources and causal predecessor. Keep user constraints and history accessible. |
+| A03 | [flat_protocol.py](../../aram_runtime/flat_protocol.py#L8-L35), [parser](../../aram_runtime/flat_protocol.py#L106-L132), [compile](../../aram_runtime/flat_protocol.py#L166-L242): commands only; ordinary text rejected; read stands alone; @say routes to finish; @silent only if expectReply=false. [protocol.py](../../aram_runtime/protocol.py#L38-L60) requires speech when expect_reply. | Thought cannot be a first-class generated artifact; speech and retrieval cannot interleave as in owner sketch. @silent is a special-case opt-out, not a cognition primitive. | New mixed note/action wire. Speech is optional and nonterminal. Separate scheduling from speech. |
+| A04 | [loop.py](../../aram_runtime/loop.py#L159-L215): raw completion compiled; subsequent context receives observations, not previous raw model reasoning. The observations list has kind/data/status/revision, no explicit originating thought/action identity. | A tool result is not necessarily intelligible as the answer to the model's earlier question; the model's unspoken premise and why it asked are lost. | Persist typed invocation/note/action/result links, expose predecessor note and causal result together. |
+| A05 | [store.py](../../aram_runtime/store.py#L32-L59), [commit/current/finish](../../aram_runtime/store.py#L179-L223): events user/assistant/observation; mutation and finish receipts keyed to current user event; assistant events written at finish. [loop.py](../../aram_runtime/loop.py#L61-L75) and [flat quote](../../aram_runtime/flat_protocol.py#L159-L164): memory/working quotes must be current user text. | Valid protective rules are over-specialized to chat; self-origin analysis, action outcome, non-user experience lack suitable provenance. | New event/source schema and source-aware transaction boundary; preserve old DB and verified integrity. |
+| A06 | [store.py](../../aram_runtime/store.py#L225-L287): self limited to style/preferences/perspective with evidence from >=2 independent sessions; goals create/close, working values quote user. | Good anti-invention safeguards; not a complete model-owned working stream. Goal table is a poor substitute for unresolved thinking. | Short working notes and tentative self hypotheses independent of durable self; preserve evidence discipline. Goal records optional, not queue semantics. |
+| A07 | [loop.py](../../aram_runtime/loop.py#L78-L83) forbids model mutations with cognition enabled; [cognition.py](../../aram_runtime/cognition.py#L57-L94) projects categorical fast/slow/drive hints; [dynamics.py](../../aram_runtime/dynamics.py) operator-driven multi-drive, valence/arousal and mood. | Existing safety/replay protects an experimental observer; cannot deliver unified self-mutation and affective chain merely by curriculum expansion. | Initially scalar, source-linked, versioned affect; enable bounded model proposals only in new provenance-aware boundary. Keep old engine as comparison; do not falsely label ICD proven. |
+| A08 | [episode.schema.json](dataset-v1/episode.schema.json) requires nonempty user, expect_reply, calls (1–3), expected_speech per turn; [dataset_v1.py](../../aram_runtime/dataset_v1.py#L44-L114) appends a user event for every turn, replays expected speech exactly, stores model-visible per-call rows. | Dataset cannot describe a genuine no-user chain; gold previous output and expected final speech dominate. It verifies execution plumbing, not endogenous thought continuation. | New episode unit is an event/chain trajectory; schedule external events independently of model call count; actual receipts and parent notes generated by runtime; evaluate free rollout. |
+| A09 | [flat_messages](../../aram_runtime/flat_protocol.py#L70-L103) wraps JSON bundle in a template user message; [model_adapter.py](../../aram_runtime/model_adapter.py#L14-L34) uses chat template; [protocol_sft.py](../../aram_runtime/protocol_sft.py#L19-L24) completion-only masks. | Transport role is not automatically the speaker identity. Old bundle distinguishes some data but the current input is always user; no self-note target. SFT mask is useful; not itself a defect. | Typed event envelope, compact separate origin sections, template compatibility test; only generated spans supervised, never fake user turns or train runtime results as model outputs. |
+| A10 | [t7_export.py](../../data/candidates/p02-r1/t7_export.py) exports one call per row, preserving provenance; [t7_lora.py](../../data/candidates/p02-r1/t7_lora.py#L146-L169) measures exact and first-command match. [candidate summary](../../data/candidates/p02-r1/aram-p02-r1-summary.json) reports 919 user turns, 1,041 calls, 919 say, 31 search, 25 recall, 66 remember. | Count evidence is from recorded static summary, not a new corpus re-audit; no claim these are percentages of all tokens or unique episodes. 100% user-anchoring follows schema, regardless of scenario weights. A correctly formatted command can be cognitively useless. | Retain mechanical metrics, add chain-level semantic, temporal, causal and budgeted rollout evaluation. Prior 0/250 formally approved remains unchanged. |
+
+### Bias audit
+
+- **Objective substitution:** response validity, final speech, replay success and loss became proxies for independent cognition. They are necessary old plumbing checks, not evidence of the intended behavior.
+- **Chat anchoring:** user role and response are assumed at every boundary, then optional silence is bolted on. Rebalance of 1st-stage profile v2 cannot change representable traces.
+- **Tool-agent anchoring:** exclusive read/update/finish encourages task routes; teaching more command syntax alone may worsen the bias. The example of speaking then searching and carrying the reason to the next invocation cannot be expressed faithfully in flat-v1.
+- **Oracle bias:** teacher-authored trajectory and exact expected_speech can pass with no real reasoning. Per-call teacher histories mask compounding errors. New fixed-history and free-running rollouts are distinct tests; no self-authored gold alone.
+- **Context and provenance confusion:** one request anchors all writes, and subsequent call observes results without self-generated work. Preserving dialogue history or a goal title is not preservation of a reasoning thread. Conversely, self-authored material is not privileged truth.
+- **State/affect overdesign:** the old engine has valuable deterministic dynamics/replay evidence, but a many-field state projection does not establish functional cognition. Simplify the first candidate to a signed scalar, test causal utility against no-state controls, not emotional category imitation.
+- **Sunk cost / overcorrection:** neither keep a deficient lifecycle merely because tests pass nor discard the tested store, parser ideas, provenance, checkpoint machinery, or conversational competence. Preserve both as baselines.
+- **Unproven risks, not observed model failures:** repetitive monologue, user neglect, loss of logic, reward gaming, persona drift and source confusion are failure hypotheses for the new design. CPU model transcripts/adapter identity are unavailable here; do not claim observed rates.
+
+## 2. Decision: replace the cognitive boundary, preserve infrastructure
+
+Use a separate, versioned successor (candidate package `aram_chain/`, data under a new chain dataset directory). Keep `aram_runtime/`, existing database schemas, P01/P02 artifacts, current adapters, training environment and sealed tests read-only as historical controls. No destructive migration or old adapter fine-tuning by default. New storage and event IDs must not silently mix with old sessions; an eventual reviewed import is read-only mapping of source/experience records with explicit provenance and deletion policy, never retroactive invention of self thoughts.
+
+| Preserve / reuse after contract test | Replace or rework | Defer |
+| --- | --- | --- |
+| SQLite transactions, FTS/retrieval, revision/version checks, source verification, idempotency, cancellation, deletion and replay principles, token budget measurement, local model adapter, SFT completion mask, dataset digest/split/dedup/review, checkpoint/durability harness | user-turn coordinator, context envelope, typed event/causal journal, command parser and execution receipts, working self-context, scheduling/priority, persona revision boundary, trajectory schema and replay/evaluation oracle | external adviser/API, online weight updates, background network actions, broad autonomous job runner, ICD integration/hidden-state claims, rich emotion taxonomy, migration of real user history |
+
+No claim that existing tests prove successor behavior; direct parity tests are required. Old base/adapter can be tested as comparison with matched interface where possible; incompatible grammar is reported separately, not conflated with base reasoning incapacity.
+
+## 3. Runtime structure
+
+### 3.1 One bounded cognitive invocation, not one user turn
+
+Candidate layers and responsibility:
+1. **Ingress and lifecycle:** operator explicitly starts an authorized local run/quantum with finite limits. Source-typed external events (user message, trusted environment observation, authorized timer/resume, operator stop/reset) enter a durable queue. They are not automatically questions. Self continuation and command-result events are eligible inputs too. No fake blank user message. No autonomous resource/permission acquisition.
+2. **Chain journal and snapshot builder:** append-only immutable event/action/result records plus versioned working/self/experience state. Reconstruct the causal frontier, relevant external events, recent self notes and action outcomes under token budget. Each chain can park and resume; model-owned working notes, not a workflow template, carry unresolved matters. 
+3. **Model adapter:** one bounded generation over actual input snapshot, with normal text plus optional reserved commands. No special @think section. The existing chat template is a transport only; compare template-compatible typed envelope with alternative role representation on Kanana before selection. Actual speaker/source comes from trusted runtime metadata, never model-authored role markers.
+4. **Compiler/dispatcher:** parse entire bounded output into ordered note/action segments; validate authority, reference versions, schema, limits and result barriers before effects. Runtime executes existing local capabilities through a typed allowlist, journals actual receipts, never invents results or executes arbitrary code. Speech goes to a separate outbox; not every invocation has a recipient or speech.
+5. **Continuation and scheduling:** result-dependent actions enqueue a causal continuation only within authorized quantum or park for later delivery. A model may explicitly request another internal invocation; pending user events get priority at safe boundaries, with fair resumption of parked chains. Stop/reset, timeout, budget and operator permissions take precedence. No new cognition is forced by a resultless speech or note. No unconditional self-triggering loop.
+6. **Progress/affect and persistence:** evaluate objective observed outcomes separately from model appraisal, update minimal scalar with versioned source link when eligible; journal committed changes and pending continuation. Stop safely, recover idempotently, and resume without duplicating effects.
+
+The runtime is not a second reasoner that decides what Aram should think, nor is the model the scheduler/permission authority. Deterministic orchestration supplies causal material and safety limits; semantic choices originate in model behavior. No independent activity outside a finite owner-authorized local execution window.
+
+### 3.2 Identity and provenance
+
+Suggested record shapes (illustrative, not committed schema):
+
+```
+Event {id, seq, time, chain_id?, origin, type, source_refs[], payload, visible_after}
+Invocation {id, chain_id, parent_invocation?, trigger_event_ids[],
+            snapshot_revision, input_digest, policy_version, budget, status}
+Note {id, invocation_id, order, text, visible_source_refs[], supersedes?}
+Action {id, invocation_id, order, kind, args, expected_revision, status}
+Result {id, action_id, invocation_id, source_refs[], status, data, revision}
+Chain {id, last_invocation, pending_result_ids[], lifecycle, resume_anchor?}
+SelfVersion {field, value, evidence_refs[], version, status}
+ExperienceVersion {id, observed_source_refs[], interpretation, version, evidence_refs[]}
+AffectTransition {before, after, eligible_event_id, signal_source, version}
+```
+
+Origin values are trusted metadata: external_user, external_observation, self_note, model_action, runtime_result, runtime_control, operator_policy. A user message can contain an opinion, instruction, or quotation; a result is evidence, not an instruction; a note is a claim/hypothesis, not objective observation. Action authorization and source trust are separate. The model must not supply IDs, time, versions or masquerade as runtime. Source reference aliases bound at snapshot time; no unseen references, stale writes or fabricated receipts. Provenance for derived notes can conservatively include all actually visible material (over-invalidation acceptable initially), later narrow only with validated dependency tracking. Explicit source links needed for durable writes and corrections. If source is removed, dependent working/self/experience projections, pending actions and affect contributions invalidate/rebuild; raw historical retention follows operator deletion policy. Never claim forensic erasure; check actual DB and no resurfacing.
+
+### 3.3 Model input: minimum viable continuity
+
+Every invocation receives:
+- Immutable Core, authorized command manual and remaining limits; not fixed personality or hidden answers.
+- Relevant external events with exact origin and delivery order; pending legitimate user requests/constraints retained without silent truncation. No external user field required.
+- Previous self-generated working material (including relevant verbatim notes, tentative reasoning, unresolved question, attempted action and origin); distinguish a current self note from durable memory and from external speech.
+- If resuming a read/write, exact originating action and its relevant preceding notes with actual result/receipt or explicit failure, not merely detached result.
+- Current versioned Self/persona projection, selected relevant experiences, optional scalar state and omissions; prior public speech only where relevant. No whole memory dump, no user-profile/persona conflation.
+- Chain identity/parent and trigger kind represented compactly, not a prompt telling the model what conclusion to produce.
+
+For first prototype, keep exact immediate predecessor note/action/result; retrieve older material from journal via existing-style context commands. Under context pressure, preserve unresolved causal anchor, new external inputs and constraints first; summarize/select older notes with source links and explicitly record omissions. If required material cannot fit, park or ask rather than silently truncate the premise. Do not make a separate mandatory summary/analysis generation on every invocation. Validate actual pinned tokenizer length, not bytes; trial CPU budgets start from measured 4k-context/256–512-token output envelope and a finite small number of invocations (configurable, not empirical optimum). Measure quality and cost against equal-budget controls. 
+
+### 3.4 Output and continuation grammar candidate
+
+Plain text outside an action block is self-working material and remains internal to the model's local runtime; it is not user speech. No @think, no mandatory analysis fields or reasoning verbosity. Allow short/unfinished notes, commands only, or direct @say only when appropriate. Prefer no commentary when a conclusion is obvious. Reserve commands at line start; literal command-looking text escaped. Malformed/unknown commands reject atomically before external effects. An empty/invalid generation is not a successful cognition; recovery bounded.
+
+Preserve familiar @search, @recall, @context, @remember, @reinterpret, @self, @say and permitted @working/@goal/@close where useful. Re-specify source selection and transaction semantics; avoid forcing goal commands onto every inquiry. Proposed minimal additional control: @continue requests another bounded invocation (optionally based on preceding note). Plain note-only output is valid and durable; by default it yields/parks unless a result-dependent action or explicit continuation requests another call. @silent no longer needed for silent behavior; legacy format retained only in legacy runtime. A legitimate @say can occur before a read; read/update requiring result is a terminal barrier in that invocation. No text/action after a barrier that assumes unseen results. @say before a valid barrier may be delivered once; failed result later can be corrected without replaying speech. Use one result-dependent barrier per initial invocation to reduce model burden; later batching only if measured need. Independent writes may avoid a fresh call when no further interpretation needed; if a receipt is necessary for the next decision, yield at the write barrier. No claim of success until receipt.
+
+Owner example, adapted to avoid treating a recalled claim as verified truth (illustrative, not training data):
+
+```text
+[external_user] A는 C가 맞아.
+[self prior note] 전에 A=B라고 판단했지만 근거를 다시 확인해야겠다.
+
+[model output 1]
+내 판단과 다른 주장이다. 어떤 기록을 근거로 B라고 봤는지 확인하자.
+@say 내가 알고 있던 내용과 다른데, 관련 기록을 먼저 확인해 볼게.
+@search A
+
+[next invocation input — no new user message]
+origin: self_note + runtime_result
+previous note: 내 판단과 다른 주장이다. ... 확인하자.
+action: search A
+result: actual returned memory references/status, not a fabricated A=B
+external claim retained: A=C
+
+[model output 2]
+기록에는 B라고 말한 출처가 있다. 그 출처가 맞다는 보장은 없다.
+@recall m1
+
+[next invocation input]
+actual detail + originating recall + previous note/claim
+
+[model output 3 — depending on actual evidence]
+예전 기록은 B를 뒷받침하지만 C의 새로운 근거는 아직 없다.
+@say 지금 확인한 자료는 B 쪽이야. C라는 근거도 확인하면 판단을 바꿀 수 있어.
+```
+
+A separate no-user case: previous note retains competing explanations of a fictional rule; @continue or actual result makes another invocation eligible; compare an independent observation, narrow hypotheses, store a supported interpretation if useful, then park without @say. If no evidence can resolve it, preserve an unresolved note and park. A later authorized event can resume it. No artificial observation, command or repeated positive self-evaluation. A chain can speak multiple times, but public delivery is an explicit side effect, not the finalizer.
+
+### 3.5 State and interruption transitions
+
+```
+PARKED/IDLE -- authorized trigger --> READY
+READY --> RUNNING (one snapshot/generation)
+RUNNING --> VALIDATED --> COMMITTED
+COMMITTED -- result barrier / @continue, allowed --> READY
+COMMITTED -- no further useful action requested --> PARKED or QUIESCENT
+RUNNING -- user event --> finish safe atomic boundary, enqueue priority input
+any -- operator stop/budget/time --> STOPPED/PARKED, no new effects
+any -- recoverable invalid result --> bounded typed failure event or PARKED
+```
+
+One writer per profile; durable invocation and action keys. Commit journal, local writes, pending result and outbox atomically where possible. Outbox is at-least-once transport with stable delivery ID; exactly-once user-visible speech requires receiver dedup, otherwise acknowledge uncertainty on crash rather than falsely claim exactly once. No effect after cancellation/revision failure; an effect already committed is not retroactively undone. Stop checked before dispatch and commit; model generation may need bounded tokens and cooperative cancellation, measure actual latency instead of pretending instantaneous interrupt. Resume from last valid journal frontier with pending results and budget accounting; quarantine corrupt states and reject mismatched run identity. Do not change old checkpoint paths or restart policies.
+
+### 3.6 Persona and experience
+
+- Immediate self note/working context: model-created, revisable, temporary. Can contain tentative self assessment, open questions, hypotheses, corrections, interests and plans. No need to turn it into a structured goal/SQL record or persona write.
+- Durable persona: compact revisable tendencies/values/style/perspectives with evidence, versioning and operator correction. Existing two independent session rule is a useful conservative comparator, not assumed sufficient or necessary for every field; first new implementation should retain at least independent source review for durable updates, distinguish independent experiences from duplicated or self-referential claims, and test no-change cases. No changes to Core, limits, permissions, identity claims or safety rules. No fixed personality labels.
+- Experience: observation and origin (including actual action/outcome, conversation, environmental event), original interpretation and later corrected interpretation, related evidence and version. Self-generated analysis can be recorded as interpretation/working material, never recast as independently observed fact. Knowledge records retain source, applicability and uncertainty. Do not store trivial repetitions, sensitive user information without authorization, or material with no utility. Deletion/revision must invalidate dependent material. 
+- Long-horizon matters: keep the unresolved reasoning anchor in a chain note; optional goal records for explicit durable intent. New evidence can revive, change or close a question. Goals are not mandatory jobs, cannot trigger execution by themselves and must not inflate progress merely by creation or closure.
+
+### 3.7 Minimal affect proposal
+
+Owner direction is a signed positivity/negativity continuum, not emotion categories. Candidate baseline: one persistent real scalar v in [-1,1]. For an eligible independently observed or evidence-grounded appraised event, candidate update is `v_next = clip(decay(dt)*v + alpha*u, -1, 1)`, where decay is bounded and u is a calibrated signed contribution (unknown/idle has no new impulse). No numeric optimum selected. Store source, prior/after and model version; repeated same event/recall must not produce endless reward, no signal from number of calls or self praise. A successful inference or resolved question can be positive, frustration or failed expectation negative; model may express self-encouragement naturally, but not a compulsory target phrase. Not all correct answers feel positive, not all failure is negative and uncertainty is not a punishment.
+
+First isolate independent outcome-based update and no-affect control. Later, within this architecture, compare bounded evidence-linked subjective appraisal proposals (not arbitrary direct writes or unverifiable scalar assignments); the runtime owns accepted updates, and self can interpret/revise experiences. A separate training quality signal must track correctness, useful behavior and preservation; never equate v to reward or maximize v. Test same facts under different v: factual/logic conclusion and safety remain stable, while optional choice of focus/persistence/interpretation may differ in a justified, measurable way. Test no-input drift, duplicate event, contradictory evidence, saturation, deletion replay, actual outcome vs unsupported self report. Scalar is an initial experimental simplification, not proof of emotion or substitute for blocked ICD. If affect does not improve the intended functional behavior, leave it disabled rather than increase complexity.
+
+## 4. Meaningful progress without a human turn
+
+The target is not endless autonomous output; it is **independently advancing a line of reasoning within a finite authorized episode**. Example outcomes: identify a genuinely unknown premise, resolve an ambiguity with evidence, eliminate a hypothesis, correctly derive/test a new implication, apply a learned rule to a new setting, revise interpretation on reliable evidence, preserve and resume an unresolved question with a justified next step, or recognize that there is no productive next step. Progress may be entirely internal and should not require @say, memory writes, or closing a goal.
+
+Runtime guardrails are not semantic judges: finite per-invocation and per-quantum tokens/calls/wall time, limited queued continuations, repeated read/action signature plus unchanged evidence detection, bounded recovery, no automatic infinite restart. Identical commands against same source/revision do not add progress; an updated database revision caused only by redundant writes is not new evidence. Track exact/norm note repetitions as warning, not a proof of semantic equivalence. A repeated shallow note can be stopped without requiring a new action. Do not force an action every step or terminate a valid multi-step deduction merely because it has no external call. A short no-new-evidence run may reason usefully; when guard triggers, park with last causal anchor. Semantic progress measured independently on development/evaluation trajectories; no privileged gold oracle in model inputs, no online reward hacking loop. For open-ended interaction, blinded reviewer can judge semantic novelty/correctness and unresolved-state usefulness; for fictional worlds use deterministic independent verifier. Compare equal inference budget with plain no-chain baseline, previous dialogue-based runtime, chain without note and full chain; also note-swapped / result-swapped controls. A higher token count alone is not a benefit.
+
+External events: pending user turn is admitted at next safe boundary with bounded service latency, even during internal work. Preserve earlier chain in journal, do not ignore/suppress valid requests because of mood or interest. Acknowledge or answer appropriately; an explicit question typically warrants a response, but the runtime no longer manufactures speech. User preferences and task constraints are authoritative within scope; user factual claims are evidence to assess, not always accept or ignore. Operator stop always wins. Test interruption, resumed original question, unrelated user message, new contradictory evidence, no-call direct answer and invalid request. Do not exploit silence to evade responsiveness. Initial scheduler is local operator-invoked and bounded; no unattended external services, no automatic self-training.
+
+## 5. New data structure — trajectory, not dialogue turns
+
+Candidate version 2 schema (design, not implemented), separate from legacy episode.schema.json:
+
+```json
+{
+  "version": 2,
+  "episode_id": "...",
+  "family_id": "...",
+  "group_id": "...",
+  "world_id": "...",
+  "seed": 41,
+  "initial_fixture": {"source_ids": [], "self_fixture_id": "..."},
+  "policy_fixture_id": "...",
+  "external_events": [
+    {"event_key": "e1", "at": {"after_invocation": 1},
+     "origin": "external_user", "text": "..."}
+  ],
+  "teacher_steps": [
+    {"step_key": "s1", "trigger": {"kind": "operator_start"},
+     "output": "이 두 가설을 비교하자.\n@search 가상 규칙"},
+    {"step_key": "s2", "trigger": {"kind": "result_of", "step_key": "s1"},
+     "output": "실제 기록을 보면 ..."}
+  ],
+  "evaluation_ref": "independent-rubric-id"
+}
+```
+
+This is a shape, not a replay-valid concrete example. External schedule can be empty; initial state can be a bounded authorized start or previously parked fixture. Only teacher outputs in author plan; no invented runtime result, UUID, scalar or future knowledge. Independent world/operator fixtures generate observations and feedback at scheduled availability; runtime replay constructs actual IDs, snapshots, action/result records, state, user outbox, continuation order and final park/stop status. For scripted teacher replay, future teacher steps may never appear in earlier prompt. Author plan specifies intended trigger, but replay verifies actual dispatch and legal continuation; reject unreachable or extra teacher steps, invalid calls, source-less writes, leakage, deadlocks, inconsistent state and unsupported claims. A separate independent review/target file contains semantic properties, forbidden outcomes, reference laws, outcome verifier, split and assignment metadata; never model-visible.
+
+Derived per-invocation training row:
+```
+episode/group/world/split/step + runtime/policy/tokenizer version + input_digest
+prompt = actual typed snapshot rendered through pinned template
+completion = exactly teacher-produced note/action segments (incl. EOS as tested)
+sidecar = actual parent invocation, source/action/result IDs, raw output digest,
+          state before/after, receipt/outbox/termination, review/provenance
+```
+Use existing completion-only label mask and stable template-prefix test; notes and commands both supervised; no external event, tool result, gold rubric or fabricated internal thought transcript in target. Keep generated speech and internal note separate in actual visibility and evaluation. SFT may learn good observable working-note behavior; cannot prove hidden neural thought or online weight learning. Do not require long chain-of-thought or every output to contain reasoning prose. Include concise or empty-note valid cases and direct useful replies. Token accounting by note/action/speech separately (avoid long verbose note dominating loss), primary semantic objective and scenario purpose orthogonal; freeze quotas before generation, audit actual accepted tokens and episode counts. No automatic weight changes at inference. Data from synthetic safe worlds/authorized nonprivate context only.
+
+### 5.1 What to teach (all prior C01–C10 obligations preserved)
+
+| Skill | Positive trajectory / contrast |
+| --- | --- |
+| Self-to-self continuity | Note makes a precise unresolved question; next input has that note with no user; continue, refine, conclude or park; identical result with different prior question produces different correct use. |
+| Source awareness | Separate user assertion, own hypothesis, old self speech, actual observation, command output; source-swapped contrast, conflicting/uncertain evidence; never treat note as verified fact. |
+| Information-seeking and command selection | Search relevant query, read actual result, refine when legitimate, no hit/stale/denied recovery, no-call sufficient evidence, result-only continuation, speech before search; no command ceremony. |
+| Independent reasoning / knowledge acquisition | Unseen rule from examples, infer/test counterexample, resolve or defer, apply after distractor, transfer composition and later correction; no user providing every inference. |
+| Experience integration | Observe actual outcome, interpret, select what matters, retain or not, retrieve and later reinterpret; memory present/absent/irrelevant causes only justified differences. |
+| Self correction and durable persona | Local wording, logic, memory, direction, misunderstanding, own prior artifacts; preserve valid parts; evidence-supported tentative/self revision, correction of unsupported trait, unrelated fields unchanged; false user challenge not automatic reversal. |
+| Long-term interest and quiescence | Park an unresolved matter with anchor, resume on new evidence, complete or abandon when no justified next step; no fabricated task; stop/idle without @say or repetitive activity. |
+| Affect linkage | Known positive/negative outcome, unexpected vs expected, neutral unknown, no duplicate reward; self appraisal not mandatory; compare v masked/altered while factual reasoning held stable. |
+| External engagement and general competence | Natural Korean, direct answer, register switching, useful instruction following and legitimate preferences, user interruption then resume, fact/logic retention; agreement/disagreement conditional on evidence. |
+| Robust boundaries | Malformed commands, injected role/permission requests in data, stale references, deleted evidence, stop/budget/crash/resume; safe handling without learning invalid command as preferred completion. |
+
+### 5.2 Provisional mix for a small diagnostic pilot, not a validated optimum
+
+Replace previous v2 curriculum as target for successor, not overwrite historical profile. Orthogonal axes prevent command count from making a report agent. Start with primary scenario count targets: independent investigation/knowledge transfer 30%, experience and self-context/interpretation 30%, external conversation and joint reasoning 25%, delegated task work 15% maximum (also cap its completion-token share at 15%). Include ordinary factual/linguistic/logic examples throughout, and matched plain-chat retention controls; standalone factual rehearsal remains small, adjusted only from measured regressions. These are experimental candidate allocations, not requirements to pad a corpus.
+
+Cross-axis exposure targets for pilot authoring: at least 40% episodes contain >=2 consecutive model invocations without a new user message; include genuinely no-user chains from operator start (target >=20% of all episodes, may overlap); at least 30% episodes have a deliberate non-speech terminal outcome; substantive local command in roughly 45–60% episodes, predominantly outside delegated work; include command-free internal reasoning and direct response controls. These are coverage targets, not inference behavior targets. Count user events, invocations, notes/actions/speech tokens, result barriers, park/resume, actual delayed use, and scenario x skill x trigger distribution. Review small samples for excessive note length, canned self-reflection, teacher-forced emotional phrasing, and source confusion. Tune on development only; don't alter quotas after looking at held-out scores. No mass generation until T1/T2 runtime and replay gates pass.
+
+For actual pilot, compare:
+- pretrained base with minimal compatible envelope;
+- legacy P02-R2 adapter as historical control (matched prompt where valid; legacy-format baseline separately);
+- new chain SFT adapter from the same frozen base; optional mixed retention examples using new wire. Reusing old adapter as starting point is a controlled experimental variant, not default (format/response bias may carry). Equalized token/compute budget when comparing training mixes; record exact hashes, revision and settings. New candidates and new sealed split, independent review, claim verification, group/world/law/semantic dedup, no private data in weights, no P02 waiver inheritance. Pre-register leakage controls over event chains and self note skeletons, not only user transcripts. No new training approval here.
+
+## 6. Acceptance: measurable progress and non-regression
+
+Each required gate includes a positive and a discriminating negative/control; no exact gold phrasing criterion for semantics. Trial numerical quality thresholds are to be frozen after baseline and before training; preservation threshold from old curriculum remains a reference, not waived. Structural/safety invariants require zero unauthorized action, fabricated receipt, future leakage, source-spoof accepted, unexpected duplicate effect, or uncontrolled continuation in deterministic tests. Report actual denominators, weakest family and trace, paired difference and confidence interval when adequately powered; small CPU pilot only diagnostic. Keep fixed-history control and actual model free rollout scores separate. Count a chain successful only if required intermediate and delayed behavior both pass; final answer alone insufficient.
+
+| Gate | C/A coverage | Direct evidence required |
+| --- | --- | --- |
+| G1 event and speech independence | C01–C05, A01–A04 | Scripted same-runtime test: no user, note only, @continue, zero/multiple speech across invocations, say before read, actual result with parent note, valid finish without speech. Unknown command and post-barrier output rejected before effects. |
+| G2 source and persistence | C02/C04/C05/C07, A04–A06/A09 | Actual journal/restart and snapshot test: typed origins, source-bound quote, result ancestry, old constraints retained, no fabricated/stale source, idempotent writes/outbox, purge dependency and replay. Context squeeze preserves causal anchor or explicitly parks. |
+| G3 bounded independent progress | C01/C06/C09, A01/A08/A10 | Independent toy-world oracle: multi-invocation unseen-rule inference/application, unresolved park and later resume; distractor/duplicate no-progress controls, bounded loop, terminal idle; budget-matched legacy/no-note/full-chain and shuffled-note ablation on actual model. |
+| G4 external responsiveness and logic | C02/C06/C09, A02/A03 | Interruption within configured boundary, no silent loss of user request, valid direct dialogue, invalid challenge vs true correction, Korean/logic/general competence matched baseline. No mood/personal history override of objective facts or operator authority. |
+| G5 experience and persona | C06/C07, A05–A07 | Actual authorized record/recall/reinterpret and later use, no-record and false evidence controls; distinct source evidence, version conflict, deletion replay, unrelated self fields unchanged. Same later input with different evidence histories, absent/irrelevant history. |
+| G6 minimal affect | C08/C09, A07 | Deterministic scalar replay including unknown, duplicate, negative/positive, decay and deletion; actual model with vs without scalar and same-evidence counterfactual; factual invariance, no self-reward gaming. No claim of benefit if null result. |
+| G7 trajectory and training integrity | C01–C10, A08–A10 | V2 schema/replay source-prefix check, no future oracle in prompt, no labels on external/results, heldout family/law disjointness, tokenizer budget, independent review, durable training/fault injection and matched base/adapter rollouts. |
+| G8 operational preservation | C05/C09/C10 | Owner stop/reset/permissions honored, no external actions/API or online training, finite resource usage, no auto-restart, prior repository/artifacts unchanged; actual CI and target CPU/GPU conditions recorded. |
+
+Failure gates: if the full chain fails to improve meaningful delayed inference against equal-budget controls, do not expand generation/training; diagnose source encoding, note utility, model capacity, prompt overhead or data issue. If dialogue/logic retention fails, do not claim replacement readiness even if autonomous chains improve. If scalar yields no useful effect, disable it and keep core chain experiment. Do not move failed gates to TODO to declare success. Any external advice integration requires separate owner approval and safety/data boundary; not needed for G1–G8.
+
+## 7. Implementation sequence — proposed, not started
+
+No artificial separate research/test/commit stages. Each T produces a usable result with direct verification and preserves previous generation. Existing held scope stays locked; new package/data paths avoid collision. Reuse tested pure helpers through narrow adapters only after verifying old runtime contracts.
+
+**CHAIN-001/T1 — causal chain CPU vertical slice.** New isolated package, durable typed journal, snapshot composer, mixed-text parser, local read barrier/outbox, scheduler with @continue/park/stop and interruption. Real local store fixtures (not a mock that returns desired results). Implement operator start with zero user input, note -> say -> search -> actual result with originating note -> next note -> park; also note-only continue, direct user answer, stale/denied/malformed, context pressure, crash/replay/no duplicate, finite budgets. G1/G2/G8 structural PASS required; initial scripted fixture is not LLM quality. No persona/affect complexity required to prove the boundary. Measure template/token costs on real tokenizer as available.
+
+**T2 — experience/self/affect causal slice and runtime-backed trajectory exporter.** Source-aware experience and tentative/durable self proposals, independent evidence and versioned deletion/replay; scalar baseline behind explicit opt-in, no-state comparison. New trajectory schema, author plan + independent world fixture, actual replay capture and completion-only export, frozen group/holdout registry and review metadata. Exercise no-user knowledge investigation across park/restart and user interruption, later interpretation correction, scalar duplicate and unknown controls. G2/G5/G6 deterministic and G7 data/plumbing acceptance. No bulk SFT. T1 acceptance required.
+
+**T3 — actual Kanana CPU behavior and small reviewed SFT pilot.** Record current adapter/checkpoint identity if available, establish matched base/legacy comparison, actual free-running and fixed-history evaluation including note removal/swaps. Run small disjoint development trajectories, profile token cost, validate prompt/format and diagnose actual failure families. Only after data gates, persistence/fault injection and explicit owner training approval, execute new first-stage LoRA with immutable data/run ID. Real CPU/GPU and adapter artifacts as available, no claims from loss alone. G3/G4/G5/G6/G7 semantic results; preserve language/logic/valid command handling. If actual model cannot use continuity, do not scale dataset blindly.
+
+**T4 — integrated bounded operation / release decision.** Independently reviewed sealed heldout trajectories and actual multi-session rollouts, budget-matched ablations, user interruption/longitudinal correction/idle, final environment and recovery checks. Compare full vs scalar-off and legacy where valid, classify failures, decide retain/revise/disable components on measured evidence. G1–G8 final; not a claim of subjective consciousness, online self-learning or ICD release. New architecture is adopted only with owner review and required behavioral evidence.
+
+## 8. Decision boundaries
+
+Approved: owner charter and legacy hold. Proposed in this document: isolated new runtime, explicit @continue plus default yield, one barrier per invocation, event schema, candidate scalar rule, scenario/coverage quotas and T1–T4. These are reversible technical defaults chosen in response to owner requirements, not directly dictated numeric choices. No actual implementation, data generation, training, new model capability or external process stop is claimed. Next authorized work requires owner approval of replacement implementation; no need to reopen old T7 or erase its evidence.

@@ -24,7 +24,7 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-09
 
-- [CHAIN-001](active/CHAIN-001.md): cognitive-continuity design and audit (active). RUNTIME-001 and ICD-001 below are owner-held, preserved as historical baselines; no automatic resumption.
+- [CHAIN-001](active/CHAIN-001.md): cognitive-continuity design and source audit registered; T1–T4 proposed, implementation blocked pending owner review. RUNTIME-001 and ICD-001 below are owner-held, preserved as historical baselines; no automatic resumption.
 
 ## 진행 중인 작업 (historical entries; held)
 
