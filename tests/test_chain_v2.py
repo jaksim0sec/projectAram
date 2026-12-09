@@ -1532,6 +1532,18 @@ c.submit(ticket,Generation(sys.argv[2],True),input_check=count,request_id="pilot
                 self.assertIsInstance(arm["irrelevant_control_selected"],bool)
             print("ET_DELIVERY",json.dumps(arm,ensure_ascii=False))
 
+    def test_experience_es01_es08_runtime_replay(self):
+        import json
+        from aram_chain.scenario_diagnostic import run
+        report = run()
+        self.assertEqual([c["case"] for c in report["cases"]],["ES%02d"%i for i in range(1,9)])
+        for c in report["cases"]:
+            # Retain observed failures in the diagnostic. This gate checks
+            # that every scenario was actually attempted and recorded.
+            print("ES_RESULT",json.dumps(c,ensure_ascii=False))
+            self.assertTrue(c["events"])
+            self.assertTrue(c["checks"])
+
     def test_experience_ip09_scale(self):
         import time
         import json

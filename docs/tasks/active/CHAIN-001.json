@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: owner-source-bound concrete scenario register §12 added (ED01–02 actual retrospective, ES01–08 proposed; exact original wording, adoption reason, sequence, runtime/behavioral oracles and counterexamples, separate H/V meaning/transition/adjustment/turn mapping). Next construct independently reviewed concrete fixtures/oracles and execute authorized runtime checks; actual Kanana/semantic ET requires separate prerequisites. Preserve b963f09 153/153, 16/16 delivery, lexical 2/2 adverse, LC 51/53; no dense/combined H/V/training authorization."
+  "next": "CHAIN-001/T1 PARTIAL: ES01–08 concrete scripted Chain scenario driver integrated; inspect actual ES_RESULT CI logs, repair harness faults, archive raw output, report runtime failures separately from model NOT RUN. Preserve existing LC/DY and ET records."
 }
