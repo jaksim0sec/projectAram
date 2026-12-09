@@ -43,6 +43,20 @@ class Generation:
 
 
 @dataclass(frozen=True)
+class PreparedInvocation:
+    """Operator-side input ticket; model receives only messages."""
+    revision: int
+    messages: tuple
+    resume: bool
+    new: bool
+    renderer: str
+    deadline: float
+
+    def model_input(self):
+        return [{"role":role,"content":content} for role,content in self.messages]
+
+
+@dataclass(frozen=True)
 class Policy:
     # Bounds independent of content/state. Operator explicitly invokes every step.
     commands: tuple = ("search", "read", "remember", "self", "word", "later", "revise", "say", "park", "finish")
@@ -175,7 +189,7 @@ def _public(obj, ref, full=False):
             result["active"] = obj["active"]
         if obj["kind"] == "word":
             result["fields"] = deepcopy(obj["fields"])
-            result["field_sources"] = deepcopy(obj.get("field_sources",{}))
+            # Source IDs remain internal. Public source links use offered refs.
     if "number" in obj:
         result["number"] = obj["number"]
     return result
@@ -537,10 +551,10 @@ class Chain:
         for receipt in s["receipts"]:
             parts.append(_describe_receipt(receipt["public"]))
             if receipt["public"].get("later_list"):
-                for key in receipt["keys"]:
+                for key,version in receipt.get("number_versions",{}).items():
                     obj = s["objects"].get(key)
-                    if obj and obj["kind"]=="later" and obj["active"]:
-                        numbers["later "+str(obj["number"])] = {"id":key,"version":obj["version"]}
+                    if obj and obj["kind"]=="later" and obj["active"] and obj["version"]==version:
+                        numbers["later "+str(obj["number"])] = {"id":key,"version":version}
         if s["materials"]:
             parts.append("읽을 수 있는 로컬 자료:\n"+"\n".join(
                 _describe(_public(s["objects"][k],_alias(s,k))) for k in s["materials"]))
@@ -560,6 +574,8 @@ class Chain:
         if own or s["frontier"]:
             parts.append("내가 남긴 글:\n"+"\n".join(own)+
                          ("\n\n" if own and s["frontier"] else "")+s["frontier"])
+        if not parts:
+            parts.append("실행 계기: 초기 호출")
         messages = [{"role":"system","content":manual(self.policy.commands)},
                     {"role":"user","content":"\n\n".join(parts)}]
         require(sum(len(x["content"]) for x in messages)<=self.policy.input_chars,
@@ -569,6 +585,27 @@ class Chain:
     def preview(self, *, resume=False, new=False, renderer="natural"):
         _, s = self._load()
         return self._snapshot(s, resume=resume, new=new, renderer=renderer)[0]
+
+    def prepare(self, *, resume=False, new=False, renderer="natural", _deadline=None):
+        """Create an immutable model input ticket without executing or writing."""
+        require(not self.stopped,"operator stopped")
+        deadline = time.monotonic()+self.policy.max_seconds
+        if _deadline is not None:
+            deadline = min(deadline,_deadline)
+        require(time.monotonic()<deadline,"generation budget exceeded")
+        revision,state = self._load()
+        messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
+        return PreparedInvocation(revision,tuple((m["role"],m["content"]) for m in messages),
+                                  resume,new,renderer,deadline)
+
+    def _retry(self, state, request_id):
+        if request_id is not None:
+            valid_text(request_id,120)
+            previous = state.get("requests",{}).get(request_id)
+            if previous is not None:
+                require(not previous.get("invalidated"),"request invalidated by deletion")
+                return deepcopy(previous["result"])
+        return None
 
     def run(self, adapter, *, max_calls=None, resume=False, new=False, renderer="natural", run_id=None):
         """Finite, explicitly authorized local quantum; never schedules another run."""
@@ -590,20 +627,32 @@ class Chain:
         return results
 
     def step(self, adapter, *, resume=False, new=False, renderer="natural", request_id=None, _deadline=None):
-        require(not self.stopped, "operator stopped")
-        deadline = min(time.monotonic()+self.policy.max_seconds, _deadline) if _deadline is not None else time.monotonic()+self.policy.max_seconds
-        require(time.monotonic() < deadline, "generation budget exceeded")
-        revision, state = self._load()
-        if request_id is not None:
-            valid_text(request_id, 120)
-            prior_request = state.get("requests", {}).get(request_id)
-            if prior_request is not None:
-                require(not prior_request.get("invalidated"), "request invalidated by deletion")
-                return deepcopy(prior_request["result"])
-        messages, offered, grants, numbers = self._snapshot(state, resume=resume, new=new, renderer=renderer)
-        generation = adapter.generate(messages)
-        require(not self.stopped and time.monotonic() <= deadline,
+        require(not self.stopped,"operator stopped")
+        retry = self._retry(self._load()[1],request_id)
+        if retry is not None:
+            return retry
+        ticket = self.prepare(resume=resume,new=new,renderer=renderer,_deadline=_deadline)
+        generation = adapter.generate(ticket.model_input())
+        return self.submit(ticket,generation,request_id=request_id,
+                           input_check=getattr(adapter,"encode",None))
+
+    def submit(self, ticket, generation, *, request_id=None, input_check=None):
+        """Apply actual completed model output to its frozen input, atomically.
+
+        The trusted local operator supplies the ticket and completion metadata.
+        A model never supplies record IDs, permissions, revisions or deadlines.
+        """
+        require(isinstance(ticket,PreparedInvocation),"invalid input ticket")
+        require(not self.stopped and time.monotonic()<=ticket.deadline,
                 "operator stopped or generation budget exceeded")
+        revision,state = self._load()
+        retry = self._retry(state,request_id)
+        if retry is not None:
+            return retry
+        require(revision==ticket.revision,"stale snapshot; new event retained")
+        deadline,new,renderer = ticket.deadline,ticket.new,ticket.renderer
+        messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer)
+        require(messages==ticket.model_input(),"input ticket mismatch")
         require(isinstance(generation, Generation) and len(generation.text) <= self.policy.output_chars,
                 "generation exceeds output budget")
         notes, actions, conclude, order = parse(generation, self.policy.commands)
@@ -650,8 +699,8 @@ class Chain:
             # This is a structural character-bound check; actual token budget remains adapter-owned.
             next_messages = self._snapshot(deepcopy(state), resume=state["lifecycle"]=="parked",
                            new=state["lifecycle"]=="closed", renderer=renderer)[0]
-            if hasattr(adapter,"encode"):
-                adapter.encode(next_messages)
+            if input_check is not None:
+                input_check(next_messages)
             require(not self.stopped and time.monotonic() <= deadline, "operator stopped or dispatch budget exceeded")
             self._commit(revision, state)
             self.db.execute("COMMIT")
@@ -767,7 +816,10 @@ class Chain:
         # Exact preceding note excerpt, not a fabricated rationale.
         if note_keys:
             public["preceding_own_note"] = s["objects"][note_keys[-1]]["body"]
-        s["receipts"].append({"keys":list(dict.fromkeys(keys)),"public":public,"invocation":invocation})
+        receipt = {"keys":list(dict.fromkeys(keys)),"public":public,"invocation":invocation}
+        if a.get("list"):
+            receipt["number_versions"] = {key:s["objects"][key]["version"] for key in keys}
+        s["receipts"].append(receipt)
 
 
 class ScriptedAdapter:
@@ -782,28 +834,5 @@ class ScriptedAdapter:
         return value if isinstance(value, Generation) else Generation(value, True)
 
 
-class LocalTransformersAdapter:
-    """Caller supplies existing local weights/tokenizer; never downloads/trains."""
-    def __init__(self, model, tokenizer, *, max_input_tokens=4096, max_new_tokens=512):
-        require(1 <= max_input_tokens <= 32768 and 1 <= max_new_tokens <= 2048, "invalid token limits")
-        self.model, self.tokenizer = model, tokenizer
-        self.max_input_tokens, self.max_new_tokens = max_input_tokens, max_new_tokens
-
-    def encode(self, messages):
-        ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True)
-        require(len(ids) <= self.max_input_tokens, "input token budget exceeded")
-        return ids
-
-    def generate(self, messages):
-        import torch
-        ids = self.encode(messages)
-        device = self.model.get_input_embeddings().weight.device
-        inp = torch.tensor([ids], device=device)
-        with torch.inference_mode():
-            result = self.model.generate(input_ids=inp, attention_mask=torch.ones_like(inp),
-                                         do_sample=False, max_new_tokens=self.max_new_tokens)
-        new = result[0,len(ids):].tolist()
-        eos = self.model.generation_config.eos_token_id
-        eos = set(eos if isinstance(eos,list) else [eos])
-        complete = bool(new and new[-1] in eos)
-        return Generation(self.tokenizer.decode(new,skip_special_tokens=True), complete)
+# Compatibility import; this module itself uses only the Python standard library.
+from .model import LocalTransformersAdapter, KananaAdapter
