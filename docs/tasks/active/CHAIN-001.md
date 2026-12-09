@@ -4,9 +4,9 @@ Status: in_progress — T1 score-free runtime and revised memory/interface imple
 
 ## Objective and completion gate
 
-Audit actual runtime, protocol, storage and dataset pipeline against C01–C10; separate demonstrated facts, risks and proposed changes. Deliver a concrete successor execution/data/learning design, preservation matrix, meaningful technical stages and discriminating acceptance tests. First-generation assets remain untouched. Isolated T1 successor runtime has been implemented and structurally tested (see later evidence); Phase P implemented pending direct verification; actual model validation NOT RUN. Owner approval required for incompatible implementation and new training.
+Audit actual runtime, protocol, storage and dataset pipeline against C01–C10; separate demonstrated facts, risks and proposed changes. Deliver a concrete successor execution/data/learning design, preservation matrix, meaningful technical stages and discriminating acceptance tests. First-generation assets remain untouched. Isolated T1 successor runtime has been implemented and structurally tested (see later evidence); Phase P implemented and structurally tested (see final evidence below); actual model validation NOT RUN. Owner approval required for incompatible implementation and new training.
 
-Next: Phase P implemented; first CI 143/143 and 9 IP cases PASS, hardening for transitive version validity, mandatory counter and bounded rank heaps added; inspect new CI/edge cases and record exact evidence. Actual model/tokenizer/ET and training not authorized.
+Next: owner-authorized bounded Phase P implemented and structurally verified at 0decd89 (IP01–09, 14 pilot tests; 148/148 total; CI 48354805251). Default off; no calibrated ordinary recall. Await separately authorized actual model/tokenizer, independent evaluator and ET oracle/behavior validation or further architecture decision. No automatic dense upgrade, migration or training. Preserve LC/DY and historical 51/53.
 
 
 ## 2026-12-09 source audit and technical design outcome
@@ -200,3 +200,28 @@ Owner approved only the §9 Phase P pilot on 2026-12-10. Baseline fa5031ef889cf0
 
 
 First actual Phase P CI [48354067353](https://github.com/jaksim0sec/projectAram/actions/runs/48354067353), job 148482278332, revision 3162bf4ecab9be10e0cebef014e7e7291250d376: infra PASS, TRACE node 4/4, Python 143/143 including IP01–09, existing LC 16 cases and 99 events. Single synthetic scan measurements 100/1k/10k prepare 1.887/15.078/140.047 ms; legacy prepare .544/4.345/47.114 ms; submit 3.536/21.582/137.016 ms; DB bytes 49152/434176/4325376; runner peak RSS 47352/47700/68964 platform units (Linux KiB). Not actual model time, not p95. Audit found direct-only provenance could admit indirect descendants after upstream revision; now iterative memoized exact dependency validity rejects stale chains/cycles, and bounded heaps retain only 16 per cue. Enforce next mandatory token check for already counted tickets, add actual stop/crash rollback, exact caps, mandatory ref overflow, short-cue and same-source dedup, control-marker data and unknown/cyclic provenance tests. No semantic calibration or new dependency. New CI pending; preserve first-run evidence and all history.
+
+
+### Phase P structural verification and scoped handoff
+
+Final tested product revision [0decd89](https://github.com/jaksim0sec/projectAram/commit/0decd89fc737b004fdf293d6f40d8e8841ef9633), [CI 48354805251](https://github.com/jaksim0sec/projectAram/actions/runs/48354805251), job 148484935214, Linux/Python 3.14 runner. Inspected decoded logs: node infra PASS; TRACE 4/4; Python **148/148 PASS** (all original 134 and 14 new pilot tests; 5.095s). LC source-bound diagnostic reproduced 16 cases, 51/53 oracles, 99 events; the original trusted-control unrelated numeric appraisal and call-partition invariance failures remain visible. No training or model execution. Two SQLite unclosed-connection ResourceWarnings also appeared on pre-pilot CI 48352773001 (job 148477588903); pre-existing warning, root cause not localized and not treated as fixed by this change.
+
+| Gate | Actual bounded evidence |
+|---|---|
+| IP01 | PASS: default off preview, no metadata or token preflight changes; all prior regression tests retained. |
+| IP02 | PASS: optional/full vs cited version, read after same-generation revision, old original preserved, indirect stale source and cycle exclusion; unknown legacy source not upgraded. |
+| IP03 | PASS: forged seal/plan/cost/deadline, stale event, no rerank on submit, idempotent replay, stop, actual subprocess exit before COMMIT and exact reopen/retry. |
+| IP04 | PASS: fake token counter boundaries 0/128/256/512/4096, overflow and unrelated error, 24/25 mandatory refs, next mandatory rejection rolls back; actual tokenizer NOT RUN. |
+| IP05 | PASS: deterministic lexical ranking and short cue, same-generation-source dedup, unrelated/no-match abstention, explicit title-first search unchanged. Calibrated semantic recall NOT RUN. |
+| IP06 | PASS: reopen, transitive deletion, invalidated retry, reset, no persistent index. |
+| IP07 | PASS: no revision grant from optional exposure, disabled ask rejected, reserved marker escaped in actual transport helper, no execution of input text. Actual model instruction-following NOT RUN. |
+| IP08 | PASS: mutually exclusive experiment modes, no ranking on default; all prior dynamics regressions remain green, no new H/V learning claim. |
+| IP09 | PASS for single synthetic 100/1k/10k structural scan, bounded selection and commit; measurements below, no p95/hardware/model throughput claim. |
+
+| Synthetic notes | DB bytes | Off prepare ms | Pilot prepare ms | Pilot submit ms | Runner peak RSS (KiB) |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 49152 | 0.388 | 2.304 | 17.102 | 46332 |
+| 1000 | 434176 | 2.963 | 10.420 | 18.282 | 46416 |
+| 10000 | 4325376 | 22.349 | 71.921 | 157.027 | 68496 |
+
+Cold no-history prepare 0.107 ms; exactly two selected in each scale fixture. Single measurements use fake token IDs, not independent latency distributions; process RSS includes suite and OS runner effects; overhead ratio and actual 1.25x p95 ET07 goal not established. No index migration warranted from these data alone. Actual 3B model/tokenizer, semantic reviewer calibration, ET01–12, language/retention, procedural induction and dynamics behavioral utility remain NOT RUN. Phase P structural work complete within approved scope, T1 PARTIAL. No further implementation or training implied; await separate actual-model/architecture authorization.

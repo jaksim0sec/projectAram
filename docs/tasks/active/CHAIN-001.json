@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: Phase P implemented; first CI 143/143 and 9 IP cases PASS, hardening for transitive version validity, mandatory counter and bounded rank heaps added; inspect new CI/edge cases and record exact evidence. Actual model/tokenizer/ET and training not authorized."
+  "next": "CHAIN-001/T1 PARTIAL: owner-authorized bounded Phase P implemented and structurally verified at 0decd89 (IP01–09, 14 pilot tests; 148/148 total; CI 48354805251). Default off; no calibrated ordinary recall. Await separately authorized actual model/tokenizer, independent evaluator and ET oracle/behavior validation or further architecture decision. No automatic dense upgrade, migration or training. Preserve LC/DY and historical 51/53."
 }
