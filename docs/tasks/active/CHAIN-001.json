@@ -1,6 +1,6 @@
 {
   "id": "CHAIN-001",
-  "status": "blocked",
+  "status": "in_progress",
   "baseline": "832098f7dbf780600099a889293daa4710418634",
   "detail": "docs/tasks/active/CHAIN-001.md",
   "scope": [
@@ -10,7 +10,9 @@
     "docs/architecture/COGNITIVE_CHAIN_V2.md",
     "docs/architecture/CHAIN_RUNTIME_INTERFACE.md",
     "docs/architecture/ARAM_V2_OWNER_HANDOFF.md",
-    "docs/architecture/ARAM_V2_INTERACTION_MODEL.md"
+    "docs/architecture/ARAM_V2_INTERACTION_MODEL.md",
+    "aram_chain",
+    "tests/test_chain_v2.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -20,5 +22,5 @@
     "docs/architecture/ARAM_V2_INTERACTION_MODEL.md"
   ],
   "dependencies": [],
-  "next": "Design attack review A1–A10 completed; owner explicit implementation approval pending. Then CHAIN-001/T1: implement isolated score-free CPU chain per ARAM_V2_INTERACTION_MODEL.md §8, preserving legacy data/code; validate immediate authored thought, shared revision, stable refs and search cutoff, exact source/receipt/handoff, actual generation termination, no-user choice, user service, lifecycle and restart under G1/G2/G8. Compare exact Kanana tokenizer and paired real generation with V1 and relevant wire/render controls; no scalar or training in T1. T2 replay and optional independently authorized state experiments, T3 approved matched adaptation, T4 separately authorized deployment. No external provider. No redundant equivalent design audit."
+  "next": "T1 isolated score-free reference runtime integrated and 20 new CPU tests PASS at 4b24c49fdfaea4a3dc6c48f0a0af5b226d7562e7. Actual Kanana tokenizer/template and paired local model comparison NOT RUN (no local tokenizer/model in audit environment). When supplied local environment is available, measure exact V1/V2 prompts and full trajectories, natural vs sectioned, inherited thought and title/read/revise semantics, normal language/logic; inspect remaining G1/G2/G8 limits. See executable §9 and aram_chain/README.md. Preserve legacy hold. No new training, data production, numeric state, external API or deployment without separate approval."
 }
