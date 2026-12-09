@@ -24,5 +24,5 @@
     "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1: verify reviewed-by-default and cross-policy retry regression; prior 132-test PASS at 19769c1 and 45/47 LC checks (two historical control failures). Archive actual final trace. General independent semantic evaluation, model effects and alternate candidate calibration remain open; no training/provider/deployment."
+  "next": "CHAIN-001/T1 PARTIAL: corrected reviewed delayed appraisal and active-time clock verified at 9ba608aa2740b37bb1fc12d7a09c868d10573269 (CI 48343231264, 132/132 Python, 45/47 LC oracles, two original-policy controls fail). Actual corrected trace archived in aram_chain/diagnostics/lc-corrected-replay.json; acceptance §9. Next verify remaining LC02/04/05 source-based controls, general semantic appraisal and longer-delay eligibility (abstain absent independently calibrated reviewer), actual compatible local Kanana/tokenizer probes and clock/consumer/behavioral validation. No training/provider/deployment, preserve legacy holds."
 }
