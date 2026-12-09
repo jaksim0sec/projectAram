@@ -1,0 +1,60 @@
+"""Explicit operator-invoked local CLI. No background scheduler or network."""
+import argparse
+import json
+from pathlib import Path
+from . import Chain, ChainError, Policy, ScriptedAdapter, KananaAdapter
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Run one bounded local Aram cognitive quantum.")
+    p.add_argument("--db",required=True,help="Separate V2 SQLite state path")
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--model",help="Existing local Kanana-2-3B-Instruct checkpoint directory")
+    mode.add_argument("--script",help="JSON file with fixed generated strings (test fixture only)")
+    mode.add_argument("--preview",action="store_true",help="Show next actual model input without generation")
+    lifecycle = p.add_mutually_exclusive_group()
+    lifecycle.add_argument("--resume",action="store_true")
+    lifecycle.add_argument("--new",action="store_true")
+    p.add_argument("--user-file",help="UTF-8 user message file (original text, no paraphrase)")
+    p.add_argument("--calls",type=int,default=4)
+    p.add_argument("--seconds",type=float,default=180)
+    p.add_argument("--input-tokens",type=int,default=4096)
+    p.add_argument("--output-tokens",type=int,default=512)
+    p.add_argument("--device",default="cpu",choices=["cpu","cuda","mps"])
+    p.add_argument("--run-id",help="Unique operator retry ID; reuse only for the same run")
+    args=p.parse_args(argv)
+    chain=None
+    try:
+        policy=Policy(max_calls=args.calls,max_seconds=args.seconds)
+        # Load before mutating state, so a missing model does not append input.
+        if args.model:
+            adapter=KananaAdapter.from_local(args.model,device=args.device,
+                                             max_input_tokens=args.input_tokens,
+                                             max_new_tokens=args.output_tokens)
+        elif args.script:
+            outputs=json.loads(Path(args.script).read_text(encoding="utf-8"))
+            if not isinstance(outputs,list) or not all(isinstance(x,str) for x in outputs):
+                raise ChainError("script must contain a JSON list of generated strings")
+            adapter=ScriptedAdapter(outputs)
+        chain=Chain(args.db,policy=policy)
+        if args.user_file:
+            if args.run_id:
+                raise ChainError("enqueue user input separately from a retryable run to avoid duplicate events")
+            chain.user_event(Path(args.user_file).read_bytes().decode("utf-8"))
+        if args.preview:
+            result={"messages":chain.preview(resume=args.resume,new=args.new)}
+        else:
+            result={"turns":chain.run(adapter,max_calls=args.calls,resume=args.resume,
+                                      new=args.new,run_id=args.run_id),
+                    "outbox":chain.take_outbox()}
+        print(json.dumps(result,ensure_ascii=False,indent=2))
+        return 0
+    except (ChainError,ImportError,OSError,ValueError,StopIteration) as e:
+        p.exit(2,f"Aram: {e or type(e).__name__}\n")
+    finally:
+        if chain is not None:
+            chain.close()
+
+
+if __name__=="__main__":
+    raise SystemExit(main())
