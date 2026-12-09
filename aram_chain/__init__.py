@@ -3,14 +3,16 @@
 No scheduler, network, training, model-owned permission changes, or V1 migration.
 One operator-invoked generation per step; scripted and supplied local LM adapters.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from copy import deepcopy
 import json
 import re
 import sqlite3
 import time
 import unicodedata
-from . import dynamics
+from . import dynamics, experience
+import hmac
+import secrets
 from math import isfinite
 from hashlib import sha256
 
@@ -61,6 +63,12 @@ class PreparedInvocation:
     clock_mode: str = "calls"
     assessment_mode: str = "reviewed"
 
+    experience_mode: str = "off"
+    experience_plan: tuple = ()
+    experience_reason: str = ""
+    experience_cost: tuple | None = None
+    experience_seal: str = ""
+
     def model_input(self):
         return [{"role":role,"content":content} for role,content in self.messages]
 
@@ -78,7 +86,19 @@ class Policy:
     clock_mode: str = "calls"
     assessment_mode: str = "reviewed"
 
+    experience_mode: str = "off"
+    experience_min_score: int | None = None
+    experience_tokens: int = 256
+
     def __post_init__(self):
+        require(self.experience_mode in ("off","lexical") and
+                (self.experience_min_score is None or
+                 type(self.experience_min_score) is int and self.experience_min_score >= 1) and
+                type(self.experience_tokens) is int and 0 <= self.experience_tokens <= 512,
+                "invalid experience policy")
+        require(self.experience_mode == "off" or
+                (self.context_mode == "off" and not self.feedback_context),
+                "experience experiment conflicts with dynamics context")
         require(self.context_mode in ("off","neutral","conditioned","h-only","v-only") and type(self.feedback_context) is bool,
                 "invalid context experiment")
         require(self.clock_mode in ("calls","active") and self.assessment_mode in ("trusted","reviewed"),
@@ -402,6 +422,7 @@ def _search(state, cutoff, query):
 class Chain:
     def __init__(self, path, *, policy=Policy(), answers=None, reviewer=None):
         self.policy = policy
+        self._experience_key = secrets.token_bytes(32)
         require(reviewer is None or callable(reviewer),"invalid local appraisal reviewer")
         self.reviewer = reviewer
         require(answers is None or isinstance(answers, dict), "local answers must be a mapping")
@@ -714,7 +735,8 @@ class Chain:
             return sorted(removed,key=int)
         return self._mutate(op)
 
-    def _snapshot(self, s, *, resume=False, new=False, renderer="natural"):
+    def _snapshot(self, s, *, resume=False, new=False, renderer="natural",
+                  experience_plan=(), exposure_rows=None):
         require(renderer in ("natural","sectioned"),"unknown renderer")
         require(not (resume and new),"ambiguous lifecycle")
         require(s["lifecycle"]=="open" or (resume and s["lifecycle"]=="parked")
@@ -738,18 +760,35 @@ class Chain:
         quote = lambda v:json.dumps(v,ensure_ascii=False)
         parts = []
         displayed = set()
+        pilot = self.policy.experience_mode != "off"
 
-        def mark_current(item):
+        def record(key, shown, rendered, ref, purpose, known=True):
+            if exposure_rows is not None:
+                exposure_rows.append(experience.exposure(key,s["objects"][key],shown,rendered,
+                                                         ref,purpose,known=known))
+
+        def mark_current(item, receipt_rows=(), nested=False):
             ref = item["ref"]
             entry = offered.get(ref)
             # Old receipts may describe a previous version. Only omit a separate
             # current title when the visible metadata still matches the store.
             if entry and all(item.get(k)==v for k,v in _public(s["objects"][entry["id"]],ref).items()):
                 displayed.add(ref)
-                if item.get("body")==s["objects"][entry["id"]]["body"]:
+                if item.get("body")==s["objects"][entry["id"]]["body"] and (
+                    not pilot or any(r["ref"]==ref and r["shown"]=="full" and
+                                     experience.current(s,r.get("locator")) for r in receipt_rows)):
                     entry["context_visible"] = True
+            if entry and exposure_rows is not None:
+                shown = "full" if not nested and "body" in item else "title"
+                rendered = _describe(item,full=not nested)
+                matches = [r for r in receipt_rows if r["ref"]==ref and r["shown"]==shown
+                           and r["render_hash"]==experience.digest(rendered)]
+                if matches:
+                    exposure_rows.append(dict(matches[0]))
+                else:
+                    record(entry["id"],shown,rendered,ref,"receipt",False)
             for source in item.get("sources",[]):
-                mark_current(source)
+                mark_current(source,receipt_rows,True)
 
         if new:
             parts.append("실행 계기: 새 인지 구간")
@@ -758,7 +797,7 @@ class Chain:
         for receipt in s["receipts"]:
             parts.append(_describe_receipt(receipt["public"]))
             for item in receipt["public"]["results"]:
-                mark_current(item)
+                mark_current(item,receipt.get("experience_results",()))
             for key,version in receipt.get("number_versions",{}).items():
                 obj = s["objects"].get(key)
                 if obj and obj["kind"]=="later" and obj["active"] and obj["version"]==version:
@@ -767,28 +806,40 @@ class Chain:
             parts.append("읽을 수 있는 로컬 자료:\n"+"\n".join(
                 _describe(_public(s["objects"][k],_alias(s,k))) for k in s["materials"]))
             displayed.update(_alias(s,k) for k in s["materials"])
+            for key in s["materials"]:
+                ref = _alias(s,key)
+                record(key,"title",_describe(_public(s["objects"][key],ref)),ref,"mandatory")
         # Pending user quotations below already expose their stable reference and origin.
         displayed.update(_alias(s,k) for k in s["pending"])
         remaining = [(ref,v) for ref,v in offered.items() if ref not in displayed]
         if remaining:
             parts.append("이번 참조:\n"+"\n".join(_describe(_public(s["objects"][v["id"]],ref))
                          for ref,v in remaining))
+        for ref,v in remaining:
+            record(v["id"],"title",_describe(_public(s["objects"][v["id"]],ref)),ref,"mandatory")
         for key in s["pending"]:
             # JSON quotation is reversible; the original is not paraphrased.
-            parts.append("사용자 발화 "+_alias(s,key)+": "+quote(s["objects"][key]["body"]))
+            ref = _alias(s,key)
+            line = "사용자 발화 "+ref+": "+quote(s["objects"][key]["body"])
+            parts.append(line)
+            record(key,"full",line,ref,"mandatory")
         if renderer=="sectioned":
             parts = [f"[외부 정보 {i+1}]\n{p}" for i,p in enumerate(parts)]
         optional_position = len(parts)
         own = []
         for key,obj in _numbered(s,"self"):
             numbers["self "+str(obj["number"])] = {"id":key,"version":obj["version"]}
-            own.append(str(obj["number"])+". "+obj["body"])
+            line = str(obj["number"])+". "+obj["body"]
+            own.append(line)
+            record(key,"full",line,None,"mandatory")
         # One contiguous self-authored passage. No synthetic beliefs.
         if own or s["frontier"]:
             # Keep authored paragraphs adjacent, without merging durable self with the current thought.
             passage = "내가 남긴 글:\n"+"\n".join(own) if own else ""
             if s["frontier"]:
                 passage += ("\n\n" if own else "")+"이어서 생각하던 내용:\n"+s["frontier"]
+                if s["frontier_id"]:
+                    record(s["frontier_id"],"full",s["frontier"],None,"mandatory")
             parts.append(passage)
         if not parts:
             parts.append("실행 계기: 초기 호출")
@@ -799,14 +850,25 @@ class Chain:
         def relevance(obj):
             words = _grams(_norm(obj["title"]+" "+obj["body"]))
             return len(query & words)/max(1,len(query | words))
-        ranked = dynamics.rank_context(s,relevance,new=new,mode=self.policy.context_mode,
-                                      feedback=self.policy.feedback_context,clock_mode=self.policy.clock_mode,
-                                      assessment_mode=self.policy.assessment_mode)
+        if pilot:
+            require(len(experience_plan)<=dynamics.MAX_OPTIONAL and
+                    len({loc[0] for loc in experience_plan})==len(experience_plan),
+                    "invalid experience plan")
+            require(all(experience.current(s,loc) and experience.eligible(s,loc[0])
+                        for loc in experience_plan),"stale experience source")
+            ranked = [loc[0] for loc in experience_plan]
+        else:
+            require(not experience_plan,"experience plan disabled")
+            ranked = dynamics.rank_context(s,relevance,new=new,mode=self.policy.context_mode,
+                                          feedback=self.policy.feedback_context,clock_mode=self.policy.clock_mode,
+                                          assessment_mode=self.policy.assessment_mode)
         excerpts = []
         for key in ranked:
             if len(excerpts)>=dynamics.MAX_OPTIONAL or len(offered)>=MAX_OFFERS:
+                require(not pilot,"optional experience budget exceeded")
                 break
             if key in [v["id"] for v in offered.values()] or key in [v["id"] for v in numbers.values()]:
+                require(not pilot,"duplicate experience source")
                 continue
             obj = s["objects"][key]
             # Stable reference plus an explicit excerpt; no full-read grant.
@@ -814,9 +876,12 @@ class Chain:
             item = _public(obj,ref)
             body = obj["body"]
             line = _describe(item)+"\n"+quote(body[:220])+(" (일부)" if len(body)>220 else "")
+            if pilot and obj["kind"] in ("note","handoff","memory","word"):
+                line += " (내가 기록한 생각; 검증 여부는 별개)"
             candidate = "관련 과거 기록 (참고):\n"+"\n".join(excerpts+[line])
             trial = parts[:optional_position]+[candidate]+parts[optional_position:]
             if len(candidate)>dynamics.OPTIONAL_CHARS or len(system_text)+len("\n\n".join(trial))>self.policy.input_chars:
+                require(not pilot,"optional experience budget exceeded")
                 continue
             _offer(s,key,offered)
             offered[ref]["optional_context"] = True
@@ -824,6 +889,7 @@ class Chain:
             # record as a whole. Explicit read remains available.
             offered[ref]["context_visible"] = len(body)<=220
             excerpts.append(line)
+            record(key,"full" if len(body)<=220 else "excerpt",line,ref,"optional")
         if excerpts:
             parts.insert(optional_position,"관련 과거 기록 (참고):\n"+"\n".join(excerpts))
         messages = [{"role":"system","content":system_text},
@@ -836,7 +902,67 @@ class Chain:
         _, s = self._load()
         return self._snapshot(s, resume=resume, new=new, renderer=renderer)[0]
 
-    def prepare(self, *, resume=False, new=False, renderer="natural", _deadline=None):
+    def _experience_signature(self, ticket):
+        return hmac.new(self._experience_key,repr((self.policy,replace(ticket,experience_seal=""))).encode("utf-8"),
+                        sha256).hexdigest()
+
+    def _experience_prepare(self, state, *, resume, new, renderer, deadline, input_check):
+        # Snapshot only mutates aliases/counter on its private copy. No I/O or
+        # ranking is needed during submit; the plan is sealed for this Chain.
+        def render(plan=()):
+            local = dict(state, aliases=dict(state["aliases"]))
+            return self._snapshot(local,resume=resume,new=new,renderer=renderer,experience_plan=plan)
+        messages,offered,_,numbers = render()
+        if input_check is None:
+            return messages,(),"no_token_counter",None
+        def count(msg):
+            ids = input_check(msg)
+            require(isinstance(ids,(list,tuple)) and all(type(x) is int for x in ids),
+                    "expected token IDs from input check")
+            require(0<len(ids)<=4096,"input token budget exceeded")
+            return len(ids)
+        required = count(messages)
+        cost = (required,required)
+        if not self.policy.experience_tokens:
+            return messages,(),"optional_token_limit",cost
+        if self.policy.experience_min_score is None:
+            return messages,(),"uncalibrated",cost
+        cues = [state["frontier"]]+[state["objects"][k]["body"] for k in state["pending"][-3:]]
+        if not any(_norm(cue) for cue in cues):
+            return messages,(),"no_query",cost
+        excluded = {v["id"] for v in list(offered.values())+list(numbers.values())}
+        ranked = experience.rank(state,excluded,cues,_norm,_grams,self.policy.experience_min_score)
+        chosen,groups,bodies = [],set(),set()
+        reason = "no_eligible"
+        for key in ranked:
+            if time.monotonic()>=deadline:
+                reason = "deadline_optional_skipped"
+                break
+            obj = state["objects"][key]
+            group = experience.group(state,key)
+            body = _norm(obj["body"])
+            if group & groups or body in bodies:
+                continue
+            trial = tuple(chosen+[experience.locator(key,obj)])
+            try:
+                candidate = render(trial)[0]
+                total = count(candidate)
+            except ChainError as exc:
+                if str(exc) not in ("optional experience budget exceeded","input token budget exceeded",
+                                    "model context budget exceeded"):
+                    raise
+                reason = "optional_budget_limit"
+                continue
+            if max(0,total-required)>self.policy.experience_tokens:
+                reason = "optional_token_limit"
+                continue
+            messages,cost = candidate,(required,total)
+            chosen.append(trial[-1]);groups.update(group);bodies.add(body)
+            if len(chosen)==dynamics.MAX_OPTIONAL:
+                break
+        return messages,tuple(chosen),"selected" if chosen else reason,cost
+
+    def prepare(self, *, resume=False, new=False, renderer="natural", _deadline=None, input_check=None):
         """Create an immutable model input ticket without executing or writing."""
         require(not self.stopped,"operator stopped")
         deadline = time.monotonic()+self.policy.max_seconds
@@ -844,13 +970,22 @@ class Chain:
             deadline = min(deadline,_deadline)
         require(time.monotonic()<deadline,"generation budget exceeded")
         revision,state = self._load()
-        messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
+        plan,reason,cost = (),"",None
+        if self.policy.experience_mode == "off":
+            messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
+        else:
+            messages,plan,reason,cost = self._experience_prepare(state,resume=resume,new=new,
+                renderer=renderer,deadline=deadline,input_check=input_check)
+            require(time.monotonic()<deadline,"generation budget exceeded")
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
-        return PreparedInvocation(revision,tuple((m["role"],m["content"]) for m in messages),
+        ticket = PreparedInvocation(revision,tuple((m["role"],m["content"]) for m in messages),
                                   resume,new,renderer,deadline,None if p is None else (p["H"],p["V"]),
                                   self.policy.context_mode,self.policy.feedback_context,self.policy.clock_mode,
-                                  self.policy.assessment_mode)
+                                  self.policy.assessment_mode,self.policy.experience_mode,plan,reason,cost)
+        if self.policy.experience_mode != "off":
+            ticket = replace(ticket,experience_seal=self._experience_signature(ticket))
+        return ticket
 
     def _retry(self, state, request_id):
         if request_id is not None:
@@ -885,7 +1020,8 @@ class Chain:
         retry = self._retry(self._load()[1],request_id)
         if retry is not None:
             return retry
-        ticket = self.prepare(resume=resume,new=new,renderer=renderer,_deadline=_deadline)
+        ticket = self.prepare(resume=resume,new=new,renderer=renderer,_deadline=_deadline,
+                              input_check=getattr(adapter,"encode",None))
         start = time.monotonic()
         generation = adapter.generate(ticket.model_input())
         elapsed = time.monotonic()-start
@@ -908,7 +1044,14 @@ class Chain:
             return retry
         require(revision==ticket.revision,"stale snapshot; new event retained")
         deadline,new,renderer = ticket.deadline,ticket.new,ticket.renderer
-        messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer)
+        pilot = self.policy.experience_mode != "off"
+        require(ticket.experience_mode==self.policy.experience_mode,"experience policy mismatch")
+        if pilot:
+            require(hmac.compare_digest(ticket.experience_seal,self._experience_signature(ticket)),
+                    "experience ticket mismatch")
+        exposure_rows = [] if pilot else None
+        messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer,
+            experience_plan=ticket.experience_plan,exposure_rows=exposure_rows)
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
         require(messages==ticket.model_input() and ticket.context_mode==self.policy.context_mode
@@ -960,6 +1103,10 @@ class Chain:
                                  dynamics_input=p,context_mode=self.policy.context_mode,
                                  feedback_context=self.policy.feedback_context,
                                  optional_context=[v["id"] for v in offered.values() if v.get("optional_context")])
+            if pilot:
+                state["objects"][invocation]["experience"] = {"schema":1,"selected":[list(x) for x in ticket.experience_plan],
+                    "reason":ticket.experience_reason,"token_counts":ticket.experience_cost,
+                    "exposures":exposure_rows}
             note_keys = []
             for kind,index in order:
                 require(not self.stopped and time.monotonic() <= deadline,
@@ -968,7 +1115,8 @@ class Chain:
                     body = notes[index]
                     note_keys.append(_object(state, "note", body[:80], body, "aram", "self", "authored", [invocation]))
                 else:
-                    self._dispatch(state, actions[index], offered, cutoff, invocation, index, note_keys)
+                    self._dispatch(state, actions[index], offered, cutoff, invocation, index, note_keys,
+                                   exposure_rows=exposure_rows)
             frontier = _object(state, "handoff", conclude[:80], conclude, "aram", "self",
                                "authored", [invocation])
             state["frontier"], state["frontier_id"] = conclude, frontier
@@ -989,7 +1137,10 @@ class Chain:
             next_messages = self._snapshot(deepcopy(state), resume=state["lifecycle"]=="parked",
                            new=state["lifecycle"]=="closed", renderer=renderer)[0]
             if input_check is not None:
-                input_check(next_messages)
+                checked = input_check(next_messages)
+                if pilot:
+                    require(isinstance(checked,(list,tuple)) and 0<len(checked)<=4096,
+                            "input token budget exceeded")
             require(not self.stopped and time.monotonic() <= deadline, "operator stopped or dispatch budget exceeded")
             self._commit(revision, state)
             self.db.execute("COMMIT")
@@ -998,7 +1149,7 @@ class Chain:
             raise
         return result
 
-    def _dispatch(self, s, a, offered, cutoff, invocation, index, note_keys):
+    def _dispatch(self, s, a, offered, cutoff, invocation, index, note_keys, *, exposure_rows=None):
         name, payload = a["name"], a["payload"]
         keys, data = [], []
         number_versions = {}
@@ -1084,6 +1235,9 @@ class Chain:
                 if kind=="word":
                     extra["fields"] = a["fields"]
                     extra["field_sources"] = {f:list(basis) for f in a["fields"]}
+                if exposure_rows is not None and kind in ("memory","word"):
+                    extra["experience_citation_version"] = 1
+                    extra["experience_citations"] = experience.cited(offered,exposure_rows,a.get("refs",[]))
                 key = _object(s,kind,a["title"],a["body"],"aram","self",
                               "provisional" if kind=="self" else "interpretation",
                               basis+[invocation],basis=basis,versions=[],active=True,**extra)
@@ -1097,7 +1251,8 @@ class Chain:
                 status = "stale"
             else:
                 obj["versions"].append({k:deepcopy(obj[k]) for k in
-                    ("version","title","body","active","basis","fields","field_sources") if k in obj})
+                    ("version","title","body","active","basis","fields","field_sources",
+                     "experience_citations","experience_citation_version") if k in obj})
                 obj["version"] += 1
                 obj["parents"] = list(dict.fromkeys(obj["parents"]+ids+[invocation]))
                 if a.get("off"):
@@ -1112,6 +1267,17 @@ class Chain:
                     obj["title"] = a.get("title",a["body"][:80])
                     obj["body"] = a["body"]
                 obj["basis"] = list(dict.fromkeys(obj["basis"]+ids))
+                if exposure_rows is not None and obj["kind"] in ("memory","word"):
+                    obj["experience_citation_version"] = obj["version"]
+                    # Revision without new citations cannot retrospectively bind
+                    # cumulative historical evidence to a changed assertion.
+                    cites = experience.cited(offered,exposure_rows,a.get("refs",[]))
+                    obj["experience_citations"] = cites if cites or all(
+                        s["objects"][k]["kind"]=="authored_meaning" for k in obj["basis"]) else None
+                    if obj["kind"]=="word":
+                        # Whole-word projection has mixed field provenance after a
+                        # field edit. Keep explicit reads; defer field-level recall.
+                        obj["experience_citations"] = None
                 data.append(_public(obj,_alias(s,key)))
             keys.append(key)
         elif name == "ask":
@@ -1140,6 +1306,20 @@ class Chain:
         receipt = {"keys":list(dict.fromkeys(keys)),"public":public,"invocation":invocation}
         if number_versions:
             receipt["number_versions"] = number_versions
+        if exposure_rows is not None:
+            rows = []
+            reverse = {ref:key for key,ref in s["aliases"].items()}
+            def capture(item,nested=False):
+                ref = item["ref"]
+                key = reverse[ref]
+                shown = "full" if not nested and "body" in item else "title"
+                rows.append(experience.exposure(key,s["objects"][key],shown,
+                            _describe(item,full=not nested),ref,"receipt"))
+                for source in item.get("sources",[]):
+                    capture(source,True)
+            for item in data:
+                capture(item)
+            receipt["experience_results"] = rows
         s["receipts"].append(receipt)
         # Historical receipts remain searchable after the immediate result window expires.
         # The body is a recorded result, not a fresh action or authority for old references.
@@ -1148,9 +1328,10 @@ class Chain:
         summary["results"] = [{k:v for k,v in item.items() if k not in
                               ("body","original_body","fields","sources","field_refs")}
                               for item in data]
+        extra = {"experience_results":receipt["experience_results"]} if exposure_rows is not None else {}
         _object(s,"action_result","실행 기록 @"+name, _describe_receipt(summary),
                 "runtime","aram","observed",[invocation]+keys,action=name,action_status=status,
-                invocation=invocation,order=index+1)
+                invocation=invocation,order=index+1,**extra)
 
 
 class ScriptedAdapter:

@@ -1103,5 +1103,203 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertEqual(choice["body"],original["body"])
         self.assertIn('당시 선택 가능했던 자료: "첫 선택지", "둘째 선택지"',self.c.preview()[1]["content"])
 
+
+
+class ExperiencePilotTests(unittest.TestCase):
+    """IP01–IP09: scripted transport and fake token IDs, never model inference."""
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = Path(self.temp.name)/"experience.db"
+        self.c = Chain(self.path)
+        self.addCleanup(lambda: self.c.close())
+
+    @staticmethod
+    def tokens(messages):
+        size = sum(len(m["content"]) for m in messages)
+        return [0]*max(1,(size+3)//4)
+
+    def seed(self):
+        result = self.c.step(ScriptedAdapter([output(("remember","회고단서\n과거 경험에서 참고할 내용."),conclude="다른 생각")]))
+        ref = result["receipts"][0]["results"][0]["ref"]
+        key = next(k for k,o in self.c.inspect()["objects"].items() if o["kind"]=="memory")
+        self.c.step(ScriptedAdapter([output(conclude="회고단서")]))
+        return key,ref
+
+    def enable(self, **kw):
+        self.c.policy = Policy(experience_mode="lexical",experience_min_score=1,**kw)
+
+    def latest(self):
+        state = self.c.inspect()
+        return state["objects"][state["history"][-1]]
+
+    def test_experience_ip01_off_parity(self):
+        key,_ = self.seed()
+        before = self.c.inspect()
+        ticket = self.c.prepare(input_check=lambda _: self.fail("legacy prepare must not tokenize"))
+        self.assertEqual(ticket.model_input(),self.c.preview())
+        self.assertFalse(ticket.experience_plan)
+        self.assertEqual(before,self.c.inspect())
+        self.c.submit(ticket,Generation(output(),True))
+        self.assertNotIn("experience",self.latest())
+
+    def test_experience_ip02_version_exposure(self):
+        from aram_chain import experience
+        key,ref = self.seed()
+        self.enable()
+        ticket = self.c.prepare(input_check=self.tokens)
+        self.assertEqual(ticket.experience_plan[0][0],key)
+        self.c.submit(ticket,Generation(output(("read",ref),conclude="회고단서"),True),input_check=self.tokens)
+        selected = self.latest()["experience"]
+        self.assertEqual(selected["selected"][0][0],key)
+        self.assertTrue(any(r["id"]==key and r["shown"]=="full" and r["purpose"]=="optional"
+                            for r in selected["exposures"]))
+        self.c.step(ScriptedAdapter([output(("remember",f"근거: {ref}\n다른해석\n이해"),conclude="다른해석")]))
+        state = self.c.inspect()
+        derived = next(k for k,o in state["objects"].items() if o["title"]=="다른해석" and o["kind"]=="memory")
+        self.assertEqual(state["objects"][derived]["experience_citations"][0]["locator"][:2],[key,1])
+        self.assertTrue(experience.eligible(state,derived))
+        # Source revision invalidates the automatic dependent projection, not the historical record.
+        self.c.step(ScriptedAdapter([output(("search","회고단서"))]))
+        self.c.step(ScriptedAdapter([output(("read",ref))]))
+        self.c.step(ScriptedAdapter([output(("revise",f"{ref}\n회고단서\n수정된 이해"),("read",ref))]))
+        state = self.c.inspect()
+        self.assertEqual(state["objects"][key]["version"],2)
+        self.assertFalse(experience.eligible(state,derived))
+        self.assertEqual(state["objects"][key]["versions"][0]["body"],"과거 경험에서 참고할 내용.")
+        rows = state["receipts"][-1]["experience_results"]
+        self.assertEqual(rows[0]["locator"][:2],[key,2])
+
+    def test_experience_ip03_ticket_atomicity(self):
+        from dataclasses import replace
+        key,_ = self.seed()
+        self.enable()
+        t = self.c.prepare(input_check=self.tokens)
+        before = self.c.inspect()
+        for forged in (replace(t,experience_plan=()),replace(t,experience_cost=(1,2)),
+                       replace(t,deadline=t.deadline+5)):
+            with self.assertRaisesRegex(ChainError,"experience ticket mismatch"):
+                self.c.submit(forged,Generation(output(),True))
+            self.assertEqual(before,self.c.inspect())
+        self.c.user_event("새 관찰")
+        with self.assertRaisesRegex(ChainError,"stale snapshot"):
+            self.c.submit(t,Generation(output(),True))
+        fresh = self.c.prepare(input_check=self.tokens)
+        from unittest.mock import patch
+        with patch("aram_chain.experience.rank",side_effect=AssertionError("submit reranked")):
+            result = self.c.submit(fresh,Generation(output(),True),request_id="pilot-1",input_check=self.tokens)
+        self.assertEqual(result,self.c.submit(fresh,Generation(output(),True),request_id="pilot-1"))
+        self.assertTrue(self.c.inspect()["pending"])
+
+    def test_experience_ip04_budget(self):
+        key,_ = self.seed()
+        for cap in (0,128,256,512):
+            self.enable(experience_tokens=cap)
+            def token_ids(messages):
+                return [0]*(100+(129 if "관련 과거 기록" in messages[1]["content"] else 0))
+            ticket = self.c.prepare(input_check=token_ids)
+            self.assertEqual(bool(ticket.experience_plan),cap>=129)
+            self.assertLessEqual(ticket.experience_cost[1]-ticket.experience_cost[0],cap)
+        self.assertFalse(self.c.prepare().experience_plan)
+        def ceiling(messages):
+            return [0]*(4097 if "관련 과거 기록" in messages[1]["content"] else 4096)
+        self.assertFalse(self.c.prepare(input_check=ceiling).experience_plan)
+        before = self.c.inspect()
+        with self.assertRaisesRegex(ChainError,"input token budget"):
+            self.c.prepare(input_check=lambda _: [0]*4097)
+        with self.assertRaisesRegex(ChainError,"unrelated encoder error"):
+            self.c.prepare(input_check=lambda _: (_ for _ in ()).throw(ChainError("unrelated encoder error")))
+        ticket = self.c.prepare(input_check=self.tokens)
+        with self.assertRaisesRegex(ChainError,"input token budget"):
+            self.c.submit(ticket,Generation(output(),True),input_check=lambda _: [0]*4097)
+        self.assertEqual(before,self.c.inspect())
+
+    def test_experience_ip05_retrieval(self):
+        key,ref = self.seed()
+        self.c.policy = Policy(experience_mode="lexical")
+        self.assertEqual(self.c.prepare(input_check=self.tokens).experience_reason,"uncalibrated")
+        self.enable()
+        first = self.c.prepare(input_check=self.tokens)
+        second = self.c.prepare(input_check=self.tokens)
+        self.assertEqual(first.experience_plan,second.experience_plan)
+        self.assertEqual(first.model_input(),second.model_input())
+        self.assertEqual(first.experience_plan[0][0],key)
+        self.assertIn("회고단서",first.model_input()[1]["content"])
+        r = self.c.submit(first,Generation(output(("search","회고단서")),True))
+        self.assertIn(ref,[x["ref"] for x in r["receipts"][0]["results"]])
+        self.assertNotIn("body",r["receipts"][0]["results"][0])
+
+    def test_experience_ip06_delete_restart(self):
+        key,_ = self.seed()
+        self.enable()
+        t = self.c.prepare(input_check=self.tokens)
+        self.c.submit(t,Generation(output(),True),request_id="exp-delete")
+        self.c.close()
+        self.c = Chain(self.path,policy=Policy(experience_mode="lexical",experience_min_score=1))
+        self.assertIn("experience",self.latest())
+        self.c.delete(key)
+        self.assertNotIn(key,self.c.inspect()["objects"])
+        with self.assertRaisesRegex(ChainError,"invalidated"):
+            self.c.submit(t,Generation(output(),True),request_id="exp-delete")
+        self.c.reset()
+        self.assertFalse(self.c.inspect()["objects"])
+        self.assertFalse(self.c.prepare(input_check=self.tokens).experience_plan)
+
+    def test_experience_ip07_no_authority(self):
+        key,ref = self.seed()
+        self.enable()
+        t = self.c.prepare(input_check=self.tokens)
+        before = self.c.inspect()
+        with self.assertRaisesRegex(ChainError,"read complete original"):
+            self.c.submit(t,Generation(output(("revise",f"{ref}\n제목\n새 내용")),True))
+        self.assertEqual(before,self.c.inspect())
+        with self.assertRaises(ChainError):
+            self.c.submit(t,Generation(output(("ask","권한 없는 질문")),True))
+        self.assertEqual(before,self.c.inspect())
+        self.assertFalse(self.c.take_outbox())
+
+    def test_experience_ip08_dynamics_isolation(self):
+        for mode in ("neutral","conditioned","h-only","v-only"):
+            with self.assertRaisesRegex(ChainError,"conflicts"):
+                Policy(experience_mode="lexical",context_mode=mode)
+        with self.assertRaisesRegex(ChainError,"conflicts"):
+            Policy(experience_mode="lexical",feedback_context=True)
+        self.seed()
+        self.enable()
+        before = self.c.tendency()
+        self.c.prepare(input_check=self.tokens)
+        self.assertEqual(before,self.c.tendency())
+
+    def test_experience_ip09_scale(self):
+        import time
+        import json
+        import resource
+        from aram_chain import _object
+        for size in (100,1000,10000):
+            self.c.reset()
+            def fixture(state):
+                for i in range(size):
+                    _object(state,"note",f"회고단서 {i}",f"서로 다른 기록 {i}","aram","self","authored")
+                key = _object(state,"handoff","회고단서","회고단서","aram","self","authored")
+                state["frontier_id"],state["frontier"] = key,"회고단서"
+            self.c._mutate(fixture)
+            self.c.policy = Policy()
+            start = time.perf_counter()
+            self.c.prepare()
+            baseline_ms = (time.perf_counter()-start)*1000
+            self.enable()
+            start = time.perf_counter()
+            ticket = self.c.prepare(input_check=self.tokens)
+            prepare_ms = (time.perf_counter()-start)*1000
+            self.assertGreater(len(ticket.experience_plan),0)
+            self.assertLessEqual(len(ticket.experience_plan),2)
+            start = time.perf_counter()
+            self.c.submit(ticket,Generation(output(),True),input_check=self.tokens)
+            submit_ms = (time.perf_counter()-start)*1000
+            print("IP09_SCALE",json.dumps({"records":size,"db_bytes":self.path.stat().st_size,
+                "baseline_prepare_ms":baseline_ms,"prepare_ms":prepare_ms,"submit_ms":submit_ms,
+                "process_maxrss_platform_units":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                "selected":len(ticket.experience_plan)}))
+
 if __name__ == "__main__":
     unittest.main()

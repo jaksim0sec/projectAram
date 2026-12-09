@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: readiness audit §9 complete; Phase P (opt-in lexical projection, frozen ticket, version/exposure, token admission) design READY for separate owner approval; IP01–09 and ET01–12 NOT RUN; no product implementation/model/tokenizer/training authorized. Preserve LC/DY and historical 134/134, 51/53 evidence and legacy holds."
+  "next": "CHAIN-001/T1 PARTIAL: owner-authorized Phase P lexical projection, sealed ticket, source/exposure and token admission implemented; run/inspect IP01–09 and full regression CI, fix failures before closing bounded implementation. ET01–12, actual model/tokenizer, training and dense/migration remain outside scope."
 }

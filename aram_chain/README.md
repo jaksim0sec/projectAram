@@ -100,3 +100,31 @@ Use `Policy(assessment_mode="reviewed", context_mode="conditioned")` with a sepa
 Reviewed appraisal is now the default for both Python and CLI policies; use explicit `assessment_mode="trusted"` only to reproduce the previous unverified evaluator behavior. Old unreviewed records remain in the journal and can be inspected in the historical control, not silently replayed as reviewed impulses. An idempotent numeric retry must belong to the same clock and satisfy the selected review policy. No semantic judge is supplied by default.
 
 Longer result-informed appraisal: the latest committed interpretation may follow an explicit historical reread of the original target, actual action result, and all actual observation bodies in the same input. This preserves original version and chain checks, independent review, and admission at the current clock. Title-only or missing sources fail. `Chain.assess_interpretation(target, version, outcome, interpreted_by, proposer=...)` explicitly invokes a separately supplied local proposer over actual authored note/handoff text and observed source data; the proposed q/reason and exact excerpts must be independently reviewed, otherwise abstain. No model command or automatic call. Historical choice reads now expose original available alternatives. Fixture proposer/reviewer only; general automatic semantic accuracy remains NOT RUN.
+
+
+## Phase P — opt-in experience projection
+
+Owner-authorized bounded pilot (CHAIN-001/T1, experience-transfer §9). Default
+behavior unchanged. No encoder, persistent index, extra generation, learning,
+or automatic semantic judgment. Enable the lexical research path with
+`Policy(experience_mode="lexical", experience_min_score=1, experience_tokens=256)`.
+The numeric threshold is an **operator-selected diagnostic parameter**, not
+calibrated semantic relevance. Without a threshold or trusted token counter
+the optional path abstains. The CLI equivalents are `--experience-mode lexical`,
+`--experience-min-score 1`, `--experience-tokens 256`; do not use as a validated
+default. It is incompatible with the older optional dynamics/feedback injector
+until a common-pool experiment is approved. Normal explicit search/read is intact.
+
+`prepare(input_check=adapter.encode)` freezes a per-instance selection ticket;
+`step` supplies the adapter counter automatically. `preview` and scripted
+adapters without an encoder show required-only input. Optional exposure is
+bounded by two records, 700 characters, 24 total references and the measured
+marginal token cap. The counter is trusted; fake counters are structural tests,
+not Kanana token estimates. Mandatory overflow rejects, no silent truncation.
+Submit reuses the sealed plan, never ranks again. New opt-in generations retain
+source-version exposure hashes, and new citations track visible versions;
+legacy unknown citations are not upgraded, and whole-word revised fields are
+conservatively excluded from automatic recall. No evidence claim from titles,
+repetition or mere visibility; explicit full read is still required to revise.
+The projection is disposable; the authoritative SQLite state and deletion
+semantics remain unchanged. Actual model utility/semantic calibration NOT RUN.
