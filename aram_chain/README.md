@@ -1,44 +1,50 @@
-# Aram V2 isolated reference runtime — CHAIN-001/T1
+# Aram V2 local runtime — CHAIN-001/T1
 
-No scheduler, network, training, V1 migration or numeric state. Use a separate database path. Python standard library for scripted tests.
+The current executable contract is [interaction model §11](../docs/architecture/ARAM_V2_INTERACTION_MODEL.md#11-owner-approved-first-person-runtime-and-model-boundary). No scheduler, network inference, training, numeric state intervention, or V1 migration.
+
+## Run
+
+Python standard library is sufficient for the runtime and scripted integration tests:
 
 ```bash
 python -m unittest discover -s tests -p 'test_chain_v2.py' -v
 python -m unittest discover -s tests -p 'test_*.py' -v
+python -m aram_chain --db aram-v2-local.db --preview
 ```
 
-Example of a no-user chain, using fixed scripted outputs (not LLM evidence):
+For an already installed **Kanana-2-3B-Instruct** full local checkpoint, with its matching tokenizer and a compatible PyTorch/Transformers installation:
+
+```bash
+python -m aram_chain --db aram-v2-local.db --model /path/to/local/kanana-2-3b-instruct --calls 4 --device cpu --seconds 180
+```
+
+The checkpoint path is operator input, not a model-accessible path. The command never downloads weights; no training or external inference endpoint. Use a separate database. The default finite quantum ends at the call budget, deadline, park, or finish. A subsequent explicit run can continue an open context; use --resume for parked and --new for closed. The deadline is checked before/after synchronous generation, not a hard kill inside model.generate. The CLI accepts --user-file with the original UTF-8 text. Local outbox items are queued, not automatically delivered. Programmatic operator APIs handle delivery and user-event acknowledgement.
+
+## Model-agnostic input/output
 
 ```python
-from aram_chain import Chain, ScriptedAdapter
+from aram_chain import Chain, Generation
 
-c = Chain("aram-v2-local.db")
+c = Chain('aram-v2-local.db')
 try:
-    result = c.run(ScriptedAdapter([
-        "@remember\nhere\n색의 관계\n색 자체보다 대비가 궁금하다.\n\n@conclude\n이 생각을 기록하자.",
-        "@search\n색 관계\n\n@conclude\n제목을 보고 다음에 고르자.",
-    ]), max_calls=2, run_id="local-example-unique-1")
+    ticket = c.prepare()
+    messages = ticket.model_input()
+    # A supplied model consumes messages and returns generated text + actual completion metadata.
+    result = c.submit(ticket, Generation('@conclude\n이 생각은 다음에 이어도 되겠다.', True))
     print(result)
-    print(c.preview()[1]["content"])
+    print(c.prepare().model_input())
 finally:
     c.close()
 ```
 
-Use actual offered ref from the result/next input; no guessed ID. A new operator invocation can read it, followed by a separate revision invocation with new title and content. `@finish` closes current context; `new=True` explicitly starts another. `@park` requires `resume=True`. `run_id`/step `request_id` are unique operator retry identifiers, not model arguments; use a new ID for new work. `user_event` stores actual external speech; `acknowledge` is operator service confirmation. `take_outbox` only returns queued messages, `acknowledge_delivery` is explicit confirmation, not actual network delivery. `delete` and `reset` are operator controls and can invalidate dependent context.
+The sample text and complete=True are a **scripted fixture**, not inference evidence. Real callers must derive completion from their actual generation backend; do not mark cutoff output complete. Optionally supply input_check to submit for a model tokenizer budget preflight. Chain.step(adapter) and Chain.run(adapter) use this same path; an adapter implements generate(messages) -> Generation. A prepared ticket is local and revision-bound; it cannot authorize stale or mismatched writes. Do not reuse a request ID for distinct operations.
 
-Actual local inference adapter (requires independently provided local model/tokenizer):
-```python
-from aram_chain import Chain, LocalTransformersAdapter
-# model and tokenizer supplied by operator; do not auto-download or train.
-adapter = LocalTransformersAdapter(model, tokenizer, max_input_tokens=4096, max_new_tokens=512)
-c = Chain("aram-v2-local.db")
-try:
-    print(len(adapter.encode(c.preview())))
-    print(c.run(adapter, max_calls=2, run_id="local-model-probe-unique-1"))
-finally:
-    c.close()
-```
+## Local model boundary
 
-For exact tokenizer comparison, tokenize the real V1 `aram_runtime.flat_protocol.INSTRUCTION` and V2 `aram_chain.manual(Policy().commands)` as strings and use the actual chat template on each real input snapshot. Compare matched user-source memory/search/read/revision traces where both support them, total input/output tokens and failed attempts, then V2 no-user trajectories separately (V1 cannot start them). Actual model/quality NOT RUN at T1. No automatic model download.
+- aram_chain/__init__.py: SQLite, journal, full numbered self document immediately followed by exact conclude, optional later, concept dictionary (뜻/내게), title-first normalized lexical search, typed relative references, external events/receipts, parser, transaction/restart/stop logic. Standard library only.
+- aram_chain/model.py: actual model-specific chat-template application and tokenizer IDs, input/context token limit, model.generate, generated suffix/EOS, exact decoding without silently dropping internal reserved tokens. Uses the installed snapshot and actual generation_config; no hardcoded EOS.
+- aram_chain/__main__.py: local operator entry point; --model existing path or --script JSON list of fixed outputs, or --preview. All use the same core.
+- Reference: kakaocorp/kanana-2-3b-instruct, revision 6a5d7889964c4c590299d16e309eabab1f73f8a9 (official chat_template.jinja). Template has system/user/assistant transport roles, trims message edges, and defaults to no_think. Transport user role is not proof of external user authorship. Adapter explicitly requests no_think and protects literal reserved marker strings; raw stored input is unchanged. Input-end framing protects trailing whitespace from template trim. The first-person manual and authored passage remain separate from external quotations. No guarantee of semantic prompt-injection immunity.
+- Model loader expects a compatible Qwen3 full local model directory. Matching tokenizer/config and checkpoint provenance are operator responsibilities; adapter-only LoRA loading and automatic merging are not implemented. The real Kanana tokenizer and weights were unavailable for the audit, so actual model/tokenizer behavior remains NOT RUN.
 
-See [executable contract and limits](../docs/architecture/ARAM_V2_INTERACTION_MODEL.md#9-owner-approved-t1-executable-contract--2026-12-09).
+See [T1 evidence](../docs/tasks/active/CHAIN-001.md) for verified revision and remaining evaluation.
