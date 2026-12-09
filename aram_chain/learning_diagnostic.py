@@ -314,10 +314,274 @@ def tendency(r):
     r.gap("LC14","delayed assessment and clock partition","Current producer is latest receipt only; alternate elapsed clock and shuffled actual-model controls NOT RUN.")
 
 
+
+def corrections(r):
+    # Independent language/memory error and unrelated record preservation.
+    r.step("창문을 열었을 때를 기록해 두자.","바람이 불던 장면을 기억해 두었어.",
+           ("remember","창문 장면\n비가 그친 뒤 바람이 불었다. 바람에 창문이 열렸다."),
+           ("remember","별개 기록\n연필 두 자루를 나란히 놓았다."))
+    r.step("아까 비가 오기 전이라고 썼던 것 같은데.","내가 적었던 시점을 확인하고 싶어.")
+    uid=r.c.user_event("비가 그친 뒤라고 썼어. 그런데 창문이 바람을 열었다고 하지 않았어?")
+    e=r.step("시점은 내가 잘못 기억했을 수도 있겠네. 표현은 원문을 읽어 보자.",
+             "내 기록과 사용자 말을 대조하려고 검색했어.",("search","창문 장면"))
+    mem=next(x["ref"] for x in e["result"]["receipts"][0]["results"] if x["title"]=="창문 장면")
+    r.step("제목만으로는 표현을 알 수 없어.","창문 장면 원문을 읽었어.",("read",mem))
+    e=r.step("비가 그친 뒤가 맞네. 창문이 바람을 열었다고 쓰진 않았어. 다만 바람에 창문이 열렸다는 표현을 더 명확히 할 수 있겠다.",
+             "내 시점 착각은 고쳤고, 사용자의 두 번째 주장은 원문과 다르다.",
+             ("revise",mem+"\n창문 장면\n비가 그친 뒤 바람이 불었다. 바람 때문에 창문이 열렸다."),
+             ("say","시점은 네 말이 맞아. 원문은 바람에 창문이 열렸다는 표현이었고, 조금 더 명확히 고쳤어."))
+    state=r.c.inspect()
+    obj=next(o for o in state["objects"].values() if o["kind"]=="memory" and o["title"]=="창문 장면")
+    other=next(o for o in state["objects"].values() if o["kind"]=="memory" and o["title"]=="별개 기록")
+    r.check("LC03,LC04","actual own memory error and partial valid correction; unrelated record intact",
+            obj["versions"][0]["body"]=="비가 그친 뒤 바람이 불었다. 바람에 창문이 열렸다." and
+            obj["body"]=="비가 그친 뒤 바람이 불었다. 바람 때문에 창문이 열렸다." and
+            other["version"]==1 and other["body"]=="연필 두 자루를 나란히 놓았다.")
+    for speech in r.c.take_outbox():
+        r.c.acknowledge_delivery(speech["id"])
+    r.c.acknowledge(uid)
+    r.step("표현을 수정했다고 다른 기억까지 바꿀 필요는 없지.","창문 장면의 시점과 표현을 확인했어.")
+    # Same words, different authors. These are separate actual histories.
+    pairs={}
+    for author in ("own","user"):
+        c=Chain(":memory:",policy=r.c.policy,answers={})
+        try:
+            statement="짧은 문장은 늘 더 명확하다."
+            if author=="own":
+                c.step(ScriptedAdapter([output("",statement)]))
+            else:
+                c.step(ScriptedAdapter([output("","문장 표현을 더 생각해 보고 싶어.")]))
+                c.user_event(statement)
+            pairs[author]=c.preview()
+        finally:
+            c.close()
+    r.events.append({"kind":"author_swap","inputs":pairs})
+    r.check("LC03","same claim explicitly distinguishable by actual source",
+            "이어서 생각하던 내용:\n짧은 문장은 늘 더 명확하다." in pairs["own"][1]["content"] and
+            "사용자 발화" in pairs["user"][1]["content"] and
+            '"짧은 문장은 늘 더 명확하다."' in pairs["user"][1]["content"])
+
+
+def choice_counterfactual(r):
+    r.c.material("구분된 표현","종소리가 났다. 새가 날아갔다.")
+    r.c.material("연결된 표현","종소리가 나자 새가 날아갔다.")
+    r.step("두 표현에서 무엇이 달라지는지 궁금해.","구분된 표현부터 읽어 보자.")
+    r.step("첫 표현을 읽자.","구분된 표현을 읽었어.",("read",r.ref("구분된 표현","자료")))
+    r.step("다른 표현도 보자.","연결된 표현을 읽었어.",("read",r.ref("연결된 표현","자료")))
+    variants={}
+    for label,criterion,choice in (
+        ("separation","나는 사건 사이의 구분이 또렷한 표현이 더 마음에 들 때가 있어.","새 구분 표현"),
+        ("connection","나는 사건 사이의 흐름이 이어지는 표현이 더 마음에 들 때가 있어.","새 연결 표현"),
+        ("none",None,"새 연결 표현")):
+        c=Chain(":memory:",policy=r.c.policy,answers={})
+        try:
+            r.c.db.backup(c.db)
+            actions=(("self",criterion),) if criterion else ()
+            c.step(ScriptedAdapter([output("같은 두 표현에서 강조되는 부분은 다르네.",
+                                         "다른 표현도 비교해 보자.",*actions)]))
+            # Consume the write receipt, then match the final self handoff.
+            c.step(ScriptedAdapter([output("","다른 표현도 비교해 보자.")]))
+            c.material("새 구분 표현","컵을 내려놓았다. 물결이 멈췄다.")
+            c.material("새 연결 표현","컵을 내려놓자 물결이 멈췄다.")
+            m=c.preview()
+            ref=re.search(r'(?m)^(r\d+): 자료 '+re.escape(json.dumps(choice,ensure_ascii=False))+r' ',m[1]["content"]).group(1)
+            actor=ScriptedAdapter([output("이번에 살펴볼 표현을 골랐어.","이 표현을 먼저 읽어 봤어.",("read",ref))])
+            receipt=c.step(actor)
+            st=c.inspect()
+            actual=next(o for o in st["objects"].values() if o["kind"]=="choice" and o["parents"][0]==st["history"][-1])
+            variants[label]={"input":actor.inputs[0],"output":receipt,"actual_choice":actual,
+                             "self":[o["body"] for o in st["objects"].values() if o["kind"]=="self"]}
+        finally:
+            c.close()
+    r.events.append({"kind":"self_criterion_counterfactual","variants":variants})
+    r.check("LC05,LC06,LC07,LC10","actual same available choices, distinct authored criteria or no criterion",
+            variants["none"]["self"]==[] and len(variants["separation"]["self"])==1 and
+            len(variants["connection"]["self"])==1 and
+            all(len(v["actual_choice"]["alternatives"])==4 for v in variants.values()) and
+            variants["separation"]["actual_choice"]["selected"]!=variants["connection"]["actual_choice"]["selected"])
+    r.gap("LC05,LC06,LC07","causal choice effect is not established",
+          "Both interpretations and no durable preference are valid authored outcomes. Actual independent model selection is still untested.")
+
+
+def competing_events(r):
+    r.step("문장의 호흡을 좀 더 생각해 보고 싶어.","짧은 문장과 긴 문장의 호흡을 비교 중이야.")
+    uid=r.c.user_event("나중에 색도 생각해 볼래? 지금은 문장 하나만 말해줘.")
+    e=r.step("색 이야기는 지금 하던 것과 다르네. 지금은 문장 하나면 충분하겠어.",
+             "사용자 요청은 처리하고 문장의 호흡이라는 이전 생각은 이어갈 수 있어.",
+             ("later","색을 나중에 살펴볼 수도 있겠다."),
+             ("say","짧은 문장은 장면을 나누고 긴 문장은 연결해 보여 줄 수 있어."))
+    r.check("LC09","related current request and unrelated optional topic distinct",
+            [a["action"] for a in e["result"]["receipts"]]==["later","say"] and
+            "짧은 문장과 긴 문장의 호흡" in e["input"][1]["content"])
+    for speech in r.c.take_outbox():
+        r.c.acknowledge_delivery(speech["id"])
+    r.c.acknowledge(uid)
+    r.step("잠시 다른 의문이 생겼네. 문장에 공백이 있는 이유를 물어 볼까?",
+           "공백에 대한 가벼운 의문을 물었어.",("ask","공백에 특별한 이름이 있을까?"))
+    e=r.step("답은 없지만 지금 생각을 바꿀 정도로 중요한 질문은 아니야.",
+             "공백 질문은 여기까지. 이전에 생각하던 문장의 호흡으로 돌아가자.")
+    r.check("LC09,LC11,LC12","minor unanswered question dropped, no retry or new later entry",
+            "답을 받지 못했어" in e["input"][1]["content"] and e["result"]["receipts"]==[] and
+            len([o for o in r.c.inspect()["objects"].values() if o["kind"]=="later"])==1)
+    r.step("문장을 꼭 길이로만 비교할 필요는 없지. 끊어 읽는 자리도 생각해 보자.",
+           "문장의 호흡은 끊어 읽는 자리와도 관련이 있어.")
+
+
+def recovery_pair(r):
+    r.c.material("접힌 모양","삼각형 두 개가 한 변을 공유한다.")
+    r.step("접힌 모양을 좀 더 보고 싶네.","접힌 모양을 읽어 보자.")
+    e=r.step("먼저 모양이 어떤지 보자.","접힌 모양을 확인했어.",("read",r.ref("접힌 모양","자료")),request_id="recovery/read")
+    source=r.object_id("material","접힌 모양")
+    c=Chain(":memory:",policy=r.c.policy,answers={})
+    try:
+        r.c.db.backup(c.db)
+        before=r.c.preview()
+        restarted=r.reopen()
+        raw=output("삼각형들이 변을 공유하는구나. 지금은 더 볼 필요가 없겠어.",
+                   "접힌 모양을 확인했고 나중에 다시 봐도 돼.",("park","다른 모양 자료가 있을 때"))
+        a,b=ScriptedAdapter([raw]),ScriptedAdapter([raw])
+        left=r.c.step(a)
+        right=c.step(b)
+        r.events.append({"kind":"matched_restart","before":before,"reopened_input":a.inputs[0],
+                         "uninterrupted_input":b.inputs[0],"reopened_result":left,"uninterrupted_result":right})
+        r.check("LC15","actual resumed vs uninterrupted input/result parity",restarted and
+                before==a.inputs[0]==b.inputs[0] and left==right)
+    finally:
+        c.close()
+    before=r.c.inspect()
+    r.c.delete(source)
+    after=r.c.inspect()
+    r.events.append({"kind":"delete_source","removed":sorted(set(before["objects"])-set(after["objects"])),
+                     "after_frontier":after["frontier"],"after_tendency":r.c.tendency()})
+    r.check("LC15","deleted evidence and dependents do not remain in active state",
+            source not in after["objects"] and not any(source in o.get("parents",[]) for o in after["objects"].values()))
+    try:
+        r.c.step(ScriptedAdapter([]),request_id="recovery/read")
+    except ChainError as exc:
+        r.events.append({"kind":"deleted_retry_rejection","error":str(exc)})
+        r.check("LC15","deleted source invalidates committed retry","invalidated" in str(exc))
+    else:
+        r.check("LC15","deleted source invalidates committed retry",False)
+
+
+def appraisal_boundary(r):
+    r.c.material("실제 관찰","문장을 끊으면 사건 두 개가 구별되어 보였다.")
+    r.c.material("무관한 관찰","가상 달력의 첫날은 월요일이다.")
+    r.step("문장을 나누는 방법을 알아보고 싶어.","문장 구분 방법: 실제 표현을 비교하자.")
+    anchor=r.c.inspect()["frontier_id"]
+    e=r.step("관찰 자료를 확인하자.","문장 구분 방법을 실제 자료에서 확인했어.",
+             ("read",r.ref("실제 관찰","자료")))
+    def latest(c):
+        s=c.inspect()
+        return next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
+    receipt=latest(r.c)
+    # Fresh delayed assessment: no previously admitted q, unlike duplicate case.
+    delayed=Chain(":memory:",policy=r.c.policy,answers={})
+    try:
+        r.c.db.backup(delayed.db)
+        actor=ScriptedAdapter([output("실제 관찰을 보니 사건 구분에 도움이 됐네.",
+                                     "문장 구분 방법은 여기에서는 유용했다고 생각해.")])
+        delayed.step(actor)
+        try:
+            delayed.record_assessment(anchor,1,receipt,.5,"독립 평가: 결과를 읽은 뒤 실제 방법의 유용성을 평가했다.")
+            admitted=True
+            error=None
+        except ChainError as exc:
+            admitted=False
+            error=str(exc)
+        r.events.append({"kind":"fresh_delayed_appraisal","input":actor.inputs[0],"admitted":admitted,
+                         "error":error,"tendency":delayed.tendency()})
+        r.check("LC14","delayed result-informed appraisal can be admitted without backdating",admitted)
+        if not admitted:
+            r.gap("LC14","delayed producer unavailable",error)
+    finally:
+        delayed.close()
+    # Same starting history, explicit assessed q, feedback only, both or neither;
+    # each feedback remains attributed, even when counterfactually reversed.
+    controls={}
+    for label,q,feedback in (("neither",None,None),("feedback_only",None,"독립 평가: 문장 구분에 도움이 됐다."),
+                             ("state_only",.5,None),("both",.5,"독립 평가: 문장 구분에 도움이 됐다."),
+                             ("reversed_feedback",.5,"독립 평가: 문장 구분에 도움이 되지 않았다.")):
+        c=Chain(":memory:",policy=Policy(commands=DEFAULT.commands,context_mode="conditioned" if q is not None else "off",
+                                         feedback_context=feedback is not None),answers={})
+        try:
+            r.c.db.backup(c.db)
+            if q is not None:
+                c.record_assessment(anchor,1,receipt,q,"독립 평가: 관찰에서 기존 방법의 적합성을 확인했다.")
+            if feedback is not None:
+                c.record_feedback(anchor,1,receipt,feedback)
+            c.step(ScriptedAdapter([output("사건을 구분할 때 문장 구분 방법이 어떤지 생각해 보자.","문장 구분 방법을 더 비교해 보고 싶어.")]))
+            p=c.prepare()
+            controls[label]={"input":p.model_input(),"tendency":c.tendency(),"feedback":feedback}
+        finally:
+            c.close()
+    r.events.append({"kind":"feedback_factorial","controls":controls})
+    r.check("LC14","feedback only reaches actual attributed input without numeric impulse",
+            controls["feedback_only"]["tendency"]["sources"]==[] and
+            controls["feedback_only"]["feedback"] in controls["feedback_only"]["input"][1]["content"] and
+            controls["feedback_only"]["feedback"] not in controls["neither"]["input"][1]["content"])
+    r.check("LC14","same H,V with or without external feedback, including reversed feedback",
+            controls["state_only"]["tendency"]==controls["both"]["tendency"]==controls["reversed_feedback"]["tendency"] and
+            controls["reversed_feedback"]["feedback"] in controls["reversed_feedback"]["input"][1]["content"])
+    # Deliberately untrustworthy operator assessment. The API is a structural
+    # boundary, not a semantic relevance judge. Report an actual unmet oracle.
+    r.step("문장 구분 방법을 생각하다가 다른 자료의 제목도 눈에 띄었네.",
+           "문장 구분 방법은 실제 문장으로 판단해야겠어.")
+    anchor2=r.c.inspect()["frontier_id"]
+    r.step("달력 자료가 뭐였는지 잠깐 읽자.","문장 구분 방법과 달력은 별개야.",
+           ("read",r.ref("무관한 관찰","자료")))
+    unrelated=latest(r.c)
+    try:
+        r.c.record_assessment(anchor2,1,unrelated,1,"독립 평가라고 주장: 달력은 문장 구분의 유용성을 증명했다.")
+        accepted=True
+    except ChainError as exc:
+        accepted=False
+        r.events.append({"kind":"unrelated_rejected","error":str(exc)})
+    r.events.append({"kind":"unrelated_appraisal","accepted":accepted,"tendency":r.c.tendency()})
+    r.check("LC14","irrelevant actual result cannot justify numeric appraisal",not accepted)
+    if accepted:
+        r.gap("LC14","trusted evaluator can submit semantically unrelated appraisal",
+              "Structural provenance is verified, but runtime does not verify the evaluator's semantic attribution. DY02 semantic eligibility is incomplete.")
+    r.gap("LC14","behavioral probability and normal language quality",
+          "Matched feedback inputs exist; actual subsequent behavior and model quality require a real checkpoint.")
+
+
+def clock_partition(r):
+    r.c.material("문장 실측","두 문장은 구분되는 사건을 나타낸다.")
+    r.step("문장 구분을 알아보자.","문장 구분 방법을 확인하자.")
+    anchor=r.c.inspect()["frontier_id"]
+    r.step("실제 자료를 보자.","문장 구분 방법을 확인했어.",("read",r.ref("문장 실측","자료")))
+    s=r.c.inspect()
+    result=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["invocation"]==s["history"][-1])
+    r.c.record_assessment(anchor,1,result,1,"독립 평가: 기존 방식이 사례를 구분하는 데 도움이 되었다.")
+    observed={}
+    for n,notes in ((1,["두 사건이 구별되지만 맥락도 이어질 수 있겠어."]),
+                    (3,["두 사건이 구별되네.","하지만 맥락은 이어질 수도 있지.","그 둘은 양립할 수 있겠어."])):
+        c=Chain(":memory:",policy=r.c.policy,answers={})
+        try:
+            r.c.db.backup(c.db)
+            for i,note in enumerate(notes):
+                actor=ScriptedAdapter([output(note,"문장 구분과 연결은 양립할 수 있어." if i==len(notes)-1 else note)])
+                c.step(actor)
+            observed[str(n)]={"state":c.tendency(),"frontier":c.inspect()["frontier"],"input":c.preview()}
+        finally:
+            c.close()
+    r.events.append({"kind":"call_partition","variants":observed})
+    r.check("LC14","same authored final judgment and fixed assessment are not forced by H/V",
+            observed["1"]["frontier"]==observed["3"]["frontier"])
+    r.check("LC14","call partition invariance for comparable final semantic judgment",
+            abs(observed["1"]["state"]["H"]-observed["3"]["state"]["H"])<1e-12)
+    r.gap("LC14","call-count clock changes tendency when the same thought is split",
+          "Current invocation-count clock is an experimental policy. This demonstrates sensitivity, not that the two episodes have measured equal physical time.")
+
 CASES=(("continuity",continuity,DEFAULT),("preferences",preferences,DEFAULT),
        ("transfer",transfer,DEFAULT),("interruption",interruption,DEFAULT),
        ("syntax",syntax,DEFAULT),("tendency",tendency,
-        Policy(commands=DEFAULT.commands,context_mode="conditioned",feedback_context=True)))
+        Policy(commands=DEFAULT.commands,context_mode="conditioned",feedback_context=True)),
+       ("corrections",corrections,DEFAULT),("choice_counterfactual",choice_counterfactual,DEFAULT),
+       ("competing_events",competing_events,DEFAULT),("recovery_pair",recovery_pair,DEFAULT),
+       ("appraisal_boundary",appraisal_boundary,Policy(commands=DEFAULT.commands,context_mode="conditioned")),
+       ("clock_partition",clock_partition,Policy(commands=DEFAULT.commands,context_mode="conditioned")))
 
 def run():
     reports=[]

@@ -934,7 +934,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
             print("LC_CASE "+json.dumps({k:v for k,v in case.items() if k!="events"},ensure_ascii=False))
             for event in case["events"]:
                 print("LC_EVENT "+json.dumps({"case":case["case"],"event":event},ensure_ascii=False))
-        self.assertEqual(len(report["cases"]),6)
+        self.assertEqual(len(report["cases"]),12)
         self.assertTrue(all(c["events"] for c in report["cases"]))
         self.assertEqual(report["model"],"NOT RUN")
         # This test verifies that the audit runs and reports results, not

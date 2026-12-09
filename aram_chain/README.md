@@ -86,3 +86,5 @@ The initial numeric assessment producer further requires actual local material/a
 ## Source-grounded learning diagnostic
 
 `python -m aram_chain.learning_diagnostic` executes six fictional trajectories via actual Chain, with source register, raw input/output, real receipts, changed journal records, actual next input, assertions, and explicit gaps. This is a diagnostic authoring/replay tool, not a training dataset or real model. The regression test emits LC_META/LC_CASE/LC_EVENT records for inspection; its pass means the audit executed, not all semantic goals passed.
+
+Expanded diagnostic batch adds source-swapped and criterion-swapped histories, minor no-answer drop, paired recovery/deletion, and explicit failing-or-passing LC14 oracles for delayed appraisal, evaluator semantic relevance, and call-clock partition sensitivity. These deliberately do not claim an audit green CI means the required semantic oracle passed. Actual first replay is preserved in `diagnostics/lc-first-replay.json`.
