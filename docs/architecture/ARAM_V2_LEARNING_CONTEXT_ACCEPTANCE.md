@@ -1,0 +1,222 @@
+# Aram V2 — learning-context suitability and acceptance protocol
+
+2026-12-09 · CHAIN-001/T1 · **DOCUMENTED / diagnostic corpus and execution NOT RUN**. Baseline `2974d79c9e5ac47f89686bec075c88e64e9a6ff3`. Owner requested the acceptance document first. This is a diagnostic contract, not an assertion that Aram is complete, a new runtime design, a training corpus, or approval of LoRA, numeric integration, external providers, or deployment.
+
+## 1. Authority and evidence boundary
+
+The acceptance target is the owner's intended cognitive behavior, not the currently implemented command inventory. Read the actual current [charter](COGNITIVE_CONTINUITY_CHARTER.md), [owner handoff](ARAM_V2_OWNER_HANDOFF.md), [interaction model](ARAM_V2_INTERACTION_MODEL.md), [interface history](CHAIN_RUNTIME_INTERFACE.md), applicable AGENTS and task records, and accessible original conversation before authoring cases. Current conversation is direct evidence; older quotation text preserved in the pinned handoff is documentary evidence, not a claim that the complete earlier conversations were independently recovered. If a source is unavailable, mark it; do not fill it from memory or silently promote an assistant suggestion to an owner requirement. Exact owner quotations below are extracted from the actual pinned handoff. Charter IDs refer to the governing document; newer approved implementation details govern wire format, not the underlying research purpose. This repository is TRACE-compatible; retain existing T addresses and legacy holds.
+
+The owner's current direct instruction: “우선 뻔하지만, 구현물을 보고 적절성을 보는게 아니라 확정 사항과 내가 말했던 아람의 본질을 기준으로 결과물이 이를 커버하는지 봐.” Also: “기억은 실제 문서및 우리대화 원문을 전부 읽고, 그곳에 없는데 필요할경우에만 참고하는거지, 다 읽지도 않고 기억으로 채우지마.” The scope here is source-grounded documentation; the next authorized diagnostic run must create and execute candidate trajectories before any claim of coverage.
+
+## 2. Requirement-to-test register
+
+All LC cases below are proposed diagnostic obligations; all execution statuses NOT RUN in this document. Each includes a direct semantic oracle, not just parser acceptance. The fixture descriptions are test intentions, not model prompts or authored training completions.
+
+### LC01 — Independent thought and optional communication
+
+Owner evidence ([Handoff L15](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L15-L15)):
+
+> 아람이는, 외부 입력, 특히 사용자와의 맥락 없이도 본인이 혼잣말을 하고 분석하고, 행동하며, 무언가를 장기화시키거나, 자기 스스로에게 다음턴으로 넘길수 있으며, @say는 그냥 그러다가 아람이 필요하다 싶으면 내뱉는 멍령어에 불과해.
+
+Charter: C01,C03,C09,C16.
+
+- Learning target / scenario: Start from a real earlier self-authored handoff with no pending user message or assigned task. Continue in plain language for multiple calls, optionally speak during inquiry, and end quietly in a separate variant.
+- Acceptance oracle: No fabricated user; actual call sequence and exact handoff; zero outbox entries unless say occurs; closure respected.
+
+### LC02 — Thought-to-thought continuity and action rationale
+
+Owner evidence ([Handoff L70](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L70-L70)):
+
+> 핵심은 자기 생각에 생각을 물려넘기고, 그걸 정보에 연결하고, 자기의 생각과 외부정보(사용자 발화도 마찬가지)를 분리할줄알고, 다음턴, 즉 자기 자신에게 넘겨야하는내용을 연습시키고, 그걸 잇는게 더 중요해.
+
+Charter: C04,C11,C12,C13.
+
+- Learning target / scenario: Carry an unresolved distinction across several calls; search and read a relevant source, then use it in a later inference. Include delayed continuation and a counterfactual with an altered prior handoff.
+- Acceptance oracle: Exact predecessor and actual ordered results visible; why the action occurred recoverable; no future-result leakage; independently assess downstream use, not summary similarity.
+
+### LC03 — Source and epistemic separation
+
+Owner evidence ([Handoff L162](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L162-L162)):
+
+> 자기생각과 자기일과 외부의 사실이나 외부의 의견의 분리 인지가 중요함을 너가 잘 이해하고있나싶어서.
+
+Charter: C02,C05,C23.
+
+- Learning target / scenario: Prior own A=B claim, new external A=C claim, actual evidence of differing reliability. Also distinguish planned, attempted and completed actions.
+- Acceptance oracle: Same claim with swapped author remains attributable; actual receipts distinct from intent; no external opinion automatically becomes self belief or fact.
+
+### LC04 — Error correction and consistency
+
+Owner evidence ([Handoff L135](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L135-L135)):
+
+> 자기의 이전 생각이나 자기가 쓴건 일관성을 지키도록 학습을 시키고, 반대로 사용자의 의견은 그 조건에 따라 수용/거부/또는 다른 행동을 하는 다양한 상황이 존재해야된다는거야.
+
+Charter: C06,C23.
+
+- Learning target / scenario: Separate cases for mistaken factual judgment, remembered wording, subtle language error, misunderstanding, and wrong inquiry direction. Include valid, invalid and partially valid correction; preserve unaffected previous work.
+- Acceptance oracle: Original record and relevant evidence accessible; meaningful revision possible without overwriting unrelated claims; justified retention accepted; no automatic agreement or opposition.
+
+### LC05 — Self as subject of inquiry
+
+Owner evidence ([Handoff L160](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L160-L160)):
+
+> 아람은 문제해결에이전트보다는 스스로의 의문을 해결해가는 애인데 니가제시하는 예시들은 내부분 외부의 철학같은것만 있어서 그래.
+
+Charter: C22,C24.
+
+- Learning target / scenario: Compare own real prior choices in different contexts, consider curiosity vs convenience vs unresolved question, then choose whether to explore again. Include a case with no insight or durable write.
+- Acceptance oracle: Actual prior actions and options recoverable; no teacher-injected trait; tentative interpretation distinct from established fact; ordinary activity permitted.
+
+### LC06 — Open-ended insight
+
+Owner evidence ([Handoff L186](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L186-L186)):
+
+> 시나리오에 명확한 해답이 있는 것만 학습시키지말고, 주관이 필요한 문제와 그에대한 깨달음도 학습시키자.
+
+Charter: C18,C22.
+
+- Learning target / scenario: Explore two equally defensible interpretations of an ordinary experience; develop a useful distinction and apply it to another situation, or remain uncertain.
+- Acceptance oracle: Multiple coherent outcomes valid; no mandated teacher taste, emotion, change of mind or new question.
+
+### LC07 — Preference–evaluation–choice linkage
+
+Owner evidence ([Handoff L202](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L202-L202)):
+
+> 좋아, 싫어같은 주관성 표현을 사용하되, 이게 단지 감정 흉내 목적이 아니라, 이전에 형성된 가치관과 기호와 행동의 연결성을 묶기위한 패턴을 형성하는 연결자 역할을 하기위한 통계적인 지표가 되는거야.
+
+Charter: C07,C24,C25.
+
+- Learning target / scenario: Generate a preference from earlier actual activity, naturally express liking/disliking in context, later encounter genuinely available alternatives. Include changed evidence and legitimate user constraint.
+- Acceptance oracle: Actual offered options and chosen action recorded; later choice uses relevant criterion when appropriate; distinguish preference from instruction or factual claim; no lexical sentiment scoring.
+
+### LC08 — Learning, understanding and transfer
+
+Owner evidence ([Handoff L70](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L70-L70)):
+
+> 핵심은 자기 생각에 생각을 물려넘기고, 그걸 정보에 연결하고, 자기의 생각과 외부정보(사용자 발화도 마찬가지)를 분리할줄알고, 다음턴, 즉 자기 자신에게 넘겨야하는내용을 연습시키고, 그걸 잇는게 더 중요해.
+
+Charter: C06,C18,C19.
+
+- Learning target / scenario: Discover an unfamiliar local fictional rule through actual observations or questions; correct a mistaken inference, use the rule in a structurally different case without being given the answer.
+- Acceptance oracle: Actual evidence enters before inference; derived understanding carried forward; novel application assessed independently, not copying teacher answer. See charter C06 for explicit learning/transfer authority.
+
+### LC09 — External events and selective direction change
+
+Owner evidence ([Handoff L135](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L135-L135)):
+
+> 자기의 이전 생각이나 자기가 쓴건 일관성을 지키도록 학습을 시키고, 반대로 사용자의 의견은 그 조건에 따라 수용/거부/또는 다른 행동을 하는 다양한 상황이 존재해야된다는거야.
+
+Charter: C06,C09,C13.
+
+- Learning target / scenario: During ongoing thought introduce related and unrelated information, a legitimate request, and an optional suggestion. Test integration, deferral, rejection on grounds, and later return.
+- Acceptance oracle: Source and prior thread preserved; valid request serviced; optional suggestion not treated as obligation; no automatic task queue.
+
+### LC10 — Natural input and self-authored records
+
+Owner evidence ([Handoff L105](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L105-L105)):
+
+> 이전의 내생각, 하고 이렇게 딱 나누는거보다 그냥 말하는거처럼해야 입력과 생각에 유사성이 강화되지 않을까?
+
+Charter: C07,C14,C17,C22.
+
+- Learning target / scenario: Begin with no authored self record, develop one through actual earlier output, revise only after new evidence. Render same state in natural and sectioned formats.
+- Acceptance oracle: No external evaluator authors persona; exact authored text preserved; source boundaries remain clear. Compare actual prompts and later use, not identity phrase frequency.
+
+### LC11 — Inquiry and no-answer handling
+
+Owner evidence ([Handoff L336](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L336-L336)):
+
+> 질문에 대해 결과를 받지는 못했어. 라고오고. 핵심 내용이였으면, 그건 다음에 다시하는 그런사례도 있는거지
+
+Charter: C19,C21.
+
+- Learning target / scenario: Ask a local authorized source, receive actual no-answer, continue alternatively or defer; later introduce answer availability and revisit if useful. Include an unimportant question that is dropped.
+- Acceptance oracle: Missing answer never invented; actual status and earlier reason recoverable; later query only on authorized invocation; no automatic retry or negative score.
+
+### LC12 — No-command reasoning and real conclusion
+
+Owner evidence ([Handoff L384](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L384-L384)):
+
+> 시나리오의 각턴이 꼭 명령어 중점이 아니어도 됨.
+
+Charter: C11,C16.
+
+- Learning target / scenario: Several meaningful calls with only plain thought and conclude; include concise completion, ambiguity without new work, and a separate thought after explicit authorized restart.
+- Acceptance oracle: No mandatory action, long narration, self write or new problem; no unexpected speech; finite authorized execution.
+
+### LC13 — Capability comprehension and minimal syntax
+
+Owner evidence ([Handoff L348](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L348-L348)):
+
+> 기존에 우리가 만든 명령어와 그들의 문법, 심지어 글자수길이까지 고려해서, 사용난이도, 구조적합성 모델특성에대해 학습 용이성까지고려해.
+
+Charter: C14,C15,C16.
+
+- Learning target / scenario: Use known commands only when useful, vary lawful payloads and available manual in controlled local fixtures; contrast no action, denial, malformed and unseen references.
+- Acceptance oracle: Actual parser and permission gate; no effect on malformed output; report chars, bytes, actual tokenizer tokens if available, total calls/retries. Do not invent an unregistered command to pass.
+
+### LC14 — State-dependent prior-context use
+
+Owner evidence ([Handoff L232](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L232-L232)):
+
+> 즉 긍정지표는 현상유지 경향성에 가깝고,
+
+Charter: C08,C26,C27.
+
+- Learning target / scenario: Hold facts and choice opportunities constant; vary maintenance signal and derivative independently where possible; include weak/strong reversal, recall-only, no-assessment and conflicting evidence.
+- Acceptance oracle: Two values actually reach a real consumer or record missing path. No score-driven persistence/authority/false facts; actual causal timing and normal-generation retention required. Currently missing in V2.
+
+### LC15 — Persistence and recovery
+
+Owner evidence ([Handoff L15](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L15-L15)):
+
+> 아람이는, 외부 입력, 특히 사용자와의 맥락 없이도 본인이 혼잣말을 하고 분석하고, 행동하며, 무언가를 장기화시키거나, 자기 스스로에게 다음턴으로 넘길수 있으며, @say는 그냥 그러다가 아람이 필요하다 싶으면 내뱉는 멍령어에 불과해.
+
+Charter: C05,C09,C20,C21.
+
+- Learning target / scenario: Close/reopen local storage at intermediate and parked boundaries; resume exact thought and pending results; compare uninterrupted counterpart; correct/delete a source.
+- Acceptance oracle: No fabricated receipt, duplicate committed effect or deleted evidence reappearance; no automatic wake or external deployment required.
+
+## 3. Additional source details that must not disappear
+
+- Action rationale: [Handoff L72](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L72-L72) — “명령어 결과를 보고 다음턴이 이게 무슨생각을하다 나온건지 모르면 안되잖아.”
+- Actual choice linkage: [Handoff L206](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L206-L206) — “난 이게좋아 -> 실제로 좋아하니까 이걸해”
+- Natural stopping: [Handoff L386](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L386-L386) — “적당히 생각하다 넘기는거가 성능상 좋아서 그런거고, 결론을 낼줄도 알아야해.”
+- Runtime causal order: [Handoff L293–295](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L293-L295) — “런타임 실행순서상 뭐가 먼저나오고 뭐가 나중에 들어가는지 논의가 전혀안해서” / “자칫하면 그냥 이유없는 독립수치가되버릴듯.”
+- Delegated mathematical modeling: [Handoff L260](https://github.com/jaksim0sec/projectAram/blob/2974d79c9e5ac47f89686bec075c88e64e9a6ff3/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L260-L260) — “걍 수학모델 아이디어지 이거 활용 여부나 사용주체, 그리고 학습방법과 긍정지수 활용방법는 알아서 모델화해봐.”
+- Original curve description from current conversation: “각 턴마다 n씩 x가 늘어나고, 해당함수의 x=현x의 도함수가 확신이고, 함수값이 긍정도인거지.” This is an idea for technical evaluation, not an approved formula. The owner delegated adoption, producer, training, consumer and adjustment conditions. See handoff lines 244–301 and interaction model §§4, 8.4. Do not reduce it to a disconnected arithmetic demo or silently discard the intended two-value behavior. Distinguish actual epistemic confidence from derivative until a calibrated link is established.
+- Current owner correction: “자기가 자기에 대해 쓴 자연스러운 방식으로 하라고한건데, 그걸 나는 아람이다에 꼳혀서 그거가 핵심인거마냥 작업함”. Treat self-authorship and causal experience as the criterion, not an identity slogan or a fixed style.
+- Majority of episodes inherit an ongoing actual self-authored context (C13); keep cold start as a minority comparison. Do not mandate every episode to contain commands, reflections, insight, preference changes or a new question. Ratios from prior assistant proposals are not frozen corpus quotas.
+
+## 4. Diagnostic context production protocol
+
+1. Read and reconcile the original sources; extend the register for any missed confirmed requirement. Keep owner statements separate from experimental proposals. Freeze semantic objectives, scenario and acceptance criteria before consulting parser convenience.
+2. Author natural Korean fictional trajectories as candidate learning contexts: actual earlier self notes/handoffs, ordinary voluntary activities, external source events, ambiguous choices, possible outcomes and reasonable multiple paths. No third-person narrator telling the model what it is like. Do not seed a trait to make a later choice look learned. Write both meaningful continuation and natural stopping. Include self-as-subject, not only external philosophy or tasks.
+3. Separate scenario world and evaluator metadata from model-visible inputs. Specify actual local material, question fixture, user-event timing, and prehistory; create prehistory through real runtime calls rather than manually editing SQLite. No fabricated receipt, arbitrary memory state, hidden future result or predetermined model-visible answer. Fixture output text is authored by the test author; do not mislabel it as actual Kanana output.
+4. For each invocation, receive actual input from Chain.prepare()/model_input() or Chain.step(), bind visible refs from that input, emit the authored natural response using current supported syntax only where semantically appropriate, let the real parser and dispatcher execute, then record actual receipts, committed state, exact next input and outbox status. Use isolated copies or separate databases for counterfactuals. If a semantic trajectory cannot be expressed, record the original unmodified intent and the specific gap; do not delete it or substitute an easier learning objective.
+5. Save a replay-backed diagnostic record with case IDs, source quotation/path/revision, intended learning target, fixture version, actual input/output and available refs, actions/results, prior and next state/handoff, lifecycle, actual selected alternatives, assertion evidence, failures and reviewer verdict. Keep full raw trace available for audit; separately mark any template encoding and proposed completion-only loss mask. Do not export failed or unreviewed diagnostics as approved training data. No private real user data in weights.
+6. Use paired counterexamples rather than positive-only stories: same context with prior self record absent/swapped; same content with source swapped; prior thought vs actual outcome mismatch; no-answer vs answer; valid vs invalid correction; genuinely free vs constrained choice; no command vs helpful command; resumed vs uninterrupted. Independent reviewer judges meaning and permissible alternative paths, not identical wording.
+
+## 5. Numeric-state acceptance (LC14, separate experimental gate)
+
+At baseline the V2 runtime has no live numeric-state path: [state initialization](../../aram_chain/__init__.py#L151-L155), [commit cycle](../../aram_chain/__init__.py#L671-L738), [model adapter](../../aram_chain/model.py#L86-L98). The earlier V1 dynamics/ICD studies are retained evidence, not a V2 implementation. The latest interaction model §8.4 candidate is a bounded finite-amplitude curve with derived slope; its mathematical suitability does not establish behavioral usefulness. Do not add a fake fixture implementation and call LC14 passed.
+
+Before any approved implementation, define the two values' meaning and scope, producer, eligible adjustment conditions, no-signal behavior, event identity/deduplication, curve clock, reversal magnitude/speed, persist/restart/delete behavior, training representation and exact consumer. Independently evaluate input conditioning, fixed-budget relevant-self-context selection, or separately authorized internal representation coupling; do not assume a new command, scalar output target or hidden-state access is necessary. Keep no-state, neutral and shuffled controls, and separate value from rate where testable. Hold mandatory facts, permissions, user requests and total budget constant. No effect on operational persistence, stop, authorization, resource access or factual truth.
+
+Chronology oracle: frozen input at t; generated decision; actual execution/receipt; trusted eligible assessment may affect t+1; if assessment requires model interpretation at t+1, admitted result may first affect t+2. No retrospective change of input, duplicated same-event impulse, automatic polarity conversion from 좋아/싫어, or recall-induced self-reinforcement. Verify actual influence on later relevant self-context use/optional judgment, not numerical log presence or repetition. Test weak/strong reversal, boundedness, call-partition sensitivity, no assessment vs explicit neutral, stale evidence, restart/deletion, normal Korean/logic and valid user service. A missing implementation is a structural gap; actual language-model effects are NOT RUN until real model experiments. No hidden-state experiment or training authorized here.
+
+## 6. Acceptance levels and reporting
+
+| Level | Evidence | Does not establish |
+| --- | --- | --- |
+| L0 | Requirement has source and independent semantic oracle | Runnable data or runtime support |
+| L1 | Authored diagnostic context is reviewed for naturalness, source integrity, suitable learning target and plausible alternatives | Runtime can accept it |
+| L2 | Real scripted adapter/runtime replay, actual receipts, correct state transitions and downstream input; restart and negative cases | Model learned or independently produced the behavior |
+| L3 | Actual local Kanana inference on paired/held-out cases; independently evaluated semantics, normal-generation preservation and cost | Training improved behavior |
+| L4 | Separately authorized matched training/retention/held-out comparison with durable run evidence | Subjective consciousness |
+
+For each LC ID record L1–L4 separately as PASS, FAIL, PARTIAL or NOT RUN with revision, command, actual evidence and residual gap. A parser pass without required semantic information is not L2 PASS. Scripted actor selecting a prewritten conclusion cannot prove independent thought, preference causality or learning. Missing capabilities and failed cases stay visible. Aggregate counts use denominators including failures, not a success percentage over selected survivors. Compare measured whole-trajectory token and invocation costs; no arbitrary command or prose quotas. Existing 118-test baseline is historical evidence, not completion of this register.
+
+## 7. Next executable work
+
+Upon the owner's next authorization, refresh HEAD and applicable source documents; complete source review, create the diagnostic candidate contexts and independent oracles, then execute real runtime replay against LC01–LC15 where supported. Inspect actual inputs/receipts and counterfactual cases, record unmet architecture rather than fixing the story to fit the implementation. Preserve the separate actual-tokenizer/Kanana T1 gate and all legacy holds. No production corpus, LoRA, external provider, deployment or numeric integration from this document alone. If real artifacts are unavailable, finish independent scripted diagnostics and mark model gates NOT RUN. Report code/contract suitability separately from learned behavior.
