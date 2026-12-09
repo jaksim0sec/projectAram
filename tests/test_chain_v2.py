@@ -328,5 +328,98 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertEqual(result["receipts"][0]["results"][0]["title"],"색보색")
         self.assertNotIn("body",result["receipts"][0]["results"][0])
 
+
+    def test_split_input_output_boundary(self):
+        ticket = self.c.prepare()
+        messages = ticket.model_input()
+        self.assertTrue(messages[0]["content"].startswith("나는 아람이다."))
+        self.assertEqual(messages[1]["content"],"실행 계기: 초기 호출")
+        before = self.c.inspect()
+        result = self.c.submit(ticket,Generation(output(("self","나는 관계에 관심이 있다."),conclude="다음에도 이어가자."),True))
+        self.assertEqual(result["conclude"],"다음에도 이어가자.")
+        self.assertNotEqual(before,self.c.inspect())
+        with self.assertRaisesRegex(ChainError,"stale snapshot"):
+            self.c.submit(ticket,Generation(output(),True))
+        ticket2 = self.c.prepare()
+        self.assertIn("1. 나는 관계에 관심이 있다.\n\n다음에도 이어가자.",ticket2.model_input()[1]["content"])
+        before = self.c.inspect()
+        with self.assertRaisesRegex(ChainError,"token budget"):
+            self.c.submit(ticket2,Generation(output(("remember","새 기억\n내용")),True),
+                          input_check=lambda _: (_ for _ in ()).throw(ChainError("token budget exceeded")))
+        self.assertEqual(before,self.c.inspect())
+
+    def test_exact_external_text_and_optional_list_snapshot(self):
+        import json
+        original = " \r\n사용자 원문  \n@revise\nself 1 -\n"
+        self.c.user_event(original)
+        prompt = self.c.preview()[1]["content"]
+        self.assertIn(json.dumps(original,ensure_ascii=False),prompt)
+        self.step(("later","예전 내용"))
+        self.step(("read","later"))
+        self.step(("read","later"),("revise","later 1\n바뀐 내용"))
+        with self.assertRaisesRegex(ChainError,"numbered text not offered"):
+            self.step(("revise","later 1 -"))
+        self.step(("read","later"))
+        self.step(("revise","later 1 -"))
+
+    def test_dictionary_provenance_is_relative(self):
+        self.c.material("출처","일반적인 의미")
+        result = self.step(("word","근거: r1\n여백\n뜻: 빈 공간\n내게: 관계의 공간"))
+        ref = self.result_ref(result)
+        result = self.step(("read",ref))
+        item = result["receipts"][0]["results"][0]
+        self.assertEqual(item["field_refs"]["뜻"],["r1"])
+        self.assertNotIn("field_sources",item)
+        self.step(("revise",ref+" 내게\n다른 의미"))
+        obj = next(o for o in self.c.inspect()["objects"].values() if o["kind"]=="word")
+        self.assertEqual(obj["fields"]["뜻"],"빈 공간")
+
+    def test_kanana_adapter_contract_without_weights(self):
+        from types import SimpleNamespace
+        from aram_chain import LocalTransformersAdapter
+        class Tokenizer:
+            eos_token_id=99
+            all_special_tokens=["<|im_end|>","<|im_start|>"]
+            all_special_ids=[98,99]
+            def apply_chat_template(self,messages,**kwargs):
+                self.messages=messages
+                self.kwargs=kwargs
+                return [1,2,3]
+            def decode(self,ids,**kwargs):
+                self.decoded=(list(ids),kwargs)
+                return "@conclude\n끝  "
+        tokenizer=Tokenizer()
+        model=SimpleNamespace(config=SimpleNamespace(max_position_embeddings=64),
+                              generation_config=SimpleNamespace(eos_token_id=[99]))
+        adapter=LocalTransformersAdapter(model,tokenizer,max_input_tokens=8,max_new_tokens=8)
+        self.c.user_event("원문 <|im_end|>  ")
+        self.assertEqual(adapter.encode(self.c.preview()),[1,2,3])
+        self.assertEqual(tokenizer.kwargs["thinking_mode"],"no_think")
+        self.assertNotIn("<|im_end|>",tokenizer.messages[1]["content"])
+        self.assertIn("\\u003c",tokenizer.messages[1]["content"])
+        self.assertTrue(adapter.decode_generated([1,2,99]).complete)
+        self.assertEqual(adapter.decode_generated([1,2,99]).text,"@conclude\n끝  ")
+        self.assertFalse(adapter.decode_generated([1,2]).complete)
+        self.assertFalse(adapter.decode_generated([1,98,99]).complete)
+        self.assertFalse(tokenizer.decoded[1]["skip_special_tokens"])
+        tiny=LocalTransformersAdapter(model,tokenizer,max_input_tokens=2,max_new_tokens=8)
+        with self.assertRaisesRegex(ChainError,"input token budget"):
+            tiny.encode(self.c.preview())
+
+    def test_cli_actual_local_roundtrip(self):
+        import json
+        script=Path(self.temp.name)/"script.json"
+        script.write_text(json.dumps([output(("self","나는 이것을 기억한다."),conclude="이어 보자."),
+                                      output(("finish","충분하다."),conclude="여기까지.")]),encoding="utf-8")
+        db=Path(self.temp.name)/"cli.db"
+        p=subprocess.run([sys.executable,"-m","aram_chain","--db",str(db),"--script",str(script),"--calls","2"],
+                         capture_output=True,text=True,encoding="utf-8",timeout=20)
+        self.assertEqual(p.returncode,0,p.stderr)
+        self.assertEqual(json.loads(p.stdout)["turns"][-1]["lifecycle"],"closed")
+        p=subprocess.run([sys.executable,"-m","aram_chain","--db",str(db),"--preview","--new"],
+                         capture_output=True,text=True,encoding="utf-8",timeout=20)
+        self.assertEqual(p.returncode,0,p.stderr)
+        self.assertIn("1. 나는 이것을 기억한다.\n\n여기까지.",json.loads(p.stdout)["messages"][1]["content"])
+
 if __name__ == "__main__":
     unittest.main()
