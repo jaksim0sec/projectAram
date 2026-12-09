@@ -31,7 +31,7 @@ class ChainTests(unittest.TestCase):
         return result["receipts"][index]["results"][0]["ref"]
 
     def test_title_search_read_then_revision_restart(self):
-        result = self.step(("remember","here\n색의 관계\n보색에 관심이 생겼다."),conclude="색의 관계를 더 생각해 보자.")
+        result = self.step(("remember","색의 관계\n보색에 관심이 생겼다."),conclude="색의 관계를 더 생각해 보자.")
         ref = self.result_ref(result)
         with self.assertRaisesRegex(ChainError,"read complete original"):
             self.step(("revise",f"{ref}\n수정 제목\n새 내용"))
@@ -54,7 +54,7 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(record["version"],2)
 
     def test_read_and_revise_same_generation_rejected(self):
-        ref = self.result_ref(self.step(("remember","here\n제목\n내용")))
+        ref = self.result_ref(self.step(("remember","제목\n내용")))
         before = self.c.inspect()
         with self.assertRaisesRegex(ChainError,"previous invocation"):
             self.step(("read",ref),("revise",f"{ref}\n새 제목\n새 본문"))
@@ -80,11 +80,10 @@ class ChainTests(unittest.TestCase):
         choice = receipt["results"][1]
         self.assertEqual(choice["kind"],"choice")
         self.assertEqual(choice["alternatives"],["색 자료","단어 자료"])
-        ref = self.result_ref(self.step(("self",choice["ref"]+"\n자유 선택\n색을 살펴보고 싶은 경향일 수 있다.")))
-        self.assertIn("잠정적 자기 해석",self.c.preview()[1]["content"])
-        self.step(("read",ref))
-        self.step(("revise",ref+" off\n아직 유지할 기준으로 보기 어렵다."))
-        self.assertNotIn("이전에 기록한 잠정적 자기 해석",self.c.preview()[1]["content"])
+        self.step(("self","근거: "+choice["ref"]+"\n나는 색을 살펴보고 싶은 경향이 있을 수 있다."))
+        self.assertIn("1. 나는 색을 살펴보고 싶은 경향이 있을 수 있다.",self.c.preview()[1]["content"])
+        self.step(("revise","self 1 -"))
+        self.assertNotIn("1. 나는 색을 살펴보고 싶은 경향이 있을 수 있다.",self.c.preview()[1]["content"].split("내가 남긴 글:")[-1])
 
     def test_user_origin_and_outbox_not_delivery(self):
         uid = self.c.user_event("단어만 좋아한다고 했잖아.")
@@ -134,7 +133,7 @@ class ChainTests(unittest.TestCase):
         self.assertTrue(any(x["kind"]=="note" for x in r["receipts"][0]["results"]))
 
     def test_double_write_stale(self):
-        ref = self.result_ref(self.step(("remember","here\n기억\n원래 내용")))
+        ref = self.result_ref(self.step(("remember","기억\n원래 내용")))
         self.step(("read",ref))
         r = self.step(("revise",ref+"\n제목1\n내용1"),("revise",ref+"\n제목2\n내용2"))
         self.assertEqual([x["status"] for x in r["receipts"]],["ok","stale"])
@@ -151,14 +150,14 @@ class ChainTests(unittest.TestCase):
         self.assertIn("새 사용자 입력",c.preview()[1]["content"])
 
     def test_stop_reset_and_isolation(self):
-        ref = self.result_ref(self.step(("remember","here\n제목\n내용")))
+        ref = self.result_ref(self.step(("remember","제목\n내용")))
         self.c.stop()
         with self.assertRaises(ChainError):
             self.step()
         self.c.reset()
         self.c.close()
         self.c = Chain(self.path)
-        new_ref = self.result_ref(self.step(("remember","here\n다른 제목\n다른 내용")))
+        new_ref = self.result_ref(self.step(("remember","다른 제목\n다른 내용")))
         self.assertNotEqual(ref,new_ref)
         legacy = Path(self.temp.name)/"legacy.db"
         with sqlite3.connect(legacy) as db:
@@ -178,7 +177,7 @@ class ChainTests(unittest.TestCase):
 
     def test_bounded_no_user_run_and_receipt_context(self):
         adapter = ScriptedAdapter([
-            output(("remember","here\n관심\n다른 접근이 궁금하다."),note="먼저 생각을 남기자.",conclude="다시 이 생각을 보자."),
+            output(("remember","관심\n다른 접근이 궁금하다."),note="먼저 생각을 남기자.",conclude="다시 이 생각을 보자."),
             output(("search","관심"),conclude="제목을 살펴보고 싶다."),
             output(("finish","지금은 충분하다."),conclude="더 이어갈 필요는 없다."),
         ])
@@ -195,7 +194,7 @@ class ChainTests(unittest.TestCase):
 
     def test_read_sources_and_delete_invalidates_derived(self):
         uid = self.c.user_event("삭제대상 고유문장")
-        self.step(("remember","r1\n사용자 의견\n이것은 사용자가 말한 의견이다."))
+        self.step(("remember","근거: r1\n사용자 의견\n이것은 사용자가 말한 의견이다."))
         ref = self.result_ref({"receipts":[x["public"] for x in self.c.inspect()["receipts"]]})
         self.c.acknowledge(uid)
         result = self.step(("read",ref),conclude="근거를 다시 읽자.")
@@ -209,7 +208,7 @@ class ChainTests(unittest.TestCase):
         self.assertNotIn("삭제대상 고유문장",self.c.preview(resume=True)[1]["content"])
 
     def test_revision_grant_expires_after_intervening_generation(self):
-        ref = self.result_ref(self.step(("remember","here\n제목\n본문")))
+        ref = self.result_ref(self.step(("remember","제목\n본문")))
         self.step(("read",ref),conclude=f"{ref}를 나중에 수정하자.")
         self.step(conclude=f"{ref}를 계속 생각했다.")
         self.assertIn(ref+":",self.c.preview()[1]["content"])
@@ -237,7 +236,7 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(self.c.inspect()["frontier"],"조금 더.")
 
     def test_idempotent_request_after_restart(self):
-        one = self.step(("say","한 번만 저장"),("remember","here\n제목\n내용"),
+        one = self.step(("say","한 번만 저장"),("remember","제목\n내용"),
                         request_id="operator-run/1")
         self.c.close()
         self.c = Chain(self.path)
@@ -261,7 +260,7 @@ class Crash(Chain):
 c=Crash(sys.argv[1])
 c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
 """
-        raw = output(("say","원자적 발화 요청"),("remember","here\n제목\n내용"))
+        raw = output(("say","원자적 발화 요청"),("remember","제목\n내용"))
         p = subprocess.run([sys.executable,"-c",script,str(self.path),raw],timeout=15)
         self.assertEqual(p.returncode,17)
         self.c.close()
@@ -282,6 +281,52 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertEqual([a["action"] for a in r["receipts"]],["say","read"])
         self.assertEqual(r["receipts"][1]["results"][0]["body"],"파랑과 노랑.")
         self.assertEqual(r["receipts"][1]["preceding_own_note"],"색의 관계가 궁금하다.")
+
+
+    def test_first_person_full_persona_and_exact_conclude(self):
+        self.assertTrue(self.c.preview()[0]["content"].startswith("나는 아람이다.\n"))
+        self.assertNotIn("너는 아람",self.c.preview()[0]["content"])
+        for i in range(1,5):
+            self.step(("self",f"나는 기준 {i}를 참고한다."))
+        conclusion = "나는 지금 판단을 보류한다.\n  "
+        self.step(("revise","self 2\n나는 기준을 다시 살펴본다."),("revise","self 1 -"),conclude=conclusion)
+        self.step(("self","나는 새로운 기준도 고려한다."),conclude=conclusion)
+        passage = self.c.preview()[1]["content"].split("내가 남긴 글:\n")[-1]
+        self.assertEqual(passage,"2. 나는 기준을 다시 살펴본다.\n3. 나는 기준 3를 참고한다.\n4. 나는 기준 4를 참고한다.\n5. 나는 새로운 기준도 고려한다.\n\n"+conclusion)
+
+    def test_dictionary_and_no_overwrite(self):
+        r = self.step(("word","여백\n뜻: 빈 공간.\n내게: 관계가 보이는 공간."))
+        ref = self.result_ref(r)
+        duplicate = self.step(("word","여 백\n뜻: 다른 뜻"))
+        self.assertEqual(duplicate["receipts"][0]["status"],"exists")
+        with self.assertRaisesRegex(ChainError,"previous invocation"):
+            self.step(("revise",ref+" 내게\n새 의미"))
+        self.step(("read",ref))
+        self.step(("revise",ref+" 내게\n하나의 표현."))
+        obj = next(o for o in self.c.inspect()["objects"].values() if o["kind"]=="word")
+        self.assertEqual(obj["fields"],{"뜻":"빈 공간.","내게":"하나의 표현."})
+        self.assertEqual(obj["versions"][0]["fields"]["내게"],"관계가 보이는 공간.")
+
+    def test_optional_later(self):
+        self.step(("later","이전 선택의 이유"),conclude="지금은 다른 생각.")
+        self.step(conclude="지금의 생각을 계속한다.")
+        self.assertNotIn("이전 선택의 이유",self.c.preview()[1]["content"])
+        with self.assertRaisesRegex(ChainError,"numbered text not offered"):
+            self.step(("revise","later 1 -"))
+        self.step(("read","later"))
+        self.assertIn("이전 선택의 이유",self.c.preview()[1]["content"])
+        self.step(("revise","later 1 -"))
+        self.step(("later","새로운 의문"))
+        result = self.step(("read","later"))
+        self.assertEqual([x["number"] for x in result["receipts"][0]["results"]],[2])
+
+    def test_korean_search_distractors(self):
+        self.step(("remember","색보색\n색상환의 반대편"))
+        for i in range(10):
+            self.step(("remember",f"기록 {i}\n보색이라는 단어를 봤다."))
+        result = self.step(("search","색의 보색"))
+        self.assertEqual(result["receipts"][0]["results"][0]["title"],"색보색")
+        self.assertNotIn("body",result["receipts"][0]["results"][0])
 
 if __name__ == "__main__":
     unittest.main()
