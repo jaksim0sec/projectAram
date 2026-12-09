@@ -2,6 +2,10 @@
 
 Authority: OWNER-APPROVED DIRECTION / highest project architecture priority. Technical realization is not yet approved or measured. This is a correction of the product's center of gravity, not a claim of subjective consciousness or a new training authorization. Baseline frozen at `832098f7dbf780600099a889293daa4710418634`. This charter governs future work where it conflicts with older runtime or curriculum proposals. Preserve prior evidence and accepted safety, operator, data-integrity and epistemic constraints. ICD J2 FAIL and T4 BLOCKED remain.
 
+## Interpretation supplement — 2026-12-09
+
+The owner-supplied [V2 intent handoff](ARAM_V2_OWNER_HANDOFF.md) is preserved as the latest interpretation source; it does not itself approve implementation. In particular C26's “current cognitive direction” describes the intended maintenance-related effect, not a frozen scalar scope or scheduler contract. Global/local/no-scalar, conditioning mechanism, numerical formula and any derivative interpretation remain experimental; retain C27's causal and recall controls. The [reconciled interaction model](ARAM_V2_INTERACTION_MODEL.md) is the current technical recommendation, not a replacement of approved intent. The owner handoff takes precedence over conflicting earlier GPT implementation assumptions.
+
 ## Owner's requirements (faithful reconstruction of the December 9 discussion and two handwritten sketches)
 
 C01. The unit of cognition is not a user message, response, chat turn, request, or fixed workflow. Aram may analyze, form a question, pursue an unresolved question or goal, reflect, or hand a developing line of thought to its next invocation without new external/user input. It may also stop, rest, or wait when no useful next step exists. A chain can span multiple invocations and resume later, not merely multiple calls to answer one user request.
