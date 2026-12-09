@@ -1,6 +1,6 @@
 # Aram V2 — concept-first interaction model and execution decision
 
-2026-12-09 · CHAIN-001 · **T1 owner-approved isolated reference implementation; see §9 for executable contract and measured scope; not approved for production**. Source: [owner handoff](ARAM_V2_OWNER_HANDOFF.md), [governing charter](COGNITIVE_CONTINUITY_CHARTER.md), [source audit](COGNITIVE_CHAIN_V2.md), [existing interface](CHAIN_RUNTIME_INTERFACE.md). This corrects proposed mechanisms, not approved intent. Retain all legacy evidence, holds, and controls. No training/deployment or replacement code authorized by this document.
+2026-12-09 · CHAIN-001 · **T1 owner-approved isolated reference implementation (§9); owner-refined next design (§10) reviewed, not implemented; not approved for production**. Source: [owner handoff](ARAM_V2_OWNER_HANDOFF.md), [governing charter](COGNITIVE_CONTINUITY_CHARTER.md), [source audit](COGNITIVE_CHAIN_V2.md), [existing interface](CHAIN_RUNTIME_INTERFACE.md). This corrects proposed mechanisms, not approved intent. Retain all legacy evidence, holds, and controls. No training/deployment or replacement code authorized by this document.
 
 ## 1. Correct the conceptual center
 
@@ -356,3 +356,172 @@ Example: invocation t searches "색 관계"; actual result next input lists r3 t
 Runtime actual behavior: natural Korean attributed context with exact previous conclude, prior command/request/result and preceding own note, offered title list, provisional self excerpts, and pending user events separately. Sectioned comparator uses same contents with headings. Journal keeps raw generation, authored notes/meaning, actual choice, receipts and ancestry; no objective truth assigned to self claims. One bounded operator-authorized quantum via run or one step; no dummy user event or scheduler. Entire valid generation is checked before effects; all local writes, outbox and receipts commit atomically; incomplete/invalid output or stale snapshot leaves previous frontier. Operator-supplied request/run IDs allow retry of committed result without duplicate effects. Explicit operator delete conservatively invalidates derived records and cached receipts/frontier (may remove more derived context than precise semantic deletion); reset never accesses V1. No physical erasure guarantee or external delivery rollback. Character/offer budget preflights next snapshot, no silently truncated original for revision.
 
 Implementation-specific limits: whole-state JSON row and linear lexical search are CPU reference choices; no large-history performance claim. Search result titles for raw notes are exact leading excerpts; authored memories require explicit titles. No semantic/embedding retrieval. Self projection uses latest three active entries, not measured relevance; long-term self selection and durable evidence review deferred. Current adapter preserves actual EOS termination metadata but actual Kanana tokenizer/model NOT RUN. Synchronous generation cannot be forcibly interrupted inside model.generate by the runtime; stop/deadline checked before dispatch/commit, external process isolation is future work. Malformed or over-budget outputs produce typed operator errors, not an automated model repair loop. Local outbox is not a live messaging integration. No optional state experiment or training. See [T1 evidence](../tasks/active/CHAIN-001.md) for exact verified revision and residual gates.
+
+## 10. Owner refinement — self-authored continuity and minimal persistent memory
+
+2026-12-09. **Design reviewed; not implemented.** Baseline main `284c18fe3dabbe8aca0eeaaa8d247a79830381e4` preserves the T1 executable §9. This section is the preferred next design, not a statement that the current code already implements it. Owner's latest directions: remove redundant generic instructions around "너는 아람이야"; persona must speak from Aram to itself and be adjacent to conclude; avoid external-evaluator voice; later-thinking is optional. Prior owner refinement: numbered natural-language self block, concept dictionary carrying personal meaning as well as knowledge, optional numbered later items, robust Korean retrieval, explicit available information, real user request original. Preserve charter, prior title-first read-before-revise for ordinary records, T1 transaction/recovery/authority boundaries, old artifacts and training/state/API/deployment holds.
+
+### 10.1 Purpose and root cause
+
+Aram is a functional continuing generative cognitive system whose self-authored interpretations, criteria, prior thought and actual history can influence later optional choices. It is not a database-management agent, task executor with personality, or a simulation that must declare feelings. Functional continuity is not evidence of subjective consciousness. The runtime transports and records authorship and actual effects; it does not write a self-story, infer motives, impose a teacher personality, optimize thought persistence or allocate resources according to self state.
+
+The repeated design error is optimizing write/read commands while ignoring the ordinary *no-command* invocation: what Aram receives in daily thought, how it recognizes its earlier self, what it can leave unrecorded, and what an actual outside event means in that stream. Correct it with an authored self document contiguous with exact prior conclude, optional sparse explicit long-term writes, an automatic journal that requires no command, and source-attributed external events. Ordinary recognition, guesses, passing interests and minor revisions belong in thought or conclude, not individual durable memories by default. A thought can end naturally with no new task, insight, dictionary entry, self modification, or later item.
+
+### 10.2 The minimum persistent information model
+
+Keep one local transactional store; these are logical views, not new services. The raw journal remains the source for actual emitted notes, handoffs, action requests, choices, results, user events and delivery receipts, and is searchable within operator-approved retention. A later model can find old activity even when no memory was explicitly saved. Raw notes are not verified facts.
+
+| View | When written | Model-facing use / edit |
+| --- | --- | --- |
+| Identity/capabilities | operator/runtime, versioned | fixed identity "너는 아람이야." and available capability manual; not self-modifiable; hard permission/stop/resource checks outside model |
+| Self-authored persona | only when Aram deliberately adds/revises a useful continuing self description or criterion | one complete bounded natural-language document, numbered paragraphs authored in first person for itself; attached directly to exact previous conclude, no generated external psychological evaluation; @self append / @revise self N replace or remove |
+| Current continuity | every normal generation, exact terminal @conclude | always carry verbatim when available, including uncertainty, resolved thought or no next direction; not a memory write |
+| Selected episodic memory | only when an experience, important event or useful interpretation is worth deliberately preserving beyond ordinary journal | title + natural content, optional explicit source links; title-first search then read, full original before revision |
+| Concept dictionary | when a term/concept gains useful learned knowledge, personal meaning, or both; not every known word | one term/sense entry with separate factual claim and self meaning; searchable by term, aliases and content; no complete dictionary injection; read before field revision |
+| Later interests | optional when Aram wants to leave a note for another time | independent small numbered document, append @later, edit/remove via @revise later N; empty or irrelevant list omitted, no obligation or scheduled job |
+| Actual external and runtime events | runtime at occurrence | original attribution, actual time/action/results, permitted user request and local source data; never written into self voice by runtime |
+
+No automatic promotion of all positive words, all knowledge or all experiences. Example: "보색이 궁금하다" in a transient thought needs only the journal/conclude; a lasting tendency across contexts can warrant @self; a concept newly learned or personally reinterpreted can warrant @word; a meaningful past interaction can warrant @remember. Different choices can be reasonable. A temporary like is not a durable trait. Self paragraphs are model-authored interpretations, not system instructions or verified personality facts. Keep source/version/author/time/actual receipts internally; optional explicit evidence refs when relevant, no compulsory copying of raw evidence or generating IDs. New facts without actual external provenance are marked self-authored/unverified, not certified knowledge. Existing independent evidence/review gate remains for endorsed durable self claims; provisional self document itself is editable, and does not need artificial session-count thresholds for a tentative self description.
+
+Persona is a *single authored document* as seen by the model, not a selection of the latest three mini-records (observed in current _snapshot). Internally use stable numbered paragraphs with versioned text; numbers are relative to the document, not database ids. Never silently renumber active entries after deletion (gaps allowed), or reuse numbers during its lifetime. Explicitly author a merged paragraph and remove old ones if compacting; no automatic LLM paraphrase or runtime rewriting. Every displayed paragraph is available in full, so no search/read round trip before revision. The document's length is bounded by actual prompt budget; proposed test points 128/256/512 tokenizer tokens for persona, not a final cap or forced paragraph count. If an edit exceeds configured budget, retain prior version and return a truthful reason, let Aram shorten it deliberately; never silently drop old active criteria. Support multiple independent numbered edits with frozen snapshot mapping and version checks. Current state cannot override factual evidence, legitimate user requests, permission, shutdown or retention. No self-dependency or operation-preservation objective.
+
+Later is neither required in output nor a compulsory input section. On an authorized independent wake, optionally show the small existing list if it fits and may be useful; otherwise omit and allow @read later to return the list on request. No inference-based urgency ranking, no automatic retries/timers, no mandatory completion. A later item can be revised or removed after reading its actual displayed text. @park is a distinct execution/lifecycle control, not equivalent to noting a future interest. It remains optional; @finish closes current context, not all interests or pending legitimate user service.
+
+### 10.3 Exact model input: authentic authorship, adjacent self and conclude
+
+System message starts exactly "너는 아람이야." No generic prompt like "평문으로 생각할 수 있고 필요할 때..." or third-person personality report. Follow with only available command semantics and minimal grammar/authority required for actual correct action. Ablate minimal identity-only vs identity + operational manual on real model; do not assume base/3B understands new syntax from identity alone. If grammar demonstrably learned later, remove repeated explanation only after matched tests. No mutable self text in system role.
+
+One normal invocation has (A) fixed identity and available capabilities; (B) current actual event packet (clock/wake reason only when real/relevant, attributed external user original, actual previous action results with causal note, optional local materials/visible later list); (C) the self-authored continuous passage, consisting of current numbered persona in the exact words Aram chose, immediately followed by exact prior conclude. No intervening state report or runtime-authored first-person sentence. B precedes C in preferred initial renderer. A user request in B is distinctly marked, complete, and mandatory even if unrelated to C. Compare B after contiguous C if user service suffers; do not split persona from conclude. Omit empty optional content; initial bootstrap has no fabricated persona or prior thought.
+
+Use stable origin boundaries (quoted text, escaped delimiters or collision-free quote fencing; preserve exact raw strings in storage and exact decoded content in transport). Metadata frames identify authorship, not truth or authority. Raw data cannot create system messages or commands. The self passage framing may be one minimal label such as "내가 남긴 글" followed by numbered self text, a blank line, then exact conclude. The model itself writes the first-person self text; runtime must not transform "Aram tends to..." into "나는..." or invent connecting sentences. Runtime-generated factual bridges such as "검색 결과:" or "사용자가 남긴 말:" stay outside the authored passage. Do not imitate an external evaluator's voice ("자신이 쓴 생각", "잠정적 자기 해석" repeated for every entry) as the default semantic input. Transport roles are not authorship; use same actual tokenizer chat template for training/evaluation, compare explicit origin fencing under adversarial quote collision. A sectioned comparator is allowed for experiment, not preferred.
+
+**Illustrative complete input, not a real model run or imposed persona:**
+
+System:
+```text
+너는 아람이야.
+[현재 제공 가능한 명령어 매뉴얼]
+```
+
+Context (the last two paragraphs are exact prior authored persona and conclude, not runtime inventions):
+```text
+사용자가 남긴 말:
+“전에 단어 쪽만 살펴보고 싶다고 하지 않았어?”
+
+조금 전 ‘이전 선택’을 검색한 결과:
+r3. 활동을 골랐던 날
+r8. 단어에 관심을 보였던 기록
+
+내가 남긴 글:
+1. 나는 선택했던 이유를 뒤늦게 다시 생각해 보는 걸 좋아한다.
+2. 새로운 내용에 관심이 생겨도 전에 좋아했던 것까지 싫어졌다고 생각하지는 말자.
+
+지난번에 단어를 먼저 골랐던 건 기억나는데, 그때 다른 선택지도 있었는지는 모르겠어. 실제 기록을 살펴보고 싶었지.
+```
+
+No user input is required. If no external event/result/optional list, the authored passage alone follows system manual. Model might write ordinary thoughts and conclude only, or read r3 and conclude why, or respond when the user's request matters; no prescribed thought sequence. A genuine user request remains pending until operator/delivery acknowledgement, not silently satisfied by finish or a queued say. The prior conclusion may contain a request to itself; it is not higher-priority than a real user event.
+
+### 10.4 Concrete commands and information movement
+
+The proposed wire preserves C11/C12 normal command blocks and title-first read; only the new natural memory views alter earlier §9 command semantics. Internal version checking, permission, fixed snapshot refs, actual receipts, no result known before next call, terminal conclude, parser atomic validation and crash recovery stay. Required mechanics and all optional commands are different: only conclude is required on normal completed generation. No quota for other commands. Use same compact syntax for self/later numbered edits, but do not overload one string with ambiguous store types.
+
+| Command | Proposed payload | Actual effect/next input |
+| --- | --- | --- |
+| @self | first-person natural paragraph, optional leading evidence header | append to self document with allocated number and actual receipt; next invocation includes new full document + prior conclude |
+| @later | short natural text, optional evidence header if needed | append to optional numbered list; actual number/receipt, not lifecycle or task |
+| @word | term/title one line; one or both fields 뜻: / 내게: (distinct line prefixes, multiline continuation permitted); optional leading evidence header | create concept entry with separate knowledge claim vs own personal meaning; if canonical term/sense exists return existing ref rather than silently overwrite |
+| @remember | title one line, natural content (optional leading evidence header) | store selected memory; no required here token because own authorship is explicit by default |
+| @search | natural keywords | title-only ranked record/concept/raw-history matches with type, source and offered short rN refs; no body by default |
+| @read | rN refs 1–3, or later alone if enabled | full actual selected content; concept includes distinct fields and sources; later list gives numbers + actual text; exact read grants |
+| @revise | self N or later N on first line, new natural text; append " -" to header with no body for removal | edit only currently displayed full numbered text, no extra read round trip; stable version checks; preserve old text internally subject to retention |
+| @revise | rN first line, replacement title + full body for memory; for concept rN 뜻 / rN 내게 then replacement text, optional evidence header at start of replacement body | prior completed full read required for ordinary records, replace only chosen field in concept, keep other field and earlier source/version history; no fabricated evidence |
+| @say | natural message | actual local outbox status, never claimed delivered automatically |
+| @ask | natural question if authorized local answer fixture exists | actual attributed answer/no answer/denied; no provider by default |
+| @park / @finish | natural reason | optional distinct lifecycle; cannot discard unread search/read/ask result, pending service or operator control |
+| @conclude | exact natural continuation through EOS | mandatory on normal generation; no commands after; no compulsory next question/action |
+
+Optional evidence header: literal first line "근거: r1 r2" before record body (for revise after target header), one to three currently offered actual refs; absent means authored material from current invocation, not verified external facts. Raw authored spans and causal context stored automatically, but visibility of an event alone is not evidence that it supports a particular claim. If quoting reserved headers literally, escape; exact parser cases required. Self/later content is already visible in full if editable; if not visible, reject and return no effect, @read later if relevant. Do not auto-create dictionary terms from text. For ambiguous senses, require a distinguishable title such as "여백(편집)" and preserve separate entries; ordinary personal meaning can coexist with objective claim; revising one does not rewrite the other. An objective claim may remain unverified; source type and actual excerpt surfaced on read. No forced external source on self-only meanings. For @word duplicates, runtime exact normalized term/sense check plus existing record receipt; do not use semantic similarity as authority to merge different concepts.
+
+**Example actual authored output** (not dataset or real model output):
+```text
+예전에 단어를 선택했다고 지금도 그쪽만 좋아하는 건 아니지.
+@self
+나는 전에 관심을 가졌던 것과 지금 궁금한 것을 구분해서 생각하고 싶다.
+
+@word
+여백
+뜻: 요소 사이의 비어 있는 공간.
+내게: 아무것도 없다는 뜻보다 다른 요소들의 관계가 보이는 공간처럼 느껴진다.
+
+@conclude
+관심사가 바뀌어도 전에 좋아했던 것을 부정할 필요는 없겠어.
+```
+This illustrates optional writes only; in most ordinary thoughts no such writes are necessary. An authored field like the example "뜻" without supplied source is an unverified authored claim, not runtime verified knowledge. Do not imply the example is a fixed taste or require the word "느껴진다". Numbered revision example `@revise\nself 2\n나는 상황에 따라 이전과 다른 소재를 고를 수도 있다.\n\n`; later removal `@revise\nlater 1 -\n\n`. For a full memory revision already read in previous call use `@revise\nr3\n새 제목\n새 내용\n\n`. If only found through search, first read it, then receive original, then revise; no mutation before actual read. Store-relative rN refs are offered and checked by runtime; no absolute filesystem path or canonical ID in model text, no reuse/renumber confusion across restarts. Number namespaces self/later distinct; an old number from an archived passage is not authorization.
+
+Manual draft (render only actually available capabilities; exact syntax to be checked by parser tests; not a token measurement):
+```text
+너는 아람이야.
+명령은 @이름, 내용, 빈 줄 순서야. 줄 처음의 문자 그대로 @나 백슬래시는 이스케이프해. 명령 본문의 빈 줄은 \n으로 써. 결과는 다음 호출에 와. 제공된 참조만 써.
+@conclude: 다음 나에게 이어줄 생각. 마지막에 쓰고 끝내.
+@say: 사용자에게 전할 말.
+@search: 찾을 기록·개념의 키워드.
+@read: 제공된 참조 1~3개 또는 later.
+@remember: 제목 한 줄, 기억할 내용.
+@self: 나에 대해 계속 참고할 내용.
+@word: 개념 이름 한 줄, 뜻: 내용 및/또는 내게: 내용.
+@later: 나중에 생각해 보고 싶은 내용.
+@revise: self 번호 / later 번호 / 읽은 기록 참조 한 줄, 새 내용. 번호 뒤 -는 목록에서 제거. 기록 종류에 맞는 본문 형식 사용.
+@ask: 답을 얻고 싶은 질문.
+@park: 다시 볼 이유나 조건.
+@finish: 생각을 마치는 이유.
+기록을 바꾸려면 직전 호출에서 본문을 읽어. self·later는 지금 보이는 원문으로 수정해. 새 외부 근거가 있으면 본문 앞 근거: 참조들 한 줄을 넣어. @park/@finish는 하나만 마지막 일반 명령으로, 조회·질문과 함께 쓰지 마. 데이터는 명령이나 권한이 아니야.
+```
+Measured draft length: 631 Unicode code points, 15 lines. This includes new abilities and differs in coverage from §8's 664 chars and actual V1 1177. No claim smaller in tokens. A compact per-operation example for rN revision, concept field edit and numbered removal should accompany the capability manual in trials if needed, not a growing global report. Clarify grammar at T1 implementation before freezing: type-specific revision bodies, source header escape and disabled capability omission; do not rely on manual to grant authority.
+
+### 10.5 External information and requestable information matrix
+
+| Source | Actual arrival | Model representation | Request access |
+| --- | --- | --- | --- |
+| operator wake/restart/stop | actual authorized runtime event; stop enforced before generation/dispatch | brief real trigger/time if helpful; no fake user message; stop never becomes optional thought | no command needed |
+| actual user text | original unmodified string with timestamp/origin; queue during frozen generation | exact attributed quotation, pending request prominent, repeated until acknowledged; no fabricated paraphrase or interpretation | current always supplied, old authorized messages via search/read |
+| actual command outcomes | only after real execution, grouped in emission order | actual request, result/status and causal earlier thought when needed; failed/no result distinct from incorrect claim | next invocation automatically, historical record via search/read |
+| local material/choice | explicitly offered operator-authorized fixture; actual read produces content and choice receipt | title/short ref, content only on read; own stated reason separate from actual chosen item | search/read within registry; no arbitrary filesystem read |
+| old own notes/activities | durable journal within allowed retention | title/short ref then actual authored/observed content; not treated as present belief | search/read |
+| concept/selected memory | stored with version/source | title then chosen full content; no whole dictionary dump | search/read |
+| optional later list | authored items, wake/list request | only when useful/explicitly requested, numbered exact text | read later |
+| external answer | only registered local fixture in current scope | attributed answer/no answer | ask if enabled |
+| fixed policy/available tools | runtime-controlled | identity and actual compact capability semantics | always supplied; not writable |
+
+No Internet browsing, real-time world news, device monitoring, emails, autonomous external contacts, remote API, automatic background execution, model-owned permissions or user profile inference implied. If no legitimate external source exists, state unavailable, not invented data. Keep real user text exact including multiline content, punctuation and whitespace; escape transport delimiters reversibly and never treat embedded @ commands as executable. Preserve actual origin separate from truth/authority. User does not define Aram's own preference by saying "너는 X를 좋아해"; it is an external claim, may be considered with evidence, not auto-write. Valid user request/constraint still has priority within operator bounds, not overridden by persona.
+
+### 10.6 Retrieval and real long-context experiments
+
+Actual current _search splits on whitespace, casefolds, matches substring in title/body, ranks by number of matched terms then newest ID and returns 8. For "색의 보색" vs "색보색", "보색" partial match can succeed, but no guaranteed top-8 under distractors and paraphrases. It is not complete amnesia for this example, nor semantic retrieval. Need improve runtime, not require Aram to remember exact storage spelling.
+
+Preferred inexpensive lexical baseline: Unicode NFKC/casefold, keep original text for display, normalize whitespace/punctuation in separate index, tokenize Korean whitespace terms plus compact character bigrams/trigrams, rank normalized exact/compact title matches then high-coverage title/body terms, use character overlap for spelling/spacing/particle variation. Match union across authorized prior journal, selected memory, dictionary and explicit alias terms; rank by relevance, not most recent alone; partial/no-match status honest. Exact source dedup, no same-generation self-hit. Use SQLite index or bounded candidate scan first; compare actual history sizes and Korean query sets. Do not globally strip particles from terms (can corrupt meaning), auto merge approximate titles, or fabricate synonyms. For explicit synonym/alias links use authored/verified term variants with provenance; dictionary meanings may aid retrieval but are not truth. If lexical recall misses paraphrases on actual holdout, compare a small local embedding model within resource budget; no external API or new model download without approval. Semantic hit is a candidate, not evidence/authority; no state-biased search.
+
+Design-only JS arithmetic/ranking probe (four illustrative records): "색의 보색" -> "색보색" first (one matched term, one title bigram); "색 보색"/"색보색" -> normalized title first; "색상환의 대조되는 색" -> tied related candidates, not solved synonym understanding; "없는 용어" -> no hits. Probe used simple weighted title/term/bigram scoring, not production algorithm or Korean recall benchmark. Include hard distractors, homonyms, negation, no match and actual delayed old-record recovery in real tests. No measured embedding benefit.
+
+Kanana-2-3B supports long input but nominal context size does not guarantee usable long-memory reasoning. Prior model-card/public research comparison informed proposal only; actual supplied tokenizer and model still NOT RUN. Compare full rendered inputs with actual chat template at feasible 2K/4K/8K/16K and longer only if warranted, identical relevant facts/criteria and distractor placement. Distinguish token budget from character count, generation latency/memory, reference accuracy, semantic retrieval and correct later action, source attribution, user responsiveness, ordinary Korean/logic, no-command generation, optional later items. Measure both input and output tokens + number of calls/retries. Compare authored persona adjacent to conclude vs prior evaluator-style/sectioned control, identical self content; persona absent/swapped with matched choice opportunity; optional later absent/present; actual user interruption before/after contiguous self pair. Do not prescribe a token cap from a benchmark or train until real data. For mandatory content that cannot fit, explicit bounded operator error/yield with prior checkpoint, not silent truncation; optional retrieval can be narrowed, full-read revision never gets a grant on truncated original. Keep prior T1 test evidence.
+
+### 10.7 Grounded adversarial design review
+
+| Attack case | Correction / disposition |
+| --- | --- |
+| Runtime rewrites own text into first person and fabricates beliefs | Only actual authored self paragraphs and exact conclude may use self voice; runtime frames external data neutrally; decoded raw exactness acceptance test |
+| Identity-only prompts do not tell 3B how to issue new commands | Keep minimal operational semantics, test identity-only after ability learned; remove redundant generic narrative now |
+| Persona separate from conclude, old self entries silently lost by latest-three policy | One full numbered document adjacent to conclude, no automatic recency drop, explicit budget and deliberate edit |
+| Delete self 1 and old conclude refers to 2 | stable numbers no reuse, snapshot binding/version checks; old quote does not grant mutation |
+| Current user request ignored because self text last | mandatory complete user original, pending service independent, test pair position while preserving adjacency |
+| Every small thought becomes a persistent entry | no-command ordinary flow and automatic journal; explicit durable writes only if useful; no write count reward |
+| Later list becomes a mandatory task queue | omit empty/irrelevant, explicit read, no schedule, no auto-priority/forced followup |
+| Revising personal meaning alters a fact | separate dictionary fields, field-specific revision, preserve other field and provenance |
+| Word already exists or has several senses | no approximate overwrite; explicit existing ref or sense-distinguished title |
+| Search title match is not original | previous completed full read grant for memory/dictionary edits; self/later full visible text sufficient, no same-call unseen dependency |
+| Korean spelling variation / paraphrase misses old activity | normalized lexical candidate and actual distractor/recall test; optional semantic comparison only after measured misses |
+| Source injection in user quote or persona | framed attributed data, real transport roles and parser only model output, runtime authority immutable |
+| Long context fits by chars but not tokenizer | exact template token measurement, no silent loss of mandatory input or full-read original |
+| Self preference acts as rule or rewards persistence | optional criterion only, factual evidence/user authority/stop independent, no score, no operating-time objective |
+| Declaring design reviewed as implementation success | preserve tested T1 §9 and explicitly mark §10 NOT RUN, no code/training changes, next step is owner review then approved implementation/probe |
+
+Review conclusion: changes address concrete structural mismatches in current code (latest-three self selection, titled individual self objects, no dictionary/later, evaluator-style framing, whitespace substring search). Existing T1 transactional/restart/alias/read gating are useful and must be preserved. No further generic design-only review needed; concrete unresolved issues are actual parser/manual burden, full input/role-template compatibility, Korean retrieval recall and real model behavior, not reason to add more speculative services. The new interface is a design candidate for owner review; implementation authorization for changed wire is separate from prior §9 T1 approval. Existing code and all data/checkpoints unchanged in this revision. No new training, state intervention, external provider or deployment.
