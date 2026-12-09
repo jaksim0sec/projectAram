@@ -24,5 +24,5 @@
     "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1: verify corrected DY06 consumer and DY02 full-text eligibility, H/V isolation and existing tests at latest HEAD; first CI 48327642335 FAIL retained. Complete integrated acceptance evidence, LC diagnostics and actual model gates. No training/provider/deployment; legacy holds."
+  "next": "CHAIN-001/T1: verify positive-H/negative-V paired actual input intervention and retained negative-H zero-effect, plus historical action-result source retrieval. Prior CI 48328215947 FAIL (125/126) recorded; DY06 corrected and verified at dea28fc. Finish integrated LC14 structural evidence, preserve full LC01–LC15 diagnostics and actual model gates; no training/provider/deployment."
 }

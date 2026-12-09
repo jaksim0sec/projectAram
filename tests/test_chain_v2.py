@@ -797,8 +797,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertTrue(any(o["kind"]=="context_assessment" and o["q"]==0 for o in self.c.inspect()["objects"].values()))
 
     def test_dynamics_consumer_ablation_actual_input(self):
-        # Use actual local outcomes and actual stored earlier thought, not a
-        # hand-built state dictionary. The exact handoff is eligible evidence.
+        # Actual journal and actual prior thought, not a fabricated state.
         self.c.close()
         self.c=Chain(self.path,policy=Policy(context_mode="conditioned"))
         self.c.material("색 관찰","같은 배경에서 색을 비교한 실제 기록")
@@ -810,33 +809,54 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         state=self.c.inspect()
         outcome=next(k for k,o in state["objects"].items() if o["kind"]=="action_result"
                      and o["invocation"]==state["history"][-1])
-        self.c.record_assessment(anchor,1,outcome,-1,"독립 비교에서 방법이 적합하지 않았다.")
-        self.step(conclude="색 비교 방법")
-        self.step(conclude="색 비교 방법")
         observed={}
-        for mode in ("off","neutral","h-only","v-only","conditioned"):
-            c=Chain(":memory:",policy=Policy(context_mode=mode))
+        for q in (-1,1):
+            trajectory=Chain(":memory:",policy=self.c.policy)
             try:
-                self.c.db.backup(c.db)
-                adapter=ScriptedAdapter([output(conclude="색 비교 방법")])
-                r=c.step(adapter)
-                inv=c.inspect()["objects"][c.inspect()["history"][-1]]
-                observed[mode]=(inv["optional_context"],adapter.inputs[0],r.get("dynamics_input"))
+                self.c.db.backup(trajectory.db)
+                reason=("독립 비교에서 이 방법이 적합하지 않았다." if q<0 else
+                        "독립 비교에서 이 방법이 차이를 찾는 데 유용했다.")
+                trajectory.record_assessment(anchor,1,outcome,q,reason)
+                trajectory.step(ScriptedAdapter([output(conclude="색 비교 방법")]))
+                trajectory.step(ScriptedAdapter([output(conclude="색 비교 방법")]))
+                observed[q]={}
+                for mode in ("off","neutral","h-only","v-only","conditioned"):
+                    c=Chain(":memory:",policy=Policy(context_mode=mode))
+                    try:
+                        trajectory.db.backup(c.db)
+                        adapter=ScriptedAdapter([output(conclude="색 비교 방법")])
+                        r=c.step(adapter)
+                        s=c.inspect()
+                        inv=s["objects"][s["history"][-1]]
+                        observed[q][mode]=(inv["optional_context"],adapter.inputs[0],r.get("dynamics_input"))
+                    finally:
+                        c.close()
+                o=observed[q]
+                self.assertEqual(o["neutral"][2],o["conditioned"][2])
+                self.assertNotEqual(o["off"][1],o["conditioned"][1])
+                self.assertEqual(o["v-only"][2],o["h-only"][2])
+                for mode,(_,messages,_) in o.items():
+                    self.assertIn("이어서 생각하던 내용:\n색 비교 방법",messages[1]["content"])
+                    self.assertIn("읽을 수 있는 로컬 자료",messages[1]["content"])
+                    self.assertEqual(messages[0],o["off"][1][0])
             finally:
-                c.close()
-        self.assertEqual(observed["neutral"][2],observed["conditioned"][2])
-        self.assertNotEqual(observed["off"][1],observed["conditioned"][1])
-        self.assertNotEqual(observed["neutral"][0],observed["h-only"][0])
-        # V-only is a distinct matched condition; effect can be zero if the
-        # relevant outcome already occupies the same rank. Record actual data,
-        # don't redefine success as a compulsory change in every situation.
-        self.assertEqual(observed["v-only"][2],observed["h-only"][2])
-        for mode,(_,messages,_) in observed.items():
-            self.assertIn("이어서 생각하던 내용:\n색 비교 방법",messages[1]["content"])
-            self.assertIn("읽을 수 있는 로컬 자료",messages[1]["content"])
-            self.assertEqual(messages[0],observed["off"][1][0])
-        print("DYNAMICS_ABLATION", {mode:{"optional":v[0],"H":v[2]["H"] if v[2] else None,
-                                          "V":v[2]["V"] if v[2] else None} for mode,v in observed.items()})
+                trajectory.close()
+        print("DYNAMICS_ABLATION", {q:{mode:{"optional":v[0],"H":v[2]["H"] if v[2] else None,
+                                              "V":v[2]["V"] if v[2] else None} for mode,v in o.items()}
+                                     for q,o in observed.items()})
+        # Previous negative-H zero-effect case is retained, not removed:
+        # a record already outside the selected slots cannot be demoted further.
+        self.assertEqual(observed[-1]["neutral"][0],observed[-1]["h-only"][0])
+        self.assertNotIn(anchor,observed[-1]["neutral"][0])
+        # Positive H on the same underlying starting history must promote the
+        # relevant assessed anchor in the actual matched input.
+        self.assertIn(anchor,observed[1]["h-only"][0])
+        self.assertNotEqual(observed[1]["neutral"][1],observed[1]["h-only"][1])
+        # Negative V independently prioritizes the actual outcome, not a
+        # teacher claim or a made-up contradiction. Order is an actual consumer.
+        self.assertEqual(observed[-1]["v-only"][0][0],outcome)
+        self.assertNotEqual(observed[-1]["neutral"][1],observed[-1]["v-only"][1])
+
 
 if __name__ == "__main__":
     unittest.main()

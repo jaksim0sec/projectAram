@@ -907,6 +907,14 @@ class Chain:
                     basis = [obj["target"],obj["outcome"]]
                     item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis]
                     keys.extend(basis)
+                if obj["kind"]=="action_result":
+                    # Historical summaries are not standalone evidence; expose
+                    # surviving actual result sources, not raw generation text.
+                    basis = [k for k in obj["parents"] if k in s["objects"]
+                             and s["objects"][k]["kind"]!="generation"]
+                    item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis[:3]]
+                    item["source_count"] = len(basis)
+                    keys.extend(basis[:3])
                 data.append(item)
             chosen = [key for key in ids if key in s["materials"]]
             if chosen:
