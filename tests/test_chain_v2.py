@@ -1,4 +1,6 @@
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -210,6 +212,7 @@ class ChainTests(unittest.TestCase):
         ref = self.result_ref(self.step(("remember","here\n제목\n본문")))
         self.step(("read",ref),conclude=f"{ref}를 나중에 수정하자.")
         self.step(conclude=f"{ref}를 계속 생각했다.")
+        self.assertIn(ref+":",self.c.preview()[1]["content"])
         with self.assertRaisesRegex(ChainError,"previous invocation"):
             self.step(("revise",ref+"\n새 제목\n새 내용"))
 
@@ -232,6 +235,53 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(len(result),2)
         self.assertEqual(self.c.inspect()["lifecycle"],"open")
         self.assertEqual(self.c.inspect()["frontier"],"조금 더.")
+
+    def test_idempotent_request_after_restart(self):
+        one = self.step(("say","한 번만 저장"),("remember","here\n제목\n내용"),
+                        request_id="operator-run/1")
+        self.c.close()
+        self.c = Chain(self.path)
+        before = self.c.inspect()
+        adapter = ScriptedAdapter([])
+        two = self.c.step(adapter,request_id="operator-run/1")
+        self.assertEqual(one,two)
+        self.assertEqual(adapter.inputs,[])
+        self.assertEqual(before,self.c.inspect())
+        self.assertEqual(len(self.c.take_outbox()),1)
+
+    def test_process_crash_before_commit_and_retry(self):
+        before = self.c.inspect()
+        script = """
+import os, sys
+from aram_chain import Chain, ScriptedAdapter
+class Crash(Chain):
+    def _commit(self, revision, state):
+        super()._commit(revision,state)
+        os._exit(17)
+c=Crash(sys.argv[1])
+c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
+"""
+        raw = output(("say","원자적 발화 요청"),("remember","here\n제목\n내용"))
+        p = subprocess.run([sys.executable,"-c",script,str(self.path),raw],timeout=15)
+        self.assertEqual(p.returncode,17)
+        self.c.close()
+        self.c = Chain(self.path)
+        self.assertEqual(before,self.c.inspect())
+        r = self.c.step(ScriptedAdapter([raw]),request_id="crash-test")
+        self.assertEqual(len(self.c.take_outbox()),1)
+        self.assertEqual(self.c.step(ScriptedAdapter([]),request_id="crash-test"),r)
+
+    def test_two_searches_and_speech_before_read(self):
+        self.c.material("색 대비","파랑과 노랑.")
+        self.c.material("단어 반복","같은 단어.")
+        result = self.step(("search","색"),("search","단어"),conclude="두 제목을 찾았다.")
+        refs = [x["results"][0]["ref"] for x in result["receipts"]]
+        self.assertNotEqual(refs[0],refs[1])
+        r = self.step(("say","자료를 읽어 볼게."),("read",refs[0]),
+                      note="색의 관계가 궁금하다.",conclude="자료 내용을 읽고 판단하자.")
+        self.assertEqual([a["action"] for a in r["receipts"]],["say","read"])
+        self.assertEqual(r["receipts"][1]["results"][0]["body"],"파랑과 노랑.")
+        self.assertEqual(r["receipts"][1]["preceding_own_note"],"색의 관계가 궁금하다.")
 
 if __name__ == "__main__":
     unittest.main()
