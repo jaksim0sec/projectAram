@@ -77,3 +77,6 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-08 T7 [checkpoint-loss audit](../../data/candidates/p02-r1/T7_CHECKPOINT_AUDIT.md): 첫 실행 유실 원인 확정(635c585 `save_strategy="no"`, VM 로컬 출력, 재개 불가). bc8d15b 결함 4건(영속 출력·체크포인트 정책 미검사, 전부 손상 시 무음 0스텝 재학습, 재개 후 train_loss 과소) 수정, CPU 결함 주입 23/23 PASS(bc8d15b 5/23). 라이브 run은 bc8d15b로 계속; 실제 Colab/Drive 동작 미확인.
 
 2026-12-08 RUNTIME-001 [protocol_sft persistence](../tasks/active/RUNTIME-001.md#protocol_sftpy-persistence-guards-and-fault-injection-2026-12-08): `aram_runtime/protocol_sft.py`의 `save_strategy="no"`를 주기 체크포인트(5스텝, 봉인, 2개 유지)로 바꾸고 영속 출력·체크포인트 정책 검사, 손상본 격리, 무음 재시작 거절, partial train_loss 표시를 넣었다. 로컬 결함 주입 23/23 PASS. 수정 전 코드는 12스텝 뒤 SIGKILL 후 처음부터 재학습. 라이브 T7 파일은 변경 없음.
+
+
+2026-12-09 owner direction: [cognitive continuity charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md) adopted as governing research direction; legacy RUNTIME-001 and ICD-001 development held, no implementation or measured model changes. Baseline `832098f7dbf780600099a889293daa4710418634` preserved. CPU/GPU live process status not verified. New design route [CHAIN-001](../tasks/active/CHAIN-001.md).

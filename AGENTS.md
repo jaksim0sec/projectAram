@@ -4,6 +4,10 @@
 
 개발 운영은 **TRACE (Task Routing & Agent Continuity Environment)**를 따른다. TRACE는 작업의 계승·검증을 위한 저장소 기반 문서/검사 구조이며 **아람의 모델 아키텍처나 추론 체계가 아니다**. TRACE 규칙의 원본은 [인프라 명세](docs/core/INFRASTRUCTURE_SPEC.md)다.
 
+## 2026-12-09 — architecture direction and development hold
+
+[Highest-priority cognitive continuity charter](docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md) governs new Aram architecture work. RUNTIME-001 and ICD-001 are on owner-directed hold; do not resume old implementation, generation or training from stale TODOs. Preserve artifacts/checkpoints and prior evidence. New design work routes to [CHAIN-001](docs/tasks/active/CHAIN-001.md). No replacement implementation or new training is authorized by the charter alone. External runtime termination is not implied.
+
 ## 작업 진입 경로
 
 | 요청 유형 | 먼저 확인 | 연결 대상 |

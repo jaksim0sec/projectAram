@@ -22,7 +22,11 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 - [INFRA-001: TRACE 기본 틀 적용](archive/INFRA-001.md) (초기 스캐폴드, 추가 실전 검증은 TODO)
 
-## 진행 중인 작업
+## Current route — 2026-12-09
+
+- [CHAIN-001](active/CHAIN-001.md): cognitive-continuity design and audit (active). RUNTIME-001 and ICD-001 below are owner-held, preserved as historical baselines; no automatic resumption.
+
+## 진행 중인 작업 (historical entries; held)
 
 - [ICD-001: ICD-0 최소 기술 검증](active/ICD-001.md) (T1–T3 완료·결과 혼합, T3.1 전체 재검증 FAIL(J2)·사용자 결정 대기, T4 blocked)
 

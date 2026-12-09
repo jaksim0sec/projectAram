@@ -268,3 +268,8 @@ Owner requested increased command use without request-execution bias; prioritize
 | T7-F9 experience/knowledge causal transfer and feedback | D07/D15/D16 held-out structures, independent feedback and memory present/absent/irrelevant comparisons; fixed vs actual rollout, weakest-family report | NOT RUN |
 
 Static profile arithmetic and unique diagnostic IDs checked during authoring. Profile v2 is not yet wired to candidate allocation or validation; no model performance claim. Next: audit existing CPU response output with exact adapter identity and candidate distribution, then preregister profile and construct new candidates/holdout under existing gates. No new training, live test changes, or second stage.
+
+
+### Owner-directed development hold — 2026-12-09
+
+Preserve all existing implementation, experiment evidence, artifacts, and previous gates. Do not continue this task automatically. See [governing charter](../../architecture/COGNITIVE_CONTINUITY_CHARTER.md) and [CHAIN-001](CHAIN-001.md). The hold does not imply external process termination or approval of any unverified result.

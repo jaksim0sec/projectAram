@@ -2,6 +2,10 @@
 
 **설계 상태: 미확정.** 이 문서는 아람의 모델 및 대화 시스템에 대한 단일 진입점이지만, 현재 확정된 기술 계약이나 실제 구현 모듈은 없다.
 
+## Current governing direction — 2026-12-09
+
+[Owner-approved cognitive continuity charter](COGNITIVE_CONTINUITY_CHARTER.md) takes priority over conflicting legacy runtime and curriculum proposals. [CHAIN-001](../tasks/active/CHAIN-001.md) is the new design route; existing implementation and past research are preserved as baselines, not declared invalid or complete. No replacement implementation yet.
+
 ## 구분해야 할 설계 영역 (결정 아님)
 
 - 텍스트 입력·토크나이저·표현 형식

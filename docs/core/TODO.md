@@ -2,6 +2,10 @@
 
 사용자의 요청이 우선이다. 아래 항목은 자동 착수 지시가 아니라 다음 작업 후보이며, 실제 진행은 [작업 색인](../tasks/INDEX.md)과 최신 main에서 확인한다. 미완료는 체크 해제 상태로 둔다.
 
+## P0 · Current route — 2026-12-09
+
+- [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): audit actual first-generation runtime/data and design chain-centered successor under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. No new model training or destructive migration.
+
 ## P1 · ICD-0 기술 검증
 
 - [ ] [ICD-001](../tasks/active/ICD-001.md): T1–T3(합성 전이, 소형 신경망·공정 대조) 측정 완료. T3.1 전체 예산 재검증 완료: 사전 기준 J2(held-out 조합 일반화) FAIL로 LLM 결합 미정당화. T3.2 중립 가산 대조 및 원인 분석 완료; 별도 실제 LM 은닉 표현 탐색 후보. T4 실제 모델 결합은 아키텍처 결정 및 사용자 승인 대기.

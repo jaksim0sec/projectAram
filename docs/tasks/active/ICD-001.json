@@ -16,5 +16,5 @@
     "docs/architecture/INDEX.md"
   ],
   "dependencies": [],
-  "next": "ICD-001/T3.2 완료(곱셈 고유 이득 미확인, 원래 J2 FAIL 유지). 권고: 실제 소형 LM 은닉 표현 탐색 실험(사용자 결정 대기); T4 BLOCKED"
+  "next": "OWNER HOLD 2026-12-09: do not resume ICD-001 development/training. See CHAIN-001 and governing charter. Prior next action retained for historical context: ICD-001/T3.2 완료(곱셈 고유 이득 미확인, 원래 J2 FAIL 유지). 권고: 실제 소형 LM 은닉 표현 탐색 실험(사용자 결정 대기); T4 BLOCKED"
 }
