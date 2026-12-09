@@ -52,6 +52,16 @@ C18. Training and evaluation must include questions without a single objectively
 
 C17–C18 refine C02/C04/C06/C07/C14/C16. See [interface §9](CHAIN_RUNTIME_INTERFACE.md#9-natural-continuation-and-open-ended-insight). No implementation or training authorization implied.
 
+## Owner refinement: inquiry and periodic local continuity
+
+C19. Include question formulation as a natural cognitive action, not just keyword retrieval. Proposed @ask expresses a question to an authorized answer source; local memory lookup remains distinct. Teach asking when warranted, weighing answers as external claims, independent inference, unanswered questions, and revising/retaining views. External provider integration is a future option, not a prerequisite or current authorization.
+
+C20. Explore an opt-in Windows executable that persists actual working/self/experience state across process exit and resumes bounded cognition about twice daily even without user interaction. Scheduled wake is a runtime event, not a fictional user prompt or mandatory task. Permit meaningful resolution, quiet idle and offline operation; no automatic weight updates, hidden execution, external calls by default, unrestricted action authority or indefinite repetition. Owner can inspect, disable, stop and delete state.
+
+C21. Missing or failed external answers are legitimate outcomes and must be represented truthfully in natural language. Teach alternative inference, dropping unimportant questions, and parking important unresolved questions with a useful return condition. Reconsider them at a later authorized wake if conditions permit; do not blindly retry, invent an answer or turn an unanswered question into a failure of self-worth.
+
+These directions extend C01–C18, but external API access and scheduling deployment remain separately gated. See [interface §10](CHAIN_RUNTIME_INTERFACE.md#10-inquiry-offline-failure-and-periodic-local-resumption). Existing holds remain.
+
 ## Preserve the first-generation work
 
 The existing project is valuable foundational evidence: validated storage, provenance, retrieval, deletion/replay boundaries, flat parsing, execution budgets, state and trajectory prototypes, candidate generation/replay, tokenizer/export/dedup, evaluation splits, LoRA environment and checkpoint/recovery engineering. It exposed the difference between mechanical success and cognitive quality. Do not erase, rename, destructively migrate or rewrite prior results to match this direction. Existing adapter/checkpoint and CPU response tests are historical controls, not evidence of success of the proposed chain system. Existing training data and sealed holdouts stay unchanged. The prior review waiver does not transfer. Actual current CPU/GPU run status and output are not accessible in this repository session.

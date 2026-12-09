@@ -323,3 +323,8 @@ Owner decisions: mandatory @conclude, its semantic content and exact carry-forwa
 ## 11. Natural continuation and subjective reasoning refinement
 
 Owner C17–C18: [interface §9](CHAIN_RUNTIME_INTERFACE.md#9-natural-continuation-and-open-ended-insight) defines preferred natural-flow model input with exact inherited handoff and typed origin protection, sectioned comparator, and open-ended subjective/interpretive insight learning, independent multi-valid-outcome rubrics and transfer tests. This cross-cutting curriculum axis does not replace earlier scenario quotas. New behavior unmeasured. Apply T1 renderer and T2/T3 dataset/evaluation gates; legacy hold remains.
+
+
+## 12. Inquiry and periodic local execution candidate
+
+C19–C21: [interface §10](CHAIN_RUNTIME_INTERFACE.md#10-inquiry-offline-failure-and-periodic-local-resumption) adds @ask distinct from memory retrieval and public speech, local answer fixtures, unanswered-question handling, bounded periodic local Windows resumption and durable state. External provider integration deferred; no API access or deployment approved. Core T1–T4 gates preserved; deployment separately reviewed after core validation.

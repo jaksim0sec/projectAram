@@ -38,3 +38,8 @@ C14–C16 registered. [Detailed model/runtime interaction contract](../../archit
 ### Owner refinement — natural continuity and subjective insight
 
 C17–C18 registered. [Interface §9](../../architecture/CHAIN_RUNTIME_INTERFACE.md#9-natural-continuation-and-open-ended-insight) prioritizes natural-flow rendering while preserving typed sources and exact conclude; sectioned input is an experimental control. Open-ended/mixed judgment, perspective development, insights and later transfer are cross-cutting learning requirements, evaluated by independent multi-valid-outcome rubric rather than teacher agreement. Proposed 25–35% pilot exposure is unmeasured. T1 renderer origin tests, T2 author/replay metadata and T3 matched renderer and subjective free-rollout checks added to existing gates. No code, corpus, training or legacy hold changes; implementation remains pending owner approval.
+
+
+### Owner refinement — questions and periodic local resumption
+
+C19–C21 registered; [interface §10](../../architecture/CHAIN_RUNTIME_INTERFACE.md#10-inquiry-offline-failure-and-periodic-local-resumption) records local @ask fixture, true no-answer/denial outcomes, selective parking/revisiting, proposed opt-in twice-daily Windows executable with durable state and bounded runs. Current Gemini API terms require 18+; external provider deferred. Hardware feasibility is a hypothesis pending target benchmark. No implementation, task scheduling, provider access, training or deployment; all gates NOT RUN. Legacy holds and owner approval boundary preserved.
