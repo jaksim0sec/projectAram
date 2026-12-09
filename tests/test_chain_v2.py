@@ -1,0 +1,178 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from aram_chain import Chain, ChainError, Generation, Policy, ScriptedAdapter, parse
+
+
+def block(name, payload):
+    return f"@{name}\n{payload}\n\n"
+
+
+def output(*actions, note="", conclude="이 생각을 이어가자."):
+    return (note+"\n" if note else "")+"".join(block(*a) for a in actions)+"@conclude\n"+conclude
+
+
+class ChainTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name)/"chain.db"
+        self.c = Chain(self.path)
+        self.addCleanup(self.temp.cleanup)
+        self.addCleanup(lambda: self.c.close())
+
+    def step(self, *actions, note="", conclude="이 생각을 이어가자.", **kw):
+        return self.c.step(ScriptedAdapter([output(*actions,note=note,conclude=conclude)]), **kw)
+
+    def result_ref(self, result, index=0):
+        return result["receipts"][index]["results"][0]["ref"]
+
+    def test_title_search_read_then_revision_restart(self):
+        result = self.step(("remember","here\n색의 관계\n보색에 관심이 생겼다."),conclude="색의 관계를 더 생각해 보자.")
+        ref = self.result_ref(result)
+        with self.assertRaisesRegex(ChainError,"read complete original"):
+            self.step(("revise",f"{ref}\n수정 제목\n새 내용"))
+        result = self.step(("search","색의 관계"),conclude="제목을 보고 고르자.")
+        matches = result["receipts"][0]["results"]
+        memory = next(x for x in matches if x["kind"]=="memory")
+        self.assertEqual(memory["title"],"색의 관계")
+        self.assertNotIn("body",memory)
+        self.assertEqual(memory["ref"],ref)
+        result = self.step(("read",ref),conclude=f"{ref} 원문을 읽고 다시 생각하자.")
+        self.assertEqual(result["receipts"][0]["results"][0]["body"],"보색에 관심이 생겼다.")
+        self.c.close()
+        self.c = Chain(self.path)
+        self.assertIn("보색에 관심이 생겼다.",self.c.preview()[1]["content"])
+        result = self.step(("revise",f"{ref}\n색의 관계 수정\n보색보다 대비가 궁금했다."))
+        self.assertEqual(self.result_ref(result),ref)
+        record = next(o for o in self.c.inspect()["objects"].values() if o["kind"]=="memory")
+        self.assertEqual(record["body"],"보색보다 대비가 궁금했다.")
+        self.assertEqual(record["versions"][0]["body"],"보색에 관심이 생겼다.")
+        self.assertEqual(record["version"],2)
+
+    def test_read_and_revise_same_generation_rejected(self):
+        ref = self.result_ref(self.step(("remember","here\n제목\n내용")))
+        before = self.c.inspect()
+        with self.assertRaisesRegex(ChainError,"previous invocation"):
+            self.step(("read",ref),("revise",f"{ref}\n새 제목\n새 본문"))
+        self.assertEqual(before,self.c.inspect())
+
+    def test_no_user_continuity_exact(self):
+        conclude = "아직 판단하기 어렵다.\n\n이걸 더 생각해 볼까?  "
+        self.step(note="내가 전에 무엇에 관심을 보였지?",conclude=conclude)
+        adapter = ScriptedAdapter([output(conclude="이제 생각을 멈춰도 좋겠다.")])
+        self.c.step(adapter)
+        self.assertIn(conclude,adapter.inputs[0][1]["content"])
+        self.assertEqual(self.c.inspect()["pending"],[])
+        self.assertFalse(self.c.take_outbox())
+
+    def test_actual_choice_then_provisional_self(self):
+        self.c.material("색 자료","파랑과 노랑의 대비.")
+        self.c.material("단어 자료","단어의 반복.")
+        prompt = self.c.preview()[1]["content"]
+        self.assertIn("색 자료",prompt)
+        result = self.step(("read","r1"),note="색이 궁금하다.")
+        receipt = result["receipts"][0]
+        self.assertEqual(receipt["results"][0]["body"],"파랑과 노랑의 대비.")
+        choice = receipt["results"][1]
+        self.assertEqual(choice["kind"],"choice")
+        self.assertEqual(choice["alternatives"],["색 자료","단어 자료"])
+        ref = self.result_ref(self.step(("self",choice["ref"]+"\n자유 선택\n색을 살펴보고 싶은 경향일 수 있다.")))
+        self.assertIn("잠정적 자기 해석",self.c.preview()[1]["content"])
+        self.step(("read",ref))
+        self.step(("revise",ref+" off\n아직 유지할 기준으로 보기 어렵다."))
+        self.assertNotIn("이전에 기록한 잠정적 자기 해석",self.c.preview()[1]["content"])
+
+    def test_user_origin_and_outbox_not_delivery(self):
+        uid = self.c.user_event("단어만 좋아한다고 했잖아.")
+        adapter = ScriptedAdapter([output(("say","그렇게 단정하지는 않았어."),("finish","생각을 마친다."),conclude="여기까지.")])
+        self.c.step(adapter)
+        self.assertIn("사용자 발화",adapter.inputs[0][1]["content"])
+        self.assertEqual(self.c.inspect()["pending"],[uid])
+        speech = self.c.take_outbox()[0]
+        self.assertEqual(speech["status"],"queued")
+        self.c.acknowledge_delivery(speech["id"])
+        self.c.acknowledge(uid)
+        self.assertEqual(self.c.inspect()["pending"],[])
+        self.assertEqual(self.c.take_outbox()[0]["status"],"operator-confirmed")
+        with self.assertRaises(ChainError):
+            self.step()
+        self.step(new=True)
+
+    def test_park_resume_no_answer(self):
+        self.c.close()
+        self.c = Chain(self.path,policy=Policy(commands=Policy().commands+("ask",)),answers={})
+        r = self.step(("ask","이 질문에 답이 있을까?"),conclude="답을 기다려 보자.")
+        self.assertEqual(r["receipts"][0]["status"],"no_answer")
+        self.step(("park","새로운 근거가 있을 때"),conclude="아직 답이 없다.")
+        with self.assertRaises(ChainError):
+            self.step()
+        self.c.close()
+        self.c = Chain(self.path)
+        self.assertIn("새로운 근거가 있을 때",self.c.preview(resume=True)[1]["content"])
+        self.step(resume=True)
+        self.assertEqual(self.c.inspect()["lifecycle"],"open")
+
+    def test_incomplete_or_invalid_has_no_effect(self):
+        before = self.c.inspect()
+        for gen in [Generation(output(("say","출력하면 안 된다.")),False),
+                    Generation("@say\n실행하면 안 됨\n\n@bogus\nx\n\n@conclude\n끝",True),
+                    Generation("@search\nx\n\n@finish\n끝\n\n@conclude\n끝",True),
+                    Generation("@read\nr999\n\n@conclude\n끝",True)]:
+            with self.assertRaises(ChainError):
+                self.c.step(ScriptedAdapter([gen]))
+            self.assertEqual(before,self.c.inspect())
+
+    def test_search_cutoff_and_order(self):
+        r = self.step(("search","유일키워드"),("say","생각 중"),note="유일키워드")
+        self.assertEqual([a["action"] for a in r["receipts"]],["search","say"])
+        self.assertEqual(r["receipts"][0]["status"],"no_match")
+        r = self.step(("search","유일키워드"))
+        self.assertTrue(any(x["kind"]=="note" for x in r["receipts"][0]["results"]))
+
+    def test_double_write_stale(self):
+        ref = self.result_ref(self.step(("remember","here\n기억\n원래 내용")))
+        self.step(("read",ref))
+        r = self.step(("revise",ref+"\n제목1\n내용1"),("revise",ref+"\n제목2\n내용2"))
+        self.assertEqual([x["status"] for x in r["receipts"]],["ok","stale"])
+
+    def test_concurrent_user_event_retained(self):
+        c = self.c
+        class Adapter:
+            def generate(self,messages):
+                c.user_event("새 사용자 입력")
+                return Generation(output(("say","낡은 입력으로 말하지 않음")),True)
+        with self.assertRaisesRegex(ChainError,"stale snapshot"):
+            c.step(Adapter())
+        self.assertFalse(c.take_outbox())
+        self.assertIn("새 사용자 입력",c.preview()[1]["content"])
+
+    def test_stop_reset_and_isolation(self):
+        ref = self.result_ref(self.step(("remember","here\n제목\n내용")))
+        self.c.stop()
+        with self.assertRaises(ChainError):
+            self.step()
+        self.c.reset()
+        self.c.close()
+        self.c = Chain(self.path)
+        new_ref = self.result_ref(self.step(("remember","here\n다른 제목\n다른 내용")))
+        self.assertNotEqual(ref,new_ref)
+        legacy = Path(self.temp.name)/"legacy.db"
+        with sqlite3.connect(legacy) as db:
+            db.execute("CREATE TABLE experiences(id INTEGER)")
+        with self.assertRaisesRegex(ChainError,"isolated"):
+            Chain(legacy)
+        with sqlite3.connect(legacy) as db:
+            self.assertEqual(db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(),[("experiences",)])
+
+    def test_parser_escaping(self):
+        notes, actions, conclusion, _ = parse(Generation(
+            "\\@literal\n@say\n\\@text\n\\n\n\\\\path\n\n@conclude\n원문  ",True),Policy().commands)
+        self.assertEqual(notes,["@literal"])
+        self.assertEqual(actions[0]["payload"],"@text\n\n\\path")
+        self.assertEqual(conclusion,"원문  ")
+
+
+if __name__ == "__main__":
+    unittest.main()
