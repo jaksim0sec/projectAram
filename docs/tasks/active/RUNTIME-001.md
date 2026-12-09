@@ -255,3 +255,16 @@ Owner direction: concentrate first-stage learning on language, logic, context ma
 | T7-F6 data and run integrity | New profile allocation accounting, independent review/claim verification, replay/dedup/frozen manifest/tokenizer, matched baseline, owner training authorization, existing AGENTS persistence gates | NOT RUN for new data |
 
 Next within first-stage scope: obtain CPU evaluation run identity/transcripts (or execute matched inference if runtime and weights are accessible), audit failure families and preserve old results; only then allocate revised candidates and independent holdout under the new profile. Do not launch training or alter an active run in this revision. Existing Colab recovery/evaluation follow-up remains separately open; ICD J2 FAIL/T4 BLOCKED unchanged.
+
+
+### T7 experience-first scenario and command exposure refinement (2026-12-09)
+
+Owner requested increased command use without request-execution bias; prioritize experience formation/personalized interpretation, reasoning, acquiring and applying unknown knowledge. [Curriculum §10](../../architecture/dataset-v1/CURRICULUM.md#10-experience-first-scenario-mix-and-command-exposure--2026-12-09) and [profile v2](../../architecture/dataset-v1/first-stage-profile.json) now separate primary skill and scenario-purpose token allocations, command exposure from call-rate, and evidence-based memory interpretation from persona injection. Ten publication-grounded design precedents with limitations recorded. Existing flat-v1 commands, runtime authority, P02-R2 data/holdout/checkpoints, CPU testing and later stages preserved. Prior v1 allocation remains traceable at `af8dc76bd0b0258c29551deb63b27a5760ada93d`.
+
+| Requirement | Direct acceptance evidence | Status |
+| --- | --- | --- |
+| T7-F7 experience-first and non-task bias | Audit actual scenario × skill token/episode distributions; delegated task cap; D11/D12/D14 matched histories and delayed application, ordinary dialogue controls | NOT RUN |
+| T7-F8 meaningful expanded command use | Profile command exposure/cross-tab audit; D10/D13 actual authorized calls and receipts, necessary-call precision/recall, no-call, stale/miss/denial controls | NOT RUN |
+| T7-F9 experience/knowledge causal transfer and feedback | D07/D15/D16 held-out structures, independent feedback and memory present/absent/irrelevant comparisons; fixed vs actual rollout, weakest-family report | NOT RUN |
+
+Static profile arithmetic and unique diagnostic IDs checked during authoring. Profile v2 is not yet wired to candidate allocation or validation; no model performance claim. Next: audit existing CPU response output with exact adapter identity and candidate distribution, then preregister profile and construct new candidates/holdout under existing gates. No new training, live test changes, or second stage.

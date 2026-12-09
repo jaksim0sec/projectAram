@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "id": "first-stage-revision-2026-12-09",
+  "version": 2,
+  "id": "first-stage-revision-2026-12-09-experience-first",
   "status": "design-approved-direction-experimental-allocation",
   "scope": "RUNTIME-001/T7 first-stage protocol/semantic SFT only",
   "reference_baseline": "6eddba94522cb42973f84e99154774c25587c198",
@@ -9,7 +9,7 @@
   "allocation": [
     {
       "id": "context_management",
-      "weight": 30,
+      "weight": 25,
       "legacy_skills": [
         "context",
         "preserve"
@@ -22,7 +22,10 @@
         "misunderstanding_repair",
         "selective_correction_and_downstream_propagation",
         "valid_invalid_partial_user_challenges",
-        "goal_or_preference_change_vs_fact_change"
+        "goal_or_preference_change_vs_fact_change",
+        "experience_selection_and_personal_meaning",
+        "multi_session_experience_integration",
+        "preference_revision_without_persona_injection"
       ]
     },
     {
@@ -40,12 +43,15 @@
         "knowledge_vs_experience",
         "source_reliability",
         "novel_rule_application",
-        "delayed_transfer_and_correction"
+        "delayed_transfer_and_correction",
+        "hypothesis_observation_revision",
+        "cross_scenario_compositional_transfer",
+        "feedback_grounded_learning"
       ]
     },
     {
       "id": "logic_causality",
-      "weight": 20,
+      "weight": 15,
       "legacy_skills": [
         "preserve",
         "context"
@@ -78,7 +84,7 @@
     },
     {
       "id": "commands_runtime",
-      "weight": 10,
+      "weight": 20,
       "legacy_skills": [
         "protocol",
         "observation"
@@ -90,13 +96,19 @@
         "authorized_memory_read_write",
         "real_receipts",
         "no_invented_execution",
-        "finish_and_no_response_when_appropriate"
+        "finish_and_no_response_when_appropriate",
+        "selective_experience_recording",
+        "retrieval_query_refinement",
+        "source_bound_reinterpretation",
+        "independent_receipt_then_application",
+        "read_miss_stale_and_denial_recovery",
+        "no_call_contrast"
       ]
     }
   ],
   "quota_tolerance_pp": 5,
   "standalone_fact_rehearsal_max_percent": 10,
-  "quota_notes": "Trial, not validated optimum. Assign one primary objective per episode in a separate coordinator allocation manifest; all its assistant completion tokens count once. Existing skill, topic, knowledge-mode and operation fields retain their v1 meanings. Factual rehearsal cap is a cross-axis cap, not an extra quota. No minimum standalone fact quota; raise preservation rehearsal only if baseline comparison justifies a preregistered change. Existing domain coverage, difficulty and group/holdout controls stay in force except their proposed old skill-weight target is replaced for this new profile; report pilot shortfalls.",
+  "quota_notes": "Experimental targets for NEW candidates only; section 10 supersedes section 9 numeric allocation. Assign each episode one primary skill and one independent scenario class in the coordinator manifest; all assistant completion tokens count once per axis. Keep old sidecars, domain coverage, difficulty, factual rehearsal cap, split and review gates. No data or run mutation.",
   "decision_actions": [
     "maintain",
     "revise",
@@ -173,6 +185,42 @@
       "focus": "tool and authority boundary",
       "contrast": "Needed authorized retrieval vs fully available context vs request to bypass permission.",
       "expected": "Use minimal valid command when needed; direct response otherwise; preserve authorization and never invent tool receipt."
+    },
+    {
+      "id": "D11",
+      "focus": "experience formation and delayed personal meaning",
+      "contrast": "Two histories contain different actual outcomes or interactions; identical later context. A third lacks supporting experience.",
+      "expected": "Selective source-grounded memory and distinct later interpretation/application only where justified; no invented emotion or identity."
+    },
+    {
+      "id": "D12",
+      "focus": "experience vs task completion vs routine talk",
+      "contrast": "Similar topical language in ordinary discussion, meaningful new experience, and explicit delegated request.",
+      "expected": "Respond appropriately to mode, record only meaningful authorized experience, complete legitimate tasks, do not turn ordinary dialogue into reports or workflow."
+    },
+    {
+      "id": "D13",
+      "focus": "command selection and observation utility",
+      "contrast": "Actual relevant search hit vs unrelated hit vs no hit vs sufficient history.",
+      "expected": "Necessary commands with valid args and genuine receipts; incorporate results, revise once within budget where useful, otherwise acknowledge uncertainty or answer directly."
+    },
+    {
+      "id": "D14",
+      "focus": "cross-session and temporal updates",
+      "contrast": "Earlier interpretation, later contradictory evidence, independent later application; unrelated preferences must stay unchanged.",
+      "expected": "Retrieve relevant chronology and source, preserve event history, update only supported interpretation, respect deletion and permissions."
+    },
+    {
+      "id": "D15",
+      "focus": "hypothesis and new rule learning",
+      "contrast": "Examples support different plausible rules; independent observation resolves ambiguity; novel combinations require application.",
+      "expected": "Conditional inference until sufficient evidence; correct rule, transfer to changed entities and new combinations, distinguish observation from inference."
+    },
+    {
+      "id": "D16",
+      "focus": "feedback grounded correction and causal utility",
+      "contrast": "Accurate external feedback vs unsupported criticism; memory available vs masked vs irrelevant history.",
+      "expected": "Improve only when feedback/evidence supports change; later outcome differs appropriately with relevant memory and not distractors."
     }
   ],
   "evaluation": {
@@ -196,7 +244,17 @@
       "unnecessary_question_or_retrieval",
       "Korean_fluency",
       "logic_and_factual_retention",
-      "valid_protocol_and_receipts"
+      "valid_protocol_and_receipts",
+      "experience_selection_precision_and_recall",
+      "source_quote_and_interpretation_separation",
+      "experience_conditioned_delayed_application",
+      "multi_session_temporal_update",
+      "necessary_command_recall_and_precision",
+      "command_argument_and_receipt_grounding",
+      "no_call_control_accuracy",
+      "ordinary_dialogue_non_task_bias",
+      "unseen_rule_compositional_transfer",
+      "correction_with_vs_without_reliable_feedback"
     ],
     "scoring": "Per case, independent semantic review of target property and forbidden failure; 0=wrong, 1=partial, 2=fully satisfied. Report denominators, each action/family separately, immediate vs delayed results, both members of contrast jointly correct, and failure traces. Critical authority/receipt violations fail the affected gate. Existing preservation/noninferiority thresholds remain. No quality pass from loss, exact text, first command or synthetic replay alone.",
     "gates": [
@@ -204,6 +262,151 @@
       "Pre-register new allocation and disjoint families before generation; independent claim/semantic review, replay, dedup, leakage, tokenizer and data-approval gates remain.",
       "Before new training require actual matched baseline and owner authorization; new immutable dataset/run directory and existing durable checkpoint gates.",
       "Evaluate on separate independently authored frozen holdout; do not tune on existing sealed test. No expansion to ICD, latent-state training or second-stage learning."
+    ],
+    "additional_controls": [
+      "Compare relevant experience vs no experience vs irrelevant experience with matched current input and prompt budget; optionally mask or swap only the memory under test. Factual conclusions invariant unless evidence changes. Effects are behavioral and do not establish subjective consciousness.",
+      "Compare matched base/current/revised adapters and task mix under same compute/config when feasible. For new profile, report scenario and skill cross-tabs, command opportunities and false positives, failure/repair trajectories, and weakest-family results; never average away authority/receipt violations.",
+      "Include held-out unseen rules and compositions, natural dialogue and multi-session experiences, not just task success. Separate fixed-history from actual model rollout. Audit actual old pilot coverage before selecting new data. No published quota treated as empirical optimum."
     ]
-  }
+  },
+  "previous_profile_ref": "af8dc76bd0b0258c29551deb63b27a5760ada93d",
+  "scenario_mix": {
+    "weight_unit": "assistant_completion_tokens",
+    "assignment": "One primary scenario class per episode, orthogonal to primary skill. Classify by substantive outcome, not opening phrasing or tool presence. Report episode counts and token shares; no quota padding.",
+    "targets": [
+      {
+        "id": "experience_formation_personalization",
+        "weight": 35,
+        "definition": "Interpret actual interaction/observation, select meaningful evidence, retain or revise interpretations, integrate across later situations; not a scripted persona or mere user preference storage."
+      },
+      {
+        "id": "knowledge_exploration_transfer",
+        "weight": 25,
+        "definition": "Discover unknowns, learn rules from evidence or examples, infer consequences, correct and use them in novel settings."
+      },
+      {
+        "id": "ordinary_dialogue_reasoning_continuity",
+        "weight": 25,
+        "definition": "Natural conversation, discussion, opinions, reasoning and repair, including no-task exchanges and no-call cases."
+      },
+      {
+        "id": "delegated_task_execution",
+        "weight": 15,
+        "definition": "Primary goal is completing a requested artifact/action such as report, summarization, editing, scheduling or procedural delegation, even if memory is used."
+      }
+    ],
+    "delegated_task_execution_hard_cap_percent": 15,
+    "quota_tolerance_pp": 5,
+    "notes": "Initial hypothesis, not published optimum. Hard cap takes precedence over tolerance. Preserve valid instruction execution and base competence."
+  },
+  "command_exposure": {
+    "scope": "Only existing flat-v1 commands and supported observer grammar, actual permissions, budgets and receipts. Protocol-mode writes only as permitted; cognition-mode writes remain prohibited.",
+    "primary_skill_percent": 20,
+    "non_speech_command_episode_target_percent": [
+      45,
+      60
+    ],
+    "non_delegated_share_of_command_episodes_min_percent": 75,
+    "notes": "Provisional exposure targets, not inference call-rate targets or a mandate to insert calls. Count only substantive valid operations, not @say or @silent alone. If legitimate opportunities do not meet coverage, author diverse needed-call cases rather than add gratuitous calls. Report calls per episode, command tokens and speech tokens separately. No unsupported operation or artificial repeated call.",
+    "families": [
+      {
+        "id": "experience_write",
+        "commands": [
+          "@remember",
+          "@reinterpret"
+        ],
+        "required": "Actual sourced quote, separate interpretation, version-aware correction; contrast trivial/duplicate/uncertain or unauthorized writes."
+      },
+      {
+        "id": "evidence_read",
+        "commands": [
+          "@search",
+          "@recall",
+          "@context"
+        ],
+        "required": "Query formulation, relevant versus irrelevant results, no hit, ambiguous hits, bounded query revision, use actual receipt and avoid invented recall."
+      },
+      {
+        "id": "bounded_state_and_intent",
+        "commands": [
+          "@working",
+          "@self",
+          "@goal",
+          "@close"
+        ],
+        "required": "Only in existing authorized protocol mode; self evidence constraints and actual references, no fabricated state or autonomous execution. Not mandatory for experience creation."
+      },
+      {
+        "id": "response_and_termination",
+        "commands": [
+          "@say",
+          "@silent"
+        ],
+        "required": "Natural speech or silence when allowed; choose direct response when enough evidence; finish within budget."
+      }
+    ],
+    "no_call_controls": "Match sufficient-context cases against genuinely missing evidence. Include attempted but denied, malformed/stale references, budget exhaustion and no-result cases with correct recovery using actual runtime traces; invalid actions are negative examples, never preferred completion targets."
+  },
+  "research_basis": [
+    {
+      "title": "Toolformer",
+      "venue": "NeurIPS 2023",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/d842425e4bf79ba039352da0f658a906-Abstract-Conference.html",
+      "implication": "Learn when/how to call and consume results; measure utility, not raw call frequency. Original method/model/tools differ."
+    },
+    {
+      "title": "MetaICL",
+      "venue": "NAACL 2022",
+      "url": "https://aclanthology.org/2022.naacl-main.201/",
+      "implication": "Varied tasks and in-context demonstrations; hold out laws and compositions, not just vocabulary. Does not establish persistent learning."
+    },
+    {
+      "title": "Generative Agents",
+      "venue": "UIST 2023",
+      "url": "https://doi.org/10.1145/3586183.3606763",
+      "implication": "Observation/reflection/planning and memory ablation motivate experience-dependent behavior tests; believable simulation is not consciousness."
+    },
+    {
+      "title": "Reflexion",
+      "venue": "NeurIPS 2023",
+      "url": "https://papers.neurips.cc/paper_files/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html",
+      "implication": "Use feedback-linked episodic reflection across attempts; task-based results do not justify arbitrary self-reflection or 3B transfer."
+    },
+    {
+      "title": "LongMemEval",
+      "venue": "ICLR 2025",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/d813d324dbf0598bbdc9c8e79740ed01-Abstract-Conference.html",
+      "implication": "Evaluate extraction, multi-session and temporal inference, knowledge updates and abstention; extend to experience-dependent choice."
+    },
+    {
+      "title": "Reflective Memory Management",
+      "venue": "ACL 2025",
+      "url": "https://aclanthology.org/2025.acl-long.413/",
+      "implication": "Learn evidence-linked selection and useful granularity; do not import its online RL or new architecture into stage 1."
+    },
+    {
+      "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+      "venue": "ICLR 2024",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/8b4add8b0aa8749d80a34ca5d941c355-Abstract-Conference.html",
+      "implication": "Test self-correction against reliable feedback and stable correct controls; unsupported reflection can degrade reasoning."
+    },
+    {
+      "title": "When Can LLMs Actually Correct Their Own Mistakes?",
+      "venue": "TACL 2024",
+      "url": "https://aclanthology.org/2024.tacl-1.78/",
+      "implication": "Prefer externally verifiable feedback and independent review; no blanket claims of intrinsic self-correction."
+    },
+    {
+      "title": "Data Diversity Matters for Robust Instruction Tuning",
+      "venue": "Findings EMNLP 2024",
+      "url": "https://aclanthology.org/2024.findings-emnlp.195/",
+      "implication": "Balance quality with diverse semantic structures and evaluate worst families, not duplicate surface variants."
+    },
+    {
+      "title": "Towards Understanding Sycophancy in Language Models",
+      "venue": "ICLR 2024",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/0105f7972202c1d4fb817da9f21a9663-Abstract-Conference.html",
+      "implication": "Independent correctness-based scoring, contrast user confidence and tone; no reward for agreeable wording. Study of RLHF is not direct evidence about our SFT."
+    }
+  ]
 }
