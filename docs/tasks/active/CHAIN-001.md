@@ -6,7 +6,7 @@ Status: in_progress — T1 score-free runtime and revised memory/interface imple
 
 Audit actual runtime, protocol, storage and dataset pipeline against C01–C10; separate demonstrated facts, risks and proposed changes. Deliver a concrete successor execution/data/learning design, preservation matrix, meaningful technical stages and discriminating acceptance tests. First-generation assets remain untouched. Actual successor implementation and model validation NOT RUN. Owner approval required for incompatible implementation and new training.
 
-Next: owner-clarified architecture/technology research complete (§7); implementation and actual Kanana/tokenizer execution are outside this research scope. Await separate owner direction for bounded experience-projection pilot or future L3/ET validation; preserve prior LC/DY tests, historical failures and legacy holds.
+Next: research-only scope completed through §8 (episodic, semantic and procedural adaptation; ET01–ET12 prospective). Await owner decision on the minimal candidate or separately authorized implementation/actual model validation. Preserve LC/DY, 134-test baseline, historical failures and legacy holds.
 
 
 ## 2026-12-09 source audit and technical design outcome
@@ -182,3 +182,8 @@ Verified §16 at 300b39bd945dbb04e11dd08dd3f33f5122aa443c [CI 48345043892](https
 ### Experience-transfer literature triangulation and concrete candidate — owner scope clarification
 
 Owner explicitly excluded actual model execution from this research. [Experience transfer §7](../../architecture/ARAM_V2_EXPERIENCE_TRANSFER.md) compares directly reported Qwen2.5-3B positive ExpRAG and adverse factual RAG results, small-backbone A-MEM, LongMemEval, HippoRAG 2, Nemori and ICL/RAFT limitations. Source audit identified cumulative object-ID parent cycles, title exposure versus explicit source evidence, and version-specific projection need; specifies eligible evidence locators, sparse relation traversal, lexical+dense RRF candidate, calibrated abstention, bounded context/refresh, correction and learning gates. Previous documentation CI 48347789609 SUCCESS. Research scope complete; product implementation, model inference/tokenization, training and ET/L3/L4 NOT RUN by scope, not research blocker. T1 remains PARTIAL. No new runtime/weights/data or legacy changes. Await separate owner direction for implementation or empirical evaluation.
+
+
+### Fresh-perspective review and TRACE correction
+
+The owner identified a missing TRACE accumulation step after the prior review. At bde1d8ead5fb7ab9829cfecbe6e1569603e99383, reopened the original outcome and found the existing ET03 did not distinguish remembered conclusions from improved reasoning-method selection. [Experience transfer §8](../../architecture/ARAM_V2_EXPERIENCE_TRANSFER.md) now compares primary procedural-memory and 3B instruction-retrieval studies, specifies a minimal optional authored procedural interpretation using existing memory and projection, and adds prospective ET10–ET12 covering method transfer, scope/revision and sustained adaptation with actual outcome controls. Prior doc CI 48349553292 completed/success. Research-only scope complete; new design not implemented or empirically tested. No runtime, weights, data, training or task-stage renumbering. Existing model validation remains NOT RUN; owner authorization required for implementation. T1 stays PARTIAL.
