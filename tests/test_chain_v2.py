@@ -1532,6 +1532,31 @@ c.submit(ticket,Generation(sys.argv[2],True),input_check=count,request_id="pilot
                 self.assertIsInstance(arm["irrelevant_control_selected"],bool)
             print("ET_DELIVERY",json.dumps(arm,ensure_ascii=False))
 
+    def test_temperament_natural_appraisal_replay(self):
+        import json
+        from aram_chain.temperament_diagnostic import run
+        result=run()
+        self.assertEqual(len(result["profiles"]),4)
+        for name,profile in result["profiles"].items():
+            self.assertEqual([e["q"] for e in profile["events"] if e["kind"]=="accepted_natural_appraisal"],[.8,-.8,.8])
+            print("KAPPA_RESULT",json.dumps({"profile":name,**profile},ensure_ascii=False))
+
+    def test_temperament_policy_and_legacy_parity(self):
+        from aram_chain import dynamics
+        for value in (0,-1,5,float("inf"),float("nan"),True):
+            with self.assertRaises(ChainError):
+                Policy(context_mode="conditioned",kappa_positive=value)
+        with self.assertRaises(ChainError):
+            Policy(kappa_negative=2.)
+        for q in (-1.,-.5,0.,.5,1.):
+            self.assertEqual(dynamics.segment(.3,q),dynamics.segment(.3,q,1.))
+            self.assertEqual(dynamics.segment(.3,q)[1],dynamics.segment(.3,q,2.)[1])
+        self.c.policy=Policy(context_mode="conditioned")
+        ticket=self.c.prepare()
+        self.c.policy=Policy(context_mode="conditioned",kappa_negative=2.)
+        with self.assertRaisesRegex(ChainError,"input ticket mismatch"):
+            self.c.submit(ticket,Generation(output(conclude="test"),True))
+
     def test_experience_es01_es08_runtime_replay(self):
         import json
         from aram_chain.scenario_diagnostic import run

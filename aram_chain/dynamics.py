@@ -12,13 +12,20 @@ MAX_OPTIONAL = 2
 OPTIONAL_CHARS = 700
 
 
-def segment(h, q):
+def valid_rate(value):
+    return type(value) in (int, float) and isfinite(value) and .25 <= value <= 4.
+
+
+def segment(h, q, rate=1.):
     if type(h) not in (int,float) or type(q) not in (int,float) or not (
         isfinite(h) and isfinite(q) and -1 <= h <= 1 and -1 <= q <= 1
     ):
         raise ValueError("invalid tendency input")
-    # m=0 until independently calibrated. No learned response coefficient yet.
-    return (float(h), max(-1., min(1., h + .8*q)), 4./(1.+abs(q)))
+    if not valid_rate(rate):
+        raise ValueError("invalid temperament rate")
+    # Preserve q and target amplitude; temperament changes only time scale.
+    # Rate is frozen at assessment admission, never recomputed on replay.
+    return (float(h), max(-1., min(1., h + .8*q)), 4./((1.+abs(q))*rate))
 
 
 def evaluate(seg, u):
@@ -62,7 +69,7 @@ def projection(state, *, new=False, clock_mode="calls", assessment_mode="trusted
     used = []
     for key,event in events:
         h,_ = evaluate(seg,event[coordinate]-at)
-        candidate = segment(h,event["q"])
+        candidate = segment(h,event["q"],event.get("rate_multiplier",1.))
         # Saturation or the same target must not reset an active segment.
         if candidate[1] != seg[1]:
             seg,at = candidate,event[coordinate]

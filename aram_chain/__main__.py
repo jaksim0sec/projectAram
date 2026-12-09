@@ -26,6 +26,8 @@ def main(argv=None):
     p.add_argument("--feedback-context",action="store_true")
     p.add_argument("--clock-mode",choices=["calls","active"],default="calls")
     p.add_argument("--assessment-mode",choices=["trusted","reviewed"],default="reviewed")
+    p.add_argument("--kappa-positive",type=float,default=1.,help="Experimental positive appraisal rate multiplier (.25–4)")
+    p.add_argument("--kappa-negative",type=float,default=1.,help="Experimental negative appraisal rate multiplier (.25–4)")
     p.add_argument("--experience-mode",choices=["off","lexical"],default="off")
     p.add_argument("--experience-min-score",type=int,help="Uncalibrated operator research threshold; absent means abstain")
     p.add_argument("--experience-tokens",type=int,default=256)
@@ -35,7 +37,8 @@ def main(argv=None):
         policy=Policy(max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
                       feedback_context=args.feedback_context,clock_mode=args.clock_mode,
                       assessment_mode=args.assessment_mode,experience_mode=args.experience_mode,
-                      experience_min_score=args.experience_min_score,experience_tokens=args.experience_tokens)
+                      experience_min_score=args.experience_min_score,experience_tokens=args.experience_tokens,
+                      kappa_positive=args.kappa_positive,kappa_negative=args.kappa_negative)
         # Load before mutating state, so a missing model does not append input.
         if args.model:
             adapter=KananaAdapter.from_local(args.model,device=args.device,

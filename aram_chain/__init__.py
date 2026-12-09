@@ -70,6 +70,8 @@ class PreparedInvocation:
     experience_seal: str = ""
     experience_visibility: str = "excerpt"
     experience_probe: bool = False
+    kappa_positive: float = 1.
+    kappa_negative: float = 1.
 
     def model_input(self):
         return [{"role":role,"content":content} for role,content in self.messages]
@@ -91,8 +93,14 @@ class Policy:
     experience_mode: str = "off"
     experience_min_score: int | None = None
     experience_tokens: int = 256
+    kappa_positive: float = 1.
+    kappa_negative: float = 1.
 
     def __post_init__(self):
+        require(dynamics.valid_rate(self.kappa_positive) and dynamics.valid_rate(self.kappa_negative),
+                "invalid temperament rate")
+        require(self.context_mode != "off" or (self.kappa_positive == 1 and self.kappa_negative == 1),
+                "temperament requires dynamics context")
         require(self.experience_mode in ("off","lexical") and
                 (self.experience_min_score is None or
                  type(self.experience_min_score) is int and self.experience_min_score >= 1) and
@@ -632,7 +640,10 @@ class Chain:
                            evidence_signatures=signatures,q=accepted_q,chain=s["chain"],interpreted_by=interpreted_by,
                            review=review,proposal=proposal,clock_mode=self.policy.clock_mode,
                            active_clock=s["dynamics_active_seconds"]/dynamics.ACTIVE_UNIT_SECONDS,
-                           clock=s["dynamics_clock"],policy=dynamics.VERSION)
+                           clock=s["dynamics_clock"],policy=dynamics.VERSION,
+                           **({"rate_multiplier": float(self.policy.kappa_positive if accepted_q > 0 else self.policy.kappa_negative)}
+                              if kind=="context_assessment" and accepted_q != 0 and
+                              (self.policy.kappa_positive if accepted_q > 0 else self.policy.kappa_negative)!=1 else {}))
         return self._mutate(op)
 
     def record_assessment(self, target, version, outcome, q, reason, *, interpreted_by=None):
@@ -1037,6 +1048,7 @@ class Chain:
                                   resume,new,renderer,deadline,None if p is None else (p["H"],p["V"]),
                                   self.policy.context_mode,self.policy.feedback_context,self.policy.clock_mode,
                                   self.policy.assessment_mode,self.policy.experience_mode,plan,reason,cost)
+        ticket = replace(ticket,kappa_positive=self.policy.kappa_positive,kappa_negative=self.policy.kappa_negative)
         if self.policy.experience_mode != "off":
             ticket = replace(ticket,experience_visibility=_probe_visibility,experience_probe=_probe_locators is not None)
             ticket = replace(ticket,experience_seal=self._experience_signature(ticket))
@@ -1115,6 +1127,7 @@ class Chain:
         require(messages==ticket.model_input() and ticket.context_mode==self.policy.context_mode
                 and ticket.feedback_context==self.policy.feedback_context
                 and ticket.clock_mode==self.policy.clock_mode and ticket.assessment_mode==self.policy.assessment_mode
+                and ticket.kappa_positive==self.policy.kappa_positive and ticket.kappa_negative==self.policy.kappa_negative
                 and ticket.tendency==(None if p is None else (p["H"],p["V"])),"input ticket mismatch")
         require(isinstance(generation, Generation) and len(generation.text) <= self.policy.output_chars,
                 "generation exceeds output budget")

@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: ES01–08 concrete scripted Chain scenario driver integrated; inspect actual ES_RESULT CI logs, repair harness faults, archive raw output, report runtime failures separately from model NOT RUN. Preserve existing LC/DY and ET records."
+  "next": "CHAIN-001/T1 PARTIAL: opt-in temperament rate integration and real natural-language appraisal trajectory driver added; verify KAPPA_RESULT logs and prior regressions, archive measured curves. Actual model and learned trait calibration NOT RUN. Preserve ES 94/96, lexical adverse and LC 51/53."
 }
