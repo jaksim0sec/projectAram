@@ -8,7 +8,6 @@ import json
 import re
 import sqlite3
 import time
-from pathlib import Path
 
 COMMANDS = ("search", "read", "remember", "self", "revise", "ask", "say", "park", "finish")
 READS = {"search", "read", "ask"}
@@ -167,6 +166,48 @@ def _public(obj, ref, full=False):
             result["original_body"] = obj["versions"][0]["body"]
         if obj["kind"] == "self":
             result["active"] = obj["active"]
+    return result
+
+
+def _describe(item, *, full=False):
+    # Deterministic natural-language rendering. Quoted payloads remain data.
+    quote = lambda v: json.dumps(v, ensure_ascii=False)
+    origins = {"aram":"자신", "user":"사용자", "runtime":"런타임", "local fixture":"로컬 자료"}
+    kinds = {"note":"생각", "handoff":"이전 맥락", "user":"발화", "material":"자료",
+             "choice":"실제 선택", "memory":"기억", "self":"자기 해석",
+             "answer":"답변", "authored_meaning":"작성한 생각"}
+    label = origins.get(item["origin"], item["origin"])
+    kind = kinds.get(item["kind"], item["kind"])
+    line = f'{item["ref"]}: {label}의 {kind}, 제목 {quote(item["title"])}'
+    if item["status"] == "provisional":
+        line += " (잠정적 해석)"
+    if item["status"] == "reported":
+        line += " (발화자의 주장)"
+    if item.get("all_keywords") is False:
+        line += " (일부 키워드 일치)"
+    if full and "body" in item:
+        line += "\n내용: " + quote(item["body"])
+        if "original_body" in item:
+            line += "\n최초 제목: " + quote(item["original_title"]) + "\n최초 내용: " + quote(item["original_body"])
+        if item.get("sources"):
+            line += "\n연결된 근거:\n" + "\n".join(_describe(x) for x in item["sources"])
+        if "alternatives" in item:
+            line += "\n당시 선택 가능했던 자료: " + ", ".join(quote(x) for x in item["alternatives"])
+        if item.get("active") is False:
+            line += "\n현재 자기 기준에서 제외되어 있어."
+    return line
+
+
+def _describe_receipt(receipt):
+    quote = lambda v: json.dumps(v, ensure_ascii=False)
+    labels = {"ok":"실행됐어", "no_match":"일치하는 기록을 찾지 못했어",
+              "no_answer":"답을 받지 못했어", "stale":"이미 수정되어 요청한 버전이 달라졌어",
+              "queued_not_delivered":"발화 요청만 저장됐고 전달은 확인되지 않았어"}
+    result = f'조금 전에 @{receipt["action"]}로 {quote(receipt["request"])} 요청을 했어. 실제 결과는 {labels.get(receipt["status"],receipt["status"])}.'
+    if "preceding_own_note" in receipt:
+        result += "\n그 요청 앞에서 자신이 쓴 생각: " + quote(receipt["preceding_own_note"])
+    for item in receipt["results"]:
+        result += "\n" + _describe(item, full=True)
     return result
 
 
@@ -332,6 +373,38 @@ class Chain:
             s["next_id"], s["next_alias"] = ids, aliases
         self._mutate(op)
 
+    def delete(self, object_id):
+        """Operator-only conservative logical invalidation, including derived generations.
+
+        A generated artifact depends on its entire visible source context. This may
+        invalidate more history than selective semantic attribution would; do not
+        reconstruct a new thought or preserve untraceable derived text.
+        """
+        def op(s):
+            require(object_id in s["objects"], "unknown record")
+            removed = {object_id}
+            while True:
+                more = {key for key,obj in s["objects"].items()
+                        if set(obj["parents"]) & removed}
+                if more <= removed:
+                    break
+                removed |= more
+            for key in removed:
+                s["objects"].pop(key,None)
+                s["aliases"].pop(key,None)
+            for field in ("pending","materials","history"):
+                s[field] = [key for key in s[field] if key not in removed]
+            s["outbox"] = [item for item in s["outbox"] if item["id"] not in removed]
+            s["receipts"] = [item for item in s["receipts"]
+                             if item["invocation"] not in removed and not set(item["keys"]) & removed]
+            s["offered"] = {ref:v for ref,v in s["offered"].items() if v["id"] not in removed}
+            s["read_grants"] = {ref:v for ref,v in s["read_grants"].items() if ref in s["offered"]}
+            if s["frontier_id"] in removed:
+                s["frontier"], s["frontier_id"] = "", None
+                s["lifecycle"], s["condition"] = "parked", "운영자 삭제로 이전 맥락을 사용할 수 없음"
+            return sorted(removed,key=int)
+        return self._mutate(op)
+
     def _snapshot(self, s, *, resume=False, new=False, renderer="natural"):
         require(renderer in ("natural", "sectioned"), "unknown renderer")
         require(not (resume and new), "ambiguous lifecycle")
@@ -367,18 +440,18 @@ class Chain:
         elif resume:
             parts.append("운영자가 보류된 구간의 재개를 허용했어. 보류 이유: " + quote(s["condition"]))
         if selves:
-            parts.append("이전에 기록한 잠정적 자기 해석: " + quote([
-                _public(s["objects"][k], _alias(s,k), True) for k in selves]))
+            parts.append("이전에 기록한 잠정적 자기 해석:\n" + "\n".join(
+                _describe(_public(s["objects"][k], _alias(s,k), True), full=True) for k in selves))
         if s["frontier"]:
             parts.append("직전 자신이 남긴 생각 (원문):\n" + s["frontier"])
         for receipt in s["receipts"]:
-            parts.append("실제 런타임 결과: " + quote(receipt["public"]))
+            parts.append(_describe_receipt(receipt["public"]))
         if s["materials"]:
-            parts.append("선택할 수 있는 로컬 자료: " + quote([
-                _public(s["objects"][k], _alias(s,k)) for k in s["materials"]]))
+            parts.append("선택할 수 있는 로컬 자료:\n" + "\n".join(
+                _describe(_public(s["objects"][k], _alias(s,k))) for k in s["materials"]))
         if offered:
-            parts.append("이번에 사용할 수 있는 참조: " + quote([
-                _public(s["objects"][v["id"]], ref) for ref,v in offered.items()]))
+            parts.append("이번에 사용할 수 있는 참조:\n" + "\n".join(
+                _describe(_public(s["objects"][v["id"]], ref)) for ref,v in offered.items()))
         for key in s["pending"]:
             parts.append("아직 확인이 필요한 사용자 발화 " + _alias(s,key) + ": " + quote(s["objects"][key]["body"]))
         if not parts:
@@ -415,6 +488,7 @@ class Chain:
             require(not self.stopped, "operator stopped")
             cutoff = state["next_id"]
             prior = list(dict.fromkeys([v["id"] for v in offered.values()] +
+                                      [r["invocation"] for r in state["receipts"]] +
                                       ([state["frontier_id"]] if state["frontier_id"] else [])))
             if new:
                 state["chain"] += 1
@@ -462,10 +536,14 @@ class Chain:
             for key in ids:
                 obj = s["objects"][key]
                 ref = _alias(s,key)
-                data.append(_public(obj,ref,True))
+                item = _public(obj,ref,True)
                 keys.append(key)
                 if obj["kind"] in ("memory","self"):
+                    basis = obj["basis"][-3:]
+                    item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis]
+                    keys.extend(basis)
                     s["read_grants"][ref] = obj["version"]
+                data.append(item)
             chosen = [key for key in ids if key in s["materials"]]
             if chosen:
                 titles = [s["objects"][key]["title"] for key in chosen]
@@ -520,7 +598,7 @@ class Chain:
         # Exact preceding note excerpt, not a fabricated rationale.
         if note_keys:
             public["preceding_own_note"] = s["objects"][note_keys[-1]]["body"]
-        s["receipts"].append({"keys":keys,"public":public,"invocation":invocation})
+        s["receipts"].append({"keys":list(dict.fromkeys(keys)),"public":public,"invocation":invocation})
 
 
 class ScriptedAdapter:
