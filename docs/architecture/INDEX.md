@@ -6,6 +6,9 @@
 
 [Owner-approved cognitive continuity charter](COGNITIVE_CONTINUITY_CHARTER.md) takes priority over conflicting legacy runtime and curriculum proposals. [CHAIN-001](../tasks/active/CHAIN-001.md) is the new design route; existing implementation and past research are preserved as baselines, not declared invalid or complete. [Successor runtime/data design and source audit](COGNITIVE_CHAIN_V2.md) is the current technical proposal (DESIGNED / implementation NOT RUN); no replacement implementation yet.
 
+- [Owner intent and supplemental handoff](ARAM_V2_OWNER_HANDOFF.md): latest user-supplied context, examples, interpretation errors and unresolved candidates (not an implementation specification).
+- [Concept-first interaction model and execution decision](ARAM_V2_INTERACTION_MODEL.md): revised information flow, candidate state coupling, explicit parameter semantics and causal example sequence, comparison plan and T1–T4 gates. Proposed, awaiting implementation authorization.
+
 ## 구분해야 할 설계 영역 (결정 아님)
 
 - 텍스트 입력·토크나이저·표현 형식
