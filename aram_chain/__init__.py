@@ -216,12 +216,15 @@ def _describe(item, *, full=False):
     if item.get("all_keywords") is False:
         line += " (일부 키워드 일치)"
     if full and "body" in item:
-        line += "\n내용: " + quote(item["body"])
+        if "fields" not in item:
+            line += "\n내용: " + quote(item["body"])
         if "fields" in item:
             for field, value in item["fields"].items():
                 line += "\n" + field + ": " + quote(value)
+            for field, refs in item.get("field_refs",{}).items():
+                line += "\n"+field+"의 근거 참조: "+", ".join(refs)
             if "뜻" in item["fields"]:
-                line += "\n뜻은 출처와 함께 기록한 주장이다. 검증 여부는 별개다."
+                line += "\n뜻은 내가 기록한 주장이다. 검증 여부는 별개다."
         if "original_body" in item:
             line += "\n최초 제목: " + quote(item["original_title"]) + "\n최초 내용: " + quote(item["original_body"])
         if item.get("sources"):
@@ -438,7 +441,8 @@ class Chain:
             raise
 
     def user_event(self, text):
-        valid_text(text, MAX_RECORD)
+        require(isinstance(text,str) and bool(text.strip()) and len(text)<=min(16000,self.policy.input_chars)
+                and "\x00" not in text,"invalid external text")
         def op(s):
             key = _object(s, "user", "사용자 발화", text, "user", "external", "reported")
             s["pending"].append(key)
@@ -733,8 +737,16 @@ class Chain:
                 keys.append(key)
                 if obj["kind"] in ("memory","self","word"):
                     basis = obj["basis"][-3:]
+                    all_basis = list(obj["basis"])
+                    if obj["kind"]=="word":
+                        fields = obj["field_sources"]
+                        for refs in fields.values():
+                            all_basis.extend(refs)
+                            basis.extend(refs[-3:])
+                        basis = list(dict.fromkeys(basis))
+                        item["field_refs"] = {f:[_alias(s,k) for k in refs[-3:]] for f,refs in fields.items()}
                     item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis]
-                    item["source_count"] = len(obj["basis"])
+                    item["source_count"] = len(set(all_basis))
                     keys.extend(basis)
                     s["read_grants"][ref] = obj["version"]
                 data.append(item)
