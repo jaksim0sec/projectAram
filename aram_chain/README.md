@@ -48,3 +48,5 @@ The sample text and complete=True are a **scripted fixture**, not inference evid
 - Model loader expects a compatible Qwen3 full local model directory. Matching tokenizer/config and checkpoint provenance are operator responsibilities; adapter-only LoRA loading and automatic merging are not implemented. The real Kanana tokenizer and weights were unavailable for the audit, so actual model/tokenizer behavior remains NOT RUN.
 
 See [T1 evidence](../docs/tasks/active/CHAIN-001.md) for verified revision and remaining evaluation.
+
+The test suite includes a fictional eight-invocation storyline driven by a scripted model substitute consuming actual runtime inputs. It starts without a seeded persona, reads real local fixture records, writes and revises its own natural-language self text, handles a missing answer and restart, and distinguishes an external claim from its own record. This is an integration test, not a model evaluation or training corpus. `@read later` shows a bounded subset; other active items are available through existing search/read. Historical action-result summaries can be searched and read without reexecuting an action.

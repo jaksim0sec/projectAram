@@ -292,7 +292,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.step(("revise","self 2\n나는 기준을 다시 살펴본다."),("revise","self 1 -"),conclude=conclusion)
         self.step(("self","나는 새로운 기준도 고려한다."),conclude=conclusion)
         passage = self.c.preview()[1]["content"].split("내가 남긴 글:\n")[-1]
-        self.assertEqual(passage,"2. 나는 기준을 다시 살펴본다.\n3. 나는 기준 3를 참고한다.\n4. 나는 기준 4를 참고한다.\n5. 나는 새로운 기준도 고려한다.\n\n"+conclusion)
+        self.assertEqual(passage,"2. 나는 기준을 다시 살펴본다.\n3. 나는 기준 3를 참고한다.\n4. 나는 기준 4를 참고한다.\n5. 나는 새로운 기준도 고려한다.\n\n이어서 생각하던 내용:\n"+conclusion)
 
     def test_dictionary_and_no_overwrite(self):
         r = self.step(("word","여백\n뜻: 빈 공간.\n내게: 관계가 보이는 공간."))
@@ -341,7 +341,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         with self.assertRaisesRegex(ChainError,"stale snapshot"):
             self.c.submit(ticket,Generation(output(),True))
         ticket2 = self.c.prepare()
-        self.assertIn("1. 나는 관계에 관심이 있다.\n\n다음에도 이어가자.",ticket2.model_input()[1]["content"])
+        self.assertIn("1. 나는 관계에 관심이 있다.\n\n이어서 생각하던 내용:\n다음에도 이어가자.",ticket2.model_input()[1]["content"])
         before = self.c.inspect()
         with self.assertRaisesRegex(ChainError,"token budget"):
             self.c.submit(ticket2,Generation(output(("remember","새 기억\n내용")),True),
@@ -419,7 +419,118 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         p=subprocess.run([sys.executable,"-m","aram_chain","--db",str(db),"--preview","--new"],
                          capture_output=True,text=True,encoding="utf-8",timeout=20)
         self.assertEqual(p.returncode,0,p.stderr)
-        self.assertIn("1. 나는 이것을 기억한다.\n\n여기까지.",json.loads(p.stdout)["messages"][1]["content"])
+        self.assertIn("1. 나는 이것을 기억한다.\n\n이어서 생각하던 내용:\n여기까지.",json.loads(p.stdout)["messages"][1]["content"])
+
+    def test_later_large_list_and_targeted_read(self):
+        for i in range(27):
+            self.step(("later",f"보류 항목 {i}"),conclude="다른 생각으로 넘어가자.")
+        r=self.step(("read","later"))
+        self.assertEqual(r["receipts"][0]["later_total"],27)
+        self.assertEqual(len(r["receipts"][0]["results"]),4)
+        self.assertIn("전체 27개 중 4개",self.c.preview()[1]["content"])
+        r=self.step(("search","보류 항목 26"))
+        item=next(x for x in r["receipts"][0]["results"]
+                  if x["kind"]=="later" and x["title"]=="보류 항목 26")
+        self.step(("read",item["ref"]))
+        self.step(("revise","later 27 -"))
+        self.assertFalse(next(o for o in self.c.inspect()["objects"].values()
+                              if o["kind"]=="later" and o["number"]==27)["active"])
+
+    def test_historical_no_answer_is_actual_receipt(self):
+        self.c.close()
+        self.c=Chain(self.path,policy=Policy(commands=Policy().commands+("ask",)),answers={})
+        self.step(("ask","유리창의 무늬가 달라지는 이유"),conclude="결과를 확인하자.")
+        self.step(conclude="지금은 답이 없으니 다른 생각을 해보자.")
+        self.c.close()
+        self.c=Chain(self.path)
+        r=self.step(("search","유리창의 무늬가 달라지는 이유"))
+        receipt=next(x for x in r["receipts"][0]["results"] if x["kind"]=="action_result")
+        self.assertNotIn("body",receipt)
+        r=self.step(("read",receipt["ref"]))
+        body=r["receipts"][0]["results"][0]["body"]
+        self.assertIn("답을 받지 못했어",body)
+        self.assertIn("유리창의 무늬가 달라지는 이유",body)
+
+    def test_authored_storyline_replay_not_model_inference(self):
+        # Fictional working text, not a seeded personality or a model quality claim.
+        # The adapter selects a visible reference from the actual received data,
+        # then emits authored fixture text. The real runtime owns all effects.
+        import re
+        self.c.close()
+        policy=Policy(commands=Policy().commands+("ask",))
+        self.c=Chain(self.path,policy=policy,answers={})
+        self.c.material("색 대비","파랑과 노랑을 나란히 놓으면 경계가 잘 보인다.")
+        self.c.material("단어 반복","같은 단어의 반복으로 리듬이 생긴다.")
+        self.assertFalse(any(o["kind"]=="self" for o in self.c.inspect()["objects"].values()))
+        class FictionalAram:
+            def __init__(self, turn):
+                self.turn=turn
+                self.inputs=[]
+            def generate(self,messages):
+                p=messages[1]["content"]
+                self.inputs.append(p)
+                t=self.turn
+                if t==1:
+                    assert "색 대비" in p and "단어 반복" in p
+                    ref=re.search(r'(r\d+): 자료 "색 대비"',p).group(1)
+                    raw=output(("read",ref),note="두 가지가 있네. 색부터 볼까?",conclude="색 대비가 어떤 건지 궁금해서 읽어 봤어.")
+                elif t==2:
+                    assert "경계가 잘 보인다" in p and "색 대비가 어떤 건지" in p
+                    raw=output(("self","색을 놓고 관계를 비교하는 게 재밌었어. 다른 소재도 더 봐야겠네."),
+                               ("word","대비\n뜻: 서로 다른 요소를 비교하는 관계.\n내게: 차이가 보이면 생각하기 편해."),
+                               note="아, 차이를 보고 있으면 관계가 보이네.",conclude="색에서 차이를 알아봤어. 단어에서도 그런지 보고 싶다.")
+                elif t==3:
+                    assert "색을 놓고 관계를 비교하는 게 재밌었어." in p
+                    assert "단어에서도 그런지" in p
+                    ref=re.search(r'(r\d+): 자료 "단어 반복"',p).group(1)
+                    raw=output(("read",ref),note="아까는 색이었지. 이번에는 단어를 봐야겠다.",conclude="같은 기준이 단어에도 적용될까?")
+                elif t==4:
+                    assert "리듬이 생긴다" in p and "같은 기준이 단어에도" in p
+                    raw=output(note="반복도 관계를 보여 주는구나. 차이만 있는 건 아니네.",conclude="차이뿐 아니라 반복도 관계를 드러낼 수 있겠어.")
+                elif t==5:
+                    assert "차이뿐 아니라 반복도" in p
+                    raw=output(("ask","반복과 대비를 함께 쓰면 어떤 관계가 생길까?"),
+                               conclude="두 방식이 함께 쓰이는 경우를 물어봤어.")
+                elif t==6:
+                    assert "답을 받지 못했어" in p and "함께 쓰이는 경우" in p
+                    raw=output(("later","반복과 대비를 함께 쓰는 경우"),
+                               ("park","새로운 자료가 생길 때"),note="지금 답은 없네. 나중에 봐도 되겠다.",
+                               conclude="반복과 대비의 결합은 아직 모르겠어. 급하게 결론 내리지 말자.")
+                elif t==7:
+                    assert "사용자 발화" in p and "색만 좋아한다" in p
+                    assert "급하게 결론 내리지 말자." in p
+                    raw=output(("say","색만 좋아한다고 정한 건 아니야. 비교하는 게 재밌었던 거지."),
+                               ("revise","self 1\n나는 소재 자체보다 서로의 관계를 발견하는 게 재미있어. 아직 다른 경우도 보고 싶어."),
+                               conclude="사용자가 내 관심을 한 소재로 좁혀 말했지만, 내가 느낀 건 관계를 비교하는 재미였어.")
+                elif t==8:
+                    assert "서로의 관계를 발견하는 게 재미있어" in p
+                    raw=output(("finish","지금은 충분해."),conclude="관계에 관심이 있다는 잠정적인 기준을 남겼어. 이제 그만 생각해도 괜찮겠다.")
+                return Generation(raw,True)
+        for t in range(1,7):
+            self.c.step(FictionalAram(t))
+        self.assertEqual(self.c.inspect()["lifecycle"],"parked")
+        self.assertFalse(self.c.take_outbox())
+        self.c.close()
+        self.c=Chain(self.path,policy=policy,answers={})
+        uid=self.c.user_event("너는 색만 좋아한다는 거지?")
+        self.c.step(FictionalAram(7),resume=True)
+        self.assertEqual(self.c.inspect()["pending"],[uid])
+        speech=self.c.take_outbox()[0]
+        self.assertEqual(speech["status"],"queued")
+        self.c.acknowledge_delivery(speech["id"])
+        self.c.acknowledge(uid)
+        self.c.step(FictionalAram(8))
+        self.assertEqual(self.c.inspect()["lifecycle"],"closed")
+        state=self.c.inspect()
+        self.assertEqual(len(state["history"]),8)
+        own=[o for o in state["objects"].values() if o["kind"]=="self"]
+        self.assertEqual(len(own),1)
+        self.assertEqual(own[0]["version"],2)
+        self.assertIn("색을 놓고",own[0]["versions"][0]["body"])
+        self.assertEqual(len([o for o in state["objects"].values() if o["kind"]=="choice"]),2)
+        self.assertTrue(any(o["kind"]=="later" and o["active"] for o in state["objects"].values()))
+        self.assertEqual(len([o for o in state["objects"].values() if o["kind"]=="word"]),1)
+        self.assertIn("이제 그만 생각해도 괜찮겠다.",state["frontier"])
 
 if __name__ == "__main__":
     unittest.main()

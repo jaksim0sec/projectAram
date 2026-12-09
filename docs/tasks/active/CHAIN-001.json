@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_INTERACTION_MODEL.md"
   ],
   "dependencies": [],
-  "next": "T1 first-person score-free runtime §11 implemented and verified at 1f39bdb984125157b29cb4fb0ff0ff1d2eddccf8 (CI 48298420300, 112/112 Python tests, 29 T1). Remaining actual Kanana tokenizer/template and paired local-model validation NOT RUN: no local checkpoint/transformers/tokenizers. When available, use aram_chain/README.md and model.py local-only adapter, measure actual prompt/trajectory tokens and natural vs sectioned generation, self/knowledge use, user service and context-length controls. Keep legacy holds; no new training, scalar, external API or deployment without separate approval."
+  "next": "T1 owner refinement: verify actual CI for fictional storyline, bounded later retrieval, searchable historical receipt and self-authored input boundary; resolve any failures. Actual Kanana tokenizer/template and paired local-model behavior remain NOT RUN, require supplied artifacts. No new training, scalar, provider or deployment; legacy holds remain."
 }
