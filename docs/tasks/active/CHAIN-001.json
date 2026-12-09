@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: research-only scope completed through §8 (episodic, semantic and procedural adaptation; ET01–ET12 prospective). Await owner decision on the minimal candidate or separately authorized implementation/actual model validation. Preserve LC/DY, 134-test baseline, historical failures and legacy holds."
+  "next": "CHAIN-001/T1 PARTIAL: readiness audit §9 complete; Phase P (opt-in lexical projection, frozen ticket, version/exposure, token admission) design READY for separate owner approval; IP01–09 and ET01–12 NOT RUN; no product implementation/model/tokenizer/training authorized. Preserve LC/DY and historical 134/134, 51/53 evidence and legacy holds."
 }
