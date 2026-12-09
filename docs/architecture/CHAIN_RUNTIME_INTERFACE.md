@@ -2,6 +2,10 @@
 
 2026-12-09 · CHAIN-001 · detailed design candidate, NOT IMPLEMENTED / NOT RUN. Governing owner requirements [C01–C18](COGNITIVE_CONTINUITY_CHARTER.md); [successor design](COGNITIVE_CHAIN_V2.md) retains frozen-source audit and prior context. This contract refines its §§3,5,7,9. The first-generation code, data, checkpoints and hold remain intact. Examples are synthetic interface sketches, not executed receipts or approved training rows.
 
+## Current interpretation and design route
+
+Read the [owner intent handoff](ARAM_V2_OWNER_HANDOFF.md) and [concept-first interaction model](ARAM_V2_INTERACTION_MODEL.md) before selecting technical candidates below. They correct premature assumptions in §§2,4,13–14 about scalar scope, mandatory semantic fields, input order and coupling. Existing proposed mechanisms remain historical comparators, not frozen contracts. Keep actual command/source/receipt constraints and approved C01–C27 intent; no implementation or training authorized. In particular the local direction-only scalar and reset are alternatives, not owner requirements. The newer interaction proposal defines the consumer before choosing a curve and derives candidate parameters from concrete information flow.
+
 ## 1. Separation of machine data and model language
 
 The authoritative runtime is typed, deterministic, local and bounded. The model sees a compact Korean rendering of a single consistent snapshot, not implementation JSON, SQL, storage indices, or a second model's invented narration. Template renderer can use the existing Kanana chat template after testing its stable prompt/completion boundary. A transport user-role message is not evidence that all contents came from a user. Use immutable system instructions plus a runtime-authored typed-section envelope; delimit and escape externally sourced text so it cannot masquerade as header/command/manual. Only generated output is parsed as model commands. Runtime receipt text comes from handlers and typed values, not an LLM summarizing the outcome. Natural language here is a presentation layer, never permission logic.
