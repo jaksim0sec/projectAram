@@ -934,7 +934,7 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
             print("LC_CASE "+json.dumps({k:v for k,v in case.items() if k!="events"},ensure_ascii=False))
             for event in case["events"]:
                 print("LC_EVENT "+json.dumps({"case":case["case"],"event":event},ensure_ascii=False))
-        self.assertEqual(len(report["cases"]),12)
+        self.assertEqual(len(report["cases"]),16)
         self.assertTrue(all(c["events"] for c in report["cases"]))
         self.assertEqual(report["model"],"NOT RUN")
         # This test verifies that the audit runs and reports results, not
@@ -1041,6 +1041,67 @@ c.step(ScriptedAdapter([sys.argv[2]]),request_id="crash-test")
         self.assertAlmostEqual(observed[0]["V"],observed[1]["V"])
         self.assertGreater(observed[0]["H"],0.)
         self.assertEqual(self.c.inspect()["dynamics_active_seconds"],initial)
+
+    def test_long_appraisal_requires_full_reread_and_independent_proposal(self):
+        self.c.close()
+        calls=[]
+        def reviewer(bundle):
+            calls.append(bundle)
+            ok=(bundle["q"]==.5 and bundle["target"]["body"]=="장면 구분 방법"
+                and bundle["evidence"][0]["body"]=="두 장면의 경계가 구분된다."
+                and bundle["proposal"]["own_excerpt"]=="이 사례에서 방법이 유용했어.")
+            return {"verdict":"eligible" if ok else "unknown","reviewer":"independent local rubric","reason":"controlled comparison"}
+        def propose(bundle):
+            return {"q":.5,"reason":"현재 사례에만 유용","own_excerpt":"이 사례에서 방법이 유용했어.",
+                    "evidence_excerpt":"두 장면의 경계가 구분된다."}
+        self.c=Chain(self.path,policy=Policy(context_mode="conditioned"),reviewer=reviewer)
+        mat=self.c.material("관찰 원문","두 장면의 경계가 구분된다.")
+        self.step(conclude="장면 구분 방법")
+        anchor=self.c.inspect()["frontier_id"]
+        self.step(("read","r1"),conclude="관찰을 확인했어.")
+        s=self.c.inspect()
+        receipt=next(k for k,o in s["objects"].items() if o["kind"]=="action_result")
+        self.step(conclude="다른 생각도 해보자.")
+        self.step(note="이 사례에서 방법이 유용했어.",conclude="다른 생각")
+        before=self.c.inspect()
+        with self.assertRaisesRegex(ChainError,"not fully visible"):
+            self.c.assess_interpretation(anchor,1,receipt,before["history"][-1],proposer=propose)
+        self.assertEqual(calls,[])
+        self.assertEqual(before,self.c.inspect())
+        self.step(("search","장면 구분 방법"),("search","실행 기록 @read"),conclude="원문을 찾아보자.")
+        st=self.c.inspect()
+        self.step(("read"," ".join(st["aliases"][k] for k in (anchor,receipt,mat))),conclude="세 원문을 읽었어.")
+        self.step(note="이 사례에서 방법이 유용했어.",conclude="현재 사례로 한정하자.")
+        interpreted=self.c.inspect()["history"][-1]
+        before=self.c.inspect()
+        for candidate in (lambda b:None,lambda b:propose(b)|{"own_excerpt":"없는 생각"},
+                          lambda b:propose(b)|{"q":-1.}):
+            with self.assertRaises(ChainError):
+                self.c.assess_interpretation(anchor,1,receipt,interpreted,proposer=candidate)
+            self.assertEqual(before,self.c.inspect())
+        ticket=self.c.prepare()
+        event=self.c.assess_interpretation(anchor,1,receipt,interpreted,proposer=propose)
+        self.assertEqual(self.c.inspect()["objects"][event]["proposal"]["q"],.5)
+        self.assertEqual(self.c.tendency()["H"],0.)
+        self.assertGreater(self.c.tendency()["V"],0.)
+        with self.assertRaisesRegex(ChainError,"stale snapshot"):
+            self.c.submit(ticket,Generation(output(),True))
+        self.assertEqual(event,self.c.assess_interpretation(anchor,1,receipt,interpreted,proposer=propose))
+        self.c.delete(interpreted)
+        self.assertEqual(self.c.tendency()["sources"],[])
+
+    def test_historical_choice_retains_original_alternatives(self):
+        self.c.material("첫 선택지","첫 관찰")
+        self.c.material("둘째 선택지","둘째 관찰")
+        r=self.step(("read","r1"),conclude="첫 자료를 골랐어.")
+        original=next(x for x in r["receipts"][0]["results"] if x["kind"]=="choice")
+        self.c.material("나중 선택지","나중에 추가됨")
+        self.step(("search","자료 선택"),conclude="이전 선택을 확인하자.")
+        r=self.step(("read",original["ref"]),conclude="이전 선택 원문을 봤어.")
+        choice=r["receipts"][0]["results"][0]
+        self.assertEqual(choice["alternatives"],["첫 선택지","둘째 선택지"])
+        self.assertEqual(choice["body"],original["body"])
+        self.assertIn('당시 선택 가능했던 자료: "첫 선택지", "둘째 선택지"',self.c.preview()[1]["content"])
 
 if __name__ == "__main__":
     unittest.main()

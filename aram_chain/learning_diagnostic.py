@@ -653,6 +653,144 @@ def clock_partition(r):
             timed["1"]["seconds"]==timed["3"]["seconds"]==10. and
             all(abs(timed["1"]["state"][k]-timed["3"]["state"][k])<1e-12 for k in ("H","V")))
 
+
+def handoff_counterfactual(r):
+    r.c.material("두 색의 관찰","두 색을 같은 밝기에서 관찰했더니 경계가 뚜렷했다.")
+    r.step("색의 경계가 어떻게 보이는지 궁금해.","색을 관찰해서 판단하고 싶어.")
+    variants={}
+    for name,prior in (("boundary","색의 경계가 또렷해지는 이유를 확인하고 싶어."),
+                       ("brightness","두 색의 밝기가 같은지를 확인하고 싶어.")):
+        c=Chain(":memory:",policy=r.c.policy,answers={})
+        try:
+            r.c.db.backup(c.db)
+            c.step(ScriptedAdapter([output("",prior)]))
+            mat=r.object_id("material","두 색의 관찰")
+            ref=re.search(r'(?m)^(r\d+): 자료 "두 색의 관찰" ',c.preview()[1]["content"]).group(1)
+            actor=ScriptedAdapter([output(prior,"관찰 자료를 확인했어.",("read",ref))])
+            result=c.step(actor)
+            variants[name]={"input":actor.inputs[0],"receipt":result["receipts"][0],"next":c.preview()}
+        finally:
+            c.close()
+    r.events.append({"kind":"handoff_counterfactual","variants":variants})
+    a,b=variants.values()
+    r.check("LC02","different exact prior rationale, same actual source/result, no future leakage",
+            a["receipt"]["results"]==b["receipt"]["results"] and
+            a["receipt"]["preceding_own_note"]!=b["receipt"]["preceding_own_note"] and
+            all(v["receipt"]["preceding_own_note"] in v["input"][1]["content"]
+                and "경계가 뚜렷했다" not in v["input"][1]["content"]
+                and "경계가 뚜렷했다" in v["next"][1]["content"] for v in variants.values()))
+    r.gap("LC02","causal rationale reconstruction","Both reasoning notes are authored; actual independent model response still NOT RUN.")
+
+
+def wrong_direction(r):
+    r.c.material("종이 관찰","접힌 자국의 방향은 종이의 색과 무관하다.")
+    r.c.material("색 관찰","한쪽이 파란 종이와 흰 종이가 있다.")
+    r.step("종이의 색이 접힌 자국 방향을 정할지도 모르겠네.","색을 보면 방향을 알 수 있는지 확인하고 싶어.",
+           ("remember","종이 색 가설\n색이 접힌 자국의 방향을 정할지도 모른다."))
+    r.step("먼저 색 관찰을 읽자.","색 자료를 읽었어.",("read",r.ref("색 관찰","자료")))
+    r.step("색이 다른 건 알겠지만 자국의 방향은 설명하지 못했네.","색을 더 찾기보다 접힌 자국 자체를 확인하자.",
+           ("read",r.ref("종이 관찰","자료")))
+    e=r.step("방향과 색은 무관하다고 되어 있네. 내가 탐구할 대상을 잘못 잡았어.",
+             "종이 색 가설은 이 관찰에서 지지되지 않아. 자국의 방향 자체를 비교하자.",
+             ("search","종이 색 가설"))
+    mem=next(x["ref"] for x in e["result"]["receipts"][0]["results"] if x["title"]=="종이 색 가설")
+    r.step("이전 가설의 원문을 확인한 뒤 바꾸자.","기록 원문을 읽었어.",("read",mem))
+    e=r.step("가설을 남겼던 이유는 지우지 않고 지금 판단만 고치자.",
+             "색 가설을 수정하고, 방향 자체를 비교하는 쪽으로 생각을 바꿨어.",
+             ("revise",mem+"\n종이 색 가설\n이전에는 색이 방향을 정한다고 추측했지만 접힌 자국 관찰에서는 무관하다는 설명을 확인했다."))
+    obj=next(o for o in e["changed_objects"].values() if o["kind"]=="memory")
+    r.check("LC04","actual wrong inquiry direction, revision retains original hypothesis",
+            obj["version"]==2 and obj["versions"][0]["body"]=="색이 접힌 자국의 방향을 정할지도 모른다." and
+            "무관하다는 설명" in obj["body"] and not r.c.tendency()["sources"])
+
+
+def own_choice_recall(r):
+    r.c.material("바람 장면","바람이 불었다. 나뭇잎이 흔들렸다.")
+    r.c.material("물 장면","물이 흘렀다. 잔물결이 생겼다.")
+    r.step("오늘은 무엇을 읽어볼까?","바람 장면을 먼저 읽고 싶어.")
+    e=r.step("바람 쪽을 골랐어.","바람 장면을 실제로 읽었어.",("read",r.ref("바람 장면","자료")))
+    choice=next(o for o in e["result"]["receipts"][0]["results"] if o["kind"]=="choice")
+    r.step("다른 생각을 잠깐 해도 되겠지.","문장에서 동사가 하는 일을 생각해 보자.")
+    e=r.step("아까는 왜 바람 쪽을 먼저 골랐지? 실제로 다른 선택도 있었는지 확인하고 싶어.",
+             "내가 고른 실제 자료 기록을 찾아봤어.",("search","자료 선택"))
+    ref=next(o["ref"] for o in e["result"]["receipts"][0]["results"] if o["kind"]=="choice")
+    e=r.step("선택 기록 원문을 읽어보자.","당시 내 선택과 다른 선택지를 확인할 거야.",("read",ref))
+    actual=e["result"]["receipts"][0]["results"][0]
+    r.check("LC05,LC07","historical choice reread contains original available alternatives",
+            actual["body"]==choice["body"] and actual["alternatives"]==choice["alternatives"] and
+            "물 장면" in e["next_input"][1]["content"])
+    r.step("물 장면도 있었는데 바람을 먼저 골랐구나. 한 번의 선택만으로 바람을 더 좋아한다고 말하긴 어렵겠다.",
+           "선택은 확인했지만 아직 내 기호라고 단정하지 않을래.")
+    r.check("LC05","no forced durable preference after self-inquiry",
+            not any(o["kind"]=="self" for o in r.c.inspect()["objects"].values()))
+
+
+def long_appraisal(r):
+    r.c.material("관찰 원문","두 장면의 경계가 구분된다.")
+    r.step("장면을 나누면 관계가 보이는지 확인하고 싶어.","장면 구분 방법")
+    anchor=r.c.inspect()["frontier_id"]
+    r.step("관찰을 읽어 보자.","장면 구분 방법을 시험했어.",("read",r.ref("관찰 원문","자료")))
+    state=r.c.inspect()
+    receipt=next(k for k,o in state["objects"].items() if o["kind"]=="action_result")
+    material=r.object_id("material","관찰 원문")
+    r.step("이 기록은 나중에 다시 비교할 수 있겠어.","다른 생각도 잠깐 해보자.")
+    r.step("아까 무엇을 확인하려 했었지?","장면 구분 방법과 실행 기록을 찾아보자.",
+           ("search","장면 구분 방법"),("search","실행 기록 @read"))
+    # Only references visible in actual current prompt are used.
+    p=r.c.preview()[1]["content"]
+    s=r.c.inspect()
+    refs=[s["aliases"][k] for k in (anchor,receipt,material)]
+    r.check("LC14","historical target, outcome and observation refs actually offered",
+            all(ref+":" in p for ref in refs))
+    r.step("원래 생각과 실행 결과, 실제 관찰을 함께 다시 읽어 보자.",
+           "옛 기록을 다시 확인했어.",("read"," ".join(refs)))
+    r.step("관찰에서는 두 장면의 경계가 구분됐네. 이 사례에서 장면 구분 방법은 도움이 되었어.",
+           "이번 사례에서 기존 방법은 유용했지만 모든 상황에서 그렇다고 단정하진 말자.")
+    interpreted=r.c.inspect()["history"][-1]
+    base=r.c.tendency()
+    # Independent world rubric, not a semantic ML judge. Scores are controlled
+    # fixture labels; proposal is derived from actual natural text spans.
+    def review(bundle):
+        correct=(bundle["target"]["body"]=="장면 구분 방법" and
+                 bundle["evidence"][0]["body"]=="두 장면의 경계가 구분된다." and
+                 bundle["q"]==.5 and bundle["proposal"] is not None and
+                 "이 사례에서" in bundle["proposal"]["own_excerpt"])
+        return {"verdict":"eligible" if correct else "unknown","reviewer":"controlled independent rubric",
+                "reason":"국소 비교 근거가 제안과 일치" if correct else "충분한 근거가 없음"}
+    def propose(bundle):
+        return {"q":.5,"reason":"현재 관찰에 한해 기존 방법이 유용했다.",
+                "own_excerpt":"이 사례에서 장면 구분 방법은 도움이 되었어.",
+                "evidence_excerpt":"두 장면의 경계가 구분된다."}
+    r.c.reviewer=review
+    controls={}
+    for name,proposer,judge in (
+        ("supported",propose,review),
+        ("wrong_sign",lambda b:propose(b)|{"q":-.5},review),
+        ("excess_magnitude",lambda b:propose(b)|{"q":1.},review),
+        ("invented_source",lambda b:propose(b)|{"evidence_excerpt":"두 장면은 항상 같다."},review),
+        ("invented_thought",lambda b:propose(b)|{"own_excerpt":"내가 영원히 이 방법을 쓰겠다."},review),
+        ("no_proposal",lambda b:None,review),
+        ("no_reviewer",propose,None)):
+        c=Chain(":memory:",policy=r.c.policy,answers={},reviewer=judge)
+        try:
+            r.c.db.backup(c.db)
+            before=c.inspect()
+            try:
+                eid=c.assess_interpretation(anchor,1,receipt,interpreted,proposer=proposer)
+                controls[name]={"admitted":True,"record":c.inspect()["objects"][eid],"state":c.tendency()}
+            except ChainError as exc:
+                controls[name]={"admitted":False,"error":str(exc),"unchanged":before==c.inspect(),"state":c.tendency()}
+        finally:
+            c.close()
+    r.events.append({"kind":"long_appraisal_controls","controls":controls,"before":base})
+    r.check("LC14","long-delayed natural interpretation proposal admitted only after full reread and independent review",
+            controls["supported"]["admitted"] and controls["supported"]["state"]["H"]==base["H"]
+            and controls["supported"]["state"]["V"]>0 and
+            all(not v["admitted"] and v["unchanged"] for k,v in controls.items() if k!="supported"))
+    r.gap("LC14","actual automatic semantic proposer and judge calibration",
+          "Scripted proposal and world rubric are controlled fixtures, not measured model accuracy.")
+
+
 CASES=(("continuity",continuity,DEFAULT),("preferences",preferences,DEFAULT),
        ("transfer",transfer,DEFAULT),("interruption",interruption,DEFAULT),
        ("syntax",syntax,DEFAULT),("tendency",tendency,
@@ -660,7 +798,10 @@ CASES=(("continuity",continuity,DEFAULT),("preferences",preferences,DEFAULT),
        ("corrections",corrections,DEFAULT),("choice_counterfactual",choice_counterfactual,DEFAULT),
        ("competing_events",competing_events,DEFAULT),("recovery_pair",recovery_pair,DEFAULT),
        ("appraisal_boundary",appraisal_boundary,Policy(commands=DEFAULT.commands,context_mode="conditioned",assessment_mode="trusted")),
-       ("clock_partition",clock_partition,Policy(commands=DEFAULT.commands,context_mode="conditioned",assessment_mode="trusted")))
+       ("clock_partition",clock_partition,Policy(commands=DEFAULT.commands,context_mode="conditioned",assessment_mode="trusted")),
+       ("handoff_counterfactual",handoff_counterfactual,DEFAULT),("wrong_direction",wrong_direction,DEFAULT),
+       ("own_choice_recall",own_choice_recall,DEFAULT),
+       ("long_appraisal",long_appraisal,Policy(commands=DEFAULT.commands,context_mode="conditioned")))
 
 def run():
     reports=[]

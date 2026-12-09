@@ -473,18 +473,23 @@ class Chain:
         return dynamics.projection(self._load()[1],clock_mode=self.policy.clock_mode,
                                    assessment_mode=self.policy.assessment_mode)
 
-    def _record_context_evidence(self, kind, target, version, outcome, reason, q=None, *, interpreted_by=None):
+    def _record_context_evidence(self, kind, target, version, outcome, reason, q=None, *, interpreted_by=None, proposer=None):
         """Trusted local evaluator boundary, never exposed in generated grammar.
 
         A receipt is evidence that a result exists, not proof of its utility.
         The evaluator explicitly owns the interpretation. No automatic score.
         """
         require(not self.stopped,"operator stopped")
-        valid_text(reason,MAX_RECORD)
+        if proposer is None:
+            valid_text(reason,MAX_RECORD)
+        else:
+            require(kind=="context_assessment" and callable(proposer) and interpreted_by is not None
+                    and self.policy.assessment_mode=="reviewed" and self.reviewer is not None
+                    and proposer is not self.reviewer,"separate proposal and independent review required")
         require(type(version) is int and version>0,"invalid target version")
         if kind=="context_assessment":
             require(self.policy.context_mode!="off","dynamics experiment disabled")
-            require(type(q) in (int,float) and isfinite(q) and -1<=q<=1,"invalid appraisal")
+            require(proposer is not None or (type(q) in (int,float) and isfinite(q) and -1<=q<=1),"invalid appraisal")
         def op(s):
             # Check identity before the latest-invocation boundary, so replay of
             # an identical admitted event does not create another impulse.
@@ -493,7 +498,9 @@ class Chain:
             if previous:
                 key,obj=previous[0]
                 require(obj["target"]==target and obj["target_version"]==version
-                        and obj["body"]==reason and obj.get("q")==q
+                        and ((proposer is None and obj["body"]==reason and obj.get("q")==q
+                              and obj.get("proposal") is None) or
+                             (proposer is not None and obj.get("proposal") is not None))
                         and obj.get("interpreted_by")==interpreted_by,
                         "conflicting outcome assessment")
                 if kind=="context_assessment":
@@ -518,13 +525,11 @@ class Chain:
                 require(original==s["history"][-1],"actual latest read outcome required")
             else:
                 require(kind=="context_assessment" and s["lifecycle"]=="open" and len(s["history"])>=2
-                        and s["history"][-2:]==[original,interpreted_by],
-                        "interpretation must immediately follow actual outcome in current open chain")
+                        and s["history"][-1]==interpreted_by and original!=interpreted_by,
+                        "latest interpretation must follow actual outcome in current open chain")
                 interpreted=objects.get(interpreted_by)
                 require(interpreted is not None and interpreted["kind"]=="generation"
-                        and interpreted.get("chain_number")==s["chain"]
-                        and outcome in interpreted.get("visible_outcomes",[]),
-                        "actual outcome not visible to interpretation")
+                        and interpreted.get("chain_number")==s["chain"],"stale interpretation")
             require(kind!="context_assessment" or receipt["action_status"]=="ok",
                     "unavailable result is not a signed assessment")
             inv=objects[receipt["invocation"]]
@@ -533,6 +538,8 @@ class Chain:
             evidence = []
             signatures = []
             review = None
+            proposal = None
+            accepted_q,accepted_reason=q,reason
             if kind=="context_assessment":
                 # Receipt identity alone is not independent evidence. For this
                 # initial local controlled producer admit actual newly returned
@@ -543,6 +550,12 @@ class Chain:
                             and objects[k]["kind"] in ("material","answer")
                             and objects[k]["origin"]=="local fixture"]
                 require(bool(evidence),"actual independent observation required")
+                if interpreted_by is not None:
+                    visible=interpreted.get("context_visible_versions",{})
+                    immediate=(s["history"][-2]==original and outcome in interpreted.get("visible_outcomes",[]))
+                    reread=(visible.get(outcome)==receipt["version"] and visible.get(target)==version
+                            and all(visible.get(k)==objects[k]["version"] for k in evidence))
+                    require(immediate or reread,"actual outcome and original context not fully visible to interpretation")
                 signatures = sorted({sha256(_norm(objects[k]["body"]).encode("utf-8")).hexdigest()
                                      for k in evidence})
                 earlier = {sig for o in objects.values()
@@ -550,6 +563,27 @@ class Chain:
                            and o["target_version"]==version and o["chain"]==s["chain"]
                            for sig in o.get("evidence_signatures",[])}
                 require(not earlier.intersection(signatures),"observation already assessed")
+                # Extract only from actual ordinary note/handoff text, never
+                # commands or a fabricated rationale. A proposer is explicitly
+                # invoked by the local operator, not an autonomous extra call.
+                if proposer is not None:
+                    authored=[o["body"] for o in objects.values() if o["kind"] in ("note","handoff")
+                              and o["origin"]=="aram" and interpreted_by in o["parents"]]
+                    candidate=proposer(deepcopy({"target":prior,"outcome":receipt,
+                                                "evidence":[objects[k] for k in evidence],
+                                                "own_text":authored}))
+                    require(isinstance(candidate,dict) and set(candidate)=={"q","reason","own_excerpt","evidence_excerpt"},
+                            "no supported proposal; abstain")
+                    accepted_q=candidate["q"]
+                    accepted_reason=valid_text(candidate["reason"],MAX_RECORD)
+                    require(type(accepted_q) in (int,float) and isfinite(accepted_q) and -1<=accepted_q<=1,
+                            "invalid proposed appraisal")
+                    own=valid_text(candidate["own_excerpt"],MAX_RECORD)
+                    source=valid_text(candidate["evidence_excerpt"],MAX_RECORD)
+                    require(any(own in body for body in authored) and
+                            any(source in objects[k]["body"] for k in evidence),
+                            "proposal excerpts not in actual interpretation and source; abstain")
+                    proposal=deepcopy(candidate)
                 # A reviewed assessment has a separate, operator-configured
                 # semantic authority. The runtime does not infer semantics from
                 # keyword overlap, sign, tool success or generated text.
@@ -559,7 +593,7 @@ class Chain:
                                     "outcome":receipt,"evidence":[objects[k] for k in evidence],
                                     "action_generation":inv,
                                     "interpretation":objects[interpreted_by] if interpreted_by else None,
-                                    "q":q,"reason":reason})
+                                    "q":accepted_q,"reason":accepted_reason,"proposal":proposal})
                     review=self.reviewer(bundle)
                     require(isinstance(review,dict) and set(review)=={"verdict","reviewer","reason"}
                             and review["verdict"] in ("eligible","ineligible","unknown"),
@@ -569,11 +603,11 @@ class Chain:
                     require(review["verdict"]=="eligible","independent appraisal not eligible; abstain")
                     review=deepcopy(review)
             return _object(s,kind,"맥락 활용 평가" if kind=="context_assessment" else "행동 결과에 대한 평가",
-                           reason,"operator","aram","reported",[target,outcome,receipt["invocation"]]+evidence+
+                           accepted_reason,"operator","aram","reported",[target,outcome,receipt["invocation"]]+evidence+
                            ([interpreted_by] if interpreted_by else []),
                            target=target,target_version=version,outcome=outcome,evidence=evidence,
-                           evidence_signatures=signatures,q=q,chain=s["chain"],interpreted_by=interpreted_by,
-                           review=review,clock_mode=self.policy.clock_mode,
+                           evidence_signatures=signatures,q=accepted_q,chain=s["chain"],interpreted_by=interpreted_by,
+                           review=review,proposal=proposal,clock_mode=self.policy.clock_mode,
                            active_clock=s["dynamics_active_seconds"]/dynamics.ACTIVE_UNIT_SECONDS,
                            clock=s["dynamics_clock"],policy=dynamics.VERSION)
         return self._mutate(op)
@@ -581,6 +615,15 @@ class Chain:
     def record_assessment(self, target, version, outcome, q, reason, *, interpreted_by=None):
         return self._record_context_evidence("context_assessment",target,version,outcome,reason,q,
                                              interpreted_by=interpreted_by)
+
+    def assess_interpretation(self, target, version, outcome, interpreted_by, *, proposer):
+        """Explicit local proposal from committed natural thought, independently reviewed.
+
+        Exact excerpts prove provenance, not semantic validity. No default
+        proposer, extra automatic generation, or model-facing score syntax.
+        """
+        return self._record_context_evidence("context_assessment",target,version,outcome,None,
+                                             interpreted_by=interpreted_by,proposer=proposer)
 
     def record_feedback(self, target, version, outcome, reason):
         """Independent attributed consequence; no reward maximizer or H/V update."""
@@ -998,6 +1041,10 @@ class Chain:
                     item["source_count"] = len(set(all_basis))
                     keys.extend(basis)
                     s["read_grants"][ref] = obj["version"]
+                if obj["kind"]=="choice":
+                    # Preserve the original opportunity set, not the current
+                    # material list or a teacher-supplied preference.
+                    item["alternatives"]=[s["objects"][k]["title"] for k in obj["alternatives"]]
                 if obj["kind"]=="context_feedback":
                     basis = [obj["target"],obj["outcome"]]
                     item["sources"] = [_public(s["objects"][k],_alias(s,k)) for k in basis]
