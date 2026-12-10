@@ -16,7 +16,10 @@
     "docs/training/ARAM_V2_PRODUCTION_CONTRACT.json",
     "tests/test_aram_v2_production_contract.py",
     "training/aram_v2_production.py",
-    "tests/test_aram_v2_production_pipeline.py"
+    "tests/test_aram_v2_production_pipeline.py",
+    "docs/training/ARAM_V2_PRODUCTION_READINESS.md",
+    "tests/aram_v2_production_readiness.py",
+    ".github/workflows/aram-v2-production-readiness.yml"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -29,5 +32,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: local fixture pipeline verified 7/7, regression 202/202 (CI 48479088338); actual tokenizer/dictionary, production approval and independent semantic audit pending, no corpus/GPU authorization."
+  "next": "TRAIN-001/T2: actual tokenizer 24 fixture rows PASS CI 48480472828; dictionary recovered, memory audit complete; authenticated independent review/release, dictionary ingestion and disk index remediation pending; no corpus/GPU authorization."
 }
