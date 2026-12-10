@@ -4,6 +4,10 @@
 
 [Aram V2 training data rules and scenario catalog](ARAM_V2_DATA_RULES.md) governs future V2 data design and review. Use the final Chain runtime interface, not the legacy chat/protocol formats below. Existing V1 artifacts and holds remain unchanged; registration does not authorize generation or training.
 
+## V2 training experiment 1 (separate from legacy)
+
+[Experiment 1 intake and Colab contract](ARAM_V2_EXPERIMENT_1.md) · [TRACE TRAIN-001](../tasks/active/TRAIN-001.md) · [Open dedicated notebook](https://colab.research.google.com/github/jaksim0sec/projectAram/blob/main/notebooks/aram_v2_experiment_1.ipynb). New trainer candidate, preflight only by default. No approved corpus, new-trainer fault receipt or GPU training yet. The following instructions are legacy V1; do not use them for V2.
+
 ## 원칙
 - 학습 코드는 GitHub `main`의 [aram_train.ipynb](../../notebooks/aram_train.ipynb)가 원본. 파일 교환·로컬 업로드 불필요.
 - 학습 GPU는 Google Colab 무료 T4 (할당 보장 없음). Hugging Face 계정 `2ru0x`의 비공개 모델/데이터셋 저장소에 결과 보관.
