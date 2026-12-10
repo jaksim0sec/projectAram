@@ -70,7 +70,9 @@ def check_row(row):
             require(any(appraisal.messages_for(bundle, symbols, reverse)[0] == m for reverse in (False,True)), "noncanonical appraisal serialization")
         else:
             require(set(body) == {"current","episode","choices"}, "invalid relevance body")
-            require(json.dumps(body, ensure_ascii=False) == m[1]["content"], "noncanonical relevance serialization")
+            require(any(json.dumps({"current":body["current"],"episode":body["episode"],
+                    "choices":dict(zip(reversed(symbols) if reverse else symbols, labels))},
+                    ensure_ascii=False) == m[1]["content"] for reverse in (False,True)), "noncanonical relevance serialization")
     return row
 
 def encode(adapter, row, limit):
@@ -110,7 +112,8 @@ def inspect_export(root, manifest, adapter, limit):
             ids.add(row["id"])
             require(families.setdefault(row["family"], split) == split, "family leakage")
             key = appraisal.experience.digest([row["messages"],row["target"]])
-            require(examples.setdefault(key, split) == split, "exact example leakage")
+            require(key not in examples, "duplicate or cross-split example")
+            examples[key] = split
             data = encode(adapter,row,limit)
             role = row["role"]
             counts[role] += 1
@@ -131,7 +134,7 @@ def run(args):
     # Do not allow a VM-local root or an environment override in the Colab entry point.
     root = Path(args.data).resolve()
     output = Path(args.output).resolve()
-    require(os.path.ismount("/content/drive") and output.is_relative_to(Path("/content/drive/MyDrive")), "mounted Drive output required")
+    require(os.path.ismount("/content/drive") and output.is_relative_to(Path("/content/drive/MyDrive")) and output != Path("/content/drive/MyDrive"), "mounted Drive run subdirectory required")
     require("ARAM_DURABLE_OUTPUT_ROOT" not in os.environ, "durable root override not permitted")
     require(args.steps >= 10 and args.steps % durable.SAVE_STEPS == 0, "steps must be >=10 and divisible by save interval")
     import torch
@@ -139,10 +142,11 @@ def run(args):
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     from datasets import Dataset
     from huggingface_hub import snapshot_download
-    require(torch.cuda.is_available(), "GPU required")
+    require(not args.execute or torch.cuda.is_available(), "GPU required for training")
     set_seed(args.seed)
     manifest = durable.read_json(root / "manifest.json")
-    local = snapshot_download(BASE, revision=REVISION, token=os.environ.get("HF_TOKEN"))
+    local = snapshot_download(BASE, revision=REVISION, token=os.environ.get("HF_TOKEN"),
+                              allow_patterns=None if args.execute else ["*.json","*.jinja","*.model","*.txt","*.tiktoken"])
     tokenizer = AutoTokenizer.from_pretrained(local, trust_remote_code=False, local_files_only=True)
     config = AutoConfig.from_pretrained(local, trust_remote_code=False, local_files_only=True)
     require(config.model_type == "qwen3", "unexpected model type")
@@ -153,6 +157,9 @@ def run(args):
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     if not args.execute:
         return
+    require(args.verification_receipt is not None, "reviewed fault-test receipt required before any GPU training")
+    receipt = durable.read_json(Path(args.verification_receipt))
+    require(receipt.get("trainer_sha256") == durable.digest(Path(__file__)) and receipt.get("persistence_sha256") == durable.digest(Path(durable.__file__)) and receipt.get("status") == "PASS" and all(receipt.get("cases",{}).get(k) == "PASS" for k in ("sigkill","interrupted_save","corruption","fresh_process_resume","final_checkpoint_resume")), "missing or stale fault-test evidence")
     require(args.recovery_probe or args.resume, "first training invocation must be recovery probe")
     require(args.recovery_probe or not args.resume or (output/"probe-sealed.json").is_file(), "recovery probe evidence missing")
     require(manifest.get("experiment1_training_authorized") is True, "explicit reviewed experiment training authorization required")
@@ -277,11 +284,13 @@ def main():
     p.add_argument("--accum",type=int,default=8)
     p.add_argument("--seed",type=int,default=42)
     p.add_argument("--precision",choices=["fp16","qlora"],default="fp16")
+    p.add_argument("--verification-receipt")
     p.add_argument("--execute",action="store_true")
     p.add_argument("--recovery-probe",action="store_true")
     p.add_argument("--resume",action="store_true")
     args=p.parse_args()
     require(not (args.recovery_probe and args.resume),"probe and resume are separate invocations")
+    require(not args.recovery_probe or args.steps > durable.SAVE_STEPS,"probe requires a later checkpoint")
     require(1<=args.accum and 0<args.lr<=2e-4 and 1<=args.max_length<=4608,"invalid experiment limits")
     run(args)
 
