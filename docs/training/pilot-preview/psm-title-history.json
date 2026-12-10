@@ -106,7 +106,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "짧은 제목 후보부터! 이번에도 상상할 게 좀 있을까\n\n@read\nr2\n\n@conclude\n짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
+          "target": "짧은 제목 후보부터! 이번에도 상상할 게 좀 있을까\n\n@read\nr2\n\n@conclude\n'불빛'처럼 짧아서 상상할 게 남는 제목이 좋았어. 이번 제목은 본문하고 어떻게 이어질까?",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -115,7 +115,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
+            "next_focus": "'불빛'처럼 짧아서 상상할 게 남는 제목이 좋았어. 이번 제목은 본문하고 어떻게 이어질까?",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -189,7 +189,7 @@
         },
         "choose": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아한다.",
-          "focus_after": "짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
+          "focus_after": "'불빛'처럼 짧아서 상상할 게 남는 제목이 좋았어. 이번 제목은 본문하고 어떻게 이어질까?",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
@@ -291,7 +291,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
+            "next_focus": "'불빛'처럼 짧아서 상상할 게 남는 제목이 좋았어. 이번 제목은 본문하고 어떻게 이어질까?",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -419,7 +419,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "@read\nr3\n\n@conclude\n이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
+          "target": "@read\nr3\n\n@conclude\n내 창작 노트는 나중에 글 찾기 편한 게 좋겠어. 설명형 제목을 보면 어떤 이야기인지 바로 알 수 있으려나",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -428,7 +428,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
+            "next_focus": "내 창작 노트는 나중에 글 찾기 편한 게 좋겠어. 설명형 제목을 보면 어떤 이야기인지 바로 알 수 있으려나",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -502,7 +502,7 @@
         },
         "choose": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아하지 않는다.",
-          "focus_after": "이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
+          "focus_after": "내 창작 노트는 나중에 글 찾기 편한 게 좋겠어. 설명형 제목을 보면 어떤 이야기인지 바로 알 수 있으려나",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
@@ -604,7 +604,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
+            "next_focus": "내 창작 노트는 나중에 글 찾기 편한 게 좋겠어. 설명형 제목을 보면 어떤 이야기인지 바로 알 수 있으려나",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1300,7 +1300,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "반대로 자세히 써 놓은 제목은 어떨까\n\n@read\nr3\n\n@conclude\n설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
+          "target": "반대로 자세히 써 놓은 제목은 어떨까\n\n@read\nr3\n\n@conclude\n'불빛'처럼 짧은 제목은 궁금해져서 좋은데, 나중에 초안을 찾기가 어려울 수도 있잖아. 설명형 제목은 어떨까?",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1309,7 +1309,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
+            "next_focus": "'불빛'처럼 짧은 제목은 궁금해져서 좋은데, 나중에 초안을 찾기가 어려울 수도 있잖아. 설명형 제목은 어떨까?",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1399,7 +1399,7 @@
         },
         "choose": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 아직 기호가 형성되지 않았다.",
-          "focus_after": "설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
+          "focus_after": "'불빛'처럼 짧은 제목은 궁금해져서 좋은데, 나중에 초안을 찾기가 어려울 수도 있잖아. 설명형 제목은 어떨까?",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
@@ -1546,7 +1546,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
+            "next_focus": "'불빛'처럼 짧은 제목은 궁금해져서 좋은데, 나중에 초안을 찾기가 어려울 수도 있잖아. 설명형 제목은 어떨까?",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
