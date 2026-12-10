@@ -21,7 +21,8 @@ ROLES = ("cognition", "appraisal", "relevance")
 SCHEMA = "aram-v2-exp1-export-draft-1"
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_FILES = ("aram_chain/__init__.py", "aram_chain/model.py", "aram_chain/appraisal.py",
-                 "aram_chain/episode.py", "aram_chain/experience.py", "aram_chain/dynamics.py")
+                 "aram_chain/episode.py", "aram_chain/experience.py", "aram_chain/dynamics.py",
+                 "aram_chain/personal_state.py")
 
 def fingerprint():
     return {p: durable.digest(ROOT / p) for p in RUNTIME_FILES}

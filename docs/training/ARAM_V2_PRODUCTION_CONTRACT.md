@@ -67,3 +67,7 @@ Journal per source revision: single-writer file lock; each operation uses a priv
 ## 10. Authenticated production admission and disk-index follow-up
 
 See [readiness implementation and test evidence](ARAM_V2_PRODUCTION_READINESS.md#implementation-follow-up--dictionary-authenticated-approval-disk-index-2026-12-10). Dictionary references now resolve against the exact original archive at references/aram_dictionary_v1.0.zip (seed-only); production plan/source/review require externally pinned Ed25519 authority and real tokenizer; signed dataset audit and owner release are separate from training consent. Candidate stays pending_release until approved; fixtures remain blocked. Trainer global identity/pair checks are now SQLite-backed and exact-trainer CPU recovery reverified. This supersedes the implementation limitations in §9 for these mechanics only; actual operator trust, genuine semantic audit, pilot and Colab GPU remain unapproved/not run.
+
+### Separate PSM diagnostic extension
+
+The frozen production-v1 machine schema remains unchanged. [PSM v1](../architecture/ARAM_PERSONAL_STATE_MODEL_V1.md) defines an explicitly versioned fixture-only source extension selected by plan.version = psm-fixture-v1. The existing actual replay/review/export pipeline is shared; production admission and signed release reject the fixture profile, and no training is authorized. Runtime fingerprint now includes the imported personal_state.py. Existing version-bound plans/recovery receipts require revalidation for the new revision, not automatic migration.

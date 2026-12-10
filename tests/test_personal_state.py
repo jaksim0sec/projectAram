@@ -131,3 +131,16 @@ class PersonalStateTests(unittest.TestCase):
         self.assertTrue(any(r["id"]==key and r["purpose"]=="personal-state"
                             for r in obj["snapshot_v1"]["visibility"]))
         self.assertIsNotNone(obj["dynamics_input"])
+
+    def test_stale_ticket_and_atomic_mixed_command(self):
+        ticket=self.chain.prepare()
+        self.chain.user_event("새 입력")
+        before=self.chain.inspect()
+        with self.assertRaises(ChainError):
+            self.chain.submit(ticket,Generation(change(),True))
+        self.assertEqual(before,self.chain.inspect())
+        mixed="@say\n외부 발화\n\n"+change(subject="사용자",relation="소유",value="있음")
+        with self.assertRaises(ChainError):
+            self.step(mixed)
+        self.assertEqual(before,self.chain.inspect())
+        self.assertEqual(self.chain.take_outbox(),[])

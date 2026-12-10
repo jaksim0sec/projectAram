@@ -4,6 +4,7 @@ No generator, network provider, external delivery or model-weight access.
 Production publication remains gated pending real tokenizer and independent review.
 """
 import fcntl
+from copy import deepcopy
 import json
 import os
 import re
@@ -25,6 +26,20 @@ ROOT=Path(__file__).resolve().parents[1]
 CONTRACT_PATH=ROOT/"docs/training/ARAM_V2_PRODUCTION_CONTRACT.json"
 CONTRACT=durable.read_json(CONTRACT_PATH)
 VERSION=CONTRACT["version"]
+PSM_FIXTURE_PROFILE="psm-fixture-v1"
+PSM_SOURCE_VERSION="aram-v2-psm-fixture-v1"
+
+
+def source_schema(plan):
+    """Explicit fixture-only extension; never mutate the frozen v1 schema."""
+    schema=CONTRACT["schemas"]["source"]
+    if plan["version"]!=PSM_FIXTURE_PROFILE:
+        return schema
+    require(plan["dataset_id"].startswith("fixture-"),"PSM profile is fixture-only")
+    schema=deepcopy(schema)
+    schema["properties"]["schema"]["const"]=PSM_SOURCE_VERSION
+    schema["properties"]["policy"]["properties"]["commands"]["items"]["enum"].append("state")
+    return schema
 
 
 def validate(value,schema,path="$"):
@@ -130,6 +145,7 @@ def publish(stage,dest):
 
 def check_plan(root,authority=None):
     p=validate(load(root/"plan.json"),CONTRACT["schemas"]["plan"])
+    require(p["version"]!=PSM_FIXTURE_PROFILE or p["dataset_id"].startswith("fixture-"),"PSM profile is fixture-only")
     if not p["dataset_id"].startswith("fixture-"):
         require(isinstance(authority,Authority) and authority.root==root.resolve(),"production requires externally pinned trust and owner plan receipt")
         authority.plan(root/"plan.json",p)
@@ -148,7 +164,9 @@ def check_plan(root,authority=None):
 
 
 def check_source(root,path,plan,splits,fixtures,ancestors=(),authority=None):
-    s=validate(load(path),CONTRACT["schemas"]["source"])
+    schema=source_schema(plan)
+    s=validate(load(path),schema)
+    require(plan["version"]!=PSM_FIXTURE_PROFILE or "state" in s["policy"]["commands"],"PSM fixture requires state capability")
     require(s["author"] in plan["author_ids"] and s["family"] in splits,"unregistered author/family")
     if not plan["dataset_id"].startswith("fixture-"):
         require(isinstance(authority,Authority),"production source requires authority")
@@ -158,7 +176,7 @@ def check_source(root,path,plan,splits,fixtures,ancestors=(),authority=None):
     require(len(set(s["fixture_refs"]))==len(s["fixture_refs"]) and set(s["fixture_refs"])<=set(fixtures),"unknown fixture")
     require(s["revision"]==1 if s["previous_revision"] is None else s["revision"]>1,"revision lineage")
     if s["previous_revision"]:
-        old=validate(load(resolve(root,s["previous_revision"])),CONTRACT["schemas"]["source"])
+        old=validate(load(resolve(root,s["previous_revision"])),schema)
         require(old["trajectory_id"]==s["trajectory_id"] and old["revision"]+1==s["revision"]
                 and old["family"]==s["family"] and old["collection"]==s["collection"],"revision changed lineage")
     if s["parent"]:

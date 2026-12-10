@@ -58,6 +58,11 @@ def tokenizer_test(output):
         output.mkdir(parents=True,exist_ok=True)
         from test_aram_v2_approval import actual_signed_fixture
         signed=actual_signed_fixture(snapshot)
+        from test_psm_production import exercise as psm_exercise
+        with tempfile.TemporaryDirectory() as psm_temp:
+            psm_report=psm_exercise(Path(psm_temp),adapter)
+        print("PSM_ACTUAL_TOKENIZER",json.dumps(psm_report,ensure_ascii=False),flush=True)
+        production.write(output/"psm-tokenizer-report.json",psm_report)
         production.write(output/"tokenizer-report.json",{"revision":snapshot.name,"files":hashes,"signed_fixture":signed,
             "report":report,"scope":"actual tokenizer/config only; no model weights or training",
             "fixture_manifest":manifest,"status":"PASS"})

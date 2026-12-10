@@ -10,7 +10,8 @@
     "tests/test_personal_state.py",
     "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
     "docs/tasks/active/PSM-001.md",
-    "docs/tasks/active/PSM-001.json"
+    "docs/tasks/active/PSM-001.json",
+    "tests/test_psm_production.py"
   ],
   "contracts": [
     "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
@@ -20,5 +21,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "PSM-001/T1: verify integrated CI and correct demonstrated structural issues; T2 production profile coordination and real model pending."
+  "next": "PSM-001/T2: inspect final regression, recovery and actual tokenizer CI; correct any failures, then verify actual target model separately without corpus production or GPU training."
 }
