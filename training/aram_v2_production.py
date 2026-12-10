@@ -17,6 +17,8 @@ from pathlib import Path
 from aram_chain import Chain, ChainError, Generation, Policy, appraisal, episode, _norm
 from aram_chain import require
 from training import aram_v2_exp1 as trainer
+from training.aram_v2_dictionary import verify_refs, ARCHIVE_SHA256
+from training.aram_v2_approval import Authority
 from aram_runtime import protocol_sft as durable
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -126,10 +128,11 @@ def publish(stage,dest):
     fsync_dir(dest.parent)
 
 
-def check_plan(root):
+def check_plan(root,authority=None):
     p=validate(load(root/"plan.json"),CONTRACT["schemas"]["plan"])
-    # Explicit hard boundary until independent production acceptance is implemented.
-    require(p["dataset_id"].startswith("fixture-"),"only non-training fixture plans supported")
+    if not p["dataset_id"].startswith("fixture-"):
+        require(isinstance(authority,Authority) and authority.root==root.resolve(),"production requires externally pinned trust and owner plan receipt")
+        authority.plan(root/"plan.json",p)
     require(p["runtime_files"]==trainer.fingerprint(),"runtime fingerprint mismatch")
     require(p["model_repo"]==trainer.BASE and p["model_revision"]==trainer.REVISION,"model identity mismatch")
     authors,reviewers=set(p["author_ids"]),set(p["reviewer_ids"])
@@ -148,7 +151,7 @@ def check_source(root,path,plan,splits,fixtures,ancestors=()):
     s=validate(load(path),CONTRACT["schemas"]["source"])
     require(s["author"] in plan["author_ids"] and s["family"] in splits,"unregistered author/family")
     require(s["trajectory_id"] not in ancestors and len(ancestors)<32,"cyclic or too deep linked history")
-    require(not s["dictionary_refs"],"dictionary bytes not independently verified")
+    verify_refs(root,s["dictionary_refs"])
     require(len(set(s["fixture_refs"]))==len(s["fixture_refs"]) and set(s["fixture_refs"])<=set(fixtures),"unknown fixture")
     require(s["revision"]==1 if s["previous_revision"] is None else s["revision"]>1,"revision lineage")
     if s["previous_revision"]:
@@ -210,10 +213,10 @@ class Recorder:
         return {"log_probs":{k:0.0 for k in labels}}
 
 
-def replay(root,source_path,adapter):
+def replay(root,source_path,adapter,*,authority=None):
     root=root.resolve()
     with locked(root):
-        plan,splits,fixtures=check_plan(root)
+        plan,splits,fixtures=check_plan(root,authority)
         s=check_source(root,source_path,plan,splits,fixtures)
         source_ref=artifact(root,source_path)
         base=root/"journal"/(s["trajectory_id"]+"-r"+str(s["revision"]))
@@ -362,8 +365,8 @@ def verify_journal(root,s,source_ref,r):
     return expected
 
 
-def review_rows(root,source_path,replay_path,review_path,adapter):
-    plan,splits,fixtures=check_plan(root)
+def review_rows(root,source_path,replay_path,review_path,adapter,*,authority=None):
+    plan,splits,fixtures=check_plan(root,authority)
     s=check_source(root,source_path,plan,splits,fixtures)
     r=validate(load(replay_path),CONTRACT["schemas"]["replay"])
     v=validate(load(review_path),CONTRACT["schemas"]["review"])
@@ -373,6 +376,8 @@ def review_rows(root,source_path,replay_path,review_path,adapter):
             and r["fixture_hashes"]=={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"] if f["id"] in s["fixture_refs"]},"replay mismatch")
     require(v["author"]==s["author"] and v["reviewer"] in plan["reviewer_ids"] and v["reviewer"]!=s["author"]
             and (v["adjudicator"] is None or v["adjudicator"] in plan["reviewer_ids"]) and v["decision"]=="accepted","review independence/decision")
+    if not plan["dataset_id"].startswith("fixture-"):
+        authority.review(root/"plan.json",source_path,replay_path,review_path,v)
     resolve(root,r["final_snapshot"])
     expected=verify_journal(root,s,r["source"],r)
     items={x["item_id"]:x for x in v["items"]}
@@ -422,13 +427,28 @@ def review_rows(root,source_path,replay_path,review_path,adapter):
 
 
 def export_fixture(root,triples,adapter):
+    return _export(root,triples,adapter,authority=None)
+
+
+def stage_production(root,triples,adapter,*,authority):
+    require(isinstance(authority,Authority),"trusted authority required")
+    return _export(root,triples,adapter,authority=authority)
+
+
+def _export(root,triples,adapter,*,authority):
     root=root.resolve()
     triples=sorted(triples,key=lambda t:(load(t[0])["trajectory_id"],load(t[0])["revision"]))
     with locked(root):
-        plan,_,_=check_plan(root)
-        dest=root/"export"
+        plan,_,_=check_plan(root,authority)
+        is_fixture=plan["dataset_id"].startswith("fixture-")
+        require(is_fixture==(authority is None),"fixture and production stage cannot be interchanged")
+        dest=root/("export" if is_fixture else "candidate")
         identity={"plan":artifact(root,root/"plan.json"),"inputs":[[artifact(root,p) for p in t] for t in triples],
-                  "pipeline":durable.digest(Path(__file__)),"contract":durable.digest(CONTRACT_PATH)}
+                  "pipeline":durable.digest(Path(__file__)),"contract":durable.digest(CONTRACT_PATH),
+                  "trust_policy":None if is_fixture else authority.policy_hash,
+                  "dictionary_sha256":ARCHIVE_SHA256 if any(load(t[0])["dictionary_refs"] for t in triples) else None,
+                  "review_signatures":[] if is_fixture else [artifact(root,t[2].with_suffix(".signature.json")) for t in triples],
+                  "plan_signature":None if is_fixture else artifact(root,root/"approvals"/"plan.json")}
         if dest.exists():
             require(durable.sealed_files_valid(dest) and load(dest/"identity.json")==identity,"published export invalid or inputs changed")
             return dest
@@ -457,7 +477,7 @@ def export_fixture(root,triples,adapter):
                 require(collections.setdefault(s["collection"],s["family"])==s["family"],"collection crosses families")
                 for f in s["fixture_refs"]:
                     require(f in fixture_hashes and fixture_families.setdefault(fixture_hashes[f],s["family"])==s["family"],"shared fixture crosses families")
-                split,rows,links=review_rows(root,*triple,adapter)
+                split,rows,links=review_rows(root,*triple,adapter,authority=authority)
                 coverage.update(s["coverage_ids"])
                 for row in sorted(rows,key=lambda row:row["id"]):
                     links_out.write(json.dumps({"id":row["id"],**links[row["id"]]},ensure_ascii=False)+"\n")
@@ -466,11 +486,11 @@ def export_fixture(root,triples,adapter):
         for split in buffers:flush(split)
         report=trainer.inspect_export(stage,manifest,adapter,4608)
         # Never publish a trainer-admissible manifest for diagnostic fixtures.
-        manifest["review_status"]="fixture_only"
-        manifest["fixture_only"]=True
+        manifest["review_status"]="fixture_only" if is_fixture else "pending_release"
+        manifest["fixture_only"]=is_fixture
         write(stage/"manifest.json",manifest);write(stage/"identity.json",identity)
         write(stage/"preflight.json",report)
-        write(stage/"coverage.json",{"fixture_only":True,"accepted_rows":sum(counts.values()),
+        write(stage/"coverage.json",{"fixture_only":is_fixture,"accepted_rows":sum(counts.values()),
                                     "declared_ids":dict(coverage),
                                     "semantic_coverage":"NOT RUN"})
         write(stage/"dedup.json",{"exact_consumer_check":"PASS","semantic_review":"NOT RUN"})
