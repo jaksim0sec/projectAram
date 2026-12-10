@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths:
       - 'tests/aram_v2_production_readiness.py'
+      - 'tests/test_aram_v2_approval.py'
+      - 'training/aram_v2_production.py'
+      - 'training/aram_v2_approval.py'
+      - 'training/aram_v2_dictionary.py'
+      - 'training/aram_v2_exp1.py'
       - '.github/workflows/aram-v2-production-readiness.yml'
   workflow_dispatch:
 permissions:
