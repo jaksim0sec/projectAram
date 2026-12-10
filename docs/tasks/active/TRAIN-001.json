@@ -11,7 +11,10 @@
     "notebooks/aram_v2_experiment_1.ipynb",
     "tests/test_aram_v2_exp1.py",
     "tests/aram_v2_exp1_fault_injection.py",
-    ".github/workflows/aram-v2-exp1-recovery.yml"
+    ".github/workflows/aram-v2-exp1-recovery.yml",
+    "docs/training/ARAM_V2_PRODUCTION_CONTRACT.md",
+    "docs/training/ARAM_V2_PRODUCTION_CONTRACT.json",
+    "tests/test_aram_v2_production_contract.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -24,5 +27,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: CPU recovery preparation complete (8/8, CI 48476574595); separately authorized source/export and pilot, real tokenizer preflight and independent receipt review pending; GPU not authorized."
+  "next": "TRAIN-001/T2: production contract v1 design frozen; implement and verify replay/export/semantic validators and real tokenizer, then separately approved pilot; GPU not authorized."
 }
