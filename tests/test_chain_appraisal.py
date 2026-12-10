@@ -879,5 +879,196 @@ c.close()
             Chain(self.path,policy=policy(episode_recall=True),calibration=calibration())
 
 
+def episode_calibration():
+    # Local synthetic manifest only; never ship this as a real calibration.
+    c=calibration()
+    c["retrieval_profile"]=appraisal.EPISODE_PROFILE
+    c.pop("retrieval_min_score")
+    return c
+
+
+class EpisodeHVAdapter(FixtureAdapter):
+    """Both scorer roles on one fixture adapter, with fixed retrieval masses."""
+    def __init__(self,outputs=(),*,label="mixed",cue="",reject=False):
+        super().__init__(outputs,label=label)
+        self.cue,self.reject=cue,reject
+
+    def generate(self,messages):
+        self.inputs.append(messages)
+        value=next(self.outputs)
+        return Generation(value(messages[1]["content"]) if callable(value) else value,True)
+
+    def score_labels(self,messages,labels,*,deadline,plan=None):
+        from aram_chain import episode
+        payload=json.loads(messages[1]["content"])
+        if "episode" not in payload:
+            return super().score_labels(messages,labels,deadline=deadline,plan=plan)
+        self.calls.append(messages)
+        current="\n".join(m["content"] for m in payload["current"])
+        if self.reject or not self.cue or self.cue not in current:
+            mass=(.05,.85,.05,.05)
+        else:
+            base=.70 if "두 번째 관찰" in payload["episode"] else .77
+            mass=(base,)+((1.-base)/3.,)*3
+        return {"log_probs":{k:math.log(mass[episode.LABELS.index(payload["choices"][k])])
+                             for k in labels}}
+
+
+class EpisodeHVFinalizationTests(unittest.TestCase):
+    """Matched automatic-q intervention through actual Chain and sealed input."""
+    cue="두 사례를 비교할 때 어떤 조건을 먼저 살펴볼까?"
+    evidence1="첫 번째 관찰: 기록 양식의 차이도 결과에 영향을 준다."
+    evidence2="두 번째 관찰: 조건이 달라 동일한 기준으로 비교하기 어렵다."
+    answers={"첫 확인":evidence1,"둘 확인":evidence2}
+
+    def config(self,mode="conditioned"):
+        return Policy(experience_mode="combined",episode_recall=True,context_mode=mode,
+                      assessment_mode="model-scored",commands=Policy().commands+("ask",),
+                      max_seconds=60)
+
+    def open(self,*,mode="conditioned",cal=True):
+        c=Chain(":memory:",policy=self.config(mode),answers=self.answers,
+                calibration=episode_calibration() if cal else None)
+        self.addCleanup(c.close)
+        return c
+
+    def history(self):
+        from aram_chain import episode
+        c=self.open()
+        # First complete episode, evaluated mixed: no signed impulse.
+        a=EpisodeHVAdapter([out(conclude="기록 양식을 확인해 보자."),
+                            out(("ask","첫 확인"),conclude="자료를 기다리자."),
+                            out(note="양식 차이도 고려해야겠다.",conclude="다른 자료도 살펴보자."),
+                            out(conclude="조건을 확인하면 비교 방법을 정할 수 있겠다."),
+                            out(("ask","둘 확인"),conclude="조건 차이를 확인하자.")])
+        for _ in range(5):
+            c.step(a)
+        s=c.inspect()
+        first=episode.derive(s,s["history"][1],s["history"][2])
+        self.assertIsNotNone(first)
+        self.assertEqual(len([o for o in s["objects"].values() if o["kind"]=="context_assessment"]),0)
+        self.assertIsNone(episode.derive(s,*s["history"][-2:]))
+        return c,first
+
+    def run_arm(self,base,first,label):
+        from aram_chain import episode
+        from dataclasses import replace
+        c=self.open()
+        base.db.backup(c.db)
+        self.assertEqual(c.inspect(),base.inspect())
+        # The same cognition output and prior input are used in all arms.
+        # Only the counterbalanced appraisal label differs.
+        interp=EpisodeHVAdapter([out(note="조건 차이가 있으면 결과를 바로 비교하기 어렵다.",
+                                    conclude="관찰을 정리하고 다음 생각을 이어가자.")],label=label)
+        c.step(interp)
+        score_inputs=[json.loads(m[1]["content"]) for m in interp.calls
+                      if "target" in json.loads(m[1]["content"])]
+        self.assertEqual(len(score_inputs),2)
+        s=c.inspect()
+        second=episode.derive(s,*s["history"][-2:])
+        self.assertIsNotNone(second)
+        events=[o for o in s["objects"].values() if o["kind"]=="context_assessment"]
+        attempts=[o for o in s["objects"].values() if o["kind"]=="appraisal_attempt"]
+        self.assertEqual(len(attempts),2)
+        self.assertEqual(len(events),0 if label=="mixed" else 1)
+        if events:
+            self.assertEqual(events[0]["target"],second["target"])
+            self.assertEqual(events[0]["outcome"],second["outcome"])
+            self.assertEqual(events[0]["admission"],appraisal.SCHEMA)
+            self.assertEqual(attempts[-1]["status"],"admitted")
+        else:
+            self.assertEqual(attempts[-1]["status"],"abstained")
+        self.assertEqual(c.tendency()["H"],0.)
+        # Establish the same new cue one committed call after appraisal.
+        c.step(EpisodeHVAdapter([out(conclude=self.cue)],reject=True))
+        rows=[]
+        for elapsed in (1,2):
+            state=c.inspect()
+            p=c.tendency()
+            required=c.prepare(input_check=tokens).model_input()
+            self.assertNotIn("관련 과거 경험 (참고)",required[1]["content"])
+            # All four ablations operate on the same committed revision.
+            modes={}
+            old=c.policy
+            for mode in ("neutral","conditioned","h-only","v-only"):
+                c.policy=replace(old,context_mode=mode)
+                a=EpisodeHVAdapter(cue=self.cue)
+                t=c.prepare(input_check=a.encode,_episode_adapter=a)
+                modes[mode]=t.experience_plan
+                ranked=episode.rank(state,required,[self.cue],_norm,_grams,a,time.monotonic()+10,
+                                    projection=p,mode=mode)
+                self.assertEqual({r["locator"] for r in ranked},{first["locator"],second["locator"]})
+                by={r["locator"]:r for r in ranked}
+                self.assertAlmostEqual(by[first["locator"]]["base"],.77,places=8)
+                self.assertAlmostEqual(by[second["locator"]]["base"],.70,places=8)
+                self.assertEqual(by[first["locator"]]["delta"],0.)
+                self.assertEqual(t.experience_plan,(ranked[0]["locator"],))
+                # Changing H/V cannot change the eligibility pool or base score.
+            c.policy=old
+            self.assertEqual(modes["neutral"],(first["locator"],))
+            expected=("second" if (label=="contradict" and elapsed==1) or
+                      (label=="support" and elapsed==2) else "first")
+            chosen=second if expected=="second" else first
+            self.assertEqual(modes["conditioned"],(chosen["locator"],))
+            self.assertEqual(modes["h-only"],(second["locator"],) if label=="support" and elapsed==2 else (first["locator"],))
+            self.assertEqual(modes["v-only"],(second["locator"],) if label=="contradict" and elapsed==1 else (first["locator"],))
+            # Test actual step, not a score-only helper. Emitter reads only model text.
+            def emit(prompt):
+                text=("조건을 먼저 확인해야겠다." if self.evidence2 in prompt else
+                      "기록 양식부터 비교해 보자.")
+                return out(note=text,conclude=self.cue)
+            a=EpisodeHVAdapter([emit],cue=self.cue)
+            result=c.step(a)
+            message=a.inputs[0][1]["content"]
+            block="관련 과거 경험 (참고):\n"+episode.render(state,chosen)+"\n\n"
+            self.assertIn(block,message)
+            self.assertEqual(message.replace(block,"",1),required[1]["content"])
+            self.assertEqual(result["conclude"],self.cue)
+            gen=c.inspect()["objects"][c.inspect()["history"][-1]]
+            self.assertEqual(gen["experience"]["selected"],[list(chosen["locator"])])
+            self.assertIn("조건을 먼저 확인해야겠다." if expected=="second" else "기록 양식부터 비교해 보자.",gen["body"])
+            self.assertFalse(any("target" in json.loads(m[1]["content"]) for m in a.calls))
+            rows.append({"elapsed":elapsed,"q":events[0]["q"] if events else 0.,
+                         "H":p["H"],"V":p["V"],"selected":expected,
+                         "required":required,"input":message,"output":gen["body"]})
+        # Strong H/V does not bypass semantic rejection.
+        rejected=EpisodeHVAdapter(cue=self.cue,reject=True)
+        t=c.prepare(input_check=rejected.encode,_episode_adapter=rejected)
+        self.assertEqual(t.experience_plan,())
+        self.assertNotIn("관련 과거 경험 (참고)",t.model_input()[1]["content"])
+        return {"initial_input":interp.inputs[0],"score_inputs":score_inputs,"rows":rows}
+
+    def test_episode_hv_automatic_q_matched_crossover(self):
+        base,first=self.history()
+        arms={label:self.run_arm(base,first,label) for label in ("mixed","support","contradict")}
+        neutral=arms["mixed"]
+        for label in ("support","contradict"):
+            self.assertEqual(arms[label]["initial_input"],neutral["initial_input"])
+            self.assertEqual(arms[label]["score_inputs"],neutral["score_inputs"])
+            for a,b in zip(arms[label]["rows"],neutral["rows"]):
+                self.assertEqual(a["required"],b["required"])
+                self.assertEqual(a["input"]!=b["input"],a["selected"]!=b["selected"])
+        self.assertAlmostEqual(arms["support"]["rows"][0]["q"],-arms["contradict"]["rows"][0]["q"],places=9)
+        summary={label:[{k:v for k,v in r.items() if k not in ("required","input","output")}
+                        for r in data["rows"]] for label,data in arms.items()}
+        print("EPISODE_HV_MATCHED",json.dumps(summary,ensure_ascii=False,sort_keys=True))
+
+    def test_episode_auto_profile_and_unconfigured_abstention(self):
+        with self.assertRaises(ChainError):
+            Chain(":memory:",policy=policy(),calibration=episode_calibration())
+        c=self.open(cal=False)
+        a=EpisodeHVAdapter([out(conclude="조건을 확인하자."),
+                            out(("ask","둘 확인"),conclude="결과를 기다리자."),
+                            out(note="조건 차이가 있었다.",conclude="다음 생각을 하자.")],label="support")
+        for _ in range(3):
+            c.step(a)
+        self.assertFalse(any(o["kind"] in ("context_assessment","appraisal_attempt")
+                             for o in c.inspect()["objects"].values()))
+        self.assertFalse(any("target" in json.loads(m[1]["content"]) for m in a.calls))
+        self.assertEqual(c.tendency()["H"],0.)
+        self.assertEqual(c.tendency()["V"],0.)
+        print("EPISODE_HV_PROFILE PASS: matching profile only; no uncalibrated impulse")
+
+
 if __name__=="__main__":
     unittest.main()
