@@ -230,3 +230,8 @@ MemGPT의 계층적 메모리 관리, Generative Agents의 경험 검색과 성�
 ## T7 curriculum and production contract
 
 [Curriculum and data production](dataset-v1/CURRICULUM.md) defines content coverage and quality gates above existing episode replay. 120-topic registry plus content/review schemas; candidate, no actual training. Existing 50 requirements and ICD gate preserved.
+
+
+## Personal state extension — 2026-12-10
+
+[PSM v1](ARAM_PERSONAL_STATE_MODEL_V1.md) is the opt-in additive state profile; [PSM-001](../tasks/active/PSM-001.md) owns integration evidence. Existing CHAIN-002 and TRAIN-001 v1 profiles are unchanged.

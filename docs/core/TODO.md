@@ -78,3 +78,6 @@
 - [ ] T7 first-stage curriculum revision: audit owner-reported CPU response testing against the matched baseline and D01–D16 in [revised experience-first profile v2](../architecture/dataset-v1/first-stage-profile.json); audit old scenario/command distribution, then prepare separately versioned candidates and holdout, enforcing the new skill/scenario and command opportunity controls, with existing review, preservation and durability gates. No new training or subsequent-stage work authorized by this revision.
 
 - CHAIN-001/T1: [source-bound scenario register §12](../architecture/ARAM_V2_EXPERIENCE_TRANSFER.md#12-owner-source-bound-concrete-scenario-register--2026-12-10) — instantiate concrete fixtures and independent oracles from owner evidence before claiming new ET acceptance; actual model gate remains separate.
+
+
+- [PSM-001](../tasks/active/PSM-001.md): verify opt-in state runtime; coordinate versioned training interface and real-model gate. Do not start corpus production or training.

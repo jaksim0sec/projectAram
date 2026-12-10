@@ -32,6 +32,7 @@ def main(argv=None):
     p.add_argument("--experience-min-score",type=int,help="Uncalibrated operator research threshold; absent means abstain")
     p.add_argument("--experience-tokens",type=int,default=256)
     p.add_argument("--episode-recall",action="store_true",help="Causal episode recall with H/V; requires local model and combined profile")
+    p.add_argument("--personal-state",action="store_true",help="Opt-in experimental typed personal state profile")
     p.add_argument("--calibration",help="Matching sealed appraisal calibration manifest")
     p.add_argument("--dtype",choices=["float32","fp16","bf16"])
     args=p.parse_args(argv)
@@ -50,7 +51,8 @@ def main(argv=None):
             validate_calibration(calibration,episode_recall=args.episode_recall)
             if not args.model or args.assessment_mode!="model-scored":
                 raise ChainError("matching model-scored profile required for calibration")
-        policy=Policy(max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
+        policy=Policy(commands=Policy().commands+(("state",) if args.personal_state else ()),
+                      max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
                       feedback_context=args.feedback_context,clock_mode=args.clock_mode,
                       assessment_mode=args.assessment_mode,experience_mode=args.experience_mode,
                       experience_min_score=args.experience_min_score,experience_tokens=args.experience_tokens,

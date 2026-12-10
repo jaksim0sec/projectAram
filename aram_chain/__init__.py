@@ -10,13 +10,13 @@ import re
 import sqlite3
 import time
 import unicodedata
-from . import dynamics, experience, appraisal, episode
+from . import dynamics, experience, appraisal, episode, personal_state
 import hmac
 import secrets
 from math import isfinite
 from hashlib import sha256
 
-COMMANDS = ("search", "read", "remember", "self", "word", "later", "revise", "ask", "say", "park", "finish")
+COMMANDS = ("search", "read", "remember", "self", "word", "later", "revise", "ask", "say", "park", "finish", "state")
 READS = {"search", "read", "ask"}
 REF = re.compile(r"r[1-9][0-9]*\Z")
 MAX_TEXT = 4096
@@ -132,6 +132,7 @@ def manual(commands):
         "read": "참조 1~3개." + (" later는 나중에 볼 목록 일부." if "later" in commands else ""),
         "remember": "제목 한 줄, 기억할 내용.",
         "self": "나에 대해 계속 참고할 내용.",
+        "state": "개인 관계가 실제로 형성·변경됐을 때만 기록. 주체: 나 또는 사용자, 관계: 기호/관심/소유, 대상: 개념, 값: 기호는 긍정/중립/부정/미형성, 관심은 있음/없음/미형성, 소유는 있음/없음/미확인. 네 줄 순서. 사용자 소유는 근거: 사용자 발화 참조 필요. 같은 관계를 self에 중복 기록하지 않는다.",
         "word": "개념 이름 한 줄, 뜻: 지식 및/또는 내게: 개인적 의미.",
         "later": "나중에 생각할 내용.",
         "revise": "self 번호 또는 later 번호 한 줄, 새 내용. 번호 뒤 -로 제거. 기억: 읽은 참조 한 줄, 새 제목 한 줄, 새 내용. 사전: 읽은 참조 뜻 또는 내게 한 줄, 새 내용.",
@@ -255,7 +256,7 @@ def _describe(item, *, full=False):
     kinds = {"note":"생각", "handoff":"이전 맥락", "user":"발화", "material":"자료",
              "choice":"실제 선택", "memory":"기억", "self":"자기 이해", "later":"나중에 볼 내용", "word":"개념 사전",
              "action_result":"실제 실행 기록", "context_feedback":"외부 평가",
-             "answer":"답변", "authored_meaning":"작성한 생각"}
+             "answer":"답변", "authored_meaning":"작성한 생각", "personal_state":"개인 상태"}
     label = origins.get(item["origin"], item["origin"])
     if item["kind"] == "choice":
         label = "내 선택 (실제 관찰)"
@@ -295,7 +296,7 @@ def _describe(item, *, full=False):
 def _describe_receipt(receipt):
     quote = lambda v: json.dumps(v, ensure_ascii=False)
     labels = {"ok":"실행됐어", "no_match":"일치하는 기록을 찾지 못했어",
-              "no_answer":"답을 받지 못했어", "exists":"이미 있는 개념이다. 본문을 읽고 수정할 수 있다", "stale":"이미 수정되어 요청한 버전이 달라졌어",
+              "no_answer":"답을 받지 못했어", "unchanged":"기존 개인 상태와 같아 변경하지 않았어", "exists":"이미 있는 개념이다. 본문을 읽고 수정할 수 있다", "stale":"이미 수정되어 요청한 버전이 달라졌어",
               "queued_not_delivered":"발화 요청만 저장됐고 전달은 확인되지 않았어"}
     result = f'내 요청 @{receipt["action"]} {quote(receipt["request"])}\n실행 결과: {labels.get(receipt["status"],receipt["status"])}.'
     if "preceding_own_note" in receipt:
@@ -368,6 +369,12 @@ def _prepare(actions, offered, grants, numbers, allowed):
                 if n=="word":
                     a["fields"] = _fields(lines[1:])
                 a["body"] = valid_text("\n".join(lines[1:]),MAX_RECORD)
+        elif n=="state":
+            a["refs"], lines = _source_header(lines,offered)
+            try:
+                a["personal_state"] = personal_state.parse(lines)
+            except ValueError as exc:
+                raise ChainError(str(exc)) from exc
         elif n=="revise":
             parts = lines[0].split()
             require(bool(parts),"missing target")
@@ -769,7 +776,8 @@ class Chain:
         return self._mutate(op)
 
     def _snapshot(self, s, *, resume=False, new=False, renderer="natural",
-                  experience_plan=(), exposure_rows=None, experience_visibility="excerpt"):
+                  experience_plan=(), exposure_rows=None, experience_visibility="excerpt",
+                  personal_sources=None):
         require(renderer in ("natural","sectioned"),"unknown renderer")
         require(not (resume and new),"ambiguous lifecycle")
         require(s["lifecycle"]=="open" or (resume and s["lifecycle"]=="parked")
@@ -877,6 +885,16 @@ class Chain:
         if not parts:
             parts.append("실행 계기: 초기 호출")
         system_text = manual(self.policy.commands)
+        if "state" in self.policy.commands:
+            budget = self.policy.input_chars - len(system_text) - len("\n\n".join(parts)) - 2
+            rows = personal_state.project(s, budget)
+            if rows:
+                parts.insert(optional_position, personal_state.HEADER+"\n"+"\n".join(line for _,line in rows))
+                optional_position += 1
+                for key,line in rows:
+                    record(key,"full",line,None,"personal-state")
+                    if personal_sources is not None:
+                        personal_sources.append(key)
         # Additional bounded, attributed history only; never displace required
         # receipts, the exact conclude, user events, or full self document.
         query = _grams(_norm(s["frontier"]))
@@ -1178,9 +1196,10 @@ class Chain:
             require(ticket.experience_cost is None or input_check is not None,
                     "counted experience ticket requires next input check")
         exposure_rows = [] if pilot else None
+        personal_sources = []
         messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer,
             experience_plan=ticket.experience_plan,exposure_rows=exposure_rows,
-            experience_visibility=ticket.experience_visibility)
+            experience_visibility=ticket.experience_visibility,personal_sources=personal_sources)
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
         require(messages==ticket.model_input() and ticket.context_mode==self.policy.context_mode
@@ -1206,7 +1225,7 @@ class Chain:
             cutoff = state["next_id"]
             prior = list(dict.fromkeys([v["id"] for v in offered.values()] + [v["id"] for v in numbers.values()] +
                                       [r["invocation"] for r in state["receipts"]] +
-                                      ([state["frontier_id"]] if state["frontier_id"] else [])))
+                                      ([state["frontier_id"]] if state["frontier_id"] else []) + personal_sources))
             if self.policy.episode_recall and ticket.experience_plan:
                 ep = episode.get(state,ticket.experience_plan[0])
                 require(ep is not None,"stale episode source")
@@ -1233,6 +1252,7 @@ class Chain:
                                      if v.get("context_visible")} | ({state["frontier_id"]:
                                      state["objects"][state["frontier_id"]]["version"]} if state["frontier_id"] else {})),
                                  visible_outcomes=visible_outcomes,
+                                 **({"personal_state_sources":list(personal_sources)} if "state" in self.policy.commands else {}),
                                  clock_mode=self.policy.clock_mode,active_seconds=active_seconds,
                                  dynamics_input=p,context_mode=self.policy.context_mode,
                                  feedback_context=self.policy.feedback_context,
@@ -1363,6 +1383,30 @@ class Chain:
                 keys.append(choice)
                 data.append(_public(s["objects"][choice],_alias(s,choice),True) |
                             {"alternatives":[s["objects"][k]["title"] for k in s["materials"]]})
+        elif name == "state":
+            row = a["personal_state"]
+            # Only full source text actually visible in this invocation is a
+            # valid citation; offered titles or a future result are insufficient.
+            for ref in a.get("refs",[]):
+                entry = offered[ref]
+                obj = s["objects"].get(entry["id"])
+                require(obj is not None and obj["version"] == entry["version"] and
+                        (entry.get("context_visible") or entry["id"] in s["pending"]),
+                        "personal state source not fully visible")
+            if row["subject"] == "사용자":
+                require(any(s["objects"][k]["kind"] == "user" for k in ids),
+                        "user ownership requires visible user statement")
+            previous = personal_state.heads(s).get(personal_state.identity(row))
+            if previous and previous[1]["value"] == row["value"]:
+                key = previous[0]
+                status = "unchanged"
+            else:
+                key = _object(s,"personal_state",row["target"],personal_state.sentence(row),
+                              "aram","self","provisional",
+                              [invocation]+ids+([previous[0]] if previous else []),
+                              personal_state_v1=row)
+            keys.append(key)
+            data.append(_public(s["objects"][key],_alias(s,key)))
         elif name in ("remember","self","word","later"):
             existing = next((k for k,o in s["objects"].items()
                              if o["kind"]=="word" and _norm(o["title"])==_norm(a["title"])),None) if name=="word" else None

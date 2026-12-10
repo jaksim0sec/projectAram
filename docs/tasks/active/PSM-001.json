@@ -1,0 +1,24 @@
+{
+  "id": "PSM-001",
+  "status": "in_progress",
+  "baseline": "99afeb390c54bac5215fdb03df5e54252020bf32",
+  "detail": "docs/tasks/active/PSM-001.md",
+  "scope": [
+    "aram_chain/personal_state.py",
+    "aram_chain/__init__.py",
+    "aram_chain/__main__.py",
+    "tests/test_personal_state.py",
+    "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
+    "docs/tasks/active/PSM-001.md",
+    "docs/tasks/active/PSM-001.json"
+  ],
+  "contracts": [
+    "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
+    "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md"
+  ],
+  "dependencies": [
+    "CHAIN-002"
+  ],
+  "next": "PSM-001/T1: verify integrated CI and correct demonstrated structural issues; T2 production profile coordination and real model pending."
+}
