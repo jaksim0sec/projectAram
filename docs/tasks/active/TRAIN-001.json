@@ -14,7 +14,9 @@
     ".github/workflows/aram-v2-exp1-recovery.yml",
     "docs/training/ARAM_V2_PRODUCTION_CONTRACT.md",
     "docs/training/ARAM_V2_PRODUCTION_CONTRACT.json",
-    "tests/test_aram_v2_production_contract.py"
+    "tests/test_aram_v2_production_contract.py",
+    "training/aram_v2_production.py",
+    "tests/test_aram_v2_production_pipeline.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -27,5 +29,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: production contract v1 design frozen; implement and verify replay/export/semantic validators and real tokenizer, then separately approved pilot; GPU not authorized."
+  "next": "TRAIN-001/T2: local non-training fixture pipeline implemented; verify final integration CI, actual tokenizer/dictionary, independent production approval and semantic audit before any pilot; GPU not authorized."
 }
