@@ -17,7 +17,7 @@ class TrainedAdapterTest(unittest.TestCase):
     def test_real_adapter_logits_generation_identity_and_integrity(self):
         import torch
         from peft import LoraConfig, get_peft_model
-        from tokenizers import Tokenizer, models, pre_tokenizers
+        from tokenizers import Tokenizer, models, decoders
         from transformers import Qwen3Config, Qwen3ForCausalLM, PreTrainedTokenizerFast
         from aram_runtime import protocol_sft as durable
         from aram_chain.__main__ import main
@@ -27,9 +27,12 @@ class TrainedAdapterTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             base, tuned = root / "base", root / "adapter"
-            vocab = {s:i for i,s in enumerate(["[UNK]", "[EOS]", "A", "B", "C", "D", "input"])}
+            vocab = {s:i for i,s in enumerate(["[UNK]", "[EOS]", "A", "B", "C", "D", "input", " "])}
             raw = Tokenizer(models.WordLevel(vocab, unk_token="[UNK]"))
-            raw.pre_tokenizer = pre_tokenizers.WhitespaceSplit()
+            from tokenizers.pre_tokenizers import Split
+            # Preserve separators so decoding a label continuation is literal.
+            raw.pre_tokenizer = Split(" ", behavior="isolated")
+            raw.decoder = decoders.Fuse()
             tok = PreTrainedTokenizerFast(tokenizer_object=raw, unk_token="[UNK]", eos_token="[EOS]")
             tok.chat_template = "{% for m in messages %}{{ m.content }} {% endfor %}"
             tok.save_pretrained(base)
@@ -61,9 +64,7 @@ class TrainedAdapterTest(unittest.TestCase):
             self.assertEqual(set(scores["log_probs"]), set("ABCD"))
             adapted.max_new_tokens = 2
             self.assertIsInstance(adapted.generate(messages).text, str)
-            # An untrained model can legitimately fail the output grammar; a
-            # zero-call preview would not exercise loading. Verify CLI dispatch
-            # by checking its model identity gate precedes any database write.
+            # Exercise actual CLI loading while isolating random output grammar.
             from unittest.mock import patch
             with patch("aram_chain.Chain.run", return_value=[]) as run, contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(["--model",str(base),"--lora",str(tuned),

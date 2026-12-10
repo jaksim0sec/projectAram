@@ -171,3 +171,6 @@ class PersonalStateTests(unittest.TestCase):
         self.assertEqual(visible["state"][0]["value"], "부정")
         self.assertEqual(hidden["state"][0]["value"], "긍정")
         self.assertEqual(before, self.chain.inspect())
+        self.chain.stop()
+        with self.assertRaisesRegex(ChainError, "operator stopped"):
+            observe_pair(self.chain, Observer(), "같은 자극")

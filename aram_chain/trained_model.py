@@ -1,4 +1,5 @@
 """Offline inference with a sealed experiment-1 LoRA and an explicit base."""
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -48,7 +49,8 @@ class TrainedKananaAdapter(KananaAdapter):
         result.model = combined.merge_and_unload(safe_merge=True).eval()
         result.tokenizer = tokenizer
         result.adapter_identity = {"kind": "merged-local-lora", "seal": seal,
-                                   "checkpoint_seal": digest}
+                                   "checkpoint_seal": digest,
+                                   "loader_sha256": sha256(Path(__file__).read_bytes()).hexdigest()}
         return result
 
     def identify_appraisal(self):
