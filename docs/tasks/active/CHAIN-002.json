@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-002/T2: implement frozen chain-finalization-v1 contract, F02–F05 and resumable T3 harness; verify actual consumer, preserve all 156 baseline tests and adverse evidence. T1 design registered; inspect registration/contract CI before implementation. Actual model not available in T1 environment."
+  "next": "CHAIN-002/T2: implement frozen chain-finalization-v1 contract and F02–F05 tests plus resumable T3 harness. F01 design/source audit and ownership checks PASS at 268d9c9 (CI 48439154585, 156/156 Python and TRACE 4/4); preserve previous adverse evidence. No actual Kanana checkpoint/tokenizer available in T1 environment; model tests NOT RUN. Do not begin training."
 }
