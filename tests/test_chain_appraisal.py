@@ -1,0 +1,423 @@
+"""CHAIN-002 structural checks; scripted scorers are not model-quality evidence."""
+import contextlib
+import json
+import math
+import sqlite3
+import sys
+import tempfile
+import time
+import types
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from aram_chain import Chain, ChainError, Generation, Policy, ScriptedAdapter
+from aram_chain import appraisal, dynamics, experience, _norm, _grams, _object
+from aram_chain.model import LocalTransformersAdapter
+
+
+def out(*actions,note="",conclude="표현 구분을 더 살펴보자."):
+    return (note+"\n" if note else "")+"".join("@"+a+"\n"+v+"\n\n" for a,v in actions)+"@conclude\n"+conclude
+
+
+def tokens(messages):
+    return [0]*max(1,(sum(len(m["content"]) for m in messages)+3)//4)
+
+
+def policy(mode="conditioned",assessment="model-scored",**kw):
+    return Policy(experience_mode="combined",context_mode=mode,assessment_mode=assessment,
+                  experience_min_score=1,**kw)
+
+
+IDENTITY={"fixture":"not actual Kanana"}
+
+
+def calibration():
+    return {"schema":appraisal.SCHEMA,"prompt_hash":appraisal.PROMPT_HASH,
+            "status":"sealed_pass","identity":IDENTITY,"thresholds":{"m":.35,"u":.35,"d":.20},
+            "calibration_hash":"a"*64,"sealed_hash":"b"*64,"retrieval_min_score":1}
+
+
+class FixtureAdapter:
+    appraisal_identity=IDENTITY
+    def __init__(self,outputs=(),label="support",hook=None):
+        self.outputs=iter(outputs)
+        self.label=label
+        self.hook=hook
+        self.calls=[]
+        self.inputs=[]
+    def encode(self,messages):
+        return tokens(messages)
+    def generate(self,messages):
+        self.inputs.append(messages)
+        return Generation(next(self.outputs),True)
+    def label_plan(self,messages,labels,*,allow_multi=False):
+        return {"prefix":[0],"continuations":{k:[i+1] for i,k in enumerate(labels)}}
+    def score_labels(self,messages,labels,*,deadline,plan=None):
+        self.calls.append(messages)
+        if self.hook:
+            self.hook()
+        choices=json.loads(messages[1]["content"])["choices"]
+        target=appraisal.KOREAN[appraisal.LABELS.index(self.label)]
+        return {"log_probs":{k:(0. if choices[k]==target else -4.) for k in labels},
+                "forward_count":1,"input_tokens":1,"method":"fixture","token_ids":[0],
+                "continuations":plan["continuations"],"wall_seconds":0.}
+
+
+# A small pure-Python tensor/model substitute exercises the real adapter
+# forward-only branch without introducing PyTorch as a core CI dependency.
+class Tensor:
+    def __init__(self,data):
+        self.data=data
+    @property
+    def shape(self):
+        dims=[]
+        v=self.data
+        while isinstance(v,list):
+            dims.append(len(v))
+            v=v[0] if v else None
+        return tuple(dims)
+    @property
+    def ndim(self):
+        return len(self.shape)
+    def __getitem__(self,index):
+        def take(v,idx):
+            if not idx:
+                return v
+            head,*tail=idx
+            if isinstance(head,slice):
+                return [take(x,tail) for x in v[head]]
+            return take(v[head],tail)
+        return Tensor(take(self.data,list(index) if isinstance(index,tuple) else [index]))
+    def float(self):
+        return self
+    def item(self):
+        return self.data
+    def all(self):
+        def flat(v):
+            return all(flat(x) for x in v) if isinstance(v,list) else bool(v)
+        return Tensor(flat(self.data))
+
+
+def fake_torch():
+    def recursive(v,fn):
+        return [recursive(x,fn) for x in v] if isinstance(v,list) else fn(v)
+    def log_softmax(t,dim):
+        assert dim==-1
+        return Tensor([[x-max(row)-math.log(sum(math.exp(y-max(row)) for y in row))
+                        for x in row] for row in t.data])
+    return types.SimpleNamespace(tensor=lambda data,device=None:Tensor(data),
+          ones_like=lambda t:Tensor(recursive(t.data,lambda _:1)),
+          inference_mode=contextlib.nullcontext,isfinite=lambda t:Tensor(recursive(t.data,math.isfinite)),
+          log_softmax=log_softmax)
+
+
+class FakeTokenizer:
+    all_special_ids=[7]
+    all_special_tokens=[]
+    eos_token_id=7
+    def __init__(self,multi=False):
+        self.seqs={s:([i+1,(i+1)%4+1] if multi else [i+1]) for i,s in enumerate("ABCD")}
+    def apply_chat_template(self,messages,*,tokenize,**kw):
+        return [0] if tokenize else "P"
+    def encode(self,text,add_special_tokens=False):
+        return [0]+(self.seqs[text[1:]] if len(text)>1 else [])
+    def decode(self,ids,**kw):
+        if ids==[0]:
+            return "P"
+        return next("P"+k for k,v in self.seqs.items() if ids==[0]+v)
+
+
+class FakeModel:
+    config=types.SimpleNamespace(max_position_embeddings=8192)
+    generation_config=types.SimpleNamespace(eos_token_id=7)
+    def __init__(self,nonfinite=False):
+        self.calls=[]
+        self.nonfinite=nonfinite
+    def eval(self):
+        pass
+    def get_input_embeddings(self):
+        return types.SimpleNamespace(weight=types.SimpleNamespace(device=types.SimpleNamespace(type="cpu")))
+    def forward(self,input_ids,attention_mask,use_cache,logits_to_keep=0):
+        assert not use_cache
+        self.calls.append(input_ids.data)
+        row=[float(i) for i in range(8)]
+        if self.nonfinite:
+            row[1]=float("nan")
+        return types.SimpleNamespace(logits=Tensor([[list(row) for _ in range(logits_to_keep)]]))
+    __call__=forward
+    def generate(self,*a,**kw):
+        raise AssertionError("scoring must never call generate")
+
+
+class ScoreTests(unittest.TestCase):
+    def test_label_prefix_and_scoring(self):
+        messages=[{"role":"system","content":"eval"},{"role":"user","content":"example"}]
+        for multi in (False,True):
+            model=FakeModel()
+            tokenizer=FakeTokenizer(multi)
+            adapter=LocalTransformersAdapter(model,tokenizer)
+            if multi:
+                with self.assertRaises(ChainError):
+                    adapter.label_plan(messages,tuple("ABCD"))
+            plan=adapter.label_plan(messages,tuple("ABCD"),allow_multi=multi)
+            with patch.dict(sys.modules,{"torch":fake_torch()}):
+                scores=adapter.score_labels(messages,tuple("ABCD"),plan=plan,deadline=time.monotonic()+10)
+            z=math.log(sum(math.exp(i) for i in range(8)))
+            for k,seq in tokenizer.seqs.items():
+                self.assertAlmostEqual(scores["log_probs"][k],sum(i-z for i in seq),places=6)
+            self.assertEqual(len(model.calls),4 if multi else 1)
+            self.assertEqual(scores["forward_count"],len(model.calls))
+            self.assertEqual(plan["prefix"],[0])
+    def test_permutation_and_finite(self):
+        fake=FixtureAdapter()
+        scored=appraisal.score(fake,{"target":"검증"},time.monotonic()+10,calibration()["thresholds"])
+        self.assertGreater(scored["q"],.8)
+        self.assertEqual(len(fake.calls),2)
+        self.assertEqual(scored["permutations"][0]["mapping"]["support"],"A")
+        self.assertEqual(scored["permutations"][1]["mapping"]["support"],"D")
+        self.assertAlmostEqual(scored["tv"],0)
+        self.assertIsNone(appraisal.decide([[.8,.1,.05,.05],[.1,.8,.05,.05]],calibration()["thresholds"])["q"])
+        self.assertIsNone(appraisal.decide([[.5,.5,0.,0.]]*2,calibration()["thresholds"])["q"])
+        with self.assertRaises(ValueError):
+            appraisal.distribution([0.,1.,2.,float("inf")])
+        model=FakeModel(nonfinite=True)
+        adapter=LocalTransformersAdapter(model,FakeTokenizer())
+        with patch.dict(sys.modules,{"torch":fake_torch()}):
+            with self.assertRaisesRegex(ChainError,"nonfinite"):
+                adapter.score_labels(fake.calls[0],tuple("ABCD"),deadline=time.monotonic()+10)
+    def test_budget_and_no_generate(self):
+        messages=[{"role":"user","content":"source"}]
+        adapter=LocalTransformersAdapter(FakeModel(),FakeTokenizer(),max_input_tokens=1)
+        with self.assertRaisesRegex(ChainError,"budget"):
+            adapter.label_plan(messages,tuple("ABCD"))
+        adapter=LocalTransformersAdapter(FakeModel(),FakeTokenizer())
+        with patch.dict(sys.modules,{"torch":fake_torch()}):
+            with self.assertRaisesRegex(ChainError,"deadline"):
+                adapter.score_labels(messages,tuple("ABCD"),deadline=time.monotonic()-1)
+        self.assertEqual(adapter.model.calls,[])
+
+
+class RuntimeAppraisalTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path=Path(self.temp.name)/"chain.sqlite"
+        self.c=Chain(self.path,policy=policy(),calibration=calibration())
+        self.addCleanup(lambda:self.c.close())
+    def objects(self,kind):
+        return [(k,o) for k,o in self.c.inspect()["objects"].items() if o["kind"]==kind]
+    def setup_history(self,*,label="support",hook=None,second=False):
+        first=self.c.material("표현 구분 자료","두 표현은 문맥이 달라 구분하면 의미가 선명해진다.")
+        if second:
+            extra=self.c.material("다른 표현 자료","이것은 다른 관찰이다.")
+        adapter=FixtureAdapter([out(conclude="표현 구분 방법을 확인해 보자.")],label=label,hook=hook)
+        self.c.step(adapter)
+        self.assertEqual(len(adapter.calls),0)
+        state=self.c.inspect()
+        target=state["frontier_id"]
+        ref=state["aliases"][first]
+        actions=[("read",ref)]
+        if second:
+            actions.append(("read",state["aliases"][extra]))
+        adapter.outputs=iter([out(*actions,note="이 자료를 보자.",conclude="표현 구분 결과를 해석하자.")])
+        self.c.step(adapter)
+        self.assertEqual(len(adapter.calls),0)
+        adapter.outputs=iter([out(note="문맥을 구분하는 방식이 이 사례에 도움이 된다.",
+                                  conclude="표현 구분 방법을 더 생각해 보자.")])
+        return first,target,adapter
+    def test_eligible_auto_appraisal(self):
+        material,target,adapter=self.setup_history()
+        self.c.step(adapter,request_id="interpret")
+        events=self.objects("context_assessment")
+        self.assertEqual(len(events),1)
+        _,event=events[0]
+        self.assertEqual(event["target"],target)
+        self.assertEqual(event["evidence"],[material])
+        self.assertEqual(event["admission"],appraisal.SCHEMA)
+        self.assertIsNone(event["review"])
+        self.assertEqual(len(adapter.calls),2)
+        q=(1-math.exp(-4))/(1+3*math.exp(-4))
+        self.assertAlmostEqual(event["q"],q,places=9)
+        self.assertEqual(self.c.tendency()["H"],0.)
+        self.assertGreater(self.c.tendency()["V"],0.)
+        adapter.outputs=iter([out(conclude="다른 표현 구분 방법을 살펴보자.")])
+        self.c.step(adapter)
+        expected,_=dynamics.evaluate(dynamics.segment(0.,q),1.)
+        self.assertAlmostEqual(self.c.tendency()["H"],expected,places=9)
+        self.assertEqual(len(adapter.calls),2)
+    def test_no_call_ineligible(self):
+        _,_,adapter=self.setup_history(second=True)
+        self.c.step(adapter)
+        self.assertEqual(adapter.calls,[])
+        self.assertEqual(self.objects("appraisal_attempt"),[])
+        self.c.reset()
+        self.c.calibration=None
+        _,_,adapter=self.setup_history()
+        self.c.step(adapter)
+        self.assertEqual(adapter.calls,[])
+        self.assertEqual(self.objects("context_assessment"),[])
+    def test_subjective_objective_boundary(self):
+        # Scope and data separation are structural; semantic performance needs
+        # independent real-model labels. Mixed/insufficient never yield an impulse.
+        for label in ("mixed","insufficient","contradict"):
+            self.c.reset()
+            _,_,adapter=self.setup_history(label=label)
+            self.c.step(adapter)
+            self.assertEqual(len(adapter.calls),2)
+            attempt=self.objects("appraisal_attempt")[0][1]
+            payload=json.loads(adapter.calls[0][1]["content"])
+            self.assertEqual(payload["kind_hint"],"contextual")
+            self.assertIn("decision_messages",payload)
+            self.assertIn("later_own_text",payload)
+            self.assertIn("주관적 선호",adapter.calls[0][0]["content"])
+            if label=="contradict":
+                self.assertEqual(attempt["status"],"admitted")
+                self.assertLess(self.c.tendency()["V"],0.)
+            else:
+                self.assertEqual(attempt["status"],"abstained")
+                self.assertEqual(self.objects("context_assessment"),[])
+    def test_duplicate_stale_atomic(self):
+        _,_,adapter=self.setup_history()
+        first=self.c.step(adapter,request_id="same")
+        self.assertEqual(self.c.step(adapter,request_id="same"),first)
+        self.assertEqual(len(adapter.calls),2)
+        self.assertEqual(len(self.objects("context_assessment")),1)
+        appraisal.after_commit(self.c,adapter,time.monotonic()+10)
+        self.assertEqual(len(adapter.calls),2)
+        self.c.reset()
+        _,_,adapter=self.setup_history(hook=lambda:self.c.user_event("새로운 외부 정보"))
+        self.c.step(adapter)
+        self.assertEqual(self.objects("appraisal_attempt")[0][1]["status"],"stale")
+        self.assertEqual(self.objects("context_assessment"),[])
+        self.assertIn("새로운 외부 정보",self.c.preview()[1]["content"])
+    def test_interrupt_resume_delete(self):
+        material,_,adapter=self.setup_history()
+        def interrupted():
+            raise KeyboardInterrupt
+        adapter.hook=interrupted
+        with self.assertRaises(KeyboardInterrupt):
+            self.c.step(adapter,request_id="interrupted")
+        self.assertEqual(self.objects("appraisal_attempt")[0][1]["status"],"started")
+        self.c.close()
+        self.c=Chain(self.path,policy=policy(),calibration=calibration())
+        self.assertEqual(self.objects("appraisal_attempt")[0][1]["status"],"interrupted")
+        before=len(adapter.calls)
+        self.c.step(adapter,request_id="interrupted")
+        self.assertEqual(len(adapter.calls),before)
+        self.c.delete(material)
+        self.assertEqual(self.objects("appraisal_attempt"),[])
+        self.assertEqual(self.objects("context_assessment"),[])
+    def test_snapshot_exact_and_privilege(self):
+        material,target,adapter=self.setup_history()
+        self.c.step(adapter)
+        gen=self.objects("generation")
+        snapshot=gen[1][1]["snapshot_v1"]
+        self.assertEqual(snapshot["messages"],adapter.inputs[1])
+        self.assertEqual(snapshot["digest"],experience.digest(adapter.inputs[1]))
+        self.assertEqual(snapshot["frontier"][0],target)
+        self.assertIn(material,gen[1][1]["parents"])
+        self.assertNotIn("@judge",adapter.inputs[1][0]["content"])
+        with self.assertRaises(ChainError):
+            self.c.record_assessment(target,1,self.objects("action_result")[0][0],.8,"manual q")
+        self.assertEqual(len(self.objects("context_assessment")),1)
+        self.c.delete(material)
+        self.assertEqual(self.objects("context_assessment"),[])
+        self.assertEqual(self.c.tendency()["H"],0.)
+    def test_user_event_during_scoring(self):
+        self.test_duplicate_stale_atomic()
+        self.c.reset()
+        _,_,adapter=self.setup_history(hook=self.c.stop)
+        self.c.step(adapter)
+        self.assertEqual(self.objects("context_assessment"),[])
+        self.assertEqual(self.objects("appraisal_attempt")[0][1]["status"],"stale")
+    def test_legacy_off_parity(self):
+        legacy=Chain(":memory:")
+        self.addCleanup(legacy.close)
+        adapter=FixtureAdapter([out(conclude="점수 없는 자연스러운 사고")])
+        legacy.step(adapter)
+        self.assertEqual(adapter.calls,[])
+        state=legacy.inspect()
+        self.assertTrue(all("snapshot_v1" not in o and "observation_v1" not in o for o in state["objects"].values()))
+        self.assertEqual([o["kind"] for o in state["objects"].values()],["generation","handoff"])
+        self.assertNotIn("관련 과거 기록",legacy.preview()[1]["content"])
+    def test_reviewed_trusted_isolation(self):
+        _,_,adapter=self.setup_history()
+        self.c.step(adapter)
+        s=self.c.inspect()
+        self.assertEqual(dynamics.projection(s,assessment_mode="reviewed")["target"],None)
+        self.assertEqual(dynamics.projection(s,assessment_mode="trusted")["target"],None)
+        self.assertIsNotNone(dynamics.projection(s,assessment_mode="model-scored")["target"])
+
+
+class CombinedTests(unittest.TestCase):
+    def setUp(self):
+        self.c=Chain(":memory:",policy=policy(assessment="trusted"))
+        self.addCleanup(self.c.close)
+    def seed(self,q):
+        m=self.c.material("표현 구분","표현의 문맥을 구분한다.")
+        # Actual generated records with distinct parent invocations.
+        for i in range(5):
+            a=FixtureAdapter([out(note="표현 구분 자료 "+str(i),conclude="표현 구분 후보 "+str(i))])
+            self.c.step(a)
+        self.c.step(FixtureAdapter([out(conclude="표현 구분 원래 접근")]))
+        s=self.c.inspect()
+        target=s["frontier_id"]
+        ref=s["aliases"][m]
+        self.c.step(FixtureAdapter([out(("read",ref),conclude="표현 구분 결과")]))
+        s=self.c.inspect()
+        outcome=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["action"]=="read")
+        self.c.record_assessment(target,1,outcome,q,"trusted fixture sign")
+        for i in range(3):
+            self.c.step(FixtureAdapter([out(conclude="표현 구분")]))
+        return target,outcome
+    def test_combined_shared_pool(self):
+        target,outcome=self.seed(.8)
+        s=self.c.inspect()
+        cues=[s["frontier"]]
+        neutral=experience.combined_rank(s,set(),cues,_norm,_grams,1,mode="neutral",assessment_mode="trusted")
+        conditioned=experience.combined_rank(s,set(),cues,_norm,_grams,1,mode="conditioned",assessment_mode="trusted")
+        self.assertEqual({r["id"]:r["base"] for r in neutral},{r["id"]:r["base"] for r in conditioned})
+        self.assertTrue(all(0<=r["base"]<=1 for r in conditioned))
+        item=next(r for r in conditioned if r["id"]==target)
+        self.assertAlmostEqual(item["delta"],.25*self.c.tendency()["H"])
+        self.assertEqual([r["id"] for r in neutral],experience.rank(s,set(),cues,_norm,_grams,1))
+    def test_combined_budget_seal(self):
+        self.seed(.8)
+        t=self.c.prepare(input_check=tokens)
+        self.assertLessEqual(len(t.experience_plan),2)
+        self.assertGreater(len(t.experience_plan),0)
+        before=self.c.inspect()
+        from dataclasses import replace
+        with self.assertRaisesRegex(ChainError,"ticket"):
+            self.c.submit(replace(t,experience_plan=()),Generation(out(),True),input_check=tokens)
+        self.assertEqual(before,self.c.inspect())
+        self.c.policy=policy(assessment="trusted",experience_tokens=0)
+        empty=self.c.prepare(input_check=tokens)
+        self.assertEqual(empty.experience_plan,())
+        self.assertNotIn("관련 과거 기록",empty.model_input()[1]["content"])
+    def test_combined_neutral_noop_and_reversal(self):
+        target,_=self.seed(.8)
+        self.c.policy=policy("neutral","trusted")
+        neutral=self.c.prepare(input_check=tokens)
+        self.c.policy=policy("conditioned","trusted")
+        conditioned=self.c.prepare(input_check=tokens)
+        self.assertNotEqual(neutral.experience_plan,conditioned.experience_plan)
+        self.assertNotEqual(neutral.model_input(),conditioned.model_input())
+        self.assertTrue(any(loc[0]==target for loc in conditioned.experience_plan))
+        self.c.policy=policy("conditioned","trusted",experience_tokens=0)
+        a=self.c.prepare(input_check=tokens)
+        self.c.policy=policy("neutral","trusted",experience_tokens=0)
+        b=self.c.prepare(input_check=tokens)
+        self.assertEqual(a.model_input(),b.model_input())
+    def test_combined_stale_sources(self):
+        target,_=self.seed(.8)
+        ticket=self.c.prepare(input_check=tokens)
+        self.c.delete(target)
+        with self.assertRaisesRegex(ChainError,"stale"):
+            self.c.submit(ticket,Generation(out(),True),input_check=tokens)
+        self.assertEqual(self.c.tendency()["target"],None)
+
+
+if __name__=="__main__":
+    unittest.main()

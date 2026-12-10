@@ -1,6 +1,5 @@
 """Out-of-flow, operator-bounded appraisal; no model command or weight update."""
 from copy import deepcopy
-from dataclasses import asdict
 from hashlib import sha256
 import json
 import math
@@ -117,14 +116,14 @@ def score(adapter,bundle,deadline,thresholds=None):
     return dict(result,permutations=rows)
 
 
-def snapshot(s,ticket,messages,exposures,visible_outcomes,input_check):
+def snapshot(s,ticket,messages,exposures,visible_outcomes,input_check,extra_sources=()):
     objects=s["objects"]
     locs=[r["locator"] for r in exposures if r.get("locator") is not None]
     # Even title-only or unknown-version displayed sources are conservative
     # dependencies. Do not label unknown visibility as full.
     locs += [list(experience.locator(r["id"],objects[r["id"]]))
              for r in exposures if r.get("locator") is None and r["id"] in objects]
-    locs += [list(experience.locator(k,objects[k])) for k in visible_outcomes if k in objects]
+    locs += [list(experience.locator(k,objects[k])) for k in list(visible_outcomes)+list(extra_sources) if k in objects]
     locs=list({tuple(v):list(v) for v in locs}.values())
     front=s["frontier_id"]
     return {"messages":deepcopy(messages),"digest":experience.digest(messages),
@@ -158,6 +157,8 @@ def candidate(s,norm):
     snap=action.get("snapshot_v1")
     later_snap=later.get("snapshot_v1")
     if not snap or not later_snap or not snap["frontier"]:
+        return None
+    if any(r.get("locator") is None for p in (snap,later_snap) for r in p["visibility"]):
         return None
     target=snap["frontier"]
     if not experience.current(s,target) or obj[target[0]]["kind"]!="handoff" or obj[target[0]]["origin"]!="aram":

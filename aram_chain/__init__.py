@@ -1195,7 +1195,8 @@ class Chain:
                 # Preserve the exact decision context and its causal source
                 # versions, including direct receipts and the previous frontier.
                 snapshot = appraisal.snapshot(state, ticket, messages, exposure_rows,
-                                              visible_outcomes, input_check)
+                                              visible_outcomes, input_check,
+                                              extra_sources=prior)
                 state["objects"][invocation]["snapshot_v1"] = snapshot
                 state["objects"][invocation]["parents"] = list(dict.fromkeys(
                     prior+[loc[0] for loc in snapshot["sources"]]))
