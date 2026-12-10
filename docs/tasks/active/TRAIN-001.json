@@ -1,0 +1,26 @@
+{
+  "id": "TRAIN-001",
+  "status": "in_progress",
+  "baseline": "74aa82590f2a5889d9b5fe7b09838c3d98d37731",
+  "detail": "docs/tasks/active/TRAIN-001.md",
+  "scope": [
+    "docs/tasks/active/TRAIN-001.md",
+    "docs/tasks/active/TRAIN-001.json",
+    "docs/training/ARAM_V2_EXPERIMENT_1.md",
+    "training/aram_v2_exp1.py",
+    "notebooks/aram_v2_experiment_1.ipynb",
+    "tests/test_aram_v2_exp1.py"
+  ],
+  "contracts": [
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
+    "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md",
+    "docs/training/ARAM_V2_DATA_RULES.md",
+    "docs/training/ARAM_V2_SCENARIO_METHOD.md",
+    "docs/training/ARAM_V2_COMMAND_CASEBOOK.md",
+    "data/candidates/p02-r1/T7_CHECKPOINT_AUDIT.md"
+  ],
+  "dependencies": [
+    "CHAIN-002"
+  ],
+  "next": "TRAIN-001/T1: verify new trainer and exact runtime export; CPU fault injection receipt before separately authorized Colab probe; no training yet."
+}
