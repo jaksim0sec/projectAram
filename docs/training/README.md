@@ -6,6 +6,8 @@
 
 ## V2 training experiment 1 (separate from legacy)
 
+[Production contract v1](ARAM_V2_PRODUCTION_CONTRACT.md) and [machine-readable schema and coverage registry](ARAM_V2_PRODUCTION_CONTRACT.json) govern scenario drafting, local replay, independent review and conversion to the existing trainer format. Design frozen, production orchestration and actual pilot pending; no generation or training authorization.
+
 [Experiment 1 intake and Colab contract](ARAM_V2_EXPERIMENT_1.md) · [TRACE TRAIN-001](../tasks/active/TRAIN-001.md) · [Open dedicated notebook](https://colab.research.google.com/github/jaksim0sec/projectAram/blob/main/notebooks/aram_v2_experiment_1.ipynb). New trainer candidate, preflight only by default. Actual new-trainer CPU fault injection 8/8 PASS; raw report available, independent receipt approval, approved corpus and GPU training pending. The following instructions are legacy V1; do not use them for V2.
 
 ## 원칙
