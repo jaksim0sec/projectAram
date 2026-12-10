@@ -100,35 +100,66 @@ def encode(adapter, row, limit):
             "labels": [-100]*len(prefix) + suffix}
 
 def inspect_export(root, manifest, adapter, limit):
+    """Exact global checks on a disposable disk index, bounded SQLite page cache.
+
+    The index is derived from immutable input shards, never a training checkpoint.
+    A killed preflight can be restarted without changing any training state.
+    """
+    import sqlite3
+    import tempfile
     require(manifest["schema"] == SCHEMA and manifest["runtime_files"] == fingerprint(), "export/runtime version mismatch")
     require(set(manifest["splits"]) == {"train","validation","sealed"}, "three disjoint splits required")
     require(manifest["review_status"] == "approved" and manifest["replay_status"] == "pass", "review/replay approval required")
-    families, ids, examples, pairs, report = {}, set(), {}, {}, {}
-    for split in ("train","validation","sealed"):
-        counts, tokens = Counter(), Counter()
-        for row in rows(root, manifest, split):
-            check_row(row)
-            require(row["id"] not in ids, "duplicate row id")
-            ids.add(row["id"])
-            require(families.setdefault(row["family"], split) == split, "family leakage")
-            key = appraisal.experience.digest([row["messages"],row["target"]])
-            require(key not in examples, "duplicate or cross-split example")
-            examples[key] = split
-            data = encode(adapter,row,limit)
-            role = row["role"]
-            counts[role] += 1
-            tokens[role] += sum(t != -100 for t in data["labels"])
-            if role != "cognition":
-                body = json.loads(row["messages"][1]["content"])
-                mapping = body.pop("choices")
-                pair = pairs.setdefault((split, role, row["pair_id"]), [])
-                pair.append((row["family"], appraisal.experience.digest(body), row["gold_label"], row["target"], tuple(sorted(mapping.items()))))
-        require(all(counts[r] > 0 for r in ROLES), "missing role in split")
-        report[split] = {"rows": dict(counts), "target_tokens": dict(tokens)}
-    for pair in pairs.values():
-        require(len(pair) == 2 and pair[0][:3] == pair[1][:3] and pair[0][3] != pair[1][3]
-                and pair[0][4] != pair[1][4], "invalid counterbalanced pair")
-    return report
+    with tempfile.TemporaryDirectory(prefix="aram-exp1-index-") as temp:
+        db = sqlite3.connect(str(Path(temp)/"global.sqlite"))
+        try:
+            db.executescript("""
+                PRAGMA cache_size=-4096;
+                PRAGMA temp_store=FILE;
+                PRAGMA mmap_size=0;
+                CREATE TABLE families (family TEXT PRIMARY KEY, split TEXT NOT NULL) WITHOUT ROWID;
+                CREATE TABLE ids (id TEXT PRIMARY KEY) WITHOUT ROWID;
+                CREATE TABLE examples (digest TEXT PRIMARY KEY) WITHOUT ROWID;
+                CREATE TABLE pairs (split TEXT, role TEXT, pair_id TEXT, family TEXT, digest TEXT,
+                    label TEXT, target TEXT, mapping TEXT, complete INTEGER NOT NULL,
+                    PRIMARY KEY(split,role,pair_id)) WITHOUT ROWID;
+            """)
+            report={}
+            for split in ("train","validation","sealed"):
+                counts,tokens=Counter(),Counter()
+                for row in rows(root,manifest,split):
+                    check_row(row)
+                    try:db.execute("INSERT INTO ids VALUES (?)",(row["id"],))
+                    except sqlite3.IntegrityError:raise ValueError("duplicate row id") from None
+                    db.execute("INSERT OR IGNORE INTO families VALUES (?,?)",(row["family"],split))
+                    require(db.execute("SELECT split FROM families WHERE family=?",(row["family"],)).fetchone()[0]==split,"family leakage")
+                    key=appraisal.experience.digest([row["messages"],row["target"]])
+                    try:db.execute("INSERT INTO examples VALUES (?)",(key,))
+                    except sqlite3.IntegrityError:raise ValueError("duplicate or cross-split example") from None
+                    data=encode(adapter,row,limit)
+                    role=row["role"]
+                    counts[role]+=1
+                    tokens[role]+=sum(t!=-100 for t in data["labels"])
+                    if role!="cognition":
+                        body=json.loads(row["messages"][1]["content"])
+                        mapping=body.pop("choices")
+                        identity=(split,role,row["pair_id"])
+                        values=(row["family"],appraisal.experience.digest(body),row["gold_label"],row["target"],
+                                json.dumps(sorted(mapping.items()),ensure_ascii=False,separators=(",",":")))
+                        old=db.execute("SELECT family,digest,label,target,mapping,complete FROM pairs WHERE split=? AND role=? AND pair_id=?",identity).fetchone()
+                        if old is None:
+                            db.execute("INSERT INTO pairs VALUES (?,?,?,?,?,?,?,?,0)",identity+values)
+                        else:
+                            require(old[-1]==0 and old[:3]==values[:3] and old[3]!=values[3] and old[4]!=values[4],"invalid counterbalanced pair")
+                            db.execute("UPDATE pairs SET complete=1 WHERE split=? AND role=? AND pair_id=?",identity)
+                require(all(counts[r]>0 for r in ROLES),"missing role in split")
+                report[split]={"rows":dict(counts),"target_tokens":dict(tokens)}
+                db.commit()
+            require(db.execute("SELECT 1 FROM pairs WHERE complete=0 LIMIT 1").fetchone() is None,"invalid counterbalanced pair")
+            return report
+        finally:
+            db.close()
+
 
 def run(args):
     # Do not allow a VM-local root or an environment override in the Colab entry point.
