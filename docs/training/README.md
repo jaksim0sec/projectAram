@@ -53,3 +53,5 @@ python -m aram_runtime.protocol_sft --model kakaocorp/kanana-2-3b-instruct --out
 ## T7 content curriculum (candidate)
 
 [Curriculum and production contract](../architecture/dataset-v1/CURRICULUM.md) supplements the earlier seed format. Use the versioned topic registry, content/review sidecars and actual runtime replay; unreviewed output is not training eligible. The old 20-row smoke minimum is not a production corpus gate. Actual tokenizer/LLM and large-scale generation NOT RUN.
+
+[Production readiness audit](ARAM_V2_PRODUCTION_READINESS.md): actual pinned Kanana tokenizer fixture compatibility PASS, original dictionary recovered, memory and independent approval gaps recorded. No corpus or GPU authorization.
