@@ -111,3 +111,14 @@ class Authority:
                  "source_sha256":file_hash(source_path),"replay_sha256":file_hash(replay_path),
                  "review_sha256":file_hash(review_path)}
         return self.verify(Path(review_path).with_suffix(".signature.json"),"review","reviewer",binding,review["reviewer"])
+
+    def source(self,plan_path,source_path,source):
+        binding={"policy_sha256":self.policy_hash,"plan_sha256":file_hash(plan_path),
+                 "source_sha256":file_hash(source_path)}
+        return self.verify(Path(source_path).with_suffix(".signature.json"),"source","author",binding,source["author"])
+
+    def audit(self,path,binding):
+        return self.verify(path,"dataset-audit","auditor",binding)
+
+    def release(self,path,binding):
+        return self.verify(path,"dataset-release","owner",binding)
