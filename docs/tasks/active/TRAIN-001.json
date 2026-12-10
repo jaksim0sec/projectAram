@@ -41,5 +41,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: independently review ten public commissioning candidates against exact tickets; revise or reject and sign admitted slots before representative authoring."
+  "next": "TRAIN-001/T2: inspect five new PSM commissioning fixture replays and CI, resolve demonstrated failures, independently review original and new candidates; PSM promotion requires separate real-model evidence and approval. No production release or GPU training."
 }

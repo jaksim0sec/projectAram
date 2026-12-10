@@ -66,6 +66,10 @@ def tokenizer_test(output):
         assert inventory_report["dispositions"]=={"awaiting_review":10}
         production.write(output/"commissioning-inventory.json",inventory_report)
         print("COMMISSIONING_PREVIEW_PASS",commission["call_counts"],flush=True)
+        psm_commission=replay_commission(output/"psm-commissioning",snapshot,profile=production.PSM_FIXTURE_PROFILE)
+        assert psm_commission["trajectories"]==5 and psm_commission["call_counts"]=={"supervised":20}
+        assert not psm_commission["training_authorized"]
+        print("PSM_COMMISSIONING_PREVIEW_PASS",psm_commission["call_counts"],flush=True)
         from test_psm_production import exercise as psm_exercise
         with tempfile.TemporaryDirectory() as psm_temp:
             psm_report=psm_exercise(Path(psm_temp),adapter)

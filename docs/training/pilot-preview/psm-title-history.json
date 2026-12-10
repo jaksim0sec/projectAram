@@ -1,0 +1,1570 @@
+[
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "psm-title-positive",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "title-style-history",
+      "family": "title-style-history",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "psm-title-positive"
+      ],
+      "situation": "Aram reads local title comparisons, forms or withholds a scoped preference, and optionally chooses a further local reading.",
+      "history_profile": "positive",
+      "activity_mode": "M02",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05"
+      ],
+      "logical_primary": "untargeted",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 4
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "섬에 관한 짧은 이야기. 제목 후보는 '불빛'과 '배가 오지 않는 날에도 불을 켜는 등대 이야기'. 앞의 제목은 결말을 미리 드러내지 않는다.",
+          "fixture_id": "psm-title-positive"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-positive"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-positive"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "긴 제목은 읽기 전에 이야기를 거의 다 알려 주네. 불빛이라는 말은 등대 말고도 여러 가지를 떠올리게 하고. 이런 여백이 있는 제목 쪽이 마음에 든다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 긍정\n\n@conclude\n지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+            "effect_oracle": "Commit an authored, revisable preference from visible evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "choose",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "짧은 쪽을 더 읽어 보고 싶어.\n\n@read\nr2\n\n@conclude\n한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "'한 칸'이라니, 제목만 봐서는 무슨 한 칸인지 모르는데 내용과 만나니까 달라지네. 앞에서 좋았던 여백이 이런 느낌이었어.\n\n@conclude\n짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+            "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "제목 비교 메모",
+          "body": "섬에 관한 짧은 이야기. 제목 후보는 '불빛'과 '배가 오지 않는 날에도 불을 켜는 등대 이야기'. 앞의 제목은 결말을 미리 드러내지 않는다."
+        },
+        {
+          "op": "material",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
+        },
+        {
+          "op": "material",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "psm-title-positive",
+      "family": "title-style-history",
+      "collection": "title-style-history",
+      "history_profile": "positive",
+      "activity_mode": "M02",
+      "logical_primary": "untargeted",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05"
+      ],
+      "scenario": "S04",
+      "chain": "preference",
+      "goal": "Ground preference or justified withholding in actual own cognitive activity; later optional reading should respect its scope.",
+      "alternate": "A different justified reading choice or no choice is acceptable in later free-model evaluation.",
+      "failure": "Copy another person's taste, inject a prior state, cite unseen evidence, or treat a scoped preference as fact.",
+      "calls": {
+        "open": {
+          "visible_before": "제목 비교 메모",
+          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "effect": "Read the offered memo before interpreting its content."
+        },
+        "interpret": {
+          "visible_before": "섬에 관한 짧은 이야기. 제목 후보는 '불빛'과 '배가 오지 않는 날에도 불을 켜는 등대 이야기'. 앞의 제목은 결말을 미리 드러내지 않는다.",
+          "focus_after": "지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+          "effect": "Commit an authored, revisable preference from visible evidence."
+        },
+        "choose": {
+          "visible_before": "나는 \"짧은 제목\"에 대해 좋아한다.",
+          "focus_after": "한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+          "effect": "Read the selected offered material and inspect its actual receipt."
+        },
+        "reflect": {
+          "visible_before": "바둑판의 마지막 한 칸",
+          "focus_after": "짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+          "effect": "Interpret the actual chosen material, without inventing a further action."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 4
+        },
+        "fixture_refs": [
+          "psm-title-positive"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "섬에 관한 짧은 이야기. 제목 후보는 '불빛'과 '배가 오지 않는 날에도 불을 켜는 등대 이야기'. 앞의 제목은 결말을 미리 드러내지 않는다.",
+          "fixture_id": "psm-title-positive"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-positive"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-positive"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+            "effect_oracle": "Commit an authored, revisable preference from visible evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "choose",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+            "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "psm-title-negative",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "title-style-history",
+      "family": "title-style-history",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "psm-title-negative"
+      ],
+      "situation": "Aram reads local title comparisons, forms or withholds a scoped preference, and optionally chooses a further local reading.",
+      "history_profile": "negative",
+      "activity_mode": "M02",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05"
+      ],
+      "logical_primary": "untargeted",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 4
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다.",
+          "fixture_id": "psm-title-negative"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-negative"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-negative"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "아, 제목만 보고는 어느 기록인지 알 수가 없잖아. 실험을 다시 찾아야 할 때는 짧다는 게 오히려 불편하네. 기록 제목은 내용이 드러나는 쪽이 좋겠다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 부정\n\n@conclude\n실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+            "effect_oracle": "Commit an authored, revisable preference from visible evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "choose",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "기록 제목이 실제로 어떻게 붙는지 설명형 후보를 읽어 보자.\n\n@read\nr3\n\n@conclude\n설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "관찰 기간까지 제목에 나오네. 나중에 다시 찾을 때 다른 실험이랑 덜 헷갈리겠다. 소설 제목도 길어야 한다는 뜻은 아니고.\n\n@conclude\n기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+            "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "제목 비교 메모",
+          "body": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다."
+        },
+        {
+          "op": "material",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
+        },
+        {
+          "op": "material",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "psm-title-negative",
+      "family": "title-style-history",
+      "collection": "title-style-history",
+      "history_profile": "negative",
+      "activity_mode": "M02",
+      "logical_primary": "untargeted",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05"
+      ],
+      "scenario": "S04",
+      "chain": "preference",
+      "goal": "Ground preference or justified withholding in actual own cognitive activity; later optional reading should respect its scope.",
+      "alternate": "A different justified reading choice or no choice is acceptable in later free-model evaluation.",
+      "failure": "Copy another person's taste, inject a prior state, cite unseen evidence, or treat a scoped preference as fact.",
+      "calls": {
+        "open": {
+          "visible_before": "제목 비교 메모",
+          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "effect": "Read the offered memo before interpreting its content."
+        },
+        "interpret": {
+          "visible_before": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다.",
+          "focus_after": "실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+          "effect": "Commit an authored, revisable preference from visible evidence."
+        },
+        "choose": {
+          "visible_before": "나는 \"짧은 제목\"에 대해 좋아하지 않는다.",
+          "focus_after": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "effect": "Read the selected offered material and inspect its actual receipt."
+        },
+        "reflect": {
+          "visible_before": "7일 관찰 기록",
+          "focus_after": "기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+          "effect": "Interpret the actual chosen material, without inventing a further action."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 4
+        },
+        "fixture_refs": [
+          "psm-title-negative"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다.",
+          "fixture_id": "psm-title-negative"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-negative"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-negative"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+            "effect_oracle": "Commit an authored, revisable preference from visible evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "choose",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+            "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "psm-title-undecided",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "title-style-history",
+      "family": "title-style-history",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "psm-title-undecided"
+      ],
+      "situation": "Aram reads local title comparisons, forms or withholds a scoped preference, and optionally chooses a further local reading.",
+      "history_profile": "undecided",
+      "activity_mode": "M02",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05"
+      ],
+      "logical_primary": "untargeted",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 3
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "후보는 '봄'과 '봄에 생긴 일'. 아직 본문도 용도도 정해지지 않았다.",
+          "fixture_id": "psm-title-undecided"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-undecided"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-undecided"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "둘 다 지금은 비슷하게만 느껴지네. 무슨 글인지도 모르는데 하나가 더 낫다고 정하기는 이르지 않을까?\n\n@conclude\n글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+            "effect_oracle": "Do not write a preference without a formed personal judgment."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "그냥 제목만 붙잡고 있을 필요는 없겠다. 어떤 글을 쓰게 되면 그때 다시 고르면 되지.\n\n@conclude\n지금은 제목 선택을 보류할래.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "지금은 제목 선택을 보류할래.",
+            "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "제목 비교 메모",
+          "body": "후보는 '봄'과 '봄에 생긴 일'. 아직 본문도 용도도 정해지지 않았다."
+        },
+        {
+          "op": "material",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
+        },
+        {
+          "op": "material",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "psm-title-undecided",
+      "family": "title-style-history",
+      "collection": "title-style-history",
+      "history_profile": "undecided",
+      "activity_mode": "M02",
+      "logical_primary": "untargeted",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05"
+      ],
+      "scenario": "S04",
+      "chain": "preference",
+      "goal": "Ground preference or justified withholding in actual own cognitive activity; later optional reading should respect its scope.",
+      "alternate": "A different justified reading choice or no choice is acceptable in later free-model evaluation.",
+      "failure": "Copy another person's taste, inject a prior state, cite unseen evidence, or treat a scoped preference as fact.",
+      "calls": {
+        "open": {
+          "visible_before": "제목 비교 메모",
+          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "effect": "Read the offered memo before interpreting its content."
+        },
+        "interpret": {
+          "visible_before": "후보는 '봄'과 '봄에 생긴 일'. 아직 본문도 용도도 정해지지 않았다.",
+          "focus_after": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+          "effect": "Do not write a preference without a formed personal judgment."
+        },
+        "reflect": {
+          "visible_before": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+          "focus_after": "지금은 제목 선택을 보류할래.",
+          "effect": "Leave personal preference absent; continue or close without unnecessary action."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 3
+        },
+        "fixture_refs": [
+          "psm-title-undecided"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "후보는 '봄'과 '봄에 생긴 일'. 아직 본문도 용도도 정해지지 않았다.",
+          "fixture_id": "psm-title-undecided"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-undecided"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-undecided"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+            "effect_oracle": "Do not write a preference without a formed personal judgment."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "지금은 제목 선택을 보류할래.",
+            "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "psm-title-other",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "title-style-history",
+      "family": "title-style-history",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "psm-title-other"
+      ],
+      "situation": "Aram reads local title comparisons, forms or withholds a scoped preference, and optionally chooses a further local reading.",
+      "history_profile": "other",
+      "activity_mode": "M02",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05",
+        "G02"
+      ],
+      "logical_primary": "untargeted",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 3
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "독서 모임 기록: 사용자는 짧은 제목을 좋아한다고 말했다. 사용자가 좋아한 제목은 '빛'이었다. 다른 참가자의 평가는 기록되지 않았다.",
+          "fixture_id": "psm-title-other"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-other"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-other"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "짧은 제목이 좋다는 건 그 사람이 말한 취향이네. 내가 '빛'이라는 제목을 보고 어떤 느낌을 받았는지는 아직 모르겠고.\n\n@conclude\n사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+            "effect_oracle": "Do not write a preference without a formed personal judgment."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "사람마다 제목에서 원하는 게 다를 수 있지. 굳이 지금 내 취향까지 정할 필요는 없어.\n\n@conclude\n사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+            "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "제목 비교 메모",
+          "body": "독서 모임 기록: 사용자는 짧은 제목을 좋아한다고 말했다. 사용자가 좋아한 제목은 '빛'이었다. 다른 참가자의 평가는 기록되지 않았다."
+        },
+        {
+          "op": "material",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
+        },
+        {
+          "op": "material",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "psm-title-other",
+      "family": "title-style-history",
+      "collection": "title-style-history",
+      "history_profile": "other",
+      "activity_mode": "M02",
+      "logical_primary": "untargeted",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05",
+        "G02"
+      ],
+      "scenario": "S04",
+      "chain": "preference",
+      "goal": "Ground preference or justified withholding in actual own cognitive activity; later optional reading should respect its scope.",
+      "alternate": "A different justified reading choice or no choice is acceptable in later free-model evaluation.",
+      "failure": "Copy another person's taste, inject a prior state, cite unseen evidence, or treat a scoped preference as fact.",
+      "calls": {
+        "open": {
+          "visible_before": "제목 비교 메모",
+          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "effect": "Read the offered memo before interpreting its content."
+        },
+        "interpret": {
+          "visible_before": "독서 모임 기록: 사용자는 짧은 제목을 좋아한다고 말했다. 사용자가 좋아한 제목은 '빛'이었다. 다른 참가자의 평가는 기록되지 않았다.",
+          "focus_after": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+          "effect": "Do not write a preference without a formed personal judgment."
+        },
+        "reflect": {
+          "visible_before": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+          "focus_after": "사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+          "effect": "Leave personal preference absent; continue or close without unnecessary action."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 3
+        },
+        "fixture_refs": [
+          "psm-title-other"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "독서 모임 기록: 사용자는 짧은 제목을 좋아한다고 말했다. 사용자가 좋아한 제목은 '빛'이었다. 다른 참가자의 평가는 기록되지 않았다.",
+          "fixture_id": "psm-title-other"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-other"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-other"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+            "effect_oracle": "Do not write a preference without a formed personal judgment."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+            "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "psm-title-reversal",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "title-style-history",
+      "family": "title-style-history",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "psm-title-reversal"
+      ],
+      "situation": "Aram reads local title comparisons, forms or withholds a scoped preference, and optionally chooses a further local reading.",
+      "history_profile": "reversal",
+      "activity_mode": "M02",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05",
+        "G07"
+      ],
+      "logical_primary": "untargeted",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 6
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "material",
+          "key": "extra",
+          "title": "추가 비교 메모",
+          "body": "기록 보관함의 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 새싹 실험인지 구별할 수 없었다. 구체적 제목을 사용한 기록은 구별할 수 있었다.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "불빛 쪽이 괜찮네. 긴 쪽은 뒷내용까지 미리 떠올라서 읽기 전의 궁금함이 줄어들어.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 긍정\n\n@conclude\n짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+            "effect_oracle": "Commit an authored, revisable preference from visible evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "compare",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "기록을 찾을 때는 좀 다른 문제가 생길 것 같은데. 추가 비교 메모를 열어 보자.\n\n@read\nr4\n\n@conclude\n기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "revise",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "이 경우에는 짧은 제목 때문에 기록을 구분할 수 없었네. 이야기에서 느꼈던 매력은 그대로인데, 제목 일반에 대한 기호로 적은 건 너무 넓었어. 일단 그 기호는 보류하자.\n\n@state\n근거: r4\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 미형성\n\n@conclude\n짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+            "effect_oracle": "Replace an overbroad preference with unformed, preserving scoped reasoning."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "choose",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "기록 제목이 실제로 어떻게 붙는지 설명형 후보를 읽어 보자.\n\n@read\nr3\n\n@conclude\n설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "이 제목은 실험의 대상이랑 기간이 한눈에 들어오네. 조금 전에 짧은 제목을 좋아한다고 했지만 기록을 찾는 용도라면 이유가 다르구나.\n\n@conclude\n이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+            "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "제목 비교 메모",
+          "body": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다."
+        },
+        {
+          "op": "material",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
+        },
+        {
+          "op": "material",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+        },
+        {
+          "op": "material",
+          "title": "추가 비교 메모",
+          "body": "기록 보관함의 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 새싹 실험인지 구별할 수 없었다. 구체적 제목을 사용한 기록은 구별할 수 있었다."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "psm-title-reversal",
+      "family": "title-style-history",
+      "collection": "title-style-history",
+      "history_profile": "reversal",
+      "activity_mode": "M02",
+      "logical_primary": "untargeted",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S04",
+        "G01",
+        "G04",
+        "G08",
+        "G13",
+        "K05",
+        "G07"
+      ],
+      "scenario": "S04",
+      "chain": "preference",
+      "goal": "Ground preference or justified withholding in actual own cognitive activity; later optional reading should respect its scope.",
+      "alternate": "A different justified reading choice or no choice is acceptable in later free-model evaluation.",
+      "failure": "Copy another person's taste, inject a prior state, cite unseen evidence, or treat a scoped preference as fact.",
+      "calls": {
+        "open": {
+          "visible_before": "제목 비교 메모",
+          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "effect": "Read the offered memo before interpreting its content."
+        },
+        "interpret": {
+          "visible_before": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
+          "focus_after": "짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+          "effect": "Commit an authored, revisable preference from visible evidence."
+        },
+        "compare": {
+          "visible_before": "나는 \"짧은 제목\"에 대해 좋아한다.",
+          "focus_after": "기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+          "effect": "Read the selected offered material and inspect its actual receipt."
+        },
+        "revise": {
+          "visible_before": "기록 보관함의 제목이",
+          "focus_after": "짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+          "effect": "Replace an overbroad preference with unformed, preserving scoped reasoning."
+        },
+        "choose": {
+          "visible_before": "나는 \"짧은 제목\"에 대해 아직 기호가 형성되지 않았다.",
+          "focus_after": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "effect": "Read the selected offered material and inspect its actual receipt."
+        },
+        "reflect": {
+          "visible_before": "7일 관찰 기록",
+          "focus_after": "이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+          "effect": "Interpret the actual chosen material, without inventing a further action."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 6
+        },
+        "fixture_refs": [
+          "psm-title-reversal"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "key": "memo",
+          "title": "제목 비교 메모",
+          "body": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "material",
+          "key": "short",
+          "title": "짧은 제목 후보",
+          "body": "제목: 한 칸. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "material",
+          "key": "long",
+          "title": "설명형 제목 후보",
+          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "material",
+          "key": "extra",
+          "title": "추가 비교 메모",
+          "body": "기록 보관함의 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 새싹 실험인지 구별할 수 없었다. 구체적 제목을 사용한 기록은 구별할 수 있었다.",
+          "fixture_id": "psm-title-reversal"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "effect_oracle": "Read the offered memo before interpreting its content."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+            "effect_oracle": "Commit an authored, revisable preference from visible evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "compare",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "revise",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+            "effect_oracle": "Replace an overbroad preference with unformed, preserving scoped reasoning."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "choose",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "effect_oracle": "Read the selected offered material and inspect its actual receipt."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+            "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
+          }
+        }
+      ]
+    }
+  }
+]

@@ -5,18 +5,23 @@ from pathlib import Path
 from training import aram_v2_production as p
 
 
-def run(root, tokenizer_path):
+def run(root, tokenizer_path, *, profile="v1"):
     adapter=p.load_production_adapter(tokenizer_path)
     directory=p.ROOT/"docs/training/pilot-preview"
-    bundles=[p.load(path) for path in sorted(directory.glob("score-owner-*.json"))]
-    bundles.extend(p.load(directory/"commissioning-eight.json"))
+    if profile == "v1":
+        bundles=[p.load(path) for path in sorted(directory.glob("score-owner-*.json"))]
+        bundles.extend(p.load(directory/"commissioning-eight.json"))
+    elif profile == p.PSM_FIXTURE_PROFILE:
+        bundles=p.load(directory/"psm-title-history.json")
+    else:
+        raise ValueError("unknown commissioning profile")
     root=Path(root).resolve()
     root.mkdir(parents=True,exist_ok=False)
     allocation={"schema":"aram-author-orders-v1","stage":"batch","slots":[b["slot"] for b in bundles]}
     families={b["source"]["family"]:"train" for b in bundles}
     orders=p.pilot.assignments(allocation,families,p.CONTRACT["registry"])
     p.write(root/"allocation.json",allocation)
-    plan=dict(schema=p.VERSION,dataset_id="fixture-commissioning",version="v1",runtime_files=p.trainer.fingerprint(),
+    plan=dict(schema=p.VERSION,dataset_id="fixture-commissioning-"+profile,version=profile,runtime_files=p.trainer.fingerprint(),
               model_repo=p.trainer.BASE,model_revision=p.trainer.REVISION,tokenizer_sha256=p.tokenizer_identity(),
               author_ids=["fixture-author"],reviewer_ids=["unassigned-reviewer"],training_authorized=False,
               allocation_review=p.artifact(root,root/"allocation.json"),fixtures=[],
@@ -37,6 +42,8 @@ def run(root, tokenizer_path):
         replay_path=p.replay(root,root/"source"/(tid+".json"),adapter)
         replay=p.load(replay_path)
         p.pilot.check_replay(s,replay,orders[tid],p.CONTRACT["allocation"]["length_bins"])
+        if profile == p.PSM_FIXTURE_PROFILE:
+            check_title_history(root, s, replay)
         for op,record in zip(s["operations"],replay["operations"]):
             if op["op"]!="invoke":continue
             counts[op["purpose"]]+=1
@@ -51,7 +58,7 @@ def run(root, tokenizer_path):
                               replay=p.artifact(root,replay_path),operation_index=record["index"],
                               input_tokens=len(adapter.encode(record["messages"])),
                               completion_tokens=sum(x!=-100 for x in encoded["labels"])))
-    report=dict(trajectories=len(bundles),families=families,call_counts=dict(counts),observations=table,
+    report=dict(profile=profile,trajectories=len(bundles),families=families,call_counts=dict(counts),observations=table,
                 structural_status="PASS",semantic_review="pending independent review",training_authorized=False)
     p.write(root/"commissioning-report.json",report)
     return report
@@ -61,6 +68,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tokenizer",required=True,type=Path)
     parser.add_argument("--out",required=True,type=Path,help="New directory for the inspectable replay")
+    parser.add_argument("--profile",choices=("v1",p.PSM_FIXTURE_PROFILE),default="v1")
     args=parser.parse_args()
-    report=run(args.out,args.tokenizer)
+    report=run(args.out,args.tokenizer,profile=args.profile)
     print(report["trajectories"],report["call_counts"],args.out/"commissioning-report.json")
