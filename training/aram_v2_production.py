@@ -147,9 +147,12 @@ def check_plan(root,authority=None):
     return p,splits,fixtures
 
 
-def check_source(root,path,plan,splits,fixtures,ancestors=()):
+def check_source(root,path,plan,splits,fixtures,ancestors=(),authority=None):
     s=validate(load(path),CONTRACT["schemas"]["source"])
     require(s["author"] in plan["author_ids"] and s["family"] in splits,"unregistered author/family")
+    if not plan["dataset_id"].startswith("fixture-"):
+        require(isinstance(authority,Authority),"production source requires authority")
+        authority.source(root/"plan.json",path,s)
     require(s["trajectory_id"] not in ancestors and len(ancestors)<32,"cyclic or too deep linked history")
     verify_refs(root,s["dictionary_refs"])
     require(len(set(s["fixture_refs"]))==len(s["fixture_refs"]) and set(s["fixture_refs"])<=set(fixtures),"unknown fixture")
@@ -161,7 +164,7 @@ def check_source(root,path,plan,splits,fixtures,ancestors=()):
     if s["parent"]:
         par=s["parent"]
         parent_path=resolve(root,par["source"])
-        parent=check_source(root,parent_path,plan,splits,fixtures,ancestors+(s["trajectory_id"],))
+        parent=check_source(root,parent_path,plan,splits,fixtures,ancestors+(s["trajectory_id"],),authority=authority)
         replay=validate(load(resolve(root,par["replay"])),CONTRACT["schemas"]["replay"])
         require(parent["trajectory_id"]==par["trajectory_id"]!=s["trajectory_id"] and parent["family"]==s["family"]
                 and parent["collection"]==s["collection"] and replay["source"]==par["source"]
@@ -213,16 +216,57 @@ class Recorder:
         return {"log_probs":{k:0.0 for k in labels}}
 
 
+TOKENIZER_FILES={
+    "chat_template.jinja":"b8ee6b31575eada17ebbe73d3f1ac65d3efde64f0a25ff922031dec7e1cae3e3",
+    "config.json":"b20745cf6680cab720a708142b99d995455780d270783c9bbd7496443a8697a3",
+    "generation_config.json":"8fb800a4ed31f6042adf130656f096b03af97fc935d8e360e93c01353d42262e",
+    "tokenizer.json":"1c4be9ecf77c926456fb82d4cf07ff1218a91907f3408f44895d2b01e0f2b5ab",
+    "tokenizer_config.json":"1cdee8fcd4f6209e07e6d9966c8a3ff2d738830d79475193e94e448e153ae2d5",
+}
+
+def tokenizer_identity():
+    from hashlib import sha256
+    return sha256(json.dumps(TOKENIZER_FILES,sort_keys=True).encode()).hexdigest()
+
+def load_production_adapter(path):
+    """Only the previously measured official tokenizer/config, no weight loader."""
+    from transformers import AutoTokenizer,AutoConfig,GenerationConfig
+    from types import SimpleNamespace
+    from aram_chain.model import LocalTransformersAdapter
+    path=Path(path).resolve()
+    require(all((path/n).is_file() and durable.digest(path/n)==h for n,h in TOKENIZER_FILES.items()),
+            "actual tokenizer artifact mismatch")
+    tokenizer=AutoTokenizer.from_pretrained(path,trust_remote_code=False,local_files_only=True)
+    config=AutoConfig.from_pretrained(path,trust_remote_code=False,local_files_only=True)
+    generation=GenerationConfig.from_pretrained(path,local_files_only=True)
+    adapter=LocalTransformersAdapter(SimpleNamespace(config=config,generation_config=generation),tokenizer)
+    adapter.production_tokenizer_path=path
+    return adapter
+
+def check_adapter(plan,adapter):
+    if plan["dataset_id"].startswith("fixture-"):return
+    from aram_chain.model import LocalTransformersAdapter
+    require(type(adapter) is LocalTransformersAdapter and hasattr(adapter,"production_tokenizer_path"),
+            "production requires actual pinned tokenizer")
+    path=adapter.production_tokenizer_path
+    require(plan["tokenizer_sha256"]==tokenizer_identity() and
+            all((path/n).is_file() and durable.digest(path/n)==h for n,h in TOKENIZER_FILES.items()),
+            "production tokenizer pin mismatch")
+
+
 def replay(root,source_path,adapter,*,authority=None):
     root=root.resolve()
     with locked(root):
         plan,splits,fixtures=check_plan(root,authority)
-        s=check_source(root,source_path,plan,splits,fixtures)
+        check_adapter(plan,adapter)
+        s=check_source(root,source_path,plan,splits,fixtures,authority=authority)
         source_ref=artifact(root,source_path)
         base=root/"journal"/(s["trajectory_id"]+"-r"+str(s["revision"]))
         base.mkdir(parents=True,exist_ok=True)
         identity={"plan":artifact(root,root/"plan.json"),"source":source_ref,"pipeline":durable.digest(Path(__file__)),
-                  "contract":durable.digest(CONTRACT_PATH),"runtime":trainer.fingerprint(),"tokenizer":plan["tokenizer_sha256"]}
+                  "contract":durable.digest(CONTRACT_PATH),"runtime":trainer.fingerprint(),"tokenizer":plan["tokenizer_sha256"],
+                  "trust_policy":authority.policy_hash if authority else None,
+                  "source_signature":artifact(root,source_path.with_suffix(".signature.json")) if authority else None}
         ident=base/"identity.json"
         if ident.exists():require(load(ident)==identity,"replay identity changed")
         else:
@@ -367,7 +411,8 @@ def verify_journal(root,s,source_ref,r):
 
 def review_rows(root,source_path,replay_path,review_path,adapter,*,authority=None):
     plan,splits,fixtures=check_plan(root,authority)
-    s=check_source(root,source_path,plan,splits,fixtures)
+    check_adapter(plan,adapter)
+    s=check_source(root,source_path,plan,splits,fixtures,authority=authority)
     r=validate(load(replay_path),CONTRACT["schemas"]["replay"])
     v=validate(load(review_path),CONTRACT["schemas"]["review"])
     require(r["source"]==v["source"]==artifact(root,source_path) and v["replay"]==artifact(root,replay_path),"review hash binding")
@@ -440,6 +485,7 @@ def _export(root,triples,adapter,*,authority):
     triples=sorted(triples,key=lambda t:(load(t[0])["trajectory_id"],load(t[0])["revision"]))
     with locked(root):
         plan,_,_=check_plan(root,authority)
+        check_adapter(plan,adapter)
         is_fixture=plan["dataset_id"].startswith("fixture-")
         require(is_fixture==(authority is None),"fixture and production stage cannot be interchanged")
         dest=root/("export" if is_fixture else "candidate")
@@ -447,7 +493,11 @@ def _export(root,triples,adapter,*,authority):
                   "pipeline":durable.digest(Path(__file__)),"contract":durable.digest(CONTRACT_PATH),
                   "trust_policy":None if is_fixture else authority.policy_hash,
                   "dictionary_sha256":ARCHIVE_SHA256 if any(load(t[0])["dictionary_refs"] for t in triples) else None,
+                  "source_signatures":[] if is_fixture else [artifact(root,t[0].with_suffix(".signature.json")) for t in triples],
                   "review_signatures":[] if is_fixture else [artifact(root,t[2].with_suffix(".signature.json")) for t in triples],
+                  "trainer_sha256":durable.digest(Path(trainer.__file__)),
+                  "approval_sha256":durable.digest(Path(__file__).with_name("aram_v2_approval.py")),
+                  "dictionary_module_sha256":durable.digest(Path(__file__).with_name("aram_v2_dictionary.py")),
                   "plan_signature":None if is_fixture else artifact(root,root/"approvals"/"plan.json")}
         if dest.exists():
             require(durable.sealed_files_valid(dest) and load(dest/"identity.json")==identity,"published export invalid or inputs changed")
@@ -494,5 +544,68 @@ def _export(root,triples,adapter,*,authority):
                                     "declared_ids":dict(coverage),
                                     "semantic_coverage":"NOT RUN"})
         write(stage/"dedup.json",{"exact_consumer_check":"PASS","semantic_review":"NOT RUN"})
+        publish(stage,dest)
+        return dest
+
+AUDIT_CRITERIA=("coverage","semantic_dedup","source_rights_privacy","safety","semantic_quality","sealed_split_integrity")
+
+def release_production(root,adapter,*,authority):
+    """Publish independently approved data, NEVER authorize a training execution."""
+    root=Path(root).resolve()
+    with locked(root):
+        plan,_,_=check_plan(root,authority)
+        require(not plan["dataset_id"].startswith("fixture-") and isinstance(authority,Authority),"fixture cannot be released")
+        check_adapter(plan,adapter)
+        candidate=root/"candidate"
+        require(durable.sealed_files_valid(candidate),"candidate seal mismatch")
+        identity=load(candidate/"identity.json")
+        require(identity["plan"]==artifact(root,root/"plan.json") and identity["trust_policy"]==authority.policy_hash
+                and identity["pipeline"]==durable.digest(Path(__file__)) and identity["contract"]==durable.digest(CONTRACT_PATH)
+                and identity["trainer_sha256"]==durable.digest(Path(trainer.__file__))
+                and identity["approval_sha256"]==durable.digest(Path(__file__).with_name("aram_v2_approval.py"))
+                and identity["dictionary_module_sha256"]==durable.digest(Path(__file__).with_name("aram_v2_dictionary.py")),
+                "candidate identity mismatch")
+        resolve(root,identity["plan_signature"])
+        require(len(identity["inputs"])==len(identity["source_signatures"])==len(identity["review_signatures"]),
+                "candidate signature coverage")
+        for refs,source_sig,review_sig in zip(identity["inputs"],identity["source_signatures"],identity["review_signatures"]):
+            sp,rp,vp=[resolve(root,x) for x in refs]
+            require(resolve(root,source_sig)==sp.with_suffix(".signature.json")
+                    and resolve(root,review_sig)==vp.with_suffix(".signature.json"),"candidate signature identity")
+            # Recheck current authority and complete journal, not just candidate self-reported status.
+            review_rows(root,sp,rp,vp,adapter,authority=authority)
+        manifest=load(candidate/"manifest.json")
+        require(manifest["review_status"]=="pending_release" and manifest["fixture_only"] is False
+                and manifest["experiment1_training_authorized"] is False,"candidate not releasable")
+        audit_path=root/"approvals"/"dataset-audit.json"
+        audit=load(audit_path)
+        require(set(audit)=={"criteria","decision"} and audit["decision"]=="PASS"
+                and set(audit["criteria"])==set(AUDIT_CRITERIA),"dataset audit incomplete")
+        for criterion in audit["criteria"].values():
+            require(set(criterion)=={"status","evidence"} and criterion["status"]=="PASS" and criterion["evidence"],
+                    "dataset audit criterion failed")
+            for evidence in criterion["evidence"]:resolve(root,evidence)
+        binding={"policy_sha256":authority.policy_hash,"plan_sha256":identity["plan"]["sha256"],
+                 "candidate_seal_sha256":durable.digest(candidate/durable.SEAL),
+                 "manifest_sha256":durable.digest(candidate/"manifest.json"),"audit_sha256":durable.digest(audit_path),
+                 "training_authorized":False}
+        auditor=authority.audit(root/"approvals"/"dataset-audit.signature.json",binding)
+        owner=authority.release(root/"approvals"/"dataset-release.signature.json",
+                                dict(binding,auditor=auditor,audit_signature_sha256=durable.digest(root/"approvals"/"dataset-audit.signature.json")))
+        manifest["review_status"]="approved"
+        # Re-run the exact trainer preflight before publication. Release never sets training permission.
+        require(trainer.inspect_export(candidate,manifest,adapter,4608)==load(candidate/"preflight.json"),
+                "candidate preflight mismatch")
+        dest=root/"released"
+        receipt=dict(binding,auditor=auditor,owner=owner,training_authorized=False,
+                     owner_signature_sha256=durable.digest(root/"approvals"/"dataset-release.signature.json"))
+        if dest.exists():
+            require(durable.sealed_files_valid(dest) and load(dest/"release.json")==receipt,"existing release mismatch")
+            return dest
+        for p in root.glob(".release-pending-*"):quarantine(p,root)
+        stage=root/(".release-pending-"+uuid.uuid4().hex)
+        shutil.copytree(candidate,stage,ignore=shutil.ignore_patterns(durable.SEAL))
+        write(stage/"manifest.json",manifest)
+        write(stage/"release.json",receipt)
         publish(stage,dest)
         return dest
