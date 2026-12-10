@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-002/T2: implement frozen chain-finalization-v1 contract and F02–F05 tests plus resumable T3 harness. F01 design/source audit and ownership checks PASS at 268d9c9 (CI 48439154585, 156/156 Python and TRACE 4/4); preserve previous adverse evidence. No actual Kanana checkpoint/tokenizer available in T1 environment; model tests NOT RUN. Do not begin training."
+  "next": "CHAIN-002/T3: verify finalization runtime, create independently authored/sealed evaluation manifests and execute CPU checks; obtain actual Kanana checkpoint/tokenizer and persistent local/Colab environment for preflight, gold-q causal experiment, independent review, calibration/sealed and rollout. T2 structural PASS at 83d1cc1 (CI 48442823537, 178/178 Python, TRACE 4/4); real model and semantic gates NOT RUN. No training."
 }
