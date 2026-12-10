@@ -106,3 +106,17 @@ Resumed at a73f9fe25010e4de93275fdf84f6f80c31746534. Environment probe: torch/sa
 - Added explicit matched mandatory-input parity and lexical gate/rank delta diagnostic at 37567680ce6da1681157de9a51c82a21615664f5; [CI 48444626948](https://github.com/jaksim0sec/projectAram/actions/runs/48444626948) queued at observation. No product behavior changed. Preserve these adverse fixtures, do not tune them to manufacture a passing result.
 
 T3 PARTIAL: actual Kanana preflight, real gold behavior, independent review, calibrated/sealed appraisal, rollout, actual hardware/recovery/resource measurements, historical semantic acceptance and final training-data planning handoff NOT RUN. Next: inspect pool diagnostic CI; distinguish gating vs insufficient rank crossover vs mandatory/budget constraints; if real-model gold gate fails, return to consumer/learnability diagnosis rather than training around it. Obtain verified model/tokenizer and persistent execution environment, independently review/freeze candidate cases and complete the preregistered actual model phases; keep model-scored profile disabled. No training authorization.
+
+
+### Root diagnosis of initial no-effect results
+
+At 37567680ce6da1681157de9a51c82a21615664f5, [CI 48444626948](https://github.com/jaksim0sec/projectAram/actions/runs/48444626948), job 148804945373, Python 180/180 PASS (16.005 s). Exact mandatory-input parity for all 30 cases at each diagnostic threshold. Actual Chain candidate pool/selection with artificial token counter:
+
+| Minimum lexical score | Anchor lexically related/selectable | Outcome selectable | Gold nonzero rank delta | Gold input changed | Reverse input changed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 22/30 | 7/30 | 2/30 | 2/30 | 3/30 |
+| 24 (small retrieval fixture candidate only) | 3/30 | 0/30 | 0/30 | 0/30 | 0/30 |
+
+Two independent limitations: (a) lexical prefilter excludes semantically relevant targets/outcomes, and outcome must itself be in the shared pool; increasing the threshold to reject hard negatives also reduces transfer opportunity. (b) the frozen exponential dynamics are continuous at an event: first appraisal starts with H=0 and V follows the new slope; immediate positive-q cannot increase anchor rank through H, and negative V can only promote a related selectable outcome. A one-call primary experiment measures immediate effect, not the later H response. This is expected arithmetic, not a discovered discontinuity. For a deterministic model with identical prepared inputs at the tested threshold, no direct first-call benefit is possible on these fixtures; actual tokenizer could alter selection or feasibility, so do not claim measured Kanana failure. Preserve frozen primary criteria and original manifests.
+
+Added independent exploratory fixed-cue four-call delayed test in 8fda8b8c855092898592ce3965d0f5d6eb3ef2b2 ([CI 48444837125](https://github.com/jaksim0sec/projectAram/actions/runs/48444837125)); the original gold manifest remains one-call. This is a diagnostic of delayed retrieval mechanism, not a new primary acceptance threshold or post-hoc pass. Do not change H dynamics, scoring weights, or retrieval authority just to make the candidate test green.
