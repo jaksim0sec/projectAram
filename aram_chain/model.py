@@ -186,7 +186,7 @@ class LocalTransformersAdapter:
         require("config.json" in files and any(k.endswith((".safetensors",".bin")) for k in files),
                 "checkpoint weights unavailable")
         self.appraisal_identity={"files":files,"template_hash":experience.digest(self.tokenizer.chat_template),
-            "scorer_hash":sha256(Path(__file__).read_bytes()).hexdigest(),
+            "scorer_hash":sha256(Path(__file__).read_bytes()+Path(appraisal.__file__).read_bytes()).hexdigest(),
             "prompt_hash":appraisal.PROMPT_HASH,"dtype":str(self.model.get_input_embeddings().weight.dtype),
             "torch":str(torch.__version__),"transformers":str(transformers.__version__),
             "device":str(self.model.get_input_embeddings().weight.device.type),

@@ -86,7 +86,7 @@ def decide(distributions, thresholds):
             "q":q if accepted else None,"reason":"accepted" if accepted else "abstain"}
 
 
-def score(adapter,bundle,deadline,thresholds=None):
+def score(adapter,bundle,deadline,thresholds=None,*,cancel=None):
     """Two counterbalanced permutations, token planning before any forward."""
     from . import require
     plans=None
@@ -106,7 +106,7 @@ def score(adapter,bundle,deadline,thresholds=None):
     require(plans is not None,"no valid label continuation")
     rows=[]
     for messages,mapping,plan in plans:
-        require(time.monotonic()<deadline,"appraisal deadline")
+        require(time.monotonic()<deadline and not (cancel and cancel()),"appraisal deadline or cancellation")
         scored=adapter.score_labels(messages,tuple(mapping.values()),deadline=deadline,plan=plan)
         values=[scored["log_probs"][mapping[k]] for k in LABELS]
         rows.append({"messages":messages,"mapping":mapping,"scores":scored,
@@ -217,7 +217,8 @@ def interrupt_pending(s):
 def after_commit(chain, adapter, overall_deadline):
     from . import _object, _norm, require, ChainError
     calibration=chain.calibration
-    if chain.stopped or time.monotonic()>=overall_deadline or calibration is None:
+    if (chain.policy.assessment_mode!="model-scored" or chain.stopped
+            or time.monotonic()>=overall_deadline or calibration is None):
         return
     if getattr(adapter,"appraisal_identity",None)!=calibration["identity"]:
         return
@@ -247,7 +248,8 @@ def after_commit(chain, adapter, overall_deadline):
     result=None
     start=time.monotonic()
     try:
-        result=score(adapter,c["bundle"],deadline,calibration["thresholds"])
+        result=score(adapter,c["bundle"],deadline,calibration["thresholds"],
+                     cancel=lambda:chain.stopped or chain._load()[0]!=rev+1)
         error=None
     except Exception as exc:
         # A failure cannot undo the previously committed cognition.
@@ -289,3 +291,33 @@ def after_commit(chain, adapter, overall_deadline):
                     distribution=result["distribution"])
         obj["assessment_id"]=key
     chain._mutate(finish)
+
+
+def record_oracle_control(chain, q, *, expected_target, expected_observation):
+    """Explicit local diagnostic control, never a learned or reviewed appraisal.
+
+    Gold and deliberately reversed q share the post-interpretation coordinate
+    of automatic appraisal. This separate API does not weaken the legacy
+    reviewed interface or authorize a model-facing command.
+    """
+    from . import require, _object, _norm
+    require(chain.policy.assessment_mode=="trusted" and chain.policy.experience_mode=="combined"
+            and chain.calibration is None and not chain.stopped,
+            "oracle control requires explicit trusted combined experiment")
+    require(type(q) in (float,int) and math.isfinite(q) and -1<=q<=1 and q!=0,
+            "invalid oracle q")
+    def op(s):
+        c=candidate(s,_norm)
+        require(c is not None and c["bundle"]["target"]==expected_target
+                and c["bundle"]["observation"]==expected_observation,
+                "oracle source mismatch or ineligible")
+        rate=chain.policy.kappa_positive if q>0 else chain.policy.kappa_negative
+        return _object(s,"context_assessment","맥락 활용 평가","명시적 대조 실험","operator","aram","reported",
+            [loc[0] for loc in c["sources"]],target=c["target"][0],target_version=c["target"][1],
+            outcome=c["outcome"],evidence=c["evidence"],evidence_signatures=c["signatures"],
+            q=q,chain=s["chain"],interpreted_by=c["interpretation"],review=None,proposal=None,
+            clock_mode=chain.policy.clock_mode,clock=s["dynamics_clock"],
+            active_clock=s["dynamics_active_seconds"]/dynamics.ACTIVE_UNIT_SECONDS,
+            policy=dynamics.VERSION,rate_multiplier=rate,
+            admission="trusted-oracle-control-v1",appraisal_sources=c["sources"])
+    return chain._mutate(op)

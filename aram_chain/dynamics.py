@@ -49,6 +49,10 @@ def event_allowed(state, event, mode):
                 and attempt.get("status") == "admitted"
                 and bool(event.get("appraisal_sources"))
                 and all(current(state, loc) for loc in event["appraisal_sources"]))
+    if event.get("admission")=="trusted-oracle-control-v1":
+        from .experience import current
+        return mode=="trusted" and bool(event.get("appraisal_sources")) and all(
+            current(state,loc) for loc in event["appraisal_sources"])
     return mode == "trusted" or reviewed
 
 
