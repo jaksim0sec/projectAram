@@ -2,7 +2,9 @@
 
 사용자의 요청이 우선이다. 아래 항목은 자동 착수 지시가 아니라 다음 작업 후보이며, 실제 진행은 [작업 색인](../tasks/INDEX.md)과 최신 main에서 확인한다. 미완료는 체크 해제 상태로 둔다.
 
-## P0 · Current route — 2026-12-09
+## P0 · Current route — 2026-12-10
+
+- [ ] [CHAIN-002/T1](../tasks/active/CHAIN-002.md): final runtime contract, then T2 integrated same-model logit appraisal and T3 actual model/causal verification plus training-data planning handoff. CHAIN-001 remains PARTIAL historical baseline; no concurrent work or new training.
 
 - [ ] [CHAIN-001](../tasks/active/CHAIN-001.md): source audit, [owner intent supplement](../architecture/ARAM_V2_OWNER_HANDOFF.md) and [reconciled interaction model](../architecture/ARAM_V2_INTERACTION_MODEL.md) registered; T1 revised first-person isolated CPU runtime and local model boundary implemented/tested (§11); actual Kanana tokenizer and paired local-model validation remain under [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md). The older TODO sections below are retained historical pending work, not executable while RUNTIME-001/ICD-001 are held. [Experience-transfer research](../architecture/ARAM_V2_EXPERIENCE_TRANSFER.md) now specifies ET01–ET12; §§7–9 complete the research and bounded Phase P implementation-readiness audit (IP01–IP09, ET01–ET12); Phase P is structurally verified; runtime-first matched experience delivery, material lifecycle and concept provenance passed CI; ET delivery diagnostic structurally verified; 2/2 designed lexical hard-negative counterexamples retained. Actual model/ET semantic validation remains unmeasured. No new model training or destructive migration.
 

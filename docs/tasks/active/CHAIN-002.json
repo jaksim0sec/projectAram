@@ -1,0 +1,24 @@
+{
+  "id": "CHAIN-002",
+  "status": "planned",
+  "baseline": "d8b540e16021b4a1415fa7d2e4638a6a56b08fd4",
+  "detail": "docs/tasks/active/CHAIN-002.md",
+  "scope": [
+    "docs/tasks/active/CHAIN-002.md",
+    "docs/tasks/active/CHAIN-002.json",
+    "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md",
+    "aram_chain",
+    "tests/test_chain_v2.py",
+    "tests/test_chain_appraisal.py"
+  ],
+  "contracts": [
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
+    "docs/architecture/ARAM_V2_OWNER_HANDOFF.md",
+    "docs/architecture/ARAM_V2_INTERACTION_MODEL.md",
+    "docs/architecture/CHAIN_RUNTIME_INTERFACE.md",
+    "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md",
+    "docs/architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md"
+  ],
+  "dependencies": [],
+  "next": "CHAIN-002/T1: freeze executable contract for selected out-of-flow same-Kanana logit appraisal; refresh HEAD/AGENTS, transfer overlapping active scope from CHAIN-001 without false closure, map F01–F09 to exact tests and environment. No runtime implementation or training yet."
+}

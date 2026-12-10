@@ -26,5 +26,5 @@
     "docs/architecture/ARAM_V2_EXPERIENCE_TRANSFER.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-001/T1 PARTIAL: temperament-rate pilot verified at 6c7a278, CI 48429337318 (156/156; four actual Chain profiles, three reviewed natural-text appraisal events each, H/V replay/reopen/delete and neutral-rate parity). Source-linked proposer and reviewer are fixtures, not model inference. Preserve ES 94/96 and LC 51/53; no automatic trait learning or combined H/V/experience experiment. Next separately authorized compatible model/independent semantic evaluation."
+  "next": "Successor route: CHAIN-002/T1 (planned finalization of same-model appraisal and runtime-to-data-planning transition). CHAIN-001 remains PARTIAL; no concurrent product edits, transfer overlapping scope at CHAIN-002 start. Historical next and evidence retained in Markdown."
 }

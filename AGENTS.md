@@ -8,6 +8,10 @@
 
 [Highest-priority cognitive continuity charter](docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md) governs new Aram architecture work. RUNTIME-001 and ICD-001 are on owner-directed hold; do not resume old implementation, generation or training from stale TODOs. Preserve artifacts/checkpoints and prior evidence. New design work routes to [CHAIN-001](docs/tasks/active/CHAIN-001.md). No replacement implementation or new training is authorized by the charter alone. External runtime termination is not implied.
 
+## 2026-12-10 — successor runtime finalization
+
+New runtime finalization work routes to [CHAIN-002](docs/tasks/active/CHAIN-002.md), the owner-requested plan/development/verification transition to data planning. CHAIN-001 remains PARTIAL as evidence, not a parallel implementation route; transfer its overlapping scope on CHAIN-002 start. Existing holds and training authorization boundaries remain unchanged.
+
 ## 작업 진입 경로
 
 | 요청 유형 | 먼저 확인 | 연결 대상 |
