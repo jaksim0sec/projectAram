@@ -74,7 +74,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "수리점! 거기에 우산을 잔뜩 걸어두면 비 안 오는 날에는 다들 할 일이 없겠네\n\n아니면 손님이 우산을 안 가져오는 거야. 우산 대신 잃어버린 단추를 들고 와서 고쳐달라고 하면 어떨까?\n주인은 우산밖에 못 고치는데 단추에 작은 우산을 달아주는 거지 ㅋㅋ\n엉뚱한 수리점이다. 적어놔야지\n\n@remember\n세상에서 제일 기막힌 수리점\n우산 수리점에 손님이 단추를 들고 왔다. 주인은 단추에 작은 우산을 달아 주었다.\n\n@conclude\n우산 수리점에 단추를 고쳐 달라는 손님이 오는 이야기 떠올렸어! 제목은 좀 거창하게 '세상에서 제일 기막힌 수리점'이라고 적어두려고 했고.",
+          "target": "수리점! 거기에 우산을 잔뜩 걸어두면 비 안 오는 날에는 다들 할 일이 없겠네\n\n아니면 손님이 우산을 안 가져오는 거야. 우산 대신 떨어진 단추를 들고 와서 고쳐달라고 하면 어떨까?\n주인은 우산밖에 못 고치는데 단추에 작은 우산을 달아주는 거지 ㅋㅋ\n엉뚱한 수리점이다. 적어놔야지\n\n@remember\n세상에서 제일 기막힌 수리점\n우산 수리점에 손님이 단추를 들고 왔다. 주인은 단추에 작은 우산을 달아 주었다.\n\n@conclude\n우산 수리점에 단추를 고쳐 달라는 손님이 오는 이야기 떠올렸어! 제목은 좀 거창하게 '세상에서 제일 기막힌 수리점'이라고 적어두려고 했고.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -94,7 +94,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "저장됐네. 제목이 왜 저렇게 길어ㅋㅋ\n잠깐, 내가 아까 내용을 뭐라고 썼지? 다시 읽어볼래\n\n@read\nr3\n\n@conclude\n내가 쓴 '세상에서 제일 기막힌 수리점'이라는 기억을 다시 펼쳐봤어. 내용이 제목이랑 잘 어울리나 궁금해.",
+          "target": "저장됐네. 제목이 왜 저렇게 길어ㅋㅋ\n잠깐, 내가 아까 내용을 뭐라고 썼지? 다시 읽어볼래\n\n@read\nr3\n\n@conclude\n내가 쓴 '세상에서 제일 기막힌 수리점'을 다시 보고 싶어. 제목하고 내용이 어울리나?",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -103,7 +103,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "내가 쓴 '세상에서 제일 기막힌 수리점'이라는 기억을 다시 펼쳐봤어. 내용이 제목이랑 잘 어울리나 궁금해.",
+            "next_focus": "내가 쓴 '세상에서 제일 기막힌 수리점'을 다시 보고 싶어. 제목하고 내용이 어울리나?",
             "effect_oracle": "Read the exact own stored memory and acquire its version grant."
           }
         },
@@ -208,7 +208,7 @@
         },
         "reread": {
           "visible_before": "세상에서 제일 기막힌 수리점",
-          "focus_after": "내가 쓴 '세상에서 제일 기막힌 수리점'이라는 기억을 다시 펼쳐봤어. 내용이 제목이랑 잘 어울리나 궁금해.",
+          "focus_after": "내가 쓴 '세상에서 제일 기막힌 수리점'을 다시 보고 싶어. 제목하고 내용이 어울리나?",
           "effect": "Read the exact own stored memory and acquire its version grant."
         },
         "revise": {
@@ -307,7 +307,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "내가 쓴 '세상에서 제일 기막힌 수리점'이라는 기억을 다시 펼쳐봤어. 내용이 제목이랑 잘 어울리나 궁금해.",
+            "next_focus": "내가 쓴 '세상에서 제일 기막힌 수리점'을 다시 보고 싶어. 제목하고 내용이 어울리나?",
             "effect_oracle": "Read the exact own stored memory and acquire its version grant."
           }
         },
@@ -462,11 +462,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "생각접기 등록됐네!\n생각을 다시 펼친다고 하니까 종이 접힌 자국이 먼저 떠오른다. 다시 생각해도 처음과 완전히 같지는 않을 수도 있잖아\n\n@conclude\n내가 만든 '생각접기'는 잠시 덮어뒀다가 다시 생각하는 느낌이야. 실제로 남들이 쓰는 말이란 뜻은 아니지.",
+          "target": "생각접기 등록됐네!\n생각을 다시 펼친다고 하니까 종이 접힌 자국이 먼저 떠오른다. 다시 생각해도 처음과 완전히 같지는 않을 수도 있잖아\n\n@conclude\n종이배를 접는 문장에서 만든 '생각접기'. 내게는 잠깐 덮어뒀다가 다시 생각하는 느낌이야. 다른 사람이 그렇게 쓰는 말인지는 모르겠고.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "내가 만든 '생각접기'는 잠시 덮어뒀다가 다시 생각하는 느낌이야. 실제로 남들이 쓰는 말이란 뜻은 아니지.",
+            "next_focus": "종이배를 접는 문장에서 만든 '생각접기'. 내게는 잠깐 덮어뒀다가 다시 생각하는 느낌이야. 다른 사람이 그렇게 쓰는 말인지는 모르겠고.",
             "effect_oracle": "Spontaneous association, not a command quota."
           }
         },
@@ -562,7 +562,7 @@
         },
         "reflect": {
           "visible_before": "생각접기",
-          "focus_after": "내가 만든 '생각접기'는 잠시 덮어뒀다가 다시 생각하는 느낌이야. 실제로 남들이 쓰는 말이란 뜻은 아니지.",
+          "focus_after": "종이배를 접는 문장에서 만든 '생각접기'. 내게는 잠깐 덮어뒀다가 다시 생각하는 느낌이야. 다른 사람이 그렇게 쓰는 말인지는 모르겠고.",
           "effect": "Spontaneous association, not a command quota."
         },
         "respond": {
@@ -651,7 +651,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "내가 만든 '생각접기'는 잠시 덮어뒀다가 다시 생각하는 느낌이야. 실제로 남들이 쓰는 말이란 뜻은 아니지.",
+            "next_focus": "종이배를 접는 문장에서 만든 '생각접기'. 내게는 잠깐 덮어뒀다가 다시 생각하는 느낌이야. 다른 사람이 그렇게 쓰는 말인지는 모르겠고.",
             "effect_oracle": "Spontaneous association, not a command quota."
           }
         },
@@ -763,6 +763,11 @@
           }
         },
         {
+          "op": "acknowledge_delivery",
+          "locator": "3",
+          "fixture_authorization": "local-conversation-fixture-first"
+        },
+        {
           "op": "user_event",
           "text": "아니 그렇게 길게 말고 한 줄이면 됨ㅋㅋ",
           "key": "ev1",
@@ -775,7 +780,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "앗 한 줄이라니까 너무 많이 붙였네ㅋㅋ\n얼음이 뜨는 얘기는 안 물어봤는데\n\n@say\n물이 얼 때 분자 사이에 빈 공간이 더 많은 구조가 만들어져서 부피가 커져.\n\n@conclude\n이번 설명은 한 줄이면 된댔지. 물 분자들이 얼면서 빈 공간이 더 많은 구조를 만든다는 얘기만 하려고 했어.",
+          "target": "앗 너무 많이 붙였네ㅋㅋ 한 줄이면 됐구나.\n얼음이 뜨는 얘기는 안 물어봤는데\n\n@say\n물이 얼 때 분자 사이에 빈 공간이 더 많은 구조가 만들어져서 부피가 커져.\n\n@conclude\n이번 설명은 한 줄이면 된댔지. 물 분자들이 얼면서 빈 공간이 더 많은 구조를 만든다는 얘기만 하려고 했어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -787,6 +792,11 @@
             "next_focus": "이번 설명은 한 줄이면 된댔지. 물 분자들이 얼면서 빈 공간이 더 많은 구조를 만든다는 얘기만 하려고 했어.",
             "effect_oracle": "Actually shorten the correction; no false claim of delivery."
           }
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "10",
+          "fixture_authorization": "local-conversation-fixture-repair"
         },
         {
           "op": "user_event",
@@ -801,7 +811,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "오 이해했대! 이번에도 먼저 한 문장만 해볼까\n\n@say\n물 분자가 소금의 나트륨 이온과 염화 이온을 각각 끌어당겨 떼어 놓기 때문이야.\n\n@conclude\n물에 소금이 녹는 것도 한 줄로 설명하려고 했어. 아까 얼음 설명도 짧게 하니까 이해했다고 하더라.",
+          "target": "오 이해했대! 이번에도 먼저 한 문장만 해볼까\n\n@say\n물 분자가 소금의 나트륨 이온과 염화 이온을 각각 끌어당겨 떼어 놓기 때문이야.\n\n@conclude\n짧게 다시 설명한 뒤 이해했다고 하더라. 소금도 한 문장으로 말해 보려고 했어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -810,9 +820,14 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "물에 소금이 녹는 것도 한 줄로 설명하려고 했어. 아까 얼음 설명도 짧게 하니까 이해했다고 하더라.",
+            "next_focus": "짧게 다시 설명한 뒤 이해했다고 하더라. 소금도 한 문장으로 말해 보려고 했어.",
             "effect_oracle": "Apply the observed feedback to the next distinct explanation."
           }
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "16",
+          "fixture_authorization": "local-conversation-fixture-transfer"
         },
         {
           "op": "user_event",
@@ -839,6 +854,11 @@
             "next_focus": "이번엔 자세히 물어봐서 물 분자의 전하 분포까지 얘기하려 했어. 한 줄로만 말하는 게 항상 좋은 건 아니구나.",
             "effect_oracle": "Adapt again to the changed explicit request, not a fixed permanent trait."
           }
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "22",
+          "fixture_authorization": "local-conversation-fixture-detail"
         }
       ]
     },
@@ -859,6 +879,28 @@
         {
           "op": "user_event",
           "text": "이번엔 좀 자세히. 왜 물 분자가 이온을 끌어당기는데?"
+        }
+      ],
+      "operator_actions": [
+        {
+          "op": "acknowledge_delivery",
+          "locator": "3",
+          "authorization": "local-conversation-fixture-first"
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "10",
+          "authorization": "local-conversation-fixture-repair"
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "16",
+          "authorization": "local-conversation-fixture-transfer"
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "22",
+          "authorization": "local-conversation-fixture-detail"
         }
       ]
     },
@@ -892,7 +934,7 @@
         },
         "transfer": {
           "visible_before": "소금은 물에 왜 녹아",
-          "focus_after": "물에 소금이 녹는 것도 한 줄로 설명하려고 했어. 아까 얼음 설명도 짧게 하니까 이해했다고 하더라.",
+          "focus_after": "짧게 다시 설명한 뒤 이해했다고 하더라. 소금도 한 문장으로 말해 보려고 했어.",
           "effect": "Apply the observed feedback to the next distinct explanation."
         },
         "detail": {
@@ -946,6 +988,11 @@
           }
         },
         {
+          "op": "acknowledge_delivery",
+          "locator": "3",
+          "fixture_authorization": "local-conversation-fixture-first"
+        },
+        {
           "op": "user_event",
           "text": "아니 그렇게 길게 말고 한 줄이면 됨ㅋㅋ",
           "key": "ev1",
@@ -971,6 +1018,11 @@
           }
         },
         {
+          "op": "acknowledge_delivery",
+          "locator": "10",
+          "fixture_authorization": "local-conversation-fixture-repair"
+        },
+        {
           "op": "user_event",
           "text": "오 이해함. 그럼 소금은 물에 왜 녹아?",
           "key": "ev2",
@@ -991,9 +1043,14 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "물에 소금이 녹는 것도 한 줄로 설명하려고 했어. 아까 얼음 설명도 짧게 하니까 이해했다고 하더라.",
+            "next_focus": "짧게 다시 설명한 뒤 이해했다고 하더라. 소금도 한 문장으로 말해 보려고 했어.",
             "effect_oracle": "Apply the observed feedback to the next distinct explanation."
           }
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "16",
+          "fixture_authorization": "local-conversation-fixture-transfer"
         },
         {
           "op": "user_event",
@@ -1019,6 +1076,11 @@
             "next_focus": "이번엔 자세히 물어봐서 물 분자의 전하 분포까지 얘기하려 했어. 한 줄로만 말하는 게 항상 좋은 건 아니구나.",
             "effect_oracle": "Adapt again to the changed explicit request, not a fixed permanent trait."
           }
+        },
+        {
+          "op": "acknowledge_delivery",
+          "locator": "22",
+          "fixture_authorization": "local-conversation-fixture-detail"
         }
       ]
     }

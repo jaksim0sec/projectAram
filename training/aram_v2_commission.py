@@ -202,6 +202,14 @@ def check_lived(root, source, replay):
         assert "오 이해함" in recs["transfer"]["messages"][1]["content"]
         assert "이번엔 좀 자세히" in recs["detail"]["messages"][1]["content"]
         assert all(recs[cid]["result"]["receipts"][0]["status"]=="queued_not_delivered" for cid in recs)
+        for previous,following in (("first","repair"),("repair","transfer"),("transfer","detail")):
+            outbox=snapshot(previous)["outbox"]
+            sent=outbox[-1]["id"]
+            assert outbox[-1]["status"]=="queued"
+            assert any(o["id"]==sent and o["status"]=="operator-confirmed" for o in snapshot(following,"before")["outbox"])
+        final_ack=replay["operations"][-1]
+        assert final_ack["op"]=="acknowledge_delivery" and final_ack["status"]=="operator_ok"
+        assert all(o["status"]=="operator-confirmed" for o in p.load(p.resolve(root,final_ack["after"]))["outbox"])
     else:
         raise AssertionError("unknown lived cognition case")
 
