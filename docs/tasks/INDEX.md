@@ -22,10 +22,10 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 - [INFRA-001: TRACE 기본 틀 적용](archive/INFRA-001.md) (초기 스캐폴드, 추가 실전 검증은 TODO)
 
-## Current route — 2026-12-09
+## Current route — 2026-12-10
 
-- [CHAIN-002](active/CHAIN-002.md): current planned successor, final runtime contract → integrated implementation → real-model validation and training-data planning handoff. Start at T1; no implementation or training by registration.
-- [CHAIN-001](active/CHAIN-001.md): bounded V2 runtime, experience and temperament structural evidence; T1 PARTIAL, actual model unverified. Preserve history and transfer overlapping scope on CHAIN-002 start. RUNTIME-001 and ICD-001 remain owner-held.
+- [CHAIN-002](active/CHAIN-002.md): current runtime successor; follow frozen contract and actual stage evidence in the task record.
+- [CHAIN-001](active/CHAIN-001.md): bounded V2 runtime, experience and temperament structural evidence; T1 PARTIAL, actual model unverified. Historical evidence preserved, runtime/test ownership transferred to CHAIN-002; no concurrent implementation. RUNTIME-001 and ICD-001 remain owner-held.
 
 ## 진행 중인 작업 (historical entries; held)
 

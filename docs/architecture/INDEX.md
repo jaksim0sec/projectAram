@@ -2,9 +2,11 @@
 
 **설계 상태: 미확정.** 이 문서는 아람의 모델 및 대화 시스템에 대한 단일 진입점이지만, 현재 확정된 기술 계약이나 실제 구현 모듈은 없다.
 
-## Current governing direction — 2026-12-09
+## Current governing direction — 2026-12-10
 
-[Owner-approved cognitive continuity charter](COGNITIVE_CONTINUITY_CHARTER.md) takes priority over conflicting legacy runtime and curriculum proposals. [CHAIN-001](../tasks/active/CHAIN-001.md) is the new design route; existing implementation and past research are preserved as baselines, not declared invalid or complete. [Successor runtime/data design and source audit](COGNITIVE_CHAIN_V2.md) is the current technical proposal (DESIGNED / implementation NOT RUN); no replacement implementation yet.
+[CHAIN-002 final runtime contract](ARAM_V2_RUNTIME_FINALIZATION.md) is the frozen T2 design target for the bounded V2 runtime successor; implementation and actual model verification pending. The governing charter and prior evidence retain authority.
+
+[Owner-approved cognitive continuity charter](COGNITIVE_CONTINUITY_CHARTER.md) takes priority over conflicting legacy runtime and curriculum proposals. [CHAIN-001](../tasks/active/CHAIN-001.md) is the historical V2 design and runtime evidence route; existing implementation and past research are preserved as baselines, not declared invalid or complete. [Successor runtime/data design and source audit](COGNITIVE_CHAIN_V2.md) is the current technical proposal (DESIGNED / implementation NOT RUN); no replacement implementation yet.
 
 - [Owner intent and supplemental handoff](ARAM_V2_OWNER_HANDOFF.md): latest user-supplied context, examples, interpretation errors and unresolved candidates (not an implementation specification).
 - [Concept-first interaction model and execution decision](ARAM_V2_INTERACTION_MODEL.md): revised information flow, candidate state coupling, explicit parameter semantics and causal example sequence, comparison plan and T1–T4 gates. Proposed, awaiting implementation authorization.
