@@ -610,5 +610,62 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(len(rr),16)
 
 
+    def test_t3_gold_candidate_pool_diagnostic(self):
+        from copy import deepcopy
+        from dataclasses import replace
+        from aram_chain.finalization_probe import case_manifest, base_policy, setup_chain, clone_chain
+        root=Path(__file__).resolve().parents[1]/"aram_chain"/"diagnostics"
+        manifest=case_manifest(root/"chain002-gold-v1.json","gold-v1",30)
+        summary={}
+        for minimum in (1,24):
+            counts={"anchor_lexically_related":0,"anchor_selectable":0,"outcome_selectable":0,
+                    "gold_nonzero_rank_delta":0,"gold_selected_change":0,"gold_input_change":0,
+                    "reversed_input_change":0,"mandatory_parity":0}
+            details=[]
+            for c in manifest["cases"]:
+                with contextlib.ExitStack() as stack:
+                    base=Chain(":memory:",policy=base_policy(minimum))
+                    stack.callback(base.close)
+                    setup_chain(base,FixtureAdapter(),c["setup"])
+                    s=base.inspect()
+                    opp=appraisal.candidate(s,_norm)
+                    self.assertIsNotNone(opp,c["id"])
+                    anchor=opp["target"][0]
+                    outcome=opp["outcome"]
+                    _,offered,_,numbers=base._snapshot(deepcopy(s))
+                    excluded={v["id"] for v in list(offered.values())+list(numbers.values())}
+                    cues=[s["frontier"]]+[s["objects"][k]["body"] for k in s["pending"][-3:]]
+                    scores,_=experience.rank_scores(s,excluded,cues,_norm,_grams,minimum)
+                    related=anchor in scores or (anchor in excluded and anchor in
+                            experience.rank_scores(s,excluded-{anchor},cues,_norm,_grams,minimum)[0])
+                    flags={"anchor_lexically_related":related,"anchor_selectable":anchor in scores,
+                           "outcome_selectable":outcome in scores}
+                    neutral=base.prepare(input_check=tokens)
+                    base.policy=replace(base.policy,experience_tokens=0)
+                    required=base.prepare(input_check=tokens).model_input()
+                    base.policy=base_policy(minimum)
+                    for name,q in (("gold",c["gold_q"]),("reversed",-c["gold_q"])):
+                        arm=clone_chain(base,base_policy(minimum,"conditioned"))
+                        stack.callback(arm.close)
+                        appraisal.record_oracle_control(arm,q,expected_target=c["target"],expected_observation=c["observation"])
+                        selected=arm.prepare(input_check=tokens)
+                        rank=experience.combined_rank(arm.inspect(),excluded,cues,_norm,_grams,minimum,
+                                                      mode="conditioned",assessment_mode="trusted")
+                        arm.policy=replace(arm.policy,experience_tokens=0)
+                        self.assertEqual(arm.prepare(input_check=tokens).model_input(),required,c["id"])
+                        flags[name+"_input_change"]=selected.model_input()!=neutral.model_input()
+                        if name=="gold":
+                            flags["gold_nonzero_rank_delta"]=any(row["delta"]!=0 for row in rank)
+                            flags["gold_selected_change"]=selected.experience_plan!=neutral.experience_plan
+                    flags["mandatory_parity"]=True
+                    for key,val in flags.items():
+                        counts[key]+=bool(val)
+                    details.append({"id":c["id"],"flags":[k for k,v in flags.items() if v]})
+            summary[str(minimum)]={"counts":counts,"cases":details}
+        print("CHAIN002_T3_POOL_DIAGNOSTIC",json.dumps(summary,ensure_ascii=False))
+        self.assertEqual(summary["1"]["counts"]["mandatory_parity"],30)
+        self.assertEqual(summary["24"]["counts"]["mandatory_parity"],30)
+
+
 if __name__=="__main__":
     unittest.main()
