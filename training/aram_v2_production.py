@@ -3,13 +3,11 @@
 No generator, network provider, external delivery or model-weight access.
 Production publication remains gated pending real tokenizer and independent review.
 """
-import argparse
 import fcntl
 import json
 import os
 import re
 import shutil
-import time
 import uuid
 from collections import Counter
 from contextlib import contextmanager
@@ -330,7 +328,9 @@ def review_rows(root,source_path,replay_path,review_path,adapter):
     r=validate(load(replay_path),CONTRACT["schemas"]["replay"])
     v=validate(load(review_path),CONTRACT["schemas"]["review"])
     require(r["source"]==v["source"]==artifact(root,source_path) and v["replay"]==artifact(root,replay_path),"review hash binding")
-    require(r["runtime_files"]==trainer.fingerprint() and len(r["operations"])==len(s["operations"]),"replay mismatch")
+    require(r["runtime_files"]==trainer.fingerprint() and len(r["operations"])==len(s["operations"])
+            and r["policy"]==json.loads(json.dumps(asdict(policy_for(s))))
+            and r["fixture_hashes"]=={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"] if f["id"] in s["fixture_refs"]},"replay mismatch")
     require(v["author"]==s["author"] and v["reviewer"] in plan["reviewer_ids"] and v["reviewer"]!=s["author"]
             and (v["adjudicator"] is None or v["adjudicator"] in plan["reviewer_ids"]) and v["decision"]=="accepted","review independence/decision")
     resolve(root,r["final_snapshot"])
@@ -340,17 +340,20 @@ def review_rows(root,source_path,replay_path,review_path,adapter):
     require(ident["source"]==r["source"] and ident["plan"]==artifact(root,root/"plan.json")
             and ident["pipeline"]==durable.digest(Path(__file__)) and ident["contract"]==durable.digest(CONTRACT_PATH),"journal identity")
     expected={};scoring=[]
+    previous=resolve(root,s["parent"]["snapshot"]) if s["parent"] else None
     for i,(op,record) in enumerate(zip(s["operations"],r["operations"])):
         d=base/f"op-{i:04}"
         require(durable.sealed_files_valid(d),"invalid operation seal")
         saved=load(d/"record.json")
-        require(saved["record"]==record and record["index"]==i,"replay record altered")
+        require(saved["record"]==record and record["index"]==i and saved["index"]==i
+                and saved["previous"]==(durable.digest(previous) if previous else None),"replay record/journal chain altered")
+        previous=d/"chain.sqlite"
         scoring+=saved["scoring"]
         resolve(root,record["before"]);resolve(root,record["after"])
         if op["op"]=="invoke" and op["purpose"]=="supervised":
             require(record["status"]=="commit" and record["target"]==op["target"] and record["complete"],"invalid supervised replay")
             expected[op["call_id"]]=("call",record,record["evidence_locators"])
-    require(scoring==r["scoring_opportunities"],"scoring replay altered")
+    require(scoring==r["scoring_opportunities"] and r["final_snapshot"]==artifact(root,previous),"scoring replay/final snapshot altered")
     for o in scoring:
         if o["status"]=="eligible":
             resolve(root,o["actual_payload"])
@@ -414,12 +417,15 @@ def export_fixture(root,triples,adapter):
         for p in root.glob(".export-pending-*"):quarantine(p,root)
         stage=root/(".export-pending-"+uuid.uuid4().hex);stage.mkdir()
         buckets={s:[] for s in ("train","validation","sealed")}
-        lineage={};collections={};fixture_families={}
+        lineage={};collections={};fixture_families={};trajectory_ids=set()
+        fixture_hashes={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"]}
         for triple in triples:
             s=load(triple[0])
+            require(s["trajectory_id"] not in trajectory_ids,"multiple revisions of same trajectory in export")
+            trajectory_ids.add(s["trajectory_id"])
             require(collections.setdefault(s["collection"],s["family"])==s["family"],"collection crosses families")
             for f in s["fixture_refs"]:
-                require(fixture_families.setdefault(f,s["family"])==s["family"],"shared fixture crosses families")
+                require(f in fixture_hashes and fixture_families.setdefault(fixture_hashes[f],s["family"])==s["family"],"shared fixture crosses families")
             split,rows,links=review_rows(root,*triple,adapter)
             require(not set(lineage)&set(links),"duplicate row id")
             lineage.update(links);buckets[split].extend(rows)
