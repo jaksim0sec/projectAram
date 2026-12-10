@@ -1,0 +1,447 @@
+"""V2 production contract mechanics. Local, non-training fixture mode only.
+
+No generator, network provider, external delivery or model-weight access.
+Production publication remains gated pending real tokenizer and independent review.
+"""
+import argparse
+import fcntl
+import json
+import os
+import re
+import shutil
+import time
+import uuid
+from collections import Counter
+from contextlib import contextmanager
+from dataclasses import asdict
+from pathlib import Path
+
+from aram_chain import Chain, ChainError, Generation, Policy, appraisal, episode, _norm
+from aram_chain import require
+from training import aram_v2_exp1 as trainer
+from aram_runtime import protocol_sft as durable
+
+ROOT=Path(__file__).resolve().parents[1]
+CONTRACT_PATH=ROOT/"docs/training/ARAM_V2_PRODUCTION_CONTRACT.json"
+CONTRACT=durable.read_json(CONTRACT_PATH)
+VERSION=CONTRACT["version"]
+
+
+def validate(value,schema,path="$"):
+    """Strict implementation of the finite keyword subset in the frozen schema."""
+    known={"type","const","enum","pattern","minimum","minLength","minItems","properties",
+           "required","additionalProperties","items","oneOf","anyOf"}
+    require(set(schema)<=known, f"{path}: unsupported schema keyword")
+    if "const" in schema:
+        require(type(value) is type(schema["const"]) and value==schema["const"],f"{path}: const")
+    if "enum" in schema:
+        require(any(type(value) is type(x) and value==x for x in schema["enum"]),f"{path}: enum")
+    for name in ("oneOf","anyOf"):
+        if name in schema:
+            n=0
+            for option in schema[name]:
+                try:validate(value,option,path)
+                except ValueError:continue
+                n+=1
+            require(n==1 if name=="oneOf" else n>=1,f"{path}: {name}")
+    typ=schema.get("type")
+    types={"object":dict,"array":list,"string":str,"integer":int,"boolean":bool,"null":type(None)}
+    if typ is not None:
+        require(typ in types and type(value) is types[typ],f"{path}: type")
+    if "pattern" in schema:require(re.fullmatch(schema["pattern"],value) is not None,f"{path}: pattern")
+    if "minimum" in schema:require(value>=schema["minimum"],f"{path}: minimum")
+    if "minLength" in schema:require(len(value)>=schema["minLength"],f"{path}: length")
+    if "minItems" in schema:require(len(value)>=schema["minItems"],f"{path}: items")
+    if type(value) is dict:
+        props=schema.get("properties",{})
+        require(set(schema.get("required",[]))<=set(value),f"{path}: required")
+        for k,v in value.items():
+            if k in props:validate(v,props[k],path+"."+k)
+            else:
+                extra=schema.get("additionalProperties",True)
+                require(extra is not False,f"{path}: unknown field {k}")
+                if isinstance(extra,dict):validate(v,extra,path+"."+k)
+    if type(value) is list and "items" in schema:
+        for i,v in enumerate(value):validate(v,schema["items"],f"{path}[{i}]")
+    return value
+
+
+def load(path):
+    def unique(pairs):
+        result={}
+        for k,v in pairs:
+            require(k not in result,"duplicate JSON key")
+            result[k]=v
+        return result
+    def bad(x):raise ValueError("nonfinite JSON")
+    return json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=unique,parse_constant=bad)
+
+
+def artifact(root,path):
+    require(path.is_file() and path.resolve().is_relative_to(root.resolve()),"artifact outside workspace")
+    return {"path":path.relative_to(root).as_posix(),"sha256":durable.digest(path)}
+
+
+def resolve(root,ref):
+    p=root/ref["path"]
+    require(not p.is_symlink() and p.resolve().is_relative_to(root.resolve()),"artifact path escape")
+    require(p.is_file() and durable.digest(p)==ref["sha256"],"artifact hash mismatch")
+    return p
+
+
+def write(path,value):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    durable.atomic_json(path,value)
+
+
+def fsync_dir(path):
+    fd=os.open(path,os.O_RDONLY|os.O_DIRECTORY)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+
+
+@contextmanager
+def locked(root):
+    root.mkdir(parents=True,exist_ok=True)
+    with (root/".writer.lock").open("a") as f:
+        fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        yield
+
+
+def quarantine(path,root):
+    q=root/"quarantine"
+    q.mkdir(exist_ok=True)
+    os.replace(path,q/(path.name+"-"+uuid.uuid4().hex))
+    fsync_dir(q)
+    fsync_dir(path.parent)
+
+
+def publish(stage,dest):
+    require(not dest.exists(),"published artifact already exists")
+    for p in stage.rglob("*"):
+        if p.is_file():
+            with p.open("rb") as f:os.fsync(f.fileno())
+    durable.seal_files(stage)
+    fsync_dir(stage)
+    os.replace(stage,dest)
+    fsync_dir(dest.parent)
+
+
+def check_plan(root):
+    p=validate(load(root/"plan.json"),CONTRACT["schemas"]["plan"])
+    # Explicit hard boundary until independent production acceptance is implemented.
+    require(p["dataset_id"].startswith("fixture-"),"only non-training fixture plans supported")
+    require(p["runtime_files"]==trainer.fingerprint(),"runtime fingerprint mismatch")
+    require(p["model_repo"]==trainer.BASE and p["model_revision"]==trainer.REVISION,"model identity mismatch")
+    authors,reviewers=set(p["author_ids"]),set(p["reviewer_ids"])
+    require(len(authors)==len(p["author_ids"]) and len(reviewers)==len(p["reviewer_ids"]) and not authors&reviewers,"review independence")
+    splits={x["family"]:x["split"] for x in p["split_manifest"]}
+    require(len(splits)==len(p["split_manifest"]),"duplicate family split")
+    fixtures={}
+    for f in p["fixtures"]:
+        require(f["id"] not in fixtures and f["privacy_status"]=="cleared","fixture unavailable")
+        fixtures[f["id"]]=load(resolve(root,f["artifact"]))
+    resolve(root,p["allocation_review"])
+    return p,splits,fixtures
+
+
+def check_source(root,path,plan,splits,fixtures):
+    s=validate(load(path),CONTRACT["schemas"]["source"])
+    require(s["author"] in plan["author_ids"] and s["family"] in splits,"unregistered author/family")
+    require(not s["dictionary_refs"],"dictionary bytes not independently verified")
+    require(len(set(s["fixture_refs"]))==len(s["fixture_refs"]) and set(s["fixture_refs"])<=set(fixtures),"unknown fixture")
+    require(s["revision"]==1 if s["previous_revision"] is None else s["revision"]>1,"revision lineage")
+    if s["previous_revision"]:
+        old=validate(load(resolve(root,s["previous_revision"])),CONTRACT["schemas"]["source"])
+        require(old["trajectory_id"]==s["trajectory_id"] and old["revision"]+1==s["revision"]
+                and old["family"]==s["family"] and old["collection"]==s["collection"],"revision changed lineage")
+    if s["parent"]:
+        par=s["parent"]
+        parent=validate(load(resolve(root,par["source"])),CONTRACT["schemas"]["source"])
+        replay=validate(load(resolve(root,par["replay"])),CONTRACT["schemas"]["replay"])
+        require(parent["trajectory_id"]==par["trajectory_id"]!=s["trajectory_id"] and parent["family"]==s["family"]
+                and parent["collection"]==s["collection"] and replay["source"]==par["source"]
+                and replay["final_snapshot"]==par["snapshot"] and replay["runtime_files"]==trainer.fingerprint(),
+                "parent lineage mismatch")
+        resolve(root,par["snapshot"])
+    keys=set();calls=set()
+    for op in s["operations"]:
+        typ=op["op"]
+        if typ in ("material","user_event"):
+            require(op["key"] not in keys and op["fixture_id"] in s["fixture_refs"],"unknown or repeated fixture event")
+            keys.add(op["key"])
+            payload={k:v for k,v in op.items() if k not in ("key","fixture_id")}
+            require(payload in fixtures[op["fixture_id"]]["events"],"fixture event differs from reviewed source")
+        elif typ=="invoke":
+            require(op["call_id"] not in calls and not(op["new"] and op["resume"]),"invalid invocation identity")
+            calls.add(op["call_id"])
+            require(op["purpose"]=="diagnostic" or (op["complete"] and op["expected"]["status"]=="commit"),"invalid supervised/context call")
+            require(op["purpose"]!="diagnostic" or op["expected"]["status"]=="reject","diagnostic must be rejection fixture")
+        elif typ!="reopen":
+            require(any({"op":typ,"locator":op["locator"],"authorization":op["fixture_authorization"]}
+                        in fixtures[k].get("operator_actions",[]) for k in s["fixture_refs"]),"operator event not authorized by fixture")
+    require(1<=len(calls)<=256 and len(s["operations"])<=1024,"fixture replay bound")
+    questions=set()
+    for ans in s["local_answers"]:
+        require(ans["fixture_id"] in s["fixture_refs"] and ans["question"] not in questions,"invalid local answer")
+        questions.add(ans["question"])
+        require({"question":ans["question"],"answer":ans["answer"]} in fixtures[ans["fixture_id"]].get("answers",[]),"answer source mismatch")
+    return s
+
+
+def policy_for(s):
+    p=s["policy"]
+    combined=p["experience_profile"]=="episode-hv-v1"
+    return Policy(commands=tuple(p["commands"]),max_calls=p["max_calls"],clock_mode=p["clock_mode"],
+                  assessment_mode=p["assessment_mode"],experience_mode="combined" if combined else "off",
+                  context_mode="conditioned" if combined else "off",episode_recall=combined)
+
+
+class Recorder:
+    """Capture actual relevance input; deliberately abstain, never admit q."""
+    def __init__(self,adapter):
+        self.adapter=adapter
+        self.messages=[]
+    def label_plan(self,*args,**kwargs):return self.adapter.label_plan(*args,**kwargs)
+    def score_labels(self,messages,labels,**kwargs):
+        self.messages.append(messages)
+        return {"log_probs":{k:0.0 for k in labels}}
+
+
+def replay(root,source_path,adapter):
+    root=root.resolve()
+    with locked(root):
+        plan,splits,fixtures=check_plan(root)
+        s=check_source(root,source_path,plan,splits,fixtures)
+        source_ref=artifact(root,source_path)
+        base=root/"journal"/(s["trajectory_id"]+"-r"+str(s["revision"]))
+        base.mkdir(parents=True,exist_ok=True)
+        identity={"plan":artifact(root,root/"plan.json"),"source":source_ref,"pipeline":durable.digest(Path(__file__)),
+                  "contract":durable.digest(CONTRACT_PATH),"runtime":trainer.fingerprint(),"tokenizer":plan["tokenizer_sha256"]}
+        ident=base/"identity.json"
+        if ident.exists():require(load(ident)==identity,"replay identity changed")
+        else:
+            require(not any(base.iterdir()),"unidentified replay journal")
+            write(ident,identity);fsync_dir(base)
+        for p in base.glob(".pending-*"):quarantine(p,root)
+        records=[];opportunities=[];keys={};previous=None
+        policy=policy_for(s)
+        answers={a["question"]:a["answer"] for a in s["local_answers"]}
+        if s["parent"]:previous=resolve(root,s["parent"]["snapshot"])
+        for i,op in enumerate(s["operations"]):
+            dest=base/f"op-{i:04}"
+            if dest.exists():
+                require(durable.sealed_files_valid(dest),"committed operation corrupt; preserve and stop")
+                saved=load(dest/"record.json")
+                require(saved["index"]==i and saved["previous"]==(durable.digest(previous) if previous else None),"journal chain mismatch")
+                records.append(saved["record"]);opportunities+=saved["scoring"];keys=saved["keys"]
+                previous=dest/"chain.sqlite";continue
+            require(not any(base.glob("op-*")) or all(int(p.name[3:])<i for p in base.glob("op-*")),"journal gap")
+            stage=base/(".pending-"+str(i)+"-"+uuid.uuid4().hex)
+            stage.mkdir()
+            db=stage/"chain.sqlite"
+            if previous:shutil.copyfile(previous,db)
+            c=Chain(db,policy=policy,answers=answers)
+            typ=op["op"];msg=target=complete=result=err=next_msg=req=None
+            before=c.inspect()
+            write(stage/"before.json",before)
+            scored=[]
+            status="operator_ok"
+            try:
+                if typ=="invoke":
+                    req=s["trajectory_id"]+":"+str(s["revision"])+":"+op["call_id"]
+                    target,complete=op["target"],op["complete"]
+                    rec=Recorder(adapter)
+                    try:
+                        t=c.prepare(new=op["new"],resume=op["resume"],input_check=adapter.encode,_episode_adapter=rec)
+                        msg=t.model_input()
+                        result=c.submit(t,Generation(target,complete),request_id=req,input_check=adapter.encode)
+                        status="commit"
+                    except ChainError as exc:
+                        status="reject";err=str(exc)
+                    after=c.inspect()
+                    require(status==op["expected"]["status"],"unexpected replay status")
+                    if status=="reject":require(before==after,"rejection mutated state")
+                    else:
+                        expected=op["expected"]["receipt_expectations"]
+                        actual=[{"action":r["action"],"status":r["status"]} for r in result["receipts"]]
+                        require(actual==expected,"receipt oracle mismatch")
+                        next_msg=c.prepare(resume=after["lifecycle"]=="parked",new=after["lifecycle"]=="closed",
+                                           input_check=adapter.encode).model_input()
+                        candidate=appraisal.candidate(after,_norm)
+                        if candidate:
+                            scored.append(("appraisal",candidate["identity"],candidate["sources"],candidate["bundle"]))
+                        else:scored.append(("appraisal",None,[],None))
+                        require(len(rec.messages)%2==0,"incomplete relevance pair")
+                        for j in range(0,len(rec.messages),2):
+                            pair=rec.messages[j:j+2]
+                            body=json.loads(pair[0][1]["content"])
+                            # Match exact rendered current episode to actual pre-call history.
+                            eps=[ep for a,b in zip(before["history"],before["history"][1:])
+                                 if (ep:=episode.derive(before,a,b)) and episode.render(before,ep)==body["episode"]]
+                            require(len(eps)==1,"ambiguous relevance episode provenance")
+                            ep=eps[0]
+                            scored.append(("relevance",json.dumps(ep["locator"],ensure_ascii=False),ep["sources"],pair))
+                        if not rec.messages:scored.append(("relevance",None,[],None))
+                elif typ=="material":
+                    keys[op["key"]]=c.material(op["title"],op["body"])
+                elif typ=="user_event":
+                    keys[op["key"]]=c.user_event(op["text"])
+                elif typ=="reopen":
+                    c.close();c=Chain(db,policy=policy,answers=answers)
+                else:
+                    loc=keys.get(op["locator"],op["locator"])
+                    getattr(c,typ)(loc)
+                after=c.inspect()
+                write(stage/"after.json",after)
+            finally:c.close()
+            def future(name):
+                return {"path":(dest/name).relative_to(root).as_posix(),"sha256":durable.digest(stage/name)}
+            sc=[]
+            for j,(role,loc,sources,payload) in enumerate(scored):
+                oid=f"{op.get('call_id','event')}-{role}-{j}"
+                ref=None
+                if payload is not None:
+                    write(stage/f"score-{j}.json",payload);ref=future(f"score-{j}.json")
+                sc.append(dict(id=oid,role=role,status="eligible" if ref else "skip",locator=loc,
+                               source_locators=[json.dumps(x,ensure_ascii=False) for x in sources],
+                               reason="actual runtime opportunity" if ref else "no captured eligible opportunity",
+                               actual_payload=ref))
+            record=dict(index=i,op=typ,request_id=req,before=future("before.json"),after=future("after.json"),
+                        status=status,messages=msg,target=target,complete=complete,result=result,error=err,
+                        next_messages=next_msg,evidence_locators=[f"op:{i}:before",f"op:{i}:after"],no_effect=before==after)
+            saved={"index":i,"previous":durable.digest(previous) if previous else None,"record":record,"scoring":sc,"keys":keys}
+            write(stage/"record.json",saved)
+            publish(stage,dest)
+            previous=dest/"chain.sqlite";records.append(record);opportunities+=sc
+        output=dict(schema=VERSION,source=source_ref,runtime_files=trainer.fingerprint(),
+                    policy=json.loads(json.dumps(asdict(policy))),fixture_hashes={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"] if f["id"] in s["fixture_refs"]},
+                    operations=records,scoring_opportunities=opportunities,final_snapshot=artifact(root,previous))
+        validate(output,CONTRACT["schemas"]["replay"])
+        rp=root/"replay"/(s["trajectory_id"]+"-r"+str(s["revision"])+".json")
+        if rp.exists():require(load(rp)==output,"published replay mismatch")
+        else:write(rp,output);fsync_dir(rp.parent)
+        return rp
+
+
+def review_rows(root,source_path,replay_path,review_path,adapter):
+    plan,splits,fixtures=check_plan(root)
+    s=check_source(root,source_path,plan,splits,fixtures)
+    r=validate(load(replay_path),CONTRACT["schemas"]["replay"])
+    v=validate(load(review_path),CONTRACT["schemas"]["review"])
+    require(r["source"]==v["source"]==artifact(root,source_path) and v["replay"]==artifact(root,replay_path),"review hash binding")
+    require(r["runtime_files"]==trainer.fingerprint() and len(r["operations"])==len(s["operations"]),"replay mismatch")
+    require(v["author"]==s["author"] and v["reviewer"] in plan["reviewer_ids"] and v["reviewer"]!=s["author"]
+            and (v["adjudicator"] is None or v["adjudicator"] in plan["reviewer_ids"]) and v["decision"]=="accepted","review independence/decision")
+    resolve(root,r["final_snapshot"])
+    # Reconstruct the verified replay from its immutable journal, rather than trusting editable replay JSON.
+    base=root/"journal"/(s["trajectory_id"]+"-r"+str(s["revision"]))
+    ident=load(base/"identity.json")
+    require(ident["source"]==r["source"] and ident["plan"]==artifact(root,root/"plan.json")
+            and ident["pipeline"]==durable.digest(Path(__file__)) and ident["contract"]==durable.digest(CONTRACT_PATH),"journal identity")
+    expected={};scoring=[]
+    for i,(op,record) in enumerate(zip(s["operations"],r["operations"])):
+        d=base/f"op-{i:04}"
+        require(durable.sealed_files_valid(d),"invalid operation seal")
+        saved=load(d/"record.json")
+        require(saved["record"]==record and record["index"]==i,"replay record altered")
+        scoring+=saved["scoring"]
+        resolve(root,record["before"]);resolve(root,record["after"])
+        if op["op"]=="invoke" and op["purpose"]=="supervised":
+            require(record["status"]=="commit" and record["target"]==op["target"] and record["complete"],"invalid supervised replay")
+            expected[op["call_id"]]=("call",record,record["evidence_locators"])
+    require(scoring==r["scoring_opportunities"],"scoring replay altered")
+    for o in scoring:
+        if o["status"]=="eligible":
+            resolve(root,o["actual_payload"])
+            expected[o["id"]]=(o["role"]+"_pair",o,o["source_locators"])
+    items={x["item_id"]:x for x in v["items"]}
+    require(len(items)==len(v["items"]) and set(items)==set(expected),"review item coverage")
+    rows=[];lineage={}
+    for item_id,(kind,record,evidence) in expected.items():
+        x=items[item_id]
+        require(x["kind"]==kind and x["verdict"]=="accepted","review not accepted")
+        criteria={c["id"]:c for c in x["criteria"]}
+        require(len(criteria)==len(x["criteria"]) and set(criteria)==set(CONTRACT["required_criteria"]),"review criteria incomplete")
+        for cid,c in criteria.items():
+            require(c["status"]!="FAIL" and (cid not in CONTRACT["critical_criteria"] or c["status"]=="PASS")
+                    and set(c["evidence_locators"])<=set(evidence),"review criterion/evidence failed")
+        prefix=s["trajectory_id"]+"-r"+str(s["revision"])+"-"+item_id
+        common=dict(family=s["family"],review="accepted",replay_sha256=v["replay"]["sha256"])
+        if kind=="call":
+            require(x["gold_label"] is None,"cognition gold label forbidden")
+            generated=[dict(common,id=prefix,role="cognition",messages=record["messages"],target=record["target"],commands=list(s["policy"]["commands"]))]
+        else:
+            role=record["role"];payload=load(resolve(root,record["actual_payload"]))
+            label=x["gold_label"]
+            if role=="appraisal":
+                require(label in appraisal.KOREAN,"unknown appraisal label")
+                pair=None
+                for symbols,multi in ((tuple("ABCD"),False),(tuple("1234"),False),(tuple("ABCD"),True)):
+                    try:
+                        pp=[appraisal.messages_for(payload,symbols,reverse)[0] for reverse in (False,True)]
+                        for m in pp:adapter.label_plan(m,symbols,allow_multi=multi)
+                        pair=pp;break
+                    except ValueError:continue
+                require(pair is not None,"no appraisal label token plan")
+            else:
+                require(label in episode.LABELS,"unknown relevance label")
+                symbols=episode.SYMBOLS;pair=payload
+                require(len(pair)==2,"relevance pair length")
+            generated=[]
+            for k,m in enumerate(pair):
+                choices=json.loads(m[1]["content"])["choices"]
+                target=next(key for key,val in choices.items() if val==label)
+                generated.append(dict(common,id=prefix+"-"+str(k),role=role,messages=m,target=target,
+                                      symbols=list(symbols),gold_label=label,pair_id=prefix))
+        for row in generated:
+            trainer.encode(adapter,row,4608)
+            rows.append(row)
+            lineage[row["id"]]={"source":v["source"],"replay":v["replay"],"review":artifact(root,review_path),"item":item_id}
+    return splits[s["family"]],rows,lineage
+
+
+def export_fixture(root,triples,adapter):
+    root=root.resolve()
+    with locked(root):
+        plan,_,_=check_plan(root)
+        dest=root/"export"
+        identity={"plan":artifact(root,root/"plan.json"),"inputs":[[artifact(root,p) for p in t] for t in triples],
+                  "pipeline":durable.digest(Path(__file__)),"contract":durable.digest(CONTRACT_PATH)}
+        if dest.exists():
+            require(durable.sealed_files_valid(dest) and load(dest/"identity.json")==identity,"published export invalid or inputs changed")
+            return dest
+        for p in root.glob(".export-pending-*"):quarantine(p,root)
+        stage=root/(".export-pending-"+uuid.uuid4().hex);stage.mkdir()
+        buckets={s:[] for s in ("train","validation","sealed")}
+        lineage={};collections={};fixture_families={}
+        for triple in triples:
+            s=load(triple[0])
+            require(collections.setdefault(s["collection"],s["family"])==s["family"],"collection crosses families")
+            for f in s["fixture_refs"]:
+                require(fixture_families.setdefault(f,s["family"])==s["family"],"shared fixture crosses families")
+            split,rows,links=review_rows(root,*triple,adapter)
+            require(not set(lineage)&set(links),"duplicate row id")
+            lineage.update(links);buckets[split].extend(rows)
+        manifest=dict(schema=trainer.SCHEMA,runtime_files=trainer.fingerprint(),review_status="approved",
+                      replay_status="pass",splits={},experiment1_training_authorized=False)
+        for split,rows in buckets.items():
+            manifest["splits"][split]=[]
+            rows.sort(key=lambda row:row["id"])
+            for i in range(0,len(rows),1000):
+                p=stage/f"{split}-{i//1000:04}.jsonl"
+                with p.open("w",encoding="utf-8") as f:
+                    for row in rows[i:i+1000]:f.write(json.dumps(row,ensure_ascii=False)+"\n")
+                manifest["splits"][split].append(dict(path=p.name,sha256=durable.digest(p),rows=min(1000,len(rows)-i)))
+        report=trainer.inspect_export(stage,manifest,adapter,4608)
+        # Never publish a trainer-admissible manifest for diagnostic fixtures.
+        manifest["review_status"]="fixture_only"
+        manifest["fixture_only"]=True
+        write(stage/"manifest.json",manifest);write(stage/"identity.json",identity)
+        write(stage/"lineage.json",lineage);write(stage/"preflight.json",report)
+        write(stage/"coverage.json",{"fixture_only":True,"accepted_rows":sum(map(len,buckets.values())),
+                                    "declared_ids":dict(Counter(x for t in triples for x in load(t[0])["coverage_ids"])),
+                                    "semantic_coverage":"NOT RUN"})
+        write(stage/"dedup.json",{"exact_consumer_check":"PASS","semantic_review":"NOT RUN"})
+        publish(stage,dest)
+        return dest
