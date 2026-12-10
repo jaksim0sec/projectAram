@@ -22,3 +22,7 @@ Open [experiment notebook](../../notebooks/aram_v2_experiment_1.ipynb). Source p
 Before training, a real independently reviewed JSON receipt must record status PASS, trainer_sha256, persistence_sha256 and cases SIGKILL (sigkill), interrupted_save, corruption, fresh_process_resume and final_checkpoint_resume all PASS. No receipt is supplied. The notebook's probe intentionally kills the child process at a sealed checkpoint; flush Drive, start a fresh Colab runtime, mount and resume; check a later verified checkpoint. Drive FUSE cloud durability and actual GPU resume remain unverified. No launch under missing receipts or approval.
 
 Baseline/post validation loss, role token accounting, trainer history and sealed adapter saved to Drive. Final merged checkpoint and independent semantic, calibration, retention and resource evaluation are separate acceptance gates. Loss reduction is not proof of learned experience utilization.
+
+### Recovery implementation follow-up
+
+The CPU harness calls the same production `fit()` function with a tiny randomly initialized local model, FP32 CPU and synthetic tokenized rows; the public CLI cannot select these test modes. Final adapter and after-eval cache are bound to the final checkpoint seal, and resume reconciles skipped retention and missing recovery marker after a later sealed checkpoint. Dedicated CI preserves actual per-step hashes, logs and raw report. Neither a CPU pass nor receipt alone establishes real T4 FP16/QLoRA or Drive durability; independent review and all corpus/actual-GPU gates remain required.
