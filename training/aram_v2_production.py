@@ -27,7 +27,7 @@ VERSION=CONTRACT["version"]
 
 def validate(value,schema,path="$"):
     """Strict implementation of the finite keyword subset in the frozen schema."""
-    known={"type","const","enum","pattern","minimum","minLength","minItems","properties",
+    known={"type","const","enum","pattern","minimum","maximum","minLength","minItems","properties",
            "required","additionalProperties","items","oneOf","anyOf"}
     require(set(schema)<=known, f"{path}: unsupported schema keyword")
     if "const" in schema:
@@ -48,6 +48,7 @@ def validate(value,schema,path="$"):
         require(typ in types and type(value) is types[typ],f"{path}: type")
     if "pattern" in schema:require(re.fullmatch(schema["pattern"],value) is not None,f"{path}: pattern")
     if "minimum" in schema:require(value>=schema["minimum"],f"{path}: minimum")
+    if "maximum" in schema:require(value<=schema["maximum"],f"{path}: maximum")
     if "minLength" in schema:require(len(value)>=schema["minLength"],f"{path}: length")
     if "minItems" in schema:require(len(value)>=schema["minItems"],f"{path}: items")
     if type(value) is dict:
