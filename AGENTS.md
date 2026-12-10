@@ -12,6 +12,10 @@
 
 [CHAIN-002](docs/tasks/archive/CHAIN-002.md) completed the owner-approved executable runtime scope. The [final runtime contract](docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure) is the training interface; subsequent V2 data design/generation/training require separate authorization, with actual learned-model capability and calibration verified after V2 exists. CHAIN-001 remains PARTIAL historical evidence, not a parallel implementation route. Existing holds and training authorization boundaries remain unchanged.
 
+## 2026-12-10 — V2 training data rules
+
+For all future V2 dataset design, authoring and review, read [Aram V2 training data rules](docs/training/ARAM_V2_DATA_RULES.md) together with the governing charter and final runtime contract. The owner-directed five-layer requirement catalog supersedes conflicting legacy data-authoring guidance for V2, not the actual wire contract. Do not generate a corpus or start training solely from this document registration.
+
 ## 작업 진입 경로
 
 | 요청 유형 | 먼저 확인 | 연결 대상 |

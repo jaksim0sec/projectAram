@@ -13,6 +13,8 @@
 
 - [Experience-conditioned cognitive improvement](ARAM_V2_EXPERIENCE_TRANSFER.md): CHAIN-001/T1 candidate design, model constraints, source audit, ET01–ET09 causal acceptance and adversarial review. Research registered; empirical model behavior NOT RUN.
 
+- [V2 training data rules and scenario catalog](../training/ARAM_V2_DATA_RULES.md): owner-directed global cognition/authoring requirements, scenario families, concrete examples and evaluation coverage; no corpus, schema freeze or training yet.
+
 ## 구분해야 할 설계 영역 (결정 아님)
 
 - 텍스트 입력·토크나이저·표현 형식
