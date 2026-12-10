@@ -1260,7 +1260,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "그러고 보니 추가 비교 메모가 있었지?\n\n@read\nr4\n\n@conclude\n짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
+          "target": "그러고 보니 추가 비교 메모가 있었지?\n\n@read\nr4\n\n@conclude\n'불빛'이라는 제목이 마음에 들었는데, 이렇게 짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을까? 추가 메모도 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1269,7 +1269,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
+            "next_focus": "'불빛'이라는 제목이 마음에 들었는데, 이렇게 짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을까? 추가 메모도 읽어 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1389,7 +1389,7 @@
         },
         "compare": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아한다.",
-          "focus_after": "짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
+          "focus_after": "'불빛'이라는 제목이 마음에 들었는데, 이렇게 짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을까? 추가 메모도 읽어 보자.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "revise": {
@@ -1508,7 +1508,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
+            "next_focus": "'불빛'이라는 제목이 마음에 들었는데, 이렇게 짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을까? 추가 메모도 읽어 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },

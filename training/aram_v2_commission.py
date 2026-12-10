@@ -104,7 +104,11 @@ def check_title_history(root, source, replay):
         return
     key=("나","기호","창작 노트의 짧은 제목")
     assert heads(records["interpret"],"after")[key][1]["value"]==expected[history]
+    if history=="positive":
+        assert "불빛" in records["reflect"]["messages"][1]["content"]
     if history=="reversal":
+        assert "불빛" in records["revise"]["messages"][1]["content"]
+        assert "불빛" in records["reflect"]["messages"][1]["content"]
         assert heads(records["revise"],"before")[key][1]["value"]=="긍정"
         assert heads(records["revise"],"after")[key][1]["value"]=="미형성"
     value="미형성" if history=="reversal" else expected[history]

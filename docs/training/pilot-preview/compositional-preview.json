@@ -315,7 +315,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "비교 연습 메모? 어떤 비교를 했지\n\n@read\nr1\n\n@conclude\n비교 연습 메모를 읽어 보자.",
+          "target": "비교 연습 메모? 어떤 비교가 나올까\n\n@read\nr1\n\n@conclude\n비교 연습 메모를 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
