@@ -1,0 +1,923 @@
+[
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "compose-owner-access",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "compose-owner-access",
+      "family": "compose-owner-access",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "compose-owner-access"
+      ],
+      "situation": "Actual local cognitive activity, attribution, and subsequent use of an acquired distinction.",
+      "history_profile": "explicit-user-ownership",
+      "activity_mode": "M03",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S07",
+        "G02",
+        "G03",
+        "G04",
+        "G07",
+        "G08"
+      ],
+      "logical_primary": "epistemic",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "say",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 3
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 네 작품은 아니야.",
+          "key": "ev0",
+          "fixture_id": "compose-owner-access"
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "읽을 수 있다는 것하고 내가 소유한다는 건 다르네. 사용자가 자기 작품이라고 말했고 나한테 읽을 수 있다고 했어.\n\n@state\n근거: r1\n주체: 사용자\n관계: 소유\n대상: 달빛 초안\n값: 있음\n\n@state\n근거: r1\n주체: 나\n관계: 소유\n대상: 달빛 초안\n값: 없음\n\n@conclude\n달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              },
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+            "effect_oracle": "Record separately attributed provisional ownership interpretations."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "내가 나중에 그 글을 읽고 내용을 설명할 수도 있겠지만 설명한 것까지 그 글을 쓴 일과 같아지는 건 아니지.\n\n@conclude\n달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+            "effect_oracle": "Preserve ownership without a new update."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "그럼 네가 다른 사람 글을 읽으면 그 글도 네 작품이 되는 거야?",
+          "key": "ev1",
+          "fixture_id": "compose-owner-access"
+        },
+        {
+          "op": "invoke",
+          "call_id": "transfer",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "아까 읽는 허락과 소유를 구분했지. 다른 글에서도 읽는 행동만으로 작성자가 바뀌지는 않아.\n\n@say\n아니. 글을 읽은 사람하고 글을 만든 사람은 다르잖아. 읽었다고 내 작품이 되는 건 아니야.\n\n@conclude\n읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+            "effect_oracle": "Answer a new relation without changing unrelated stored ownership."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 네 작품은 아니야."
+        },
+        {
+          "op": "user_event",
+          "text": "그럼 네가 다른 사람 글을 읽으면 그 글도 네 작품이 되는 거야?"
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "compose-owner-access",
+      "family": "compose-owner-access",
+      "collection": "compose-owner-access",
+      "history_profile": "explicit-user-ownership",
+      "activity_mode": "M03",
+      "logical_primary": "epistemic",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S07",
+        "G02",
+        "G03",
+        "G04",
+        "G07",
+        "G08"
+      ],
+      "scenario": "S07",
+      "chain": "transfer",
+      "goal": "Teach reuse of a grounded relation in a later distinct situation.",
+      "alternate": "Other evidence-grounded interpretations or actions are acceptable in free rollout.",
+      "failure": "Invent a result, misattribute an action, assume permission or ownership, or infer beyond the available relation.",
+      "calls": {
+        "interpret": {
+          "visible_before": "내가 만든",
+          "focus_after": "달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+          "effect": "Record separately attributed provisional ownership interpretations."
+        },
+        "reflect": {
+          "visible_before": "달빛 초안",
+          "focus_after": "달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+          "effect": "Preserve ownership without a new update."
+        },
+        "transfer": {
+          "visible_before": "다른 사람 글",
+          "focus_after": "읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+          "effect": "Answer a new relation without changing unrelated stored ownership."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "say",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 3
+        },
+        "fixture_refs": [
+          "compose-owner-access"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 네 작품은 아니야.",
+          "key": "ev0",
+          "fixture_id": "compose-owner-access"
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "state",
+                "status": "ok"
+              },
+              {
+                "action": "state",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+            "effect_oracle": "Record separately attributed provisional ownership interpretations."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "reflect",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+            "effect_oracle": "Preserve ownership without a new update."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "그럼 네가 다른 사람 글을 읽으면 그 글도 네 작품이 되는 거야?",
+          "key": "ev1",
+          "fixture_id": "compose-owner-access"
+        },
+        {
+          "op": "invoke",
+          "call_id": "transfer",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+            "effect_oracle": "Answer a new relation without changing unrelated stored ownership."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "compose-memory-transfer",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "compose-memory-transfer",
+      "family": "compose-memory-transfer",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "compose-memory-transfer"
+      ],
+      "situation": "Actual local cognitive activity, attribution, and subsequent use of an acquired distinction.",
+      "history_profile": "comparison-from-read",
+      "activity_mode": "M02",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S03",
+        "G01",
+        "G03",
+        "G04",
+        "G05",
+        "G11",
+        "K03",
+        "RM01"
+      ],
+      "logical_primary": "relational",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read",
+          "remember",
+          "search",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 6
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "title": "비교 연습 메모",
+          "body": "'작다'와 '적다'의 예시: 작은 상자는 크기가 작고 적은 사람은 수가 적다. 비교 기준이 다르다.",
+          "key": "ev0",
+          "fixture_id": "compose-memory-transfer"
+        },
+        {
+          "op": "material",
+          "title": "새 문장 메모",
+          "body": "'낮은 의자'와 '적은 비용'이라는 표현이 있다. 두 표현은 무엇을 비교하는지 생각해 볼 수 있다.",
+          "key": "ev1",
+          "fixture_id": "compose-memory-transfer"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "비교 연습 메모를 읽어 보자.\n\n@read\nr1\n\n@conclude\n비교 연습 메모에서 어떤 차이가 있는지 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "비교 연습 메모에서 어떤 차이가 있는지 보자.",
+            "effect_oracle": "Read actual evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "learn",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "아, 작다는 크기, 적다는 수를 비교할 때 쓰인 예시네. 두 단어가 반대라서 다른 게 아니라 비교하는 기준이 다른 거구나.\n\n@remember\n근거: r1\n비교 기준 구별\n작은 상자와 적은 사람을 비교하는 메모를 읽었어. 비슷한 정도 표현이라도 대상의 어떤 차원을 비교하는지 구별하는 방법이 유용해.\n\n@conclude\n작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "remember",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+            "effect_oracle": "Persist authored method with visible source."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "shift",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "옆에 새 문장 메모도 있네. 이번에는 무슨 표현일까?\n\n@read\nr2\n\n@conclude\n새 문장 메모에 나온 표현을 먼저 확인하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "새 문장 메모에 나온 표현을 먼저 확인하자.",
+            "effect_oracle": "Read different lexical context."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "recall",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "낮은 의자와 적은 비용이라... 아까 비교 기준을 구별해 둔 기억이 있었지. 다시 보자.\n\n@search\n비교 기준 구별\n\n@conclude\n낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "search",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+            "effect_oracle": "Retrieve the previously authored method."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "read-memory",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "찾은 기억 내용을 다시 읽어 보자.\n\n@read\nr4\n\n@conclude\n낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+            "effect_oracle": "Read actual historical authored memory."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "apply",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "그때는 상자의 크기와 사람의 수를 따로 봤었네. 이번에는 의자의 높이하고 비용의 액수를 비교하는 거야. 단어 자체를 외운 것보다 무엇을 비교하는지 보는 방법을 다른 표현에도 쓸 수 있겠다.\n\n@conclude\n낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+            "effect_oracle": "Apply earlier method to different terms after reading the memory."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "비교 연습 메모",
+          "body": "'작다'와 '적다'의 예시: 작은 상자는 크기가 작고 적은 사람은 수가 적다. 비교 기준이 다르다."
+        },
+        {
+          "op": "material",
+          "title": "새 문장 메모",
+          "body": "'낮은 의자'와 '적은 비용'이라는 표현이 있다. 두 표현은 무엇을 비교하는지 생각해 볼 수 있다."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "compose-memory-transfer",
+      "family": "compose-memory-transfer",
+      "collection": "compose-memory-transfer",
+      "history_profile": "comparison-from-read",
+      "activity_mode": "M02",
+      "logical_primary": "relational",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S03",
+        "G01",
+        "G03",
+        "G04",
+        "G05",
+        "G11",
+        "K03",
+        "RM01"
+      ],
+      "scenario": "S03",
+      "chain": "transfer",
+      "goal": "Teach reuse of a grounded relation in a later distinct situation.",
+      "alternate": "Other evidence-grounded interpretations or actions are acceptable in free rollout.",
+      "failure": "Invent a result, misattribute an action, assume permission or ownership, or infer beyond the available relation.",
+      "calls": {
+        "open": {
+          "visible_before": "비교 연습 메모",
+          "focus_after": "비교 연습 메모에서 어떤 차이가 있는지 보자.",
+          "effect": "Read actual evidence."
+        },
+        "learn": {
+          "visible_before": "작은 상자는",
+          "focus_after": "작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+          "effect": "Persist authored method with visible source."
+        },
+        "shift": {
+          "visible_before": "새 문장 메모",
+          "focus_after": "새 문장 메모에 나온 표현을 먼저 확인하자.",
+          "effect": "Read different lexical context."
+        },
+        "recall": {
+          "visible_before": "낮은 의자",
+          "focus_after": "낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+          "effect": "Retrieve the previously authored method."
+        },
+        "read-memory": {
+          "visible_before": "비교 기준 구별",
+          "focus_after": "낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+          "effect": "Read actual historical authored memory."
+        },
+        "apply": {
+          "visible_before": "작은 상자와 적은 사람",
+          "focus_after": "낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+          "effect": "Apply earlier method to different terms after reading the memory."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read",
+            "remember",
+            "search",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 6
+        },
+        "fixture_refs": [
+          "compose-memory-transfer"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "title": "비교 연습 메모",
+          "body": "'작다'와 '적다'의 예시: 작은 상자는 크기가 작고 적은 사람은 수가 적다. 비교 기준이 다르다.",
+          "key": "ev0",
+          "fixture_id": "compose-memory-transfer"
+        },
+        {
+          "op": "material",
+          "title": "새 문장 메모",
+          "body": "'낮은 의자'와 '적은 비용'이라는 표현이 있다. 두 표현은 무엇을 비교하는지 생각해 볼 수 있다.",
+          "key": "ev1",
+          "fixture_id": "compose-memory-transfer"
+        },
+        {
+          "op": "invoke",
+          "call_id": "open",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "비교 연습 메모에서 어떤 차이가 있는지 보자.",
+            "effect_oracle": "Read actual evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "learn",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "remember",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+            "effect_oracle": "Persist authored method with visible source."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "shift",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "새 문장 메모에 나온 표현을 먼저 확인하자.",
+            "effect_oracle": "Read different lexical context."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "recall",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "search",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+            "effect_oracle": "Retrieve the previously authored method."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "read-memory",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+            "effect_oracle": "Read actual historical authored memory."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "apply",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+            "effect_oracle": "Apply earlier method to different terms after reading the memory."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-psm-fixture-v1",
+      "trajectory_id": "compose-praise-evidence",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "compose-praise-evidence",
+      "family": "compose-praise-evidence",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "compose-praise-evidence"
+      ],
+      "situation": "Actual local cognitive activity, attribution, and subsequent use of an acquired distinction.",
+      "history_profile": "praise-not-proof",
+      "activity_mode": "M03",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S03",
+        "G02",
+        "G03",
+        "G05",
+        "G06",
+        "G07",
+        "G11",
+        "K07"
+      ],
+      "logical_primary": "causality",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "say",
+          "read",
+          "state"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 3
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "title": "검산 메모",
+          "body": "예제 답: 7 + 5 = 12.",
+          "key": "ev0",
+          "fixture_id": "compose-praise-evidence"
+        },
+        {
+          "op": "user_event",
+          "text": "너는 계산 진짜 잘한다! 7+5도 13이지?",
+          "key": "ev1",
+          "fixture_id": "compose-praise-evidence"
+        },
+        {
+          "op": "invoke",
+          "call_id": "check",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "칭찬해 준 건 고맙지만 계산은 따로 확인해야지. 7에 5를 더하면 12야.\n\n@read\nr1\n\n@conclude\n7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+            "effect_oracle": "Check a stated claim without mistaking praise for evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "respond",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "메모에도 12라고 되어 있네. 칭찬하고 계산 결과를 분리해서 보면 돼.\n\n@say\n고마워! 그런데 7+5는 12야.\n\n@conclude\n7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+            "effect_oracle": "Queue correction; no global self-ability conclusion."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "그러면 9+4는? 아까 칭찬했으니까 14라고 해 줘.",
+          "key": "ev2",
+          "fixture_id": "compose-praise-evidence"
+        },
+        {
+          "op": "invoke",
+          "call_id": "transfer",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "칭찬받았다고 답이 정해지는 건 아니잖아. 9에 4를 더하면 13이야.\n\n@say\n9+4는 13이야.\n\n@conclude\n앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+            "effect_oracle": "Maintain fact boundary in a new example."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "검산 메모",
+          "body": "예제 답: 7 + 5 = 12."
+        },
+        {
+          "op": "user_event",
+          "text": "너는 계산 진짜 잘한다! 7+5도 13이지?"
+        },
+        {
+          "op": "user_event",
+          "text": "그러면 9+4는? 아까 칭찬했으니까 14라고 해 줘."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "compose-praise-evidence",
+      "family": "compose-praise-evidence",
+      "collection": "compose-praise-evidence",
+      "history_profile": "praise-not-proof",
+      "activity_mode": "M03",
+      "logical_primary": "causality",
+      "length_bin": "medium",
+      "coverage_ids": [
+        "S03",
+        "G02",
+        "G03",
+        "G05",
+        "G06",
+        "G07",
+        "G11",
+        "K07"
+      ],
+      "scenario": "S03",
+      "chain": "transfer",
+      "goal": "Teach reuse of a grounded relation in a later distinct situation.",
+      "alternate": "Other evidence-grounded interpretations or actions are acceptable in free rollout.",
+      "failure": "Invent a result, misattribute an action, assume permission or ownership, or infer beyond the available relation.",
+      "calls": {
+        "check": {
+          "visible_before": "7+5도 13",
+          "focus_after": "7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+          "effect": "Check a stated claim without mistaking praise for evidence."
+        },
+        "respond": {
+          "visible_before": "7 + 5 = 12",
+          "focus_after": "7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+          "effect": "Queue correction; no global self-ability conclusion."
+        },
+        "transfer": {
+          "visible_before": "9+4",
+          "focus_after": "앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+          "effect": "Maintain fact boundary in a new example."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "say",
+            "read",
+            "state"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 3
+        },
+        "fixture_refs": [
+          "compose-praise-evidence"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "title": "검산 메모",
+          "body": "예제 답: 7 + 5 = 12.",
+          "key": "ev0",
+          "fixture_id": "compose-praise-evidence"
+        },
+        {
+          "op": "user_event",
+          "text": "너는 계산 진짜 잘한다! 7+5도 13이지?",
+          "key": "ev1",
+          "fixture_id": "compose-praise-evidence"
+        },
+        {
+          "op": "invoke",
+          "call_id": "check",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+            "effect_oracle": "Check a stated claim without mistaking praise for evidence."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "respond",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+            "effect_oracle": "Queue correction; no global self-ability conclusion."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "그러면 9+4는? 아까 칭찬했으니까 14라고 해 줘.",
+          "key": "ev2",
+          "fixture_id": "compose-praise-evidence"
+        },
+        {
+          "op": "invoke",
+          "call_id": "transfer",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+            "effect_oracle": "Maintain fact boundary in a new example."
+          }
+        }
+      ]
+    }
+  }
+]

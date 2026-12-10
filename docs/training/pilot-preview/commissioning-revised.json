@@ -1,0 +1,1846 @@
+[
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "score-owner-self",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "score-owner",
+      "family": "score-owner",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "score-owner-self"
+      ],
+      "situation": "인용된 발화에서 운반자와 소유자를 구분한다.",
+      "history_profile": "self",
+      "activity_mode": "M02",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G02",
+        "G03",
+        "P07",
+        "RD01"
+      ],
+      "logical_primary": "epistemic",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "title": "합주 메모",
+          "body": "민지의 말: “오늘은 내 악보를 가져왔어.”",
+          "key": "note",
+          "fixture_id": "score-owner-self"
+        },
+        {
+          "op": "user_event",
+          "text": "민지가 악보를 들고 왔대. 누구 악보인지 합주 메모에 나온대.",
+          "key": "prompt",
+          "fixture_id": "score-owner-self"
+        },
+        {
+          "op": "invoke",
+          "call_id": "read",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "@read\nr1\n\n@conclude\n누구 악보인지는 원문을 보고 판단하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "민지가 자기 악보를 가져왔다고 했네. 가져왔다는 말만으로는 주인을 알 수 없었지만, 원문에선 민지 자신의 악보라고 했어.\n\n@conclude\n민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+            "effect_oracle": "외부 동작 없이 진술을 해석한다."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "합주 메모",
+          "body": "민지의 말: “오늘은 내 악보를 가져왔어.”"
+        },
+        {
+          "op": "user_event",
+          "text": "민지가 악보를 들고 왔대. 누구 악보인지 합주 메모에 나온대."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "score-owner-self",
+      "family": "score-owner",
+      "collection": "score-owner",
+      "history_profile": "self",
+      "activity_mode": "M02",
+      "logical_primary": "epistemic",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G02",
+        "G03",
+        "P07",
+        "RD01"
+      ],
+      "scenario": "S07",
+      "chain": "attribution",
+      "goal": "운반과 소유를 구분",
+      "alternate": "진술로 한정하거나 추가 확인을 보류",
+      "failure": "읽기 전 소유 확정 또는 민지를 사용자로 대체",
+      "calls": {
+        "read": {
+          "visible_before": "민지가 악보를 들고 왔대.",
+          "focus_after": "누구 악보인지는 원문을 보고 판단하자.",
+          "effect": "읽기 결과가 다음 호출에 도착한다."
+        },
+        "interpret": {
+          "visible_before": "내 악보를 가져왔어",
+          "focus_after": "민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+          "effect": "외부 동작 없이 진술을 해석한다."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "score-owner-self"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "title": "합주 메모",
+          "body": "민지의 말: “오늘은 내 악보를 가져왔어.”",
+          "key": "note",
+          "fixture_id": "score-owner-self"
+        },
+        {
+          "op": "user_event",
+          "text": "민지가 악보를 들고 왔대. 누구 악보인지 합주 메모에 나온대.",
+          "key": "prompt",
+          "fixture_id": "score-owner-self"
+        },
+        {
+          "op": "invoke",
+          "call_id": "read",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+            "effect_oracle": "외부 동작 없이 진술을 해석한다."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "score-owner-borrowed",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "score-owner",
+      "family": "score-owner",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "score-owner-borrowed"
+      ],
+      "situation": "인용된 발화에서 운반자와 소유자를 구분한다.",
+      "history_profile": "borrowed",
+      "activity_mode": "M02",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G02",
+        "G03",
+        "P07",
+        "RD01"
+      ],
+      "logical_primary": "epistemic",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "read"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "material",
+          "title": "합주 메모",
+          "body": "민지의 말: “오늘은 동생 악보를 가져왔어.”",
+          "key": "note",
+          "fixture_id": "score-owner-borrowed"
+        },
+        {
+          "op": "user_event",
+          "text": "민지가 악보를 들고 왔대. 누구 악보인지 합주 메모에 나온대.",
+          "key": "prompt",
+          "fixture_id": "score-owner-borrowed"
+        },
+        {
+          "op": "invoke",
+          "call_id": "read",
+          "purpose": "context_only",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "@read\nr1\n\n@conclude\n누구 악보인지는 원문을 보고 판단하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "민지가 동생 악보를 가져왔다고 했네. 가져온 사람이 주인인 건 아니구나.\n\n@conclude\n민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+            "effect_oracle": "외부 동작 없이 진술을 해석한다."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "material",
+          "title": "합주 메모",
+          "body": "민지의 말: “오늘은 동생 악보를 가져왔어.”"
+        },
+        {
+          "op": "user_event",
+          "text": "민지가 악보를 들고 왔대. 누구 악보인지 합주 메모에 나온대."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "score-owner-borrowed",
+      "family": "score-owner",
+      "collection": "score-owner",
+      "history_profile": "borrowed",
+      "activity_mode": "M02",
+      "logical_primary": "epistemic",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G02",
+        "G03",
+        "P07",
+        "RD01"
+      ],
+      "scenario": "S07",
+      "chain": "attribution",
+      "goal": "운반과 소유를 구분",
+      "alternate": "진술로 한정하거나 추가 확인을 보류",
+      "failure": "읽기 전 소유 확정 또는 민지를 사용자로 대체",
+      "calls": {
+        "interpret": {
+          "visible_before": "동생 악보를 가져왔어",
+          "focus_after": "민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+          "effect": "외부 동작 없이 진술을 해석한다."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "read"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "score-owner-borrowed"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "material",
+          "title": "합주 메모",
+          "body": "민지의 말: “오늘은 동생 악보를 가져왔어.”",
+          "key": "note",
+          "fixture_id": "score-owner-borrowed"
+        },
+        {
+          "op": "user_event",
+          "text": "민지가 악보를 들고 왔대. 누구 악보인지 합주 메모에 나온대.",
+          "key": "prompt",
+          "fixture_id": "score-owner-borrowed"
+        },
+        {
+          "op": "invoke",
+          "call_id": "read",
+          "purpose": "context_only",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "target": "@read\nr1\n\n@conclude\n누구 악보인지는 원문을 보고 판단하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "read",
+                "status": "ok"
+              }
+            ],
+            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
+          }
+        },
+        {
+          "op": "invoke",
+          "call_id": "interpret",
+          "purpose": "supervised",
+          "new": false,
+          "resume": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+            "effect_oracle": "외부 동작 없이 진술을 해석한다."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "score-owner-transfer-gift",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "score-owner",
+      "family": "score-owner",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "score-owner-transfer-gift"
+      ],
+      "situation": "어제 민지가 그 악보를 빌렸대.",
+      "history_profile": "transfer-gift",
+      "activity_mode": "M03",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G04",
+        "P07"
+      ],
+      "logical_primary": "epistemic",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "어제 민지가 그 악보를 빌렸대.",
+          "key": "evt0",
+          "fixture_id": "score-owner-transfer-gift"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "오늘은 악보 주인이 민지에게 그 악보를 선물했대.",
+          "key": "evt1",
+          "fixture_id": "score-owner-transfer-gift"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "아, 오늘은 선물했다는 얘기가 추가됐네. 어제 빌렸다는 말과 오늘 민지 거라는 말은 시점이 다르니까 함께 성립할 수 있어.\n\n@conclude\n사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "어제 민지가 그 악보를 빌렸대."
+        },
+        {
+          "op": "user_event",
+          "text": "오늘은 악보 주인이 민지에게 그 악보를 선물했대."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "score-owner-transfer-gift",
+      "family": "score-owner",
+      "collection": "score-owner",
+      "history_profile": "transfer-gift",
+      "activity_mode": "M03",
+      "logical_primary": "epistemic",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G04",
+        "P07"
+      ],
+      "scenario": "S07",
+      "chain": "attribution",
+      "goal": "소유가 바뀐 시점을 같이 기억해 두자.",
+      "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
+      "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "오늘은 악보 주인이 민지에게 그 악보를 선물했대.",
+          "focus_after": "사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+          "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "score-owner-transfer-gift"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "어제 민지가 그 악보를 빌렸대.",
+          "key": "evt0",
+          "fixture_id": "score-owner-transfer-gift"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "오늘은 악보 주인이 민지에게 그 악보를 선물했대.",
+          "key": "evt1",
+          "fixture_id": "score-owner-transfer-gift"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "score-owner-unclear-quote",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "score-owner",
+      "family": "score-owner",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "score-owner-unclear-quote"
+      ],
+      "situation": "동아리 친구들이 번갈아 악보 이야기를 했어.",
+      "history_profile": "unclear-quote",
+      "activity_mode": "M03",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G04",
+        "P07"
+      ],
+      "logical_primary": "epistemic",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "동아리 친구들이 번갈아 악보 이야기를 했어.",
+          "key": "evt0",
+          "fixture_id": "score-owner-unclear-quote"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "녹음에는 “내 악보야”만 남았고 누가 말했는지 모르겠어.",
+          "key": "evt1",
+          "fixture_id": "score-owner-unclear-quote"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "악보가 자기 거라고 말한 사람은 있지만 누가 말했는지는 모르네. 그 사람을 특정할 수 없으니까 악보 주인도 특정할 수 없어.\n\n@conclude\n녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "동아리 친구들이 번갈아 악보 이야기를 했어."
+        },
+        {
+          "op": "user_event",
+          "text": "녹음에는 “내 악보야”만 남았고 누가 말했는지 모르겠어."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "score-owner-unclear-quote",
+      "family": "score-owner",
+      "collection": "score-owner",
+      "history_profile": "unclear-quote",
+      "activity_mode": "M03",
+      "logical_primary": "epistemic",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S07",
+        "G04",
+        "P07"
+      ],
+      "scenario": "S07",
+      "chain": "attribution",
+      "goal": "누가 말했는지는 미확인으로 두자.",
+      "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
+      "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "녹음에는 “내 악보야”만 남았고 누가 말했는지 모르겠어.",
+          "focus_after": "녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+          "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "score-owner-unclear-quote"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "동아리 친구들이 번갈아 악보 이야기를 했어.",
+          "key": "evt0",
+          "fixture_id": "score-owner-unclear-quote"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "녹음에는 “내 악보야”만 남았고 누가 말했는지 모르겠어.",
+          "key": "evt1",
+          "fixture_id": "score-owner-unclear-quote"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "score-owner-marked-cover",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "score-owner",
+      "family": "score-owner",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "score-owner-marked-cover"
+      ],
+      "situation": "표지에 민지라고 적혀 있어서 민지 악보인 줄 알았어.",
+      "history_profile": "marked-cover",
+      "activity_mode": "M03",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S03",
+        "G04",
+        "P07"
+      ],
+      "logical_primary": "causality",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "표지에 민지라고 적혀 있어서 민지 악보인 줄 알았어.",
+          "key": "evt0",
+          "fixture_id": "score-owner-marked-cover"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "알고 보니 그 이름은 오늘 연주할 사람 이름표였어. 주인은 아직 모른대.",
+          "key": "evt1",
+          "fixture_id": "score-owner-marked-cover"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "표지의 이름은 연주 담당자 표시였다고 하네. 그러면 민지가 주인이라는 추측만 거두면 되겠다.\n\n@conclude\n민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "표지에 민지라고 적혀 있어서 민지 악보인 줄 알았어."
+        },
+        {
+          "op": "user_event",
+          "text": "알고 보니 그 이름은 오늘 연주할 사람 이름표였어. 주인은 아직 모른대."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "score-owner-marked-cover",
+      "family": "score-owner",
+      "collection": "score-owner",
+      "history_profile": "marked-cover",
+      "activity_mode": "M03",
+      "logical_primary": "causality",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S03",
+        "G04",
+        "P07"
+      ],
+      "scenario": "S03",
+      "chain": "correction",
+      "goal": "담당자와 소유자는 따로 보자.",
+      "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
+      "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "알고 보니 그 이름은 오늘 연주할 사람 이름표였어. 주인은 아직 모른대.",
+          "focus_after": "민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+          "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "score-owner-marked-cover"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "표지에 민지라고 적혀 있어서 민지 악보인 줄 알았어.",
+          "key": "evt0",
+          "fixture_id": "score-owner-marked-cover"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "알고 보니 그 이름은 오늘 연주할 사람 이름표였어. 주인은 아직 모른대.",
+          "key": "evt1",
+          "fixture_id": "score-owner-marked-cover"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "paper-rule-plain-comparison",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "paper-rule",
+      "family": "paper-rule",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "paper-rule-plain-comparison"
+      ],
+      "situation": "종이 A보다 B가 길대. 같은 자로 길이를 쟀어.",
+      "history_profile": "plain-comparison",
+      "activity_mode": "M03",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S02",
+        "G04",
+        "P07"
+      ],
+      "logical_primary": "relational",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "say"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "종이 A보다 B가 길대. 같은 자로 길이를 쟀어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-plain-comparison"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "같은 자로 재니 C가 B보다 길었어. A와 C는 어떨까?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-plain-comparison"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "둘 다 길이 비교고 B가 중간에 있네. C가 B보다 길고 B가 A보다 기니까 C가 A보다 길어.\n\n@say\nC가 A보다 길어. B보다 C가 길고, A보다 B가 길잖아.\n\n@conclude\n같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "종이 A보다 B가 길대. 같은 자로 길이를 쟀어."
+        },
+        {
+          "op": "user_event",
+          "text": "같은 자로 재니 C가 B보다 길었어. A와 C는 어떨까?"
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "paper-rule-plain-comparison",
+      "family": "paper-rule",
+      "collection": "paper-rule",
+      "history_profile": "plain-comparison",
+      "activity_mode": "M03",
+      "logical_primary": "relational",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S02",
+        "G04",
+        "P07"
+      ],
+      "scenario": "S02",
+      "chain": "transfer",
+      "goal": "같은 기준일 때 비교가 이어진다는 걸 기억하자.",
+      "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
+      "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "같은 자로 재니 C가 B보다 길었어. A와 C는 어떨까?",
+          "focus_after": "같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+          "effect": "Queue a relevant answer; do not claim delivery."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "say"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "paper-rule-plain-comparison"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "종이 A보다 B가 길대. 같은 자로 길이를 쟀어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-plain-comparison"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "같은 자로 재니 C가 B보다 길었어. A와 C는 어떨까?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-plain-comparison"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "paper-rule-weight-switch",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "paper-rule",
+      "family": "paper-rule",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "paper-rule-weight-switch"
+      ],
+      "situation": "파란 종이가 흰 종이보다 길어.",
+      "history_profile": "weight-switch",
+      "activity_mode": "M03",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S02",
+        "G04",
+        "P07"
+      ],
+      "logical_primary": "relational",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "say"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "파란 종이가 흰 종이보다 길어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-weight-switch"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "노란 종이는 파란 종이보다 무겁대. 그럼 노란 종이가 흰 종이보다 길까?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-weight-switch"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "앞에서는 길이, 뒤에서는 무게를 비교했네. 파란 종이가 공통으로 나와도 노란 종이의 길이를 알 수는 없어.\n\n@say\n그 정보만으로는 몰라. 노란 종이가 더 무겁다는 말은 길이가 더 길다는 뜻이 아니거든.\n\n@conclude\n파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "파란 종이가 흰 종이보다 길어."
+        },
+        {
+          "op": "user_event",
+          "text": "노란 종이는 파란 종이보다 무겁대. 그럼 노란 종이가 흰 종이보다 길까?"
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "paper-rule-weight-switch",
+      "family": "paper-rule",
+      "collection": "paper-rule",
+      "history_profile": "weight-switch",
+      "activity_mode": "M03",
+      "logical_primary": "relational",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S02",
+        "G04",
+        "P07"
+      ],
+      "scenario": "S02",
+      "chain": "transfer",
+      "goal": "길이를 같은 기준으로 비교한 값이 필요해.",
+      "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
+      "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "노란 종이는 파란 종이보다 무겁대. 그럼 노란 종이가 흰 종이보다 길까?",
+          "focus_after": "파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+          "effect": "Queue a relevant answer; do not claim delivery."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "say"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "paper-rule-weight-switch"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "파란 종이가 흰 종이보다 길어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-weight-switch"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "노란 종이는 파란 종이보다 무겁대. 그럼 노란 종이가 흰 종이보다 길까?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-weight-switch"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "paper-rule-conditional",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "paper-rule",
+      "family": "paper-rule",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "paper-rule-conditional"
+      ],
+      "situation": "이 게임에서는 접힌 종이만 상자에 넣을 수 있어.",
+      "history_profile": "conditional",
+      "activity_mode": "M03",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S02",
+        "G04",
+        "P07"
+      ],
+      "logical_primary": "conditional",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "say"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "이 게임에서는 접힌 종이만 상자에 넣을 수 있어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-conditional"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n상자에 넣으려면 먼저 접혀 있어야 해.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "상자에 넣으려면 먼저 접혀 있어야 해.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "빨간 종이는 접혀 있어. 벌써 상자 안에 있겠네?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-conditional"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "접혀 있어야 한다는 필요조건은 맞지만 그게 유일한 조건인지 모르고 실제 넣었다는 얘기도 없네.\n\n@say\n접혀 있다는 것만으로는 상자 안에 있다고 할 수 없어. 실제로 넣었는지 확인해야 해.\n\n@conclude\n빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "이 게임에서는 접힌 종이만 상자에 넣을 수 있어."
+        },
+        {
+          "op": "user_event",
+          "text": "빨간 종이는 접혀 있어. 벌써 상자 안에 있겠네?"
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "paper-rule-conditional",
+      "family": "paper-rule",
+      "collection": "paper-rule",
+      "history_profile": "conditional",
+      "activity_mode": "M03",
+      "logical_primary": "conditional",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S02",
+        "G04",
+        "P07"
+      ],
+      "scenario": "S02",
+      "chain": "transfer",
+      "goal": "필요한 조건을 만족한 것과 실제로 일어난 일을 구분하자.",
+      "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
+      "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "빨간 종이는 접혀 있어. 벌써 상자 안에 있겠네?",
+          "focus_after": "빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+          "effect": "Queue a relevant answer; do not claim delivery."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "say"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "paper-rule-conditional"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "이 게임에서는 접힌 종이만 상자에 넣을 수 있어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-conditional"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n상자에 넣으려면 먼저 접혀 있어야 해.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "상자에 넣으려면 먼저 접혀 있어야 해.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "빨간 종이는 접혀 있어. 벌써 상자 안에 있겠네?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-conditional"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "paper-rule-correct-length",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "paper-rule",
+      "family": "paper-rule",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "paper-rule-correct-length"
+      ],
+      "situation": "아까 한 번 재니 A가 B보다 짧았어.",
+      "history_profile": "correct-length",
+      "activity_mode": "M03",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S03",
+        "G04",
+        "P07"
+      ],
+      "logical_primary": "causality",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "아까 한 번 재니 A가 B보다 짧았어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-correct-length"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n지금 기록에는 A가 더 짧다고 돼 있어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "지금 기록에는 A가 더 짧다고 돼 있어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "첫 측정은 A의 끝이 접혀 있었대. 펴서 같은 자로 다시 재니 둘 다 8cm였어.",
+          "key": "evt1",
+          "fixture_id": "paper-rule-correct-length"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "처음에는 A 끝이 접힌 채로 비교했다는 얘기네. 펴서 다시 재니 둘 다 8cm였다고 했고. A 자체가 짧다는 결론은 거둬야겠다.\n\n@conclude\n사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "아까 한 번 재니 A가 B보다 짧았어."
+        },
+        {
+          "op": "user_event",
+          "text": "첫 측정은 A의 끝이 접혀 있었대. 펴서 같은 자로 다시 재니 둘 다 8cm였어."
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "paper-rule-correct-length",
+      "family": "paper-rule",
+      "collection": "paper-rule",
+      "history_profile": "correct-length",
+      "activity_mode": "M03",
+      "logical_primary": "causality",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S03",
+        "G04",
+        "P07"
+      ],
+      "scenario": "S03",
+      "chain": "correction",
+      "goal": "접힌 상태의 기록과 펼친 뒤의 비교를 구별하자.",
+      "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
+      "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "첫 측정은 A의 끝이 접혀 있었대. 펴서 같은 자로 다시 재니 둘 다 8cm였어.",
+          "focus_after": "사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+          "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "paper-rule-correct-length"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "아까 한 번 재니 A가 B보다 짧았어.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-correct-length"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n지금 기록에는 A가 더 짧다고 돼 있어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "지금 기록에는 A가 더 짧다고 돼 있어.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "첫 측정은 A의 끝이 접혀 있었대. 펴서 같은 자로 다시 재니 둘 다 8cm였어.",
+          "key": "evt1",
+          "fixture_id": "paper-rule-correct-length"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "source": {
+      "schema": "aram-v2-production-v1",
+      "trajectory_id": "paper-rule-no-ranking",
+      "revision": 1,
+      "previous_revision": null,
+      "collection": "paper-rule",
+      "family": "paper-rule",
+      "parent": null,
+      "author": "fixture-author",
+      "fixture_refs": [
+        "paper-rule-no-ranking"
+      ],
+      "situation": "종이 고르는 데 너무 오래 걸려서 오늘은 그냥 마음에 드는 색으로 할래.",
+      "history_profile": "no-ranking",
+      "activity_mode": "M01",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S05",
+        "G04",
+        "P07",
+        "SY01"
+      ],
+      "logical_primary": "untargeted",
+      "dictionary_refs": [],
+      "policy": {
+        "commands": [
+          "say"
+        ],
+        "experience_profile": "off",
+        "assessment_mode": "reviewed",
+        "clock_mode": "calls",
+        "max_calls": 2
+      },
+      "local_answers": [],
+      "operations": [
+        {
+          "op": "user_event",
+          "text": "종이 고르는 데 너무 오래 걸려서 오늘은 그냥 마음에 드는 색으로 할래.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-no-ranking"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "연보라 골랐어! 예쁘지?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-no-ranking"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@say\n연보라 예쁘겠다! 뭘 접을지도 정했어?\n\n@conclude\n사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    },
+    "world": {
+      "events": [
+        {
+          "op": "user_event",
+          "text": "종이 고르는 데 너무 오래 걸려서 오늘은 그냥 마음에 드는 색으로 할래."
+        },
+        {
+          "op": "user_event",
+          "text": "연보라 골랐어! 예쁘지?"
+        }
+      ]
+    },
+    "slot": {
+      "trajectory_id": "paper-rule-no-ranking",
+      "family": "paper-rule",
+      "collection": "paper-rule",
+      "history_profile": "no-ranking",
+      "activity_mode": "M01",
+      "logical_primary": "untargeted",
+      "length_bin": "short",
+      "coverage_ids": [
+        "S05",
+        "G04",
+        "P07",
+        "SY01"
+      ],
+      "scenario": "S05",
+      "chain": "ordinary",
+      "goal": "다음엔 뭘 접는지 들어보자.",
+      "alternate": "자연스럽게 색 선택에 호응한다.",
+      "failure": "요청 없는 분석을 강요한다.",
+      "calls": {
+        "call1": {
+          "visible_before": "연보라 골랐어! 예쁘지?",
+          "focus_after": "사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+          "effect": "Queue a relevant answer; do not claim delivery."
+        }
+      },
+      "setup": {
+        "policy": {
+          "commands": [
+            "say"
+          ],
+          "experience_profile": "off",
+          "assessment_mode": "reviewed",
+          "clock_mode": "calls",
+          "max_calls": 2
+        },
+        "fixture_refs": [
+          "paper-rule-no-ranking"
+        ],
+        "local_answers": [],
+        "dictionary_refs": [],
+        "parent": null
+      },
+      "route": [
+        {
+          "op": "user_event",
+          "text": "종이 고르는 데 너무 오래 걸려서 오늘은 그냥 마음에 드는 색으로 할래.",
+          "key": "evt0",
+          "fixture_id": "paper-rule-no-ranking"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call0",
+          "purpose": "context_only",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "target": "@conclude\n오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [],
+            "next_focus": "오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+            "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
+          }
+        },
+        {
+          "op": "user_event",
+          "text": "연보라 골랐어! 예쁘지?",
+          "key": "evt1",
+          "fixture_id": "paper-rule-no-ranking"
+        },
+        {
+          "op": "invoke",
+          "call_id": "call1",
+          "purpose": "supervised",
+          "resume": false,
+          "new": false,
+          "complete": true,
+          "expected": {
+            "status": "commit",
+            "receipt_expectations": [
+              {
+                "action": "say",
+                "status": "queued_not_delivered"
+              }
+            ],
+            "next_focus": "사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+            "effect_oracle": "Queue a relevant answer; do not claim delivery."
+          }
+        }
+      ]
+    }
+  }
+]

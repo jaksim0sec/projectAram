@@ -8,11 +8,16 @@ from training import aram_v2_production as p
 def run(root, tokenizer_path, *, profile="v1"):
     adapter=p.load_production_adapter(tokenizer_path)
     directory=p.ROOT/"docs/training/pilot-preview"
-    if profile == "v1":
+    if profile in ("v1", "revised-v1"):
         bundles=[p.load(path) for path in sorted(directory.glob("score-owner-*.json"))]
         bundles.extend(p.load(directory/"commissioning-eight.json"))
+        originals={b["source"]["trajectory_id"]:b["source"] for b in bundles}
+        if profile == "revised-v1":
+            bundles=p.load(directory/"commissioning-revised.json")
     elif profile == p.PSM_FIXTURE_PROFILE:
         bundles=p.load(directory/"psm-title-history.json")
+    elif profile == "compositional":
+        bundles=p.load(directory/"compositional-preview.json")
     else:
         raise ValueError("unknown commissioning profile")
     root=Path(root).resolve()
@@ -21,13 +26,18 @@ def run(root, tokenizer_path, *, profile="v1"):
     families={b["source"]["family"]:"train" for b in bundles}
     orders=p.pilot.assignments(allocation,families,p.CONTRACT["registry"])
     p.write(root/"allocation.json",allocation)
-    plan=dict(schema=p.VERSION,dataset_id="fixture-commissioning-"+profile,version=profile,runtime_files=p.trainer.fingerprint(),
+    plan=dict(schema=p.VERSION,dataset_id="fixture-commissioning-"+profile,version=(p.PSM_FIXTURE_PROFILE if profile=="compositional" else "v1" if profile=="revised-v1" else profile),runtime_files=p.trainer.fingerprint(),
               model_repo=p.trainer.BASE,model_revision=p.trainer.REVISION,tokenizer_sha256=p.tokenizer_identity(),
               author_ids=["fixture-author"],reviewer_ids=["unassigned-reviewer"],training_authorized=False,
               allocation_review=p.artifact(root,root/"allocation.json"),fixtures=[],
               split_manifest=[dict(family=f,split=split) for f,split in families.items()])
     for bundle in bundles:
         s=bundle["source"];tid=s["trajectory_id"]
+        if profile=="revised-v1":
+            old=root/"prior"/(tid+"-r1.json")
+            p.write(old,originals[tid])
+            s["revision"]=2
+            s["previous_revision"]=p.artifact(root,old)
         p.pilot.check_source(s,orders)
         path=root/"fixtures"/(tid+".json")
         p.write(path,bundle["world"])
@@ -104,7 +114,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tokenizer",required=True,type=Path)
     parser.add_argument("--out",required=True,type=Path,help="New directory for the inspectable replay")
-    parser.add_argument("--profile",choices=("v1",p.PSM_FIXTURE_PROFILE),default="v1")
+    parser.add_argument("--profile",choices=("v1","revised-v1",p.PSM_FIXTURE_PROFILE,"compositional"),default="v1")
     args=parser.parse_args()
     report=run(args.out,args.tokenizer,profile=args.profile)
     print(report["trajectories"],report["call_counts"],args.out/"commissioning-report.json")

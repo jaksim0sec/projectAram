@@ -41,5 +41,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: revise original commissioning candidates from recorded editorial dispositions, independently review all candidates, establish PSM matched real-model comparison and real approval principals before any production admission. No automatic corpus or GPU training."
+  "next": "TRAIN-001/T2: verify revised and compositional commissioning replays, inspect actual inputs and receipts, establish independently rubriced PSM comparison and externally pinned approval prerequisites. No production admission or training."
 }
