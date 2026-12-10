@@ -237,9 +237,16 @@ def fit(args, output, model, tokenizer, train, val, identity, report, *, cpu_tes
         # A SIGKILL between a later checkpoint seal and the recovery marker must not strand a valid checkpoint.
         if int(resume_path.name.split("-")[-1]) > probe["step"] and not (output/"recovery-observed.json").exists():
             durable.atomic_json(output/"recovery-observed.json",{"from":f"checkpoint-{probe['step']}","to":int(resume_path.name.split("-")[-1]),"recovered_seal":True})
+    if args.resume:
+        # Rotation can itself be interrupted or skipped by a kill immediately after a seal.
+        # Do not touch corrupt evidence; checkpoints() already quarantined it.
+        for old in valid[:-durable.KEEP_CHECKPOINTS]:
+            shutil.rmtree(old)
     if (output/"training-complete.json").exists():
         require(durable.sealed_files_valid(output/"adapter"), "completed adapter corrupted")
         require(resume_path is not None and resume_path.name == f"checkpoint-{args.steps}", "completed run missing final checkpoint")
+        require(durable.read_json(output/"adapter"/"checkpoint-source.json") ==
+                {"sha256":durable.digest(resume_path/durable.SEAL)}, "completed adapter/checkpoint mismatch")
         print("Already complete; no extra optimizer step.")
         return
     class Save(TrainerCallback):
