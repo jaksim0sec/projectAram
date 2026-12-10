@@ -10,7 +10,7 @@ import re
 import sqlite3
 import time
 import unicodedata
-from . import dynamics, experience, appraisal
+from . import dynamics, experience, appraisal, episode
 import hmac
 import secrets
 from math import isfinite
@@ -93,6 +93,7 @@ class Policy:
     experience_mode: str = "off"
     experience_min_score: int | None = None
     experience_tokens: int = 256
+    episode_recall: bool = False
     kappa_positive: float = 1.
     kappa_negative: float = 1.
 
@@ -110,6 +111,8 @@ class Policy:
                 (self.experience_mode == "lexical" and self.context_mode == "off" and not self.feedback_context) or
                 (self.experience_mode == "combined" and self.context_mode != "off" and not self.feedback_context),
                 "experience experiment conflicts with dynamics context")
+        require(type(self.episode_recall) is bool and (not self.episode_recall or self.experience_mode=="combined"),
+                "episode recall requires explicit combined profile")
         require(self.context_mode in ("off","neutral","conditioned","h-only","v-only") and type(self.feedback_context) is bool,
                 "invalid context experiment")
         require(self.clock_mode in ("calls","active") and self.assessment_mode in ("trusted","reviewed","model-scored"),
@@ -879,7 +882,22 @@ class Chain:
         def relevance(obj):
             words = _grams(_norm(obj["title"]+" "+obj["body"]))
             return len(query & words)/max(1,len(query | words))
-        if pilot:
+        if self.policy.episode_recall:
+            require(experience_visibility=="excerpt" and len(experience_plan)<=1,
+                    "invalid episode plan")
+            if experience_plan:
+                ep = episode.get(s,experience_plan[0])
+                require(ep is not None,"stale episode source")
+                text = "관련 과거 경험 (참고):\n"+episode.render(s,ep)
+                trial = parts[:optional_position]+[text]+parts[optional_position:]
+                require(len(text)<=dynamics.OPTIONAL_CHARS and
+                        len(system_text)+len("\n\n".join(trial))<=self.policy.input_chars,
+                        "optional experience budget exceeded")
+                parts.insert(optional_position,text)
+                for label,key in episode.parts(s,ep):
+                    record(key,"full",label+": "+quote(s["objects"][key]["body"]),None,"optional")
+            ranked = []
+        elif pilot:
             require(experience_visibility in ("title","excerpt","full"),"invalid experience visibility")
             require(len(experience_plan)<=dynamics.MAX_OPTIONAL and
                     len({loc[0] for loc in experience_plan})==len(experience_plan),
@@ -944,7 +962,7 @@ class Chain:
                         sha256).hexdigest()
 
     def _experience_prepare(self, state, *, resume, new, renderer, deadline, input_check,
-                            probe_locators=None, visibility="excerpt"):
+                            probe_locators=None, visibility="excerpt", episode_adapter=None):
         # Snapshot only mutates aliases/counter on its private copy. No I/O or
         # ranking is needed during submit; the plan is sealed for this Chain.
         def render(plan=()):
@@ -964,6 +982,7 @@ class Chain:
         required = count(messages)
         cost = (required,required)
         if probe_locators is not None:
+            require(not self.policy.episode_recall,"legacy probes cannot inject episodes")
             # Exact, operator-supplied current locators only; no text injection,
             # no replacement or silent clipping of an assigned experimental arm.
             require(isinstance(probe_locators,tuple) and len(probe_locators)<=dynamics.MAX_OPTIONAL and
@@ -982,6 +1001,26 @@ class Chain:
             return candidate,probe_locators,"probe_selected",(required,total)
         if not self.policy.experience_tokens:
             return messages,(),"optional_token_limit",cost
+        if self.policy.episode_recall:
+            cues = [state["frontier"]]+[state["objects"][k]["body"] for k in state["pending"][-3:]]
+            if not any(_norm(cue) for cue in cues):
+                return messages,(),"no_query",cost
+            recall_deadline = min(deadline,time.monotonic()+self.policy.max_seconds*.2)
+            ranked = episode.select(state,messages,cues,_norm,_grams,episode_adapter,recall_deadline)
+            for loc in ranked:
+                if time.monotonic()>=deadline:
+                    break
+                try:
+                    candidate = render((loc,))[0]
+                    total = count(candidate)
+                except ChainError as exc:
+                    if str(exc) not in ("optional experience budget exceeded","input token budget exceeded",
+                                        "model context budget exceeded"):
+                        raise
+                    continue
+                if max(0,total-required)<=self.policy.experience_tokens:
+                    return candidate,(loc,),"episode_selected",(required,total)
+            return messages,(),"episode_abstained_or_unfit",cost
         if self.policy.experience_min_score is None:
             return messages,(),"uncalibrated",cost
         cues = [state["frontier"]]+[state["objects"][k]["body"] for k in state["pending"][-3:]]
@@ -1038,7 +1077,7 @@ class Chain:
                             _probe_locators=locators,_probe_visibility=visibility)
 
     def prepare(self, *, resume=False, new=False, renderer="natural", _deadline=None, input_check=None,
-                _probe_locators=None,_probe_visibility="excerpt"):
+                _probe_locators=None,_probe_visibility="excerpt",_episode_adapter=None):
         """Create an immutable model input ticket without executing or writing."""
         require(not self.stopped,"operator stopped")
         deadline = time.monotonic()+self.policy.max_seconds
@@ -1054,7 +1093,7 @@ class Chain:
         else:
             messages,plan,reason,cost = self._experience_prepare(state,resume=resume,new=new,
                 renderer=renderer,deadline=deadline,input_check=input_check,
-                probe_locators=_probe_locators,visibility=_probe_visibility)
+                probe_locators=_probe_locators,visibility=_probe_visibility,episode_adapter=_episode_adapter)
             require(time.monotonic()<deadline,"generation budget exceeded")
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
@@ -1102,7 +1141,7 @@ class Chain:
         if retry is not None:
             return retry
         ticket = self.prepare(resume=resume,new=new,renderer=renderer,_deadline=_deadline,
-                              input_check=getattr(adapter,"encode",None))
+                              input_check=getattr(adapter,"encode",None),_episode_adapter=adapter)
         start = time.monotonic()
         generation = adapter.generate(ticket.model_input())
         elapsed = time.monotonic()-start
@@ -1165,6 +1204,10 @@ class Chain:
             prior = list(dict.fromkeys([v["id"] for v in offered.values()] + [v["id"] for v in numbers.values()] +
                                       [r["invocation"] for r in state["receipts"]] +
                                       ([state["frontier_id"]] if state["frontier_id"] else [])))
+            if self.policy.episode_recall and ticket.experience_plan:
+                ep = episode.get(state,ticket.experience_plan[0])
+                require(ep is not None,"stale episode source")
+                prior = list(dict.fromkeys(prior+[loc[0] for loc in ep["sources"]]))
             if new:
                 state["chain"] += 1
             state["lifecycle"] = "open"
