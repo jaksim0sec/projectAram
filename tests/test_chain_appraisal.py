@@ -702,5 +702,150 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(summary["24"][1]["gold_H_nonzero"],30)
 
 
+class EpisodeEmitter(FixtureAdapter):
+    """Conditional response emitter; receives only the actual model input.
+
+    Relevance is a deliberately scripted semantic oracle, not a Kanana result.
+    """
+    def __init__(self, outputs=(), *, cue="", evidence="", answer="", reject=False):
+        super().__init__(outputs)
+        self.cue,self.evidence,self.answer,self.reject=cue,evidence,answer,reject
+
+    def generate(self,messages):
+        self.inputs.append(messages)
+        value=next(self.outputs)
+        if callable(value):
+            value=value(messages[1]["content"])
+        return Generation(value,True)
+
+    def score_labels(self,messages,labels,*,deadline,plan=None):
+        from aram_chain import episode
+        self.calls.append(messages)
+        payload=json.loads(messages[1]["content"])
+        current="\n".join(m["content"] for m in payload["current"])
+        target=episode.LABELS[0] if (
+            not self.reject and self.cue in current and self.evidence in payload["episode"]
+        ) else episode.LABELS[1]
+        return {"log_probs":{k:(0. if payload["choices"][k]==target else -4.) for k in labels}}
+
+
+class EpisodeIntegrationTests(unittest.TestCase):
+    """Real Chain/SQLite execution; only model generation and label scoring are substitutes."""
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path=Path(self.temp.name)/"episode.db"
+
+    def config(self,**kw):
+        return policy(assessment="trusted",episode_recall=True,
+                      commands=Policy().commands+("ask",),**kw)
+
+    def open(self,answer=None,**kw):
+        c=Chain(self.path,policy=self.config(**kw),answers={"확인":answer} if answer else {})
+        self.addCleanup(lambda: c.close() if c.db is not None else None)
+        return c
+
+    def step(self,c,*actions,note="",conclude="생각을 이어가자.",**kw):
+        a=EpisodeEmitter([out(*actions,note=note,conclude=conclude)],reject=True)
+        result=c.step(a,**kw)
+        return a,result
+
+    def seed(self,c,target,evidence,interpretation,q):
+        from aram_chain import episode
+        self.step(c,conclude=target)
+        a,_=self.step(c,("ask","확인"),conclude="결과를 확인한 뒤 생각하자.")
+        self.assertNotIn(evidence,a.inputs[0][1]["content"])
+        s=c.inspect()
+        self.assertFalse(episode.pool(s,["다른 생각"],_norm,_grams))
+        a,_=self.step(c,note=interpretation,conclude="다른 생각을 살펴보자.")
+        self.assertIn(evidence,a.inputs[0][1]["content"])
+        s=c.inspect()
+        ep=episode.derive(s,*s["history"][-2:])
+        self.assertIsNotNone(ep)
+        self.assertEqual(s["objects"][ep["observation"]]["body"],evidence)
+        appraisal.record_oracle_control(c,q,expected_target=target,expected_observation=evidence)
+        return ep
+
+    def response(self,c,cue,evidence,correct):
+        def emit(prompt):
+            return out(conclude=correct if "관련 과거 경험 (참고)" in prompt and evidence in prompt
+                       else "지금 근거로는 판단을 보류하자.")
+        a=EpisodeEmitter([emit],cue=cue,evidence=evidence)
+        result=c.step(a)
+        return a,result
+
+    def test_episode_A_transfer_and_budget(self):
+        target="조건이 다른 실험은 조건을 먼저 대조하자."
+        evidence="같은 식물도 햇빛과 그늘에서 성장 차이가 있었다."
+        interpretation="조건 차이 때문에 결과만으로 원인을 단정할 수 없다."
+        cue="두 반의 평균 점수가 다른데 시험 난도가 다르다."
+        c=self.open(evidence)
+        ep=self.seed(c,target,evidence,interpretation,.8)
+        self.step(c,conclude=cue)
+        base=c.prepare(input_check=tokens)
+        self.assertNotIn(evidence,base.model_input()[1]["content"])
+        a,result=self.response(c,cue,evidence,"시험 난도와 채점 조건을 먼저 확인하자.")
+        self.assertEqual(result["conclude"],"시험 난도와 채점 조건을 먼저 확인하자.")
+        prompt=a.inputs[0][1]["content"]
+        for phrase in (target,evidence,interpretation,cue):
+            self.assertIn(phrase,prompt)
+        self.assertEqual(len(a.calls),2)
+        s=c.inspect()
+        gen=s["objects"][s["history"][-1]]
+        self.assertEqual(gen["experience"]["selected"],[list(ep["locator"])])
+        self.assertTrue(all(loc[0] in gen["parents"] for loc in ep["sources"]))
+        self.assertEqual(sum(o["kind"]=="context_assessment" for o in s["objects"].values()),1)
+        self.step(c,conclude=cue)
+        from dataclasses import replace
+        c.policy=replace(c.policy,experience_tokens=1)
+        a,result=self.response(c,cue,evidence,"예산 초과라 들어가면 안 된다.")
+        self.assertNotIn("관련 과거 경험 (참고)",a.inputs[0][1]["content"])
+        self.assertEqual(result["conclude"],"지금 근거로는 판단을 보류하자.")
+        print("EPISODE_A PASS: causal timing, conditional response, source parents, token cap")
+
+    def test_episode_B_restart_new_chain_and_negative_q(self):
+        target="최근 기록이면 작성 시점만 보고 믿어도 되겠다."
+        evidence="최신 요약은 원본 날짜를 잘못 옮겼다."
+        interpretation="최근 기록이라는 사실만으로 정확성을 판단하면 안 된다."
+        cue="새 정리본과 원문이 충돌한다."
+        c=self.open(evidence)
+        ep=self.seed(c,target,evidence,interpretation,-.8)
+        self.step(c,("finish","생각을 마친다."),conclude="여기까지.")
+        # Independent connection, same persisted journal, new cognitive chain.
+        other=self.open(evidence)
+        _,r=self.step(other,conclude=cue,new=True)
+        self.assertEqual(r["dynamics_input"]["H"],0.)
+        self.assertEqual(r["dynamics_input"]["V"],0.)
+        a,r=self.response(other,cue,evidence,"원문과 출처를 대조하자.")
+        self.assertEqual(r["conclude"],"원문과 출처를 대조하자.")
+        self.assertIn(interpretation,a.inputs[0][1]["content"])
+        s=other.inspect()
+        self.assertEqual(s["chain"],2)
+        self.assertEqual(s["objects"][s["history"][-1]]["experience"]["selected"],[list(ep["locator"])])
+        other.delete(ep["observation"])
+        from aram_chain import episode
+        self.assertIsNone(episode.get(other.inspect(),ep["locator"]))
+        print("EPISODE_B PASS: reopen, new chain, negative experience recall, deletion")
+
+    def test_episode_C_no_answer_and_unrelated_abstention(self):
+        c=self.open("식물의 빛 노출에 따라 차이가 있었다.")
+        evidence="식물의 빛 노출에 따라 차이가 있었다."
+        self.seed(c,"성장 조건을 확인하자.",evidence,"빛 조건이 중요했다.",.8)
+        c.answers.clear()
+        self.step(c,conclude="전에 짧은 글을 즐겼는지 확인하자.")
+        _,r=self.step(c,("ask","확인"),conclude="내 기록이 있는지 보자.")
+        self.assertEqual(r["receipts"][0]["status"],"no_answer")
+        a,r=self.step(c,note="근거가 없으니 내 기호라고 확정하지 말자.",conclude="짧은 글에 대한 기호는 보류하자.")
+        self.assertNotIn("관련 과거 경험 (참고)",a.inputs[0][1]["content"])
+        from aram_chain import episode
+        s=c.inspect()
+        self.assertIsNone(episode.derive(s,*s["history"][-2:]))
+        a,r=self.step(c,conclude="더 생각하지 않아도 되겠다.")
+        self.assertNotIn("관련 과거 경험 (참고)",a.inputs[0][1]["content"])
+        self.assertGreaterEqual(len(a.calls),2)
+        self.assertEqual(sum(o["kind"]=="context_assessment" for o in c.inspect()["objects"].values()),1)
+        print("EPISODE_C PASS: no answer, no fabricated episode or q, irrelevant recall rejected")
+
+
 if __name__=="__main__":
     unittest.main()
