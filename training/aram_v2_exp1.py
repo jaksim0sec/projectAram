@@ -189,8 +189,6 @@ def run(args):
                 "gpu":torch.cuda.get_device_name(0),"rank":args.rank,"lr":args.lr,"seed":args.seed,
                 "max_length":args.max_length,"steps":args.steps,"precision":args.precision,
                 "batch":1,"accum":args.accum,"save_steps":durable.SAVE_STEPS}
-    durable.open_run(output,identity,args.resume)
-    durable.atomic_json(output/"export-report.json",report)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
@@ -202,10 +200,22 @@ def run(args):
         return Dataset.from_generator(generator, cache_dir="/content/aram-exp1-arrow",keep_in_memory=False)
     train = encoded("train")
     val = encoded("validation")
+    fit(args,output,model,tokenizer,train,val,identity,report)
+
+
+def fit(args, output, model, tokenizer, train, val, identity, report, *, cpu_test=False, cpu_reference=False):
+    """Shared production fit path; CPU-only test harness supplies a tiny local model and synthetic rows.
+
+    The public CLI never sets the private test flags or bypasses authorization.
+    """
+    from transformers import TrainingArguments, Trainer, TrainerCallback, DataCollatorForSeq2Seq
+    require(not cpu_reference or cpu_test,"reference mode is CPU harness only")
+    durable.open_run(output,identity,args.resume)
+    durable.atomic_json(output/"export-report.json",report)
     trainer_dir = output/"trainer"
     training_args = TrainingArguments(output_dir=str(trainer_dir),max_steps=args.steps,
                 per_device_train_batch_size=1,per_device_eval_batch_size=1,gradient_accumulation_steps=args.accum,
-                learning_rate=args.lr,seed=args.seed,data_seed=args.seed,fp16=True,bf16=False,
+                learning_rate=args.lr,seed=args.seed,data_seed=args.seed,fp16=not cpu_test,bf16=False,use_cpu=cpu_test,
                 gradient_checkpointing=True,gradient_checkpointing_kwargs={"use_reentrant":False},
                 optim="adamw_torch",save_strategy="steps",save_steps=durable.SAVE_STEPS,save_total_limit=None,
                 save_only_model=False,logging_steps=1,logging_nan_inf_filter=False,report_to=[],
@@ -221,11 +231,15 @@ def run(args):
     if not args.resume:
         require(not valid and not (output/"started.json").exists(), "existing progress")
     resume_path = valid[-1] if valid else None
-    if args.resume:
+    if args.resume and not cpu_reference:
         probe = durable.read_json(output/"probe-sealed.json")
         require(resume_path is not None and int(resume_path.name.split("-")[-1]) >= probe["step"], "resume below recovery probe")
+        # A SIGKILL between a later checkpoint seal and the recovery marker must not strand a valid checkpoint.
+        if int(resume_path.name.split("-")[-1]) > probe["step"] and not (output/"recovery-observed.json").exists():
+            durable.atomic_json(output/"recovery-observed.json",{"from":f"checkpoint-{probe['step']}","to":int(resume_path.name.split("-")[-1]),"recovered_seal":True})
     if (output/"training-complete.json").exists():
         require(durable.sealed_files_valid(output/"adapter"), "completed adapter corrupted")
+        require(resume_path is not None and resume_path.name == f"checkpoint-{args.steps}", "completed run missing final checkpoint")
         print("Already complete; no extra optimizer step.")
         return
     class Save(TrainerCallback):
@@ -255,10 +269,13 @@ def run(args):
     else:
         trainer.train(resume_from_checkpoint=str(resume_path) if resume_path else None)
         history = trainer.state.log_history
-    require((output/"recovery-observed.json").exists(),"fresh-process checkpoint continuation not recorded")
+    require(cpu_reference or (output/"recovery-observed.json").exists(),"fresh-process checkpoint continuation not recorded")
     require(durable.checkpoints(trainer_dir,needs_scaler)[-1].name == f"checkpoint-{args.steps}","final full-state checkpoint missing")
     final = output/"adapter"
-    if final.exists() and not durable.sealed_files_valid(final):
+    source = durable.digest(trainer_dir/f"checkpoint-{args.steps}"/durable.SEAL)
+    if final.exists() and (not durable.sealed_files_valid(final) or
+            not (final/"checkpoint-source.json").exists() or
+            durable.read_json(final/"checkpoint-source.json") != {"sha256":source}):
         quarantine.mkdir(exist_ok=True)
         import uuid
         os.replace(final,quarantine/("adapter-"+uuid.uuid4().hex))
@@ -266,9 +283,15 @@ def run(args):
         final.mkdir()
         model.save_pretrained(final)
         tokenizer.save_pretrained(final)
+        durable.atomic_json(final/"checkpoint-source.json",{"sha256":source})
         durable.seal_files(final)
     require(durable.sealed_files_valid(final),"adapter seal invalid")
-    durable.cached_stage(output/"after.json",lambda:trainer.evaluate())
+    after_path = output/"after.json"
+    if after_path.exists() and durable.read_json(after_path).get("checkpoint_sha256") != source:
+        quarantine.mkdir(exist_ok=True)
+        import uuid
+        os.replace(after_path,quarantine/("after-"+uuid.uuid4().hex+".json"))
+    durable.cached_stage(after_path,lambda:{"checkpoint_sha256":source,"metrics":trainer.evaluate()})
     durable.atomic_json(output/"train-history.json",history)
     durable.atomic_json(output/"training-complete.json",{"steps":args.steps,"semantic_acceptance":"NOT RUN","sealed_test":"NOT RUN","runtime_calibration":"NOT RUN"})
     print("Adapter saved. Merge/export and independent runtime evaluation remain separate gates.")
