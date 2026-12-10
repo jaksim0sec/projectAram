@@ -93,9 +93,9 @@ class Policy:
     experience_mode: str = "off"
     experience_min_score: int | None = None
     experience_tokens: int = 256
-    episode_recall: bool = False
     kappa_positive: float = 1.
     kappa_negative: float = 1.
+    episode_recall: bool = False
 
     def __post_init__(self):
         require(dynamics.valid_rate(self.kappa_positive) and dynamics.valid_rate(self.kappa_negative),
@@ -444,6 +444,7 @@ class Chain:
         self.calibration = deepcopy(calibration)
         require(calibration is None or policy.assessment_mode=="model-scored", "calibration requires model-scored policy")
         if calibration is not None:
+            require(not policy.episode_recall,"legacy calibration cannot authorize experimental episode recall")
             appraisal.validate_calibration(calibration)
         require(answers is None or isinstance(answers, dict), "local answers must be a mapping")
         self.answers = dict(answers or {})
