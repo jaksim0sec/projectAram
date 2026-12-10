@@ -10,7 +10,7 @@ import re
 import sqlite3
 import time
 import unicodedata
-from . import dynamics, experience
+from . import dynamics, experience, appraisal
 import hmac
 import secrets
 from math import isfinite
@@ -101,18 +101,21 @@ class Policy:
                 "invalid temperament rate")
         require(self.context_mode != "off" or (self.kappa_positive == 1 and self.kappa_negative == 1),
                 "temperament requires dynamics context")
-        require(self.experience_mode in ("off","lexical") and
+        require(self.experience_mode in ("off","lexical","combined") and
                 (self.experience_min_score is None or
                  type(self.experience_min_score) is int and self.experience_min_score >= 1) and
                 type(self.experience_tokens) is int and 0 <= self.experience_tokens <= 512,
                 "invalid experience policy")
         require(self.experience_mode == "off" or
-                (self.context_mode == "off" and not self.feedback_context),
+                (self.experience_mode == "lexical" and self.context_mode == "off" and not self.feedback_context) or
+                (self.experience_mode == "combined" and self.context_mode != "off" and not self.feedback_context),
                 "experience experiment conflicts with dynamics context")
         require(self.context_mode in ("off","neutral","conditioned","h-only","v-only") and type(self.feedback_context) is bool,
                 "invalid context experiment")
-        require(self.clock_mode in ("calls","active") and self.assessment_mode in ("trusted","reviewed"),
+        require(self.clock_mode in ("calls","active") and self.assessment_mode in ("trusted","reviewed","model-scored"),
                 "invalid dynamics policy")
+        require(self.assessment_mode != "model-scored" or self.experience_mode == "combined",
+                "model scoring requires combined experience")
         require(isinstance(self.commands, tuple) and len(set(self.commands)) == len(self.commands)
                 and set(self.commands) <= set(COMMANDS), "invalid capabilities")
         require(1 <= self.input_chars <= 100000 and 1 <= self.output_chars <= MAX_OUTPUT
@@ -430,11 +433,15 @@ def _search(state, cutoff, query):
 
 
 class Chain:
-    def __init__(self, path, *, policy=Policy(), answers=None, reviewer=None):
+    def __init__(self, path, *, policy=Policy(), answers=None, reviewer=None, calibration=None):
         self.policy = policy
         self._experience_key = secrets.token_bytes(32)
         require(reviewer is None or callable(reviewer),"invalid local appraisal reviewer")
         self.reviewer = reviewer
+        self.calibration = deepcopy(calibration)
+        require(calibration is None or policy.assessment_mode=="model-scored", "calibration requires model-scored policy")
+        if calibration is not None:
+            appraisal.validate_calibration(calibration)
         require(answers is None or isinstance(answers, dict), "local answers must be a mapping")
         self.answers = dict(answers or {})
         for key, value in self.answers.items():
@@ -457,6 +464,10 @@ class Chain:
             self.db.close()
             raise
         self.stopped = False
+        # A process interruption never authorizes replay of an old inference.
+        if any(o["kind"]=="appraisal_attempt" and o["status"]=="started"
+               for o in self.inspect()["objects"].values()):
+            self._mutate(appraisal.interrupt_pending)
 
     def close(self):
         self.db.close()
@@ -511,6 +522,8 @@ class Chain:
         The evaluator explicitly owns the interpretation. No automatic score.
         """
         require(not self.stopped,"operator stopped")
+        require(kind!="context_assessment" or self.policy.assessment_mode!="model-scored" or self.reviewer is not None,
+                "model-scored policy requires explicit independent review for operator q")
         if proposer is None:
             valid_text(reason,MAX_RECORD)
         else:
@@ -537,8 +550,9 @@ class Chain:
                 if kind=="context_assessment":
                     require(obj.get("clock_mode","calls")==self.policy.clock_mode,
                             "assessment belongs to another clock")
-                    require(self.policy.assessment_mode!="reviewed" or
-                            (obj.get("review") or {}).get("verdict")=="eligible",
+                    require(obj.get("admission")!="model-scored-v1" and
+                            (self.policy.assessment_mode=="trusted" or
+                            (obj.get("review") or {}).get("verdict")=="eligible"),
                             "existing assessment is unreviewed; abstain")
                 return key
             objects = s["objects"]
@@ -587,13 +601,8 @@ class Chain:
                     reread=(visible.get(outcome)==receipt["version"] and visible.get(target)==version
                             and all(visible.get(k)==objects[k]["version"] for k in evidence))
                     require(immediate or reread,"actual outcome and original context not fully visible to interpretation")
-                signatures = sorted({sha256(_norm(objects[k]["body"]).encode("utf-8")).hexdigest()
-                                     for k in evidence})
-                earlier = {sig for o in objects.values()
-                           if o["kind"]=="context_assessment" and o["target"]==target
-                           and o["target_version"]==version and o["chain"]==s["chain"]
-                           for sig in o.get("evidence_signatures",[])}
-                require(not earlier.intersection(signatures),"observation already assessed")
+                signatures, duplicate = appraisal.evidence_signatures(s,target,version,evidence,_norm)
+                require(not duplicate,"observation already assessed")
                 # Extract only from actual ordinary note/handoff text, never
                 # commands or a fabricated rationale. A proposer is explicitly
                 # invoked by the local operator, not an autonomous extra call.
@@ -618,7 +627,7 @@ class Chain:
                 # A reviewed assessment has a separate, operator-configured
                 # semantic authority. The runtime does not infer semantics from
                 # keyword overlap, sign, tool success or generated text.
-                if self.policy.assessment_mode=="reviewed" or interpreted_by is not None:
+                if self.policy.assessment_mode!="trusted" or interpreted_by is not None:
                     require(self.reviewer is not None,"independent appraisal review unavailable; abstain")
                     bundle=deepcopy({"target_id":target,"target":prior,"outcome_id":outcome,
                                     "outcome":receipt,"evidence":[objects[k] for k in evidence],
@@ -979,7 +988,12 @@ class Chain:
         if not any(_norm(cue) for cue in cues):
             return messages,(),"no_query",cost
         excluded = {v["id"] for v in list(offered.values())+list(numbers.values())}
-        ranked = experience.rank(state,excluded,cues,_norm,_grams,self.policy.experience_min_score)
+        if self.policy.experience_mode=="combined":
+            ranked = [row["id"] for row in experience.combined_rank(state,excluded,cues,_norm,_grams,
+                      self.policy.experience_min_score,mode=self.policy.context_mode,new=new,
+                      clock_mode=self.policy.clock_mode,assessment_mode=self.policy.assessment_mode)]
+        else:
+            ranked = experience.rank(state,excluded,cues,_norm,_grams,self.policy.experience_min_score)
         chosen,groups,bodies = [],set(),set()
         reason = "no_eligible"
         for key in ranked:
@@ -1017,7 +1031,7 @@ class Chain:
         Locators must identify existing current eligible records. No custom text
         or new model command; blocked exposure is an error, not a substituted arm.
         """
-        require(self.policy.experience_mode=="lexical","experience probe requires opt-in policy")
+        require(self.policy.experience_mode in ("lexical","combined"),"experience probe requires opt-in policy")
         require(visibility in ("title","excerpt","full"),"invalid experience visibility")
         require(isinstance(locators,tuple),"experience probe requires tuple of locators")
         return self.prepare(resume=resume,new=new,renderer=renderer,input_check=input_check,
@@ -1033,7 +1047,7 @@ class Chain:
         require(time.monotonic()<deadline,"generation budget exceeded")
         revision,state = self._load()
         plan,reason,cost = (),"",None
-        require(_probe_locators is None or self.policy.experience_mode=="lexical","experience probe disabled")
+        require(_probe_locators is None or self.policy.experience_mode in ("lexical","combined"),"experience probe disabled")
         require(_probe_locators is not None or _probe_visibility=="excerpt","visibility requires diagnostic probe")
         if self.policy.experience_mode == "off":
             messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
@@ -1092,9 +1106,12 @@ class Chain:
         start = time.monotonic()
         generation = adapter.generate(ticket.model_input())
         elapsed = time.monotonic()-start
-        return self.submit(ticket,generation,request_id=request_id,
-                           input_check=getattr(adapter,"encode",None),
-                           active_seconds=elapsed if self.policy.clock_mode=="active" else None)
+        result = self.submit(ticket,generation,request_id=request_id,
+                             input_check=getattr(adapter,"encode",None),
+                             active_seconds=elapsed if self.policy.clock_mode=="active" else None)
+        if self.policy.assessment_mode=="model-scored" and self.calibration is not None:
+            appraisal.after_commit(self, adapter, ticket.deadline)
+        return result
 
     def submit(self, ticket, generation, *, request_id=None, input_check=None, active_seconds=None):
         """Apply actual completed model output to its frozen input, atomically.
@@ -1174,6 +1191,14 @@ class Chain:
                                  dynamics_input=p,context_mode=self.policy.context_mode,
                                  feedback_context=self.policy.feedback_context,
                                  optional_context=[v["id"] for v in offered.values() if v.get("optional_context")])
+            if self.policy.experience_mode=="combined":
+                # Preserve the exact decision context and its causal source
+                # versions, including direct receipts and the previous frontier.
+                snapshot = appraisal.snapshot(state, ticket, messages, exposure_rows,
+                                              visible_outcomes, input_check)
+                state["objects"][invocation]["snapshot_v1"] = snapshot
+                state["objects"][invocation]["parents"] = list(dict.fromkeys(
+                    prior+[loc[0] for loc in snapshot["sources"]]))
             if pilot:
                 state["objects"][invocation]["experience"] = {"schema":1,"selected":[list(x) for x in ticket.experience_plan],
                     "reason":ticket.experience_reason,"token_counts":ticket.experience_cost,
@@ -1411,6 +1436,14 @@ class Chain:
                               ("body","original_body","fields","sources","field_refs")}
                               for item in data]
         extra = {"experience_results":receipt["experience_results"]} if exposure_rows is not None else {}
+        if self.policy.experience_mode=="combined" and name in ("read","ask"):
+            reverse = {ref:key for key,ref in s["aliases"].items()}
+            direct = [experience.locator(reverse[item["ref"]],s["objects"][reverse[item["ref"]]])
+                      for item in data if item.get("kind") in ("material","answer")
+                      and "body" in item and item.get("origin")=="local fixture"]
+            extra["observation_v1"] = {"direct":[list(loc) for loc in direct],
+                "receipt":deepcopy(public),"digest":experience.digest(public),
+                "target":deepcopy(s["objects"][invocation]["snapshot_v1"]["frontier"])}
         _object(s,"action_result","실행 기록 @"+name, _describe_receipt(summary),
                 "runtime","aram","observed",[invocation]+keys,action=name,action_status=status,
                 invocation=invocation,order=index+1,**extra)

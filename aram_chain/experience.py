@@ -137,17 +137,17 @@ def group(state, key):
     return result
 
 
-def rank(state, excluded, cues, norm, grams, minimum):
-    """RRF over up to four independent cues; threshold is operator research input."""
+def rank_scores(state, excluded, cues, norm, grams, minimum):
+    """Return the unchanged lexical RRF candidate scores and cue count."""
     if minimum is None:
-        return []
+        return {}, 0
     queries = []
     for cue in cues:
         q = norm(cue)
         if q and q not in [v[0] for v in queries]:
             queries.append((q, tuple(dict.fromkeys(filter(None, (norm(t) for t in cue.split())))), grams(q)))
     if not queries:
-        return []
+        return {}, 0
     lists = [[] for _ in queries]
     provenance = {}
     for key, obj in state["objects"].items():
@@ -169,7 +169,41 @@ def rank(state, excluded, cues, norm, grams, minimum):
     for items in lists:
         for pos, (_, _, key) in enumerate(sorted(items, reverse=True), 1):
             scores[key] = scores.get(key, 0.) + 1/(60+pos)
+    return scores, len(queries)
+
+
+def rank(state, excluded, cues, norm, grams, minimum):
+    """Legacy lexical-only order is unchanged."""
+    scores, _ = rank_scores(state, excluded, cues, norm, grams, minimum)
     return sorted(scores, key=lambda key: (scores[key], int(key)), reverse=True)
+
+
+def combined_rank(state, excluded, cues, norm, grams, minimum, *, mode,
+                  new=False, clock_mode="calls", assessment_mode="reviewed"):
+    """One eligible lexical pool, fixed normalized RRF and bounded H/V deltas."""
+    from . import dynamics
+    scores, n = rank_scores(state, excluded, cues, norm, grams, minimum)
+    if not n:
+        return []
+    p = dynamics.projection(state, new=new, clock_mode=clock_mode,
+                            assessment_mode=assessment_mode)
+    anchor = p["target"]
+    related = anchor in scores
+    if not related and anchor in excluded:
+        # Test the same lexical gate with the mandatory anchor eligible, but
+        # never duplicate its text in the selectable pool.
+        related = anchor in rank_scores(state, excluded-{anchor}, cues,
+                                        norm, grams, minimum)[0]
+    rows = []
+    for key, score in scores.items():
+        base = min(1., score/(n/61.))
+        delta = 0.
+        if related and key == anchor and mode in ("conditioned", "h-only"):
+            delta += .25*p["H"]
+        if related and key == p["outcome"] and mode in ("conditioned", "v-only"):
+            delta += min(.25, max(0., -p["V"])*.5)
+        rows.append({"id":key,"base":base,"delta":delta,"score":base+delta})
+    return sorted(rows, key=lambda row:(row["score"],int(row["id"])), reverse=True)
 
 
 def exposure(key, obj, shown, rendered, ref, purpose, *, known=True):

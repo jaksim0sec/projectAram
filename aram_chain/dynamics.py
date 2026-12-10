@@ -36,6 +36,22 @@ def evaluate(seg, u):
     return (H, -log(2.)/T*(H-b))
 
 
+def event_allowed(state, event, mode):
+    """Legacy trust and experimental model scoring are distinct authorities."""
+    model = event.get("admission") == "model-scored-v1"
+    reviewed = (event.get("review") or {}).get("verdict") == "eligible"
+    if model:
+        if mode != "model-scored" or reviewed:
+            return False
+        from .experience import current
+        attempt = state["objects"].get(event.get("attempt_id"), {})
+        return (attempt.get("kind") == "appraisal_attempt"
+                and attempt.get("status") == "admitted"
+                and bool(event.get("appraisal_sources"))
+                and all(current(state, loc) for loc in event["appraisal_sources"]))
+    return mode == "trusted" or reviewed
+
+
 def projection(state, *, new=False, clock_mode="calls", assessment_mode="trusted"):
     """One pair for the latest assessed context, no carry to a new chain.
 
@@ -57,7 +73,7 @@ def projection(state, *, new=False, clock_mode="calls", assessment_mode="trusted
               if o["kind"]=="context_assessment" and o["chain"]==state["chain"]
               and o["policy"]==VERSION and o["q"]!=0
               and o.get("clock_mode","calls")==clock_mode
-              and (assessment_mode!="reviewed" or (o.get("review") or {}).get("verdict")=="eligible")
+              and event_allowed(state,o,assessment_mode)
               and o["target"] in objects and o["outcome"] in objects
               and objects[o["target"]]["version"]==o["target_version"]]
     if not events:
