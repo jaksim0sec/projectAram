@@ -144,9 +144,10 @@ def check_plan(root):
     return p,splits,fixtures
 
 
-def check_source(root,path,plan,splits,fixtures):
+def check_source(root,path,plan,splits,fixtures,ancestors=()):
     s=validate(load(path),CONTRACT["schemas"]["source"])
     require(s["author"] in plan["author_ids"] and s["family"] in splits,"unregistered author/family")
+    require(s["trajectory_id"] not in ancestors and len(ancestors)<32,"cyclic or too deep linked history")
     require(not s["dictionary_refs"],"dictionary bytes not independently verified")
     require(len(set(s["fixture_refs"]))==len(s["fixture_refs"]) and set(s["fixture_refs"])<=set(fixtures),"unknown fixture")
     require(s["revision"]==1 if s["previous_revision"] is None else s["revision"]>1,"revision lineage")
@@ -156,13 +157,15 @@ def check_source(root,path,plan,splits,fixtures):
                 and old["family"]==s["family"] and old["collection"]==s["collection"],"revision changed lineage")
     if s["parent"]:
         par=s["parent"]
-        parent=validate(load(resolve(root,par["source"])),CONTRACT["schemas"]["source"])
+        parent_path=resolve(root,par["source"])
+        parent=check_source(root,parent_path,plan,splits,fixtures,ancestors+(s["trajectory_id"],))
         replay=validate(load(resolve(root,par["replay"])),CONTRACT["schemas"]["replay"])
         require(parent["trajectory_id"]==par["trajectory_id"]!=s["trajectory_id"] and parent["family"]==s["family"]
                 and parent["collection"]==s["collection"] and replay["source"]==par["source"]
                 and replay["final_snapshot"]==par["snapshot"] and replay["runtime_files"]==trainer.fingerprint(),
                 "parent lineage mismatch")
         resolve(root,par["snapshot"])
+        verify_journal(root,parent,par["source"],replay)
     keys=set();calls=set()
     for op in s["operations"]:
         typ=op["op"]
@@ -328,25 +331,16 @@ def replay(root,source_path,adapter):
         return rp
 
 
-def review_rows(root,source_path,replay_path,review_path,adapter):
-    plan,splits,fixtures=check_plan(root)
-    s=check_source(root,source_path,plan,splits,fixtures)
-    r=validate(load(replay_path),CONTRACT["schemas"]["replay"])
-    v=validate(load(review_path),CONTRACT["schemas"]["review"])
-    require(r["source"]==v["source"]==artifact(root,source_path) and v["replay"]==artifact(root,replay_path),"review hash binding")
-    require(r["runtime_files"]==trainer.fingerprint() and len(r["operations"])==len(s["operations"])
-            and r["policy"]==json.loads(json.dumps(asdict(policy_for(s))))
-            and r["fixture_hashes"]=={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"] if f["id"] in s["fixture_refs"]},"replay mismatch")
-    require(v["author"]==s["author"] and v["reviewer"] in plan["reviewer_ids"] and v["reviewer"]!=s["author"]
-            and (v["adjudicator"] is None or v["adjudicator"] in plan["reviewer_ids"]) and v["decision"]=="accepted","review independence/decision")
-    resolve(root,r["final_snapshot"])
-    # Reconstruct the verified replay from its immutable journal, rather than trusting editable replay JSON.
+def verify_journal(root,s,source_ref,r):
+    """Verify immutable replay provenance, including parent snapshots."""
     base=root/"journal"/(s["trajectory_id"]+"-r"+str(s["revision"]))
     ident=load(base/"identity.json")
-    require(ident["source"]==r["source"] and ident["plan"]==artifact(root,root/"plan.json")
-            and ident["pipeline"]==durable.digest(Path(__file__)) and ident["contract"]==durable.digest(CONTRACT_PATH),"journal identity")
-    expected={};scoring=[]
+    require(ident["source"]==source_ref==r["source"] and ident["plan"]==artifact(root,root/"plan.json")
+            and ident["pipeline"]==durable.digest(Path(__file__)) and ident["contract"]==durable.digest(CONTRACT_PATH)
+            and ident["runtime"]==r["runtime_files"]==trainer.fingerprint(),"journal identity")
+    require(len(s["operations"])==len(r["operations"]),"journal operation count")
     previous=resolve(root,s["parent"]["snapshot"]) if s["parent"] else None
+    expected={};scoring=[]
     for i,(op,record) in enumerate(zip(s["operations"],r["operations"])):
         d=base/f"op-{i:04}"
         require(durable.sealed_files_valid(d),"invalid operation seal")
@@ -363,7 +357,24 @@ def review_rows(root,source_path,replay_path,review_path,adapter):
     for o in scoring:
         if o["status"]=="eligible":
             resolve(root,o["actual_payload"])
+            require(o["id"] not in expected,"duplicate review item identity")
             expected[o["id"]]=(o["role"]+"_pair",o,o["source_locators"])
+    return expected
+
+
+def review_rows(root,source_path,replay_path,review_path,adapter):
+    plan,splits,fixtures=check_plan(root)
+    s=check_source(root,source_path,plan,splits,fixtures)
+    r=validate(load(replay_path),CONTRACT["schemas"]["replay"])
+    v=validate(load(review_path),CONTRACT["schemas"]["review"])
+    require(r["source"]==v["source"]==artifact(root,source_path) and v["replay"]==artifact(root,replay_path),"review hash binding")
+    require(r["runtime_files"]==trainer.fingerprint() and len(r["operations"])==len(s["operations"])
+            and r["policy"]==json.loads(json.dumps(asdict(policy_for(s))))
+            and r["fixture_hashes"]=={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"] if f["id"] in s["fixture_refs"]},"replay mismatch")
+    require(v["author"]==s["author"] and v["reviewer"] in plan["reviewer_ids"] and v["reviewer"]!=s["author"]
+            and (v["adjudicator"] is None or v["adjudicator"] in plan["reviewer_ids"]) and v["decision"]=="accepted","review independence/decision")
+    resolve(root,r["final_snapshot"])
+    expected=verify_journal(root,s,r["source"],r)
     items={x["item_id"]:x for x in v["items"]}
     require(len(items)==len(v["items"]) and set(items)==set(expected),"review item coverage")
     rows=[];lineage={}
