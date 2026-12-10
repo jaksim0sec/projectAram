@@ -1,11 +1,11 @@
 {
   "id": "CHAIN-002",
-  "status": "in_progress",
+  "status": "done",
   "baseline": "d8b540e16021b4a1415fa7d2e4638a6a56b08fd4",
-  "detail": "docs/tasks/active/CHAIN-002.md",
+  "detail": "docs/tasks/archive/CHAIN-002.md",
   "scope": [
-    "docs/tasks/active/CHAIN-002.md",
-    "docs/tasks/active/CHAIN-002.json",
+    "docs/tasks/archive/CHAIN-002.md",
+    "docs/tasks/archive/CHAIN-002.json",
     "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md",
     "aram_chain",
     "tests/test_chain_v2.py",
@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-002/T3 PARTIAL: episode correction and conditional emitter integrated; first CI 48447196443 184/184, strengthened actual read/mandatory parity/process restart CI 48447496940 pending log inspection. Confirm CI, retain original gold and lexical adverse evidence; real model/tokenizer, independent evaluation and episode relevance/behavior calibration NOT RUN. No training or handoff waiver."
+  "next": "COMPLETE: owner-revised runtime scope T1–T3 PASS, product 903a6d6, CI 48450318326 Python 187/187, TRACE 4/4. No pending runtime work in this scope. Next separately authorized V2 data design, generation/training, then actual learned-model semantic, calibration and resource validation; these are NOT RUN, not waived efficacy claims."
 }

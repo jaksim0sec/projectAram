@@ -10,7 +10,7 @@
 
 ## 2026-12-10 — successor runtime finalization
 
-New runtime finalization work routes to [CHAIN-002](docs/tasks/active/CHAIN-002.md), the owner-requested plan/development/verification transition to data planning. CHAIN-001 remains PARTIAL as evidence, not a parallel implementation route; its overlapping runtime/test scope has been transferred to CHAIN-002. Follow [frozen finalization contract](docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md) for T2. Existing holds and training authorization boundaries remain unchanged.
+[CHAIN-002](docs/tasks/archive/CHAIN-002.md) completed the owner-approved executable runtime scope. The [final runtime contract](docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure) is the training interface; subsequent V2 data design/generation/training require separate authorization, with actual learned-model capability and calibration verified after V2 exists. CHAIN-001 remains PARTIAL historical evidence, not a parallel implementation route. Existing holds and training authorization boundaries remain unchanged.
 
 ## 작업 진입 경로
 

@@ -21,10 +21,10 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 ## 보관된 작업
 
 - [INFRA-001: TRACE 기본 틀 적용](archive/INFRA-001.md) (초기 스캐폴드, 추가 실전 검증은 TODO)
+- [CHAIN-002](archive/CHAIN-002.md): executable Aram V2 runtime complete under owner-revised structural acceptance; actual learned-model verification deferred until V2 exists.
 
 ## Current route — 2026-12-10
 
-- [CHAIN-002](active/CHAIN-002.md): current runtime successor; follow frozen contract and actual stage evidence in the task record.
 - [CHAIN-001](active/CHAIN-001.md): bounded V2 runtime, experience and temperament structural evidence; T1 PARTIAL, actual model unverified. Historical evidence preserved, runtime/test ownership transferred to CHAIN-002; no concurrent implementation. RUNTIME-001 and ICD-001 remain owner-held.
 
 ## 진행 중인 작업 (historical entries; held)

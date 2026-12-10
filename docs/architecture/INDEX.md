@@ -4,7 +4,7 @@
 
 ## Current governing direction — 2026-12-10
 
-[CHAIN-002 final runtime contract](ARAM_V2_RUNTIME_FINALIZATION.md) is the frozen T2 design target for the bounded V2 runtime successor; implementation and actual model verification pending. The governing charter and prior evidence retain authority.
+[CHAIN-002 final runtime contract](ARAM_V2_RUNTIME_FINALIZATION.md) is the completed executable V2 runtime contract (see §11); structural execution verified, actual learned V2 model behavior and calibration deferred until after training. The governing charter and prior evidence retain authority.
 
 [Owner-approved cognitive continuity charter](COGNITIVE_CONTINUITY_CHARTER.md) takes priority over conflicting legacy runtime and curriculum proposals. [CHAIN-001](../tasks/active/CHAIN-001.md) is the historical V2 design and runtime evidence route; existing implementation and past research are preserved as baselines, not declared invalid or complete. [Successor runtime/data design and source audit](COGNITIVE_CHAIN_V2.md) is the current technical proposal (DESIGNED / implementation NOT RUN); no replacement implementation yet.
 
