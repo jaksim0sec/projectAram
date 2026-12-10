@@ -73,3 +73,6 @@ The r2 narrow commissioning revision preserves r1 source bytes in a hash-bound p
 
 
 For the PSM promotion prerequisite see [matched model study](ARAM_V2_PSM_STUDY.md). Public diagnostic samples never constitute sealed model evaluation or signed semantic admission.
+
+
+Voice correction: current revised-v1, PSM and compositional candidates supersede the prior report-like text; all 52 calls are re-authored against methodology §16.4/16.5. Historical bundles remain under pilot-preview/history, not extra candidate counts. Actual runtime replay remains mandatory, and owner voice judgment/independent review are separate from structural PASS.

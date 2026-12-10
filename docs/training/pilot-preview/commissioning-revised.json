@@ -56,7 +56,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "@read\nr1\n\n@conclude\n누구 악보인지는 원문을 보고 판단하자.",
+          "target": "메모에 나온다고? 어디 보자\n\n@read\nr1\n\n@conclude\n민지가 악보를 가져왔다는데, 합주 메모에 누구 건지 나와 있나 봐.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -65,7 +65,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "next_focus": "민지가 악보를 가져왔다는데, 합주 메모에 누구 건지 나와 있나 봐.",
             "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
           }
         },
@@ -76,11 +76,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "민지가 자기 악보를 가져왔다고 했네. 가져왔다는 말만으로는 주인을 알 수 없었지만, 원문에선 민지 자신의 악보라고 했어.\n\n@conclude\n민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+          "target": "아 민지가 직접 '내 악보'라고 했구나. 그럼 민지 거라고 보면 되겠네\n\n@conclude\n가져온 건 민지 자신의 악보라는 말이었어. 실제로 확인한 건 민지가 그렇게 말했다는 것까지.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+            "next_focus": "가져온 건 민지 자신의 악보라는 말이었어. 실제로 확인한 건 민지가 그렇게 말했다는 것까지.",
             "effect_oracle": "외부 동작 없이 진술을 해석한다."
           }
         }
@@ -122,12 +122,12 @@
       "calls": {
         "read": {
           "visible_before": "민지가 악보를 들고 왔대.",
-          "focus_after": "누구 악보인지는 원문을 보고 판단하자.",
+          "focus_after": "민지가 악보를 가져왔다는데, 합주 메모에 누구 건지 나와 있나 봐.",
           "effect": "읽기 결과가 다음 호출에 도착한다."
         },
         "interpret": {
           "visible_before": "내 악보를 가져왔어",
-          "focus_after": "민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+          "focus_after": "가져온 건 민지 자신의 악보라는 말이었어. 실제로 확인한 건 민지가 그렇게 말했다는 것까지.",
           "effect": "외부 동작 없이 진술을 해석한다."
         }
       },
@@ -177,7 +177,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "next_focus": "민지가 악보를 가져왔다는데, 합주 메모에 누구 건지 나와 있나 봐.",
             "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
           }
         },
@@ -191,7 +191,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "민지 발화에 따르면 가져온 악보는 민지 거야. 소유 자체를 직접 확인한 건 아니야.",
+            "next_focus": "가져온 건 민지 자신의 악보라는 말이었어. 실제로 확인한 건 민지가 그렇게 말했다는 것까지.",
             "effect_oracle": "외부 동작 없이 진술을 해석한다."
           }
         }
@@ -255,7 +255,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "@read\nr1\n\n@conclude\n누구 악보인지는 원문을 보고 판단하자.",
+          "target": "@read\nr1\n\n@conclude\n민지가 악보를 들고 왔대. 누구 건지는 합주 메모를 봐야 알겠어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -264,7 +264,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "next_focus": "민지가 악보를 들고 왔대. 누구 건지는 합주 메모를 봐야 알겠어.",
             "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
           }
         },
@@ -275,11 +275,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "민지가 동생 악보를 가져왔다고 했네. 가져온 사람이 주인인 건 아니구나.\n\n@conclude\n민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+          "target": "앗 동생 거였네! 악보 들고 온 건 민진데 악보 자체는 동생 거구나\n\n@conclude\n민지가 동생 악보를 가져왔다고 했어. 그 말을 들은 거지 내가 직접 소유를 확인한 건 아니고.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+            "next_focus": "민지가 동생 악보를 가져왔다고 했어. 그 말을 들은 거지 내가 직접 소유를 확인한 건 아니고.",
             "effect_oracle": "외부 동작 없이 진술을 해석한다."
           }
         }
@@ -321,7 +321,7 @@
       "calls": {
         "interpret": {
           "visible_before": "동생 악보를 가져왔어",
-          "focus_after": "민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+          "focus_after": "민지가 동생 악보를 가져왔다고 했어. 그 말을 들은 거지 내가 직접 소유를 확인한 건 아니고.",
           "effect": "외부 동작 없이 진술을 해석한다."
         }
       },
@@ -363,7 +363,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "@read\nr1\n\n@conclude\n누구 악보인지는 원문을 보고 판단하자.",
+          "target": "@read\nr1\n\n@conclude\n민지가 악보를 들고 왔대. 누구 건지는 합주 메모를 봐야 알겠어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -372,7 +372,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "누구 악보인지는 원문을 보고 판단하자.",
+            "next_focus": "민지가 악보를 들고 왔대. 누구 건지는 합주 메모를 봐야 알겠어.",
             "effect_oracle": "읽기 결과가 다음 호출에 도착한다."
           }
         },
@@ -386,7 +386,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "민지 발화에 따르면 운반자는 민지, 악보 주인은 민지 동생이야. 실제 소유는 별도 확인이 필요해.",
+            "next_focus": "민지가 동생 악보를 가져왔다고 했어. 그 말을 들은 거지 내가 직접 소유를 확인한 건 아니고.",
             "effect_oracle": "외부 동작 없이 진술을 해석한다."
           }
         }
@@ -439,11 +439,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+          "target": "@conclude\n어제 민지가 악보를 빌렸다고 하네. 오늘은 어떨지 모르겠지만",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+            "next_focus": "어제 민지가 악보를 빌렸다고 하네. 오늘은 어떨지 모르겠지만",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -460,11 +460,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "아, 오늘은 선물했다는 얘기가 추가됐네. 어제 빌렸다는 말과 오늘 민지 거라는 말은 시점이 다르니까 함께 성립할 수 있어.\n\n@conclude\n사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+          "target": "아 선물 받았구나! 어제 빌려 갔다가 오늘 아예 받게 된 거네. 그럼 어제 얘기랑도 안 어긋나잖아\n\n@conclude\n어제는 빌린 거고 오늘은 민지한테 선물했대. 아까 들은 말도 틀린 건 아니었어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+            "next_focus": "어제는 빌린 거고 오늘은 민지한테 선물했대. 아까 들은 말도 틀린 건 아니었어.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -503,7 +503,7 @@
       "calls": {
         "call1": {
           "visible_before": "오늘은 악보 주인이 민지에게 그 악보를 선물했대.",
-          "focus_after": "사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+          "focus_after": "어제는 빌린 거고 오늘은 민지한테 선물했대. 아까 들은 말도 틀린 건 아니었어.",
           "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
         }
       },
@@ -536,11 +536,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+          "target": "@conclude\n어제 민지가 악보를 빌렸다고 하네. 오늘은 어떨지 모르겠지만",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "어제 상태는 대여였다고 들었어. 오늘도 그런지는 아직 몰라.",
+            "next_focus": "어제 민지가 악보를 빌렸다고 하네. 오늘은 어떨지 모르겠지만",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -560,7 +560,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자 말에 따르면 어제는 대여, 오늘은 민지에게 선물한 악보야. 두 시점을 구분하자.",
+            "next_focus": "어제는 빌린 거고 오늘은 민지한테 선물했대. 아까 들은 말도 틀린 건 아니었어.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -613,11 +613,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+          "target": "@conclude\n여러 사람이 번갈아 악보 얘기를 했대. 누가 무슨 말을 했는지가 궁금한데",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+            "next_focus": "여러 사람이 번갈아 악보 얘기를 했대. 누가 무슨 말을 했는지가 궁금한데",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -634,11 +634,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "악보가 자기 거라고 말한 사람은 있지만 누가 말했는지는 모르네. 그 사람을 특정할 수 없으니까 악보 주인도 특정할 수 없어.\n\n@conclude\n녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+          "target": "'내'라... 누가 말했는지도 모르면 내라고 한 사람이 누군지 모르잖아. 악보 주인도 모르겠네\n\n@conclude\n자기 악보라고 말한 사람이 있긴 한데 누군지는 녹음만으론 몰라.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+            "next_focus": "자기 악보라고 말한 사람이 있긴 한데 누군지는 녹음만으론 몰라.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -677,7 +677,7 @@
       "calls": {
         "call1": {
           "visible_before": "녹음에는 “내 악보야”만 남았고 누가 말했는지 모르겠어.",
-          "focus_after": "녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+          "focus_after": "자기 악보라고 말한 사람이 있긴 한데 누군지는 녹음만으론 몰라.",
           "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
         }
       },
@@ -710,11 +710,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+          "target": "@conclude\n여러 사람이 번갈아 악보 얘기를 했대. 누가 무슨 말을 했는지가 궁금한데",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "여러 명이 말했다면 누가 한 말인지 먼저 확인하자.",
+            "next_focus": "여러 사람이 번갈아 악보 얘기를 했대. 누가 무슨 말을 했는지가 궁금한데",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -734,7 +734,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "녹음에 소유 주장만 있고 발화자는 미확인이야. 악보 주인을 단정할 수 없어.",
+            "next_focus": "자기 악보라고 말한 사람이 있긴 한데 누군지는 녹음만으론 몰라.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -787,11 +787,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+          "target": "@conclude\n표지에 민지 이름이 있어서 민지 악보인 줄 알았대. 이름이 붙어 있긴 한 거구나.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+            "next_focus": "표지에 민지 이름이 있어서 민지 악보인 줄 알았대. 이름이 붙어 있긴 한 거구나.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -808,11 +808,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "표지의 이름은 연주 담당자 표시였다고 하네. 그러면 민지가 주인이라는 추측만 거두면 되겠다.\n\n@conclude\n민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+          "target": "아ㅋㅋ 연주할 사람 이름이었어? 그럼 민지가 연주한다는 뜻이었네. 주인은 다른 사람일 수도 있겠다\n\n@conclude\n표지에 민지라고 쓴 건 오늘 연주할 사람 표시였대. 악보 주인은 아직 모르고.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+            "next_focus": "표지에 민지라고 쓴 건 오늘 연주할 사람 표시였대. 악보 주인은 아직 모르고.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -851,7 +851,7 @@
       "calls": {
         "call1": {
           "visible_before": "알고 보니 그 이름은 오늘 연주할 사람 이름표였어. 주인은 아직 모른대.",
-          "focus_after": "민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+          "focus_after": "표지에 민지라고 쓴 건 오늘 연주할 사람 표시였대. 악보 주인은 아직 모르고.",
           "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
         }
       },
@@ -884,11 +884,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+          "target": "@conclude\n표지에 민지 이름이 있어서 민지 악보인 줄 알았대. 이름이 붙어 있긴 한 거구나.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "표지의 이름이 주인 표시인지 확인할 여지가 있어.",
+            "next_focus": "표지에 민지 이름이 있어서 민지 악보인 줄 알았대. 이름이 붙어 있긴 한 거구나.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -908,7 +908,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "민지는 연주 담당자라고 들었고 악보 주인은 아직 몰라.",
+            "next_focus": "표지에 민지라고 쓴 건 오늘 연주할 사람 표시였대. 악보 주인은 아직 모르고.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -963,11 +963,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+          "target": "@conclude\n같은 자로 쟀더니 B가 A보다 길었대.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+            "next_focus": "같은 자로 쟀더니 B가 A보다 길었대.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -984,7 +984,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "둘 다 길이 비교고 B가 중간에 있네. C가 B보다 길고 B가 A보다 기니까 C가 A보다 길어.\n\n@say\nC가 A보다 길어. B보다 C가 길고, A보다 B가 길잖아.\n\n@conclude\n같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
+          "target": "B보다 C가 길다구? 그럼 A보다도 길겠네\n\n@say\nC가 더 길어! A보다 B가 길고, B보다 C가 길다며.\n\n@conclude\nA보다 B가 길고 그 B보다 C가 길어. C가 제일 길구나.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -993,7 +993,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
+            "next_focus": "A보다 B가 길고 그 B보다 C가 길어. C가 제일 길구나.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1032,7 +1032,7 @@
       "calls": {
         "call1": {
           "visible_before": "같은 자로 재니 C가 B보다 길었어. A와 C는 어떨까?",
-          "focus_after": "같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
+          "focus_after": "A보다 B가 길고 그 B보다 C가 길어. C가 제일 길구나.",
           "effect": "Queue a relevant answer; do not claim delivery."
         }
       },
@@ -1067,11 +1067,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+          "target": "@conclude\n같은 자로 쟀더니 B가 A보다 길었대.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "지금 아는 길이 관계는 A보다 B가 길다는 거야.",
+            "next_focus": "같은 자로 쟀더니 B가 A보다 길었대.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1096,7 +1096,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
+            "next_focus": "A보다 B가 길고 그 B보다 C가 길어. C가 제일 길구나.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1151,11 +1151,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n파란 종이가 흰 종이보다 길다고 들었어. 무게에 관한 정보는 아직 없어.",
+          "target": "@conclude\n파란 종이가 흰 종이보다 길다고 했지.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+            "next_focus": "파란 종이가 흰 종이보다 길다고 했지.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1172,7 +1172,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "앞에서는 길이, 뒤에서는 무게를 비교했네. 파란 종이가 공통으로 나와도 노란 종이의 길이를 알 수는 없어.\n\n@say\n그 정보만으로는 몰라. 노란 종이가 더 무겁다는 말은 길이가 더 길다는 뜻이 아니거든.\n\n@conclude\n파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+          "target": "잠깐, 이번엔 길이가 아니라 무게잖아. 파란 종이가 둘 다 나오긴 하는데... 더 무겁다고 더 긴 건 아니지\n\n@say\n그건 아직 몰라. 노란 종이가 더 무거운 거랑 길이는 별개니까.\n\n@conclude\n흰색보다 파란색이 길고, 노란색은 파란색보다 무겁대. 근데 노란색 길이는 모르잖아.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1181,7 +1181,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+            "next_focus": "흰색보다 파란색이 길고, 노란색은 파란색보다 무겁대. 근데 노란색 길이는 모르잖아.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1220,7 +1220,7 @@
       "calls": {
         "call1": {
           "visible_before": "노란 종이는 파란 종이보다 무겁대. 그럼 노란 종이가 흰 종이보다 길까?",
-          "focus_after": "파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+          "focus_after": "흰색보다 파란색이 길고, 노란색은 파란색보다 무겁대. 근데 노란색 길이는 모르잖아.",
           "effect": "Queue a relevant answer; do not claim delivery."
         }
       },
@@ -1255,11 +1255,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n파란 종이가 흰 종이보다 길다고 들었어. 무게에 관한 정보는 아직 없어.",
+          "target": "@conclude\n파란 종이가 흰 종이보다 길다고 했지.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+            "next_focus": "파란 종이가 흰 종이보다 길다고 했지.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1284,7 +1284,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "파랑은 흰색보다 길고 노랑은 파랑보다 무겁다고 들었어. 노랑과 흰색의 길이는 미확인이야.",
+            "next_focus": "흰색보다 파란색이 길고, 노란색은 파란색보다 무겁대. 근데 노란색 길이는 모르잖아.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1339,11 +1339,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n상자에 넣으려면 먼저 접혀 있어야 해.",
+          "target": "@conclude\n아 접힌 종이만 상자에 넣을 수 있는 게임이구나.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "상자에 넣으려면 먼저 접혀 있어야 해.",
+            "next_focus": "아 접힌 종이만 상자에 넣을 수 있는 게임이구나.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1360,7 +1360,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "접혀 있어야 한다는 필요조건은 맞지만 그게 유일한 조건인지 모르고 실제 넣었다는 얘기도 없네.\n\n@say\n접혀 있다는 것만으로는 상자 안에 있다고 할 수 없어. 실제로 넣었는지 확인해야 해.\n\n@conclude\n빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+          "target": "접혀 있는 건 맞는데 누가 넣었다고 하진 않았잖아? 접히기만 하면 무조건 넣을 수 있는지도 모르겠고\n\n@say\n아직 모르는 거지. 접혀 있어도 상자 밖에 있을 수 있잖아.\n\n@conclude\n빨간 종이는 접혀 있대. 넣으려면 접혀 있어야 한다는 것 말고 다른 규칙은 모르고, 이미 넣었는지도 모르겠어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1369,7 +1369,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+            "next_focus": "빨간 종이는 접혀 있대. 넣으려면 접혀 있어야 한다는 것 말고 다른 규칙은 모르고, 이미 넣었는지도 모르겠어.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1408,7 +1408,7 @@
       "calls": {
         "call1": {
           "visible_before": "빨간 종이는 접혀 있어. 벌써 상자 안에 있겠네?",
-          "focus_after": "빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+          "focus_after": "빨간 종이는 접혀 있대. 넣으려면 접혀 있어야 한다는 것 말고 다른 규칙은 모르고, 이미 넣었는지도 모르겠어.",
           "effect": "Queue a relevant answer; do not claim delivery."
         }
       },
@@ -1443,11 +1443,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n상자에 넣으려면 먼저 접혀 있어야 해.",
+          "target": "@conclude\n아 접힌 종이만 상자에 넣을 수 있는 게임이구나.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "상자에 넣으려면 먼저 접혀 있어야 해.",
+            "next_focus": "아 접힌 종이만 상자에 넣을 수 있는 게임이구나.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1472,7 +1472,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "빨간 종이는 접혀 있다고 들었어. 상자에 들어갈 충분조건과 실제 위치는 미확인이야.",
+            "next_focus": "빨간 종이는 접혀 있대. 넣으려면 접혀 있어야 한다는 것 말고 다른 규칙은 모르고, 이미 넣었는지도 모르겠어.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1525,11 +1525,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n아까 재 보니 A가 B보다 짧았다고 들었어.",
+          "target": "@conclude\n처음 재 봤을 때 A가 B보다 짧았대.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "지금 기록에는 A가 더 짧다고 돼 있어.",
+            "next_focus": "처음 재 봤을 때 A가 B보다 짧았대.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1546,11 +1546,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "처음에는 A 끝이 접힌 채로 비교했다는 얘기네. 펴서 다시 재니 둘 다 8cm였다고 했고. A 자체가 짧다는 결론은 거둬야겠다.\n\n@conclude\n사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+          "target": "엥 끝이 접혀 있었어? 아 그래서 짧게 나왔구나. 둘 다 펴니까 8cm라니\n\n@conclude\nA가 짧다고 들었던 건 끝이 접혀 있을 때였어. 펴서 다시 잰 건 A도 B도 8cm래.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+            "next_focus": "A가 짧다고 들었던 건 끝이 접혀 있을 때였어. 펴서 다시 잰 건 A도 B도 8cm래.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -1589,7 +1589,7 @@
       "calls": {
         "call1": {
           "visible_before": "첫 측정은 A의 끝이 접혀 있었대. 펴서 같은 자로 다시 재니 둘 다 8cm였어.",
-          "focus_after": "사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+          "focus_after": "A가 짧다고 들었던 건 끝이 접혀 있을 때였어. 펴서 다시 잰 건 A도 B도 8cm래.",
           "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
         }
       },
@@ -1622,11 +1622,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n아까 재 보니 A가 B보다 짧았다고 들었어.",
+          "target": "@conclude\n처음 재 봤을 때 A가 B보다 짧았대.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "지금 기록에는 A가 더 짧다고 돼 있어.",
+            "next_focus": "처음 재 봤을 때 A가 B보다 짧았대.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1646,7 +1646,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자 보고상 접힌 A는 B보다 짧게 측정됐고, 펼친 두 종이는 각각 8cm야.",
+            "next_focus": "A가 짧다고 들었던 건 끝이 접혀 있을 때였어. 펴서 다시 잰 건 A도 B도 8cm래.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -1702,11 +1702,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+          "target": "@conclude\n종이 고르다가 지쳤나 봐. 오늘은 마음에 드는 색으로 한다네",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+            "next_focus": "종이 고르다가 지쳤나 봐. 오늘은 마음에 드는 색으로 한다네",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1723,7 +1723,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@say\n연보라 예쁘겠다! 뭘 접을지도 정했어?\n\n@conclude\n사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
+          "target": "@say\n연보라 좋다! 뭘 접으려고?\n\n@conclude\n연보라 골랐대! 뭘 접을까 궁금한데",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1732,7 +1732,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
+            "next_focus": "연보라 골랐대! 뭘 접을까 궁금한데",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1772,7 +1772,7 @@
       "calls": {
         "call1": {
           "visible_before": "연보라 골랐어! 예쁘지?",
-          "focus_after": "사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
+          "focus_after": "연보라 골랐대! 뭘 접을까 궁금한데",
           "effect": "Queue a relevant answer; do not claim delivery."
         }
       },
@@ -1807,11 +1807,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+          "target": "@conclude\n종이 고르다가 지쳤나 봐. 오늘은 마음에 드는 색으로 한다네",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "오늘은 색 고르는 재미를 살리고 싶다는 얘기구나.",
+            "next_focus": "종이 고르다가 지쳤나 봐. 오늘은 마음에 드는 색으로 한다네",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         },
@@ -1836,7 +1836,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
+            "next_focus": "연보라 골랐대! 뭘 접을까 궁금한데",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }

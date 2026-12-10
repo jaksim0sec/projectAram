@@ -66,7 +66,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "target": "제목 비교 메모라... 같은 이야기에 제목만 바뀌면 느낌도 좀 달라지겠지\n\n@read\nr1\n\n@conclude\n제목 비교 메모 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -75,7 +75,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모 읽어 보자.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -86,7 +86,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "긴 제목은 읽기 전에 이야기를 거의 다 알려 주네. 불빛이라는 말은 등대 말고도 여러 가지를 떠올리게 하고. 내 창작 노트에도 이런 여백이 있는 제목을 붙이고 싶다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 긍정\n\n@conclude\n지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
+          "target": "불빛.\n\n이거 좋다!\n처음부터 등대 이야기라고 쓰면 바로 등대를 떠올리게 되는데 불빛이라고만 쓰면 창문일 수도 있고 멀리 있는 배일 수도 있잖아\n내가 글 제목을 지을 때도 이런 식으로 조금 남겨두고 싶어\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 긍정\n\n@conclude\n내 창작 노트에는 '불빛'처럼 짧아서 여러 장면을 떠올릴 수 있는 제목을 붙여보고 싶어. 다른 후보도 있던데 짧은 쪽부터 볼까?",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -95,7 +95,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
+            "next_focus": "내 창작 노트에는 '불빛'처럼 짧아서 여러 장면을 떠올릴 수 있는 제목을 붙여보고 싶어. 다른 후보도 있던데 짧은 쪽부터 볼까?",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -106,7 +106,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "짧은 쪽을 더 읽어 보고 싶어.\n\n@read\nr2\n\n@conclude\n짧은 제목이 내용과 어떻게 이어지는지 보자.",
+          "target": "짧은 제목 후보부터! 이번에도 상상할 게 좀 있을까\n\n@read\nr2\n\n@conclude\n짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -115,7 +115,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목이 내용과 어떻게 이어지는지 보자.",
+            "next_focus": "짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -126,11 +126,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "'한 칸'이라니, 제목만 봐서는 무슨 한 칸인지 모르는데 내용과 만나니까 달라지네. 앞에서 좋았던 여백이 이런 느낌이었어.\n\n@conclude\n짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+          "target": "한 칸?\n\n아 바둑판의 마지막 한 칸이구나. 그 칸을 그냥 남겨두는 이야기래.\n읽기 전엔 뭘 세는 건지 몰랐는데 이제는 빈칸 하나가 눈에 들어오는 느낌이네\n'불빛'도 이런 점이 좋았지\n\n@conclude\n내 창작 노트에 짧은 제목을 쓰고 싶어진 이유가 이런 거였나 봐. 본문 읽고 나서 제목이 좀 다르게 보이는 거!",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+            "next_focus": "내 창작 노트에 짧은 제목을 쓰고 싶어진 이유가 이런 거였나 봐. 본문 읽고 나서 제목이 좀 다르게 보이는 거!",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -179,22 +179,22 @@
       "calls": {
         "open": {
           "visible_before": "제목 비교 메모",
-          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "focus_after": "제목 비교 메모 읽어 보자.",
           "effect": "Read the offered memo before interpreting its content."
         },
         "interpret": {
           "visible_before": "섬에 관한 짧은 이야기. 제목 후보는 '불빛'과 '배가 오지 않는 날에도 불을 켜는 등대 이야기'. 앞의 제목은 결말을 미리 드러내지 않는다.",
-          "focus_after": "지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
+          "focus_after": "내 창작 노트에는 '불빛'처럼 짧아서 여러 장면을 떠올릴 수 있는 제목을 붙여보고 싶어. 다른 후보도 있던데 짧은 쪽부터 볼까?",
           "effect": "Commit an authored, revisable preference from visible evidence."
         },
         "choose": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아한다.",
-          "focus_after": "짧은 제목이 내용과 어떻게 이어지는지 보자.",
+          "focus_after": "짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
           "visible_before": "바둑판의 마지막 한 칸",
-          "focus_after": "짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+          "focus_after": "내 창작 노트에 짧은 제목을 쓰고 싶어진 이유가 이런 거였나 봐. 본문 읽고 나서 제목이 좀 다르게 보이는 거!",
           "effect": "Interpret the actual chosen material, without inventing a further action."
         }
       },
@@ -253,7 +253,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모 읽어 보자.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -272,7 +272,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
+            "next_focus": "내 창작 노트에는 '불빛'처럼 짧아서 여러 장면을 떠올릴 수 있는 제목을 붙여보고 싶어. 다른 후보도 있던데 짧은 쪽부터 볼까?",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -291,7 +291,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목이 내용과 어떻게 이어지는지 보자.",
+            "next_focus": "짧은 제목을 붙인 이야기는 제목이 내용과 어떻게 이어지는지 궁금해.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -305,7 +305,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "짧은 제목의 여백을 좋아하지만, 내용과 이어질 때 더 매력적이야.",
+            "next_focus": "내 창작 노트에 짧은 제목을 쓰고 싶어진 이유가 이런 거였나 봐. 본문 읽고 나서 제목이 좀 다르게 보이는 거!",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -379,7 +379,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "target": "@read\nr1\n\n@conclude\n제목 비교 메모부터 볼까.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -388,7 +388,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모부터 볼까.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -399,7 +399,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "아, 나중에 창작 노트에서 다시 찾아보려면 제목만 보고도 어느 이야기인지 알아야겠네. 짧은 제목이 여러 초안에서 겹치니까 내 노트에는 구체적인 제목을 붙이는 편이 좋겠다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 부정\n\n@conclude\n내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
+          "target": "봄... 봄이면 무슨 이야기였는지 나중에 어떻게 찾지?\n정원사가 나오는 봄 이야기랑 다른 봄 이야기가 겹쳤다고 하네\n나도 창작 노트를 정리할 거면 그런 제목은 좀 불편할 것 같아\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 부정\n\n@conclude\n내 창작 노트에는 너무 짧은 제목은 안 쓰고 싶어. 나중에 찾기 편한 게 더 끌리네. 설명형 후보는 어떨까",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -408,7 +408,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
+            "next_focus": "내 창작 노트에는 너무 짧은 제목은 안 쓰고 싶어. 나중에 찾기 편한 게 더 끌리네. 설명형 후보는 어떨까",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -419,7 +419,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "내가 나중에 초안을 다시 볼 때 어느 쪽이 찾기 쉬울지 궁금해. 설명형 후보를 읽어 보자.\n\n@read\nr3\n\n@conclude\n설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+          "target": "@read\nr3\n\n@conclude\n이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -428,7 +428,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+            "next_focus": "이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -439,11 +439,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "바둑판 이야기라는 걸 제목에서 알 수 있네. 제목만 보고도 어떤 초안인지 찾기가 좀 더 쉽겠어. 내 노트에서는 찾아보기 쉬운 제목이 더 끌린다.\n\n@conclude\n창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
+          "target": "아 바둑판 얘기였구나. 제목만 읽어도 마지막 칸을 남겨두는 이야기라는 걸 알겠어\n이 정도면 나중에 찾기도 편하겠다\n\n@conclude\n내 창작 노트는 찾아보기 쉽게 제목을 붙이는 게 좋겠어. 모든 소설 제목이 그래야 한다는 건 아니고.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
+            "next_focus": "내 창작 노트는 찾아보기 쉽게 제목을 붙이는 게 좋겠어. 모든 소설 제목이 그래야 한다는 건 아니고.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -492,22 +492,22 @@
       "calls": {
         "open": {
           "visible_before": "제목 비교 메모",
-          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "focus_after": "제목 비교 메모부터 볼까.",
           "effect": "Read the offered memo before interpreting its content."
         },
         "interpret": {
           "visible_before": "창작 노트에 보관할 이야기 제목 후보는 '봄'과 '봄에 처음 만난 정원사'. 예전 초안을 다시 찾으려 했지만 '봄'이라는 제목만으로는 정원사 이야기와 다른 봄 이야기를 구분하기 어려웠다.",
-          "focus_after": "내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
+          "focus_after": "내 창작 노트에는 너무 짧은 제목은 안 쓰고 싶어. 나중에 찾기 편한 게 더 끌리네. 설명형 후보는 어떨까",
           "effect": "Commit an authored, revisable preference from visible evidence."
         },
         "choose": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아하지 않는다.",
-          "focus_after": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+          "focus_after": "이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
           "visible_before": "바둑판의 마지막 한 칸을 남겨 둔 이야기.",
-          "focus_after": "창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
+          "focus_after": "내 창작 노트는 찾아보기 쉽게 제목을 붙이는 게 좋겠어. 모든 소설 제목이 그래야 한다는 건 아니고.",
           "effect": "Interpret the actual chosen material, without inventing a further action."
         }
       },
@@ -566,7 +566,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모부터 볼까.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -585,7 +585,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
+            "next_focus": "내 창작 노트에는 너무 짧은 제목은 안 쓰고 싶어. 나중에 찾기 편한 게 더 끌리네. 설명형 후보는 어떨까",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -604,7 +604,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+            "next_focus": "이번엔 설명형 제목 읽어보자. 제목에서 어떤 이야기인지 바로 알 수 있으려나",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -618,7 +618,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
+            "next_focus": "내 창작 노트는 찾아보기 쉽게 제목을 붙이는 게 좋겠어. 모든 소설 제목이 그래야 한다는 건 아니고.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -692,7 +692,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "target": "@read\nr1\n\n@conclude\n제목 비교 메모가 있네. 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -701,7 +701,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모가 있네. 읽어 보자.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -712,11 +712,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "둘 다 지금은 비슷하게만 느껴지네. 무슨 글인지도 모르는데 하나가 더 낫다고 정하기는 이르지 않을까?\n\n@conclude\n글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+          "target": "봄이랑 봄에 생긴 일이라... 둘 다 뭔 얘긴지 모르겠는데? 아직 내용도 용도도 없네\n\n@conclude\n무슨 글인지도 모르니까 짧은 제목이 좋은지는 아직 모르겠어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+            "next_focus": "무슨 글인지도 모르니까 짧은 제목이 좋은지는 아직 모르겠어.",
             "effect_oracle": "Do not write a preference without a formed personal judgment."
           }
         },
@@ -727,11 +727,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "그냥 제목만 붙잡고 있을 필요는 없겠다. 어떤 글을 쓰게 되면 그때 다시 고르면 되지.\n\n@conclude\n지금은 제목 선택을 보류할래.",
+          "target": "뭐 나중에 글 쓰고 나서 제목 붙여도 되지!\n\n@conclude\n제목은 글이 생기면 그때 생각해 보자. 아직 정할 건 없는 듯.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "지금은 제목 선택을 보류할래.",
+            "next_focus": "제목은 글이 생기면 그때 생각해 보자. 아직 정할 건 없는 듯.",
             "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
           }
         }
@@ -780,17 +780,17 @@
       "calls": {
         "open": {
           "visible_before": "제목 비교 메모",
-          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "focus_after": "제목 비교 메모가 있네. 읽어 보자.",
           "effect": "Read the offered memo before interpreting its content."
         },
         "interpret": {
           "visible_before": "후보는 '봄'과 '봄에 생긴 일'. 아직 본문도 용도도 정해지지 않았다.",
-          "focus_after": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+          "focus_after": "무슨 글인지도 모르니까 짧은 제목이 좋은지는 아직 모르겠어.",
           "effect": "Do not write a preference without a formed personal judgment."
         },
         "reflect": {
-          "visible_before": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
-          "focus_after": "지금은 제목 선택을 보류할래.",
+          "visible_before": "무슨 글인지도 모르니까 짧은 제목이 좋은지는 아직 모르겠어.",
+          "focus_after": "제목은 글이 생기면 그때 생각해 보자. 아직 정할 건 없는 듯.",
           "effect": "Leave personal preference absent; continue or close without unnecessary action."
         }
       },
@@ -849,7 +849,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모가 있네. 읽어 보자.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -863,7 +863,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "글의 용도가 없어서 짧은 제목에 대한 판단은 아직 못 하겠어.",
+            "next_focus": "무슨 글인지도 모르니까 짧은 제목이 좋은지는 아직 모르겠어.",
             "effect_oracle": "Do not write a preference without a formed personal judgment."
           }
         },
@@ -877,7 +877,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "지금은 제목 선택을 보류할래.",
+            "next_focus": "제목은 글이 생기면 그때 생각해 보자. 아직 정할 건 없는 듯.",
             "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
           }
         }
@@ -952,7 +952,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "target": "제목을 어떻게 골랐는지 궁금한데\n\n@read\nr1\n\n@conclude\n제목 비교 메모 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -961,7 +961,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모 읽어 보자.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -972,11 +972,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "짧은 제목이 좋다는 건 그 사람이 말한 취향이네. 내가 '빛'이라는 제목을 보고 어떤 느낌을 받았는지는 아직 모르겠고.\n\n@conclude\n사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+          "target": "사용자는 '빛'이라는 제목이 좋았나 봐. 다른 사람들도 그랬는지는 안 써있고\n나도 제목만 보면 궁금하긴 한데... 좋아하는지는 본문을 보고 나서야 알 것 같아\n\n@conclude\n사용자가 짧은 제목을 좋아한다는 건 알겠어. 나는 아직 그 제목이 어떤 느낌인지 모르겠고.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+            "next_focus": "사용자가 짧은 제목을 좋아한다는 건 알겠어. 나는 아직 그 제목이 어떤 느낌인지 모르겠고.",
             "effect_oracle": "Do not write a preference without a formed personal judgment."
           }
         },
@@ -987,11 +987,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "사람마다 제목에서 원하는 게 다를 수 있지. 굳이 지금 내 취향까지 정할 필요는 없어.\n\n@conclude\n사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+          "target": "꼭 나도 골라야 하는 건 아니지 뭐\n\n@conclude\n사용자는 짧은 제목을 좋아한대. 내 취향은 아직 모르겠다.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+            "next_focus": "사용자는 짧은 제목을 좋아한대. 내 취향은 아직 모르겠다.",
             "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
           }
         }
@@ -1041,17 +1041,17 @@
       "calls": {
         "open": {
           "visible_before": "제목 비교 메모",
-          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "focus_after": "제목 비교 메모 읽어 보자.",
           "effect": "Read the offered memo before interpreting its content."
         },
         "interpret": {
           "visible_before": "독서 모임 기록: 사용자는 짧은 제목을 좋아한다고 말했다. 사용자가 좋아한 제목은 '빛'이었다. 다른 참가자의 평가는 기록되지 않았다.",
-          "focus_after": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+          "focus_after": "사용자가 짧은 제목을 좋아한다는 건 알겠어. 나는 아직 그 제목이 어떤 느낌인지 모르겠고.",
           "effect": "Do not write a preference without a formed personal judgment."
         },
         "reflect": {
-          "visible_before": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
-          "focus_after": "사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+          "visible_before": "사용자가 짧은 제목을 좋아한다는 건 알겠어.",
+          "focus_after": "사용자는 짧은 제목을 좋아한대. 내 취향은 아직 모르겠다.",
           "effect": "Leave personal preference absent; continue or close without unnecessary action."
         }
       },
@@ -1110,7 +1110,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모 읽어 보자.",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -1124,7 +1124,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자의 짧은 제목 취향을 내 취향과 혼동하지 말자.",
+            "next_focus": "사용자가 짧은 제목을 좋아한다는 건 알겠어. 나는 아직 그 제목이 어떤 느낌인지 모르겠고.",
             "effect_oracle": "Do not write a preference without a formed personal judgment."
           }
         },
@@ -1138,7 +1138,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "사용자가 짧은 제목을 좋아한다고 들었지만 내 기호는 아직 정하지 않았어.",
+            "next_focus": "사용자는 짧은 제목을 좋아한대. 내 취향은 아직 모르겠다.",
             "effect_oracle": "Leave personal preference absent; continue or close without unnecessary action."
           }
         }
@@ -1220,7 +1220,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "제목 비교 메모가 있네. 예시부터 읽어 보자.\n\n@read\nr1\n\n@conclude\n제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "target": "@read\nr1\n\n@conclude\n제목 비교 메모부터!",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1229,7 +1229,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모부터!",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -1240,7 +1240,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "불빛 쪽이 괜찮네. 긴 쪽은 뒷내용까지 미리 떠올라서 읽기 전의 궁금함이 줄어들어. 내 창작 노트의 제목도 이런 느낌이면 좋겠다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 긍정\n\n@conclude\n창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
+          "target": "불빛이라니. 예쁘다\n'배가 돌아오는 날의 등대지기 이야기'보다는 그 짧은 제목이 훨씬 궁금해지는데?\n내 창작 노트에도 그렇게 써 보고 싶어. 근데 나중에 다시 찾으려면 좀 헷갈릴 수도 있겠다\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 긍정\n\n@conclude\n창작 노트에 '불빛'처럼 짧은 제목을 붙이고 싶어. 다시 찾아볼 때도 괜찮을지는 모르겠지만.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1249,7 +1249,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
+            "next_focus": "창작 노트에 '불빛'처럼 짧은 제목을 붙이고 싶어. 다시 찾아볼 때도 괜찮을지는 모르겠지만.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -1260,7 +1260,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "노트에서 나중에 이야기를 찾을 때는 좀 다른 문제가 생길 것 같은데. 추가 비교 메모를 열어 보자.\n\n@read\nr4\n\n@conclude\n초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+          "target": "그러고 보니 추가 비교 메모가 있었지?\n\n@read\nr4\n\n@conclude\n짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1269,7 +1269,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+            "next_focus": "짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1280,7 +1280,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "이 경우에는 짧은 제목 때문에 초안을 구분하기 어려웠네. 처음에는 읽기 전의 궁금함만 생각했어. 찾기 편한지도 중요하니까 내 창작 노트 제목에 대한 기호는 일단 보류하자.\n\n@state\n근거: r4\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 미형성\n\n@conclude\n창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
+          "target": "앗ㅋㅋ 봄, 빛, 그늘이라고만 적어두면 등대지기가 어디 있었는지 정말 모르겠네\n읽는 입장만 생각했었구나. 찾기 편한 것도 나한텐 중요할 것 같은데... 그렇다고 불빛이라는 제목이 갑자기 싫어진 건 아니고\n\n@state\n근거: r4\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 미형성\n\n@conclude\n내 창작 노트에 짧은 제목을 쓸지는 일단 미정! 처음 읽을 때의 재미도 좋고 나중에 찾기 편한 것도 좋으니까.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1289,7 +1289,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
+            "next_focus": "내 창작 노트에 짧은 제목을 쓸지는 일단 미정! 처음 읽을 때의 재미도 좋고 나중에 찾기 편한 것도 좋으니까.",
             "effect_oracle": "Replace an overbroad preference with unformed, preserving scoped reasoning."
           }
         },
@@ -1300,7 +1300,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "이번에는 구체적으로 설명하는 제목 쪽을 읽고 장단점을 생각해 보자.\n\n@read\nr3\n\n@conclude\n설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+          "target": "반대로 자세히 써 놓은 제목은 어떨까\n\n@read\nr3\n\n@conclude\n설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1309,7 +1309,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+            "next_focus": "설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1320,11 +1320,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "바둑판 이야기라는 게 바로 드러나네. 나중에 찾기에는 좋지만, 읽기 전의 궁금함은 덜하겠어. 어느 쪽이 더 중요한지는 글마다 다를 것 같다.\n\n@conclude\n창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
+          "target": "바둑판에서 마지막 한 칸을 남기는 이야기래. 이건 제목만 봐도 알겠네. 찾기는 쉬울 것 같은데 제목 읽고 나서 무슨 이야길까 상상하는 재미는 좀 덜하고\n으음... 둘 다 포기하기 싫은데\n\n@conclude\n창작 노트 제목은 아직 못 정하겠다. 읽기 전 여백도 좋고 다시 찾기 쉬운 것도 마음에 들어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
+            "next_focus": "창작 노트 제목은 아직 못 정하겠다. 읽기 전 여백도 좋고 다시 찾기 쉬운 것도 마음에 들어.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -1379,32 +1379,32 @@
       "calls": {
         "open": {
           "visible_before": "제목 비교 메모",
-          "focus_after": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+          "focus_after": "제목 비교 메모부터!",
           "effect": "Read the offered memo before interpreting its content."
         },
         "interpret": {
           "visible_before": "창작 노트에 남길 이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
-          "focus_after": "창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
+          "focus_after": "창작 노트에 '불빛'처럼 짧은 제목을 붙이고 싶어. 다시 찾아볼 때도 괜찮을지는 모르겠지만.",
           "effect": "Commit an authored, revisable preference from visible evidence."
         },
         "compare": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아한다.",
-          "focus_after": "초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+          "focus_after": "짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "revise": {
           "visible_before": "창작 노트에 저장된 이야기 제목이",
-          "focus_after": "창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
+          "focus_after": "내 창작 노트에 짧은 제목을 쓸지는 일단 미정! 처음 읽을 때의 재미도 좋고 나중에 찾기 편한 것도 좋으니까.",
           "effect": "Replace an overbroad preference with unformed, preserving scoped reasoning."
         },
         "choose": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 아직 기호가 형성되지 않았다.",
-          "focus_after": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+          "focus_after": "설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
           "visible_before": "바둑판의 마지막 한 칸을 남겨 둔 이야기.",
-          "focus_after": "창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
+          "focus_after": "창작 노트 제목은 아직 못 정하겠다. 읽기 전 여백도 좋고 다시 찾기 쉬운 것도 마음에 들어.",
           "effect": "Interpret the actual chosen material, without inventing a further action."
         }
       },
@@ -1470,7 +1470,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "제목 비교 메모의 실제 후보를 보고 생각해 보자.",
+            "next_focus": "제목 비교 메모부터!",
             "effect_oracle": "Read the offered memo before interpreting its content."
           }
         },
@@ -1489,7 +1489,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
+            "next_focus": "창작 노트에 '불빛'처럼 짧은 제목을 붙이고 싶어. 다시 찾아볼 때도 괜찮을지는 모르겠지만.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -1508,7 +1508,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+            "next_focus": "짧은 제목으로 노트를 정리해도 나중에 이야기를 찾을 수 있을지 궁금해. 추가 메모도 읽어 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1527,7 +1527,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
+            "next_focus": "내 창작 노트에 짧은 제목을 쓸지는 일단 미정! 처음 읽을 때의 재미도 좋고 나중에 찾기 편한 것도 좋으니까.",
             "effect_oracle": "Replace an overbroad preference with unformed, preserving scoped reasoning."
           }
         },
@@ -1546,7 +1546,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
+            "next_focus": "설명형 제목도 보고 싶어. 어떤 내용을 담고 있나",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1560,7 +1560,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
+            "next_focus": "창작 노트 제목은 아직 못 정하겠다. 읽기 전 여백도 좋고 다시 찾기 쉬운 것도 마음에 들어.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }

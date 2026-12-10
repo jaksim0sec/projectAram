@@ -20,6 +20,7 @@ def run(root, tokenizer_path, *, profile="v1"):
         bundles=p.load(directory/"compositional-preview.json")
     else:
         raise ValueError("unknown commissioning profile")
+    previous={b["source"]["trajectory_id"]:b["source"] for group in p.load(directory/"history"/"pre-voice-bundles.json") for b in group}
     root=Path(root).resolve()
     root.mkdir(parents=True,exist_ok=False)
     allocation={"schema":"aram-author-orders-v1","stage":"batch","slots":[b["slot"] for b in bundles]}
@@ -36,6 +37,16 @@ def run(root, tokenizer_path, *, profile="v1"):
         if profile=="revised-v1":
             old=root/"prior"/(tid+"-r1.json")
             p.write(old,originals[tid])
+            prior=previous[tid]
+            prior["revision"]=2
+            prior["previous_revision"]=p.artifact(root,old)
+            old2=root/"prior"/(tid+"-r2.json")
+            p.write(old2,prior)
+            s["revision"]=3
+            s["previous_revision"]=p.artifact(root,old2)
+        elif profile in (p.PSM_FIXTURE_PROFILE,"compositional"):
+            old=root/"prior"/(tid+"-r1.json")
+            p.write(old,previous[tid])
             s["revision"]=2
             s["previous_revision"]=p.artifact(root,old)
         p.pilot.check_source(s,orders)

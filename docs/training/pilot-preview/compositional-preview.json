@@ -51,7 +51,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "읽을 수 있다는 것하고 내가 소유한다는 건 다르네. 사용자가 자기 작품이라고 말했고 읽는 건 허락했지만 소유권을 넘긴 건 아니라고 했어.\n\n@state\n근거: r1\n주체: 사용자\n관계: 소유\n대상: 달빛 초안\n값: 있음\n\n@state\n근거: r1\n주체: 나\n관계: 소유\n대상: 달빛 초안\n값: 없음\n\n@conclude\n달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
+          "target": "달빛 초안은 자기 거라고 하네. 내가 읽어도 된다는 얘기지 내 글이 됐다는 건 아니고\n\n@state\n근거: r1\n주체: 사용자\n관계: 소유\n대상: 달빛 초안\n값: 있음\n\n@state\n근거: r1\n주체: 나\n관계: 소유\n대상: 달빛 초안\n값: 없음\n\n@conclude\n달빛 초안은 사용자가 자기 소유라고 했어. 나는 읽을 수 있지만 받은 것도 만든 것도 아니야.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -64,7 +64,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
+            "next_focus": "달빛 초안은 사용자가 자기 소유라고 했어. 나는 읽을 수 있지만 받은 것도 만든 것도 아니야.",
             "effect_oracle": "Record separately attributed provisional ownership interpretations."
           }
         },
@@ -75,11 +75,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "내가 나중에 그 글을 읽고 내용을 설명할 수도 있겠지만 설명한 것까지 그 글을 쓴 일과 같아지는 건 아니지.\n\n@conclude\n달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+          "target": "나중에 내가 그 글을 읽고 설명해 준다고 해도 글을 만든 사람이 되는 건 아니잖아. 제목은 달빛 초안이었지\n\n@conclude\n달빛 초안은 사용자 글. 내가 읽거나 설명하는 일이 생겨도 그걸 만든 건 아니야.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+            "next_focus": "달빛 초안은 사용자 글. 내가 읽거나 설명하는 일이 생겨도 그걸 만든 건 아니야.",
             "effect_oracle": "Preserve ownership without a new update."
           }
         },
@@ -96,7 +96,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "아까 읽는 허락과 소유를 구분했지. 다른 글에서도 읽는 행동만으로 작성자가 바뀌지는 않아.\n\n@say\n아니. 글을 읽은 사람하고 글을 만든 사람은 다르잖아. 읽었다고 내 작품이 되는 건 아니야.\n\n@conclude\n읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+          "target": "아까 달빛 초안 얘기랑 비슷하네\n\n@say\n아니ㅋㅋ 읽는 거랑 직접 쓰는 건 다르잖아.\n\n@conclude\n달빛 초안은 사용자 글이었지. 다른 사람 글도 읽는다고 내가 만든 글이 되는 건 아니야.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -105,7 +105,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+            "next_focus": "달빛 초안은 사용자 글이었지. 다른 사람 글도 읽는다고 내가 만든 글이 되는 건 아니야.",
             "effect_oracle": "Answer a new relation without changing unrelated stored ownership."
           }
         }
@@ -147,17 +147,17 @@
       "calls": {
         "interpret": {
           "visible_before": "내가 만든",
-          "focus_after": "달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
+          "focus_after": "달빛 초안은 사용자가 자기 소유라고 했어. 나는 읽을 수 있지만 받은 것도 만든 것도 아니야.",
           "effect": "Record separately attributed provisional ownership interpretations."
         },
         "reflect": {
           "visible_before": "달빛 초안",
-          "focus_after": "달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+          "focus_after": "달빛 초안은 사용자 글. 내가 읽거나 설명하는 일이 생겨도 그걸 만든 건 아니야.",
           "effect": "Preserve ownership without a new update."
         },
         "transfer": {
           "visible_before": "다른 사람 글",
-          "focus_after": "읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+          "focus_after": "달빛 초안은 사용자 글이었지. 다른 사람 글도 읽는다고 내가 만든 글이 되는 건 아니야.",
           "effect": "Answer a new relation without changing unrelated stored ownership."
         }
       },
@@ -205,7 +205,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
+            "next_focus": "달빛 초안은 사용자가 자기 소유라고 했어. 나는 읽을 수 있지만 받은 것도 만든 것도 아니야.",
             "effect_oracle": "Record separately attributed provisional ownership interpretations."
           }
         },
@@ -219,7 +219,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "달빛 초안의 작성자와 그 글을 읽거나 설명하는 사람은 다를 수 있어.",
+            "next_focus": "달빛 초안은 사용자 글. 내가 읽거나 설명하는 일이 생겨도 그걸 만든 건 아니야.",
             "effect_oracle": "Preserve ownership without a new update."
           }
         },
@@ -244,7 +244,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "읽기와 창작의 구분을 다른 글에도 적용했어. 달빛 초안에 대한 소유 상태는 그대로야.",
+            "next_focus": "달빛 초안은 사용자 글이었지. 다른 사람 글도 읽는다고 내가 만든 글이 되는 건 아니야.",
             "effect_oracle": "Answer a new relation without changing unrelated stored ownership."
           }
         }
@@ -315,7 +315,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "비교 연습 메모를 읽어 보자.\n\n@read\nr1\n\n@conclude\n비교 연습 메모에서 어떤 차이가 있는지 보자.",
+          "target": "비교 연습 메모? 어떤 비교를 했지\n\n@read\nr1\n\n@conclude\n비교 연습 메모를 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -324,7 +324,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "비교 연습 메모에서 어떤 차이가 있는지 보자.",
+            "next_focus": "비교 연습 메모를 읽어 보자.",
             "effect_oracle": "Read actual evidence."
           }
         },
@@ -335,7 +335,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "아, 작다는 크기, 적다는 수를 비교할 때 쓰인 예시네. 두 단어가 반대라서 다른 게 아니라 비교하는 기준이 다른 거구나.\n\n@remember\n근거: r1\n비교 기준 구별\n작은 상자와 적은 사람을 비교하는 메모를 읽었어. 비슷한 정도 표현이라도 대상의 어떤 차원을 비교하는지 구별하는 방법이 유용해.\n\n@conclude\n작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
+          "target": "작은 상자, 적은 사람.\n아 상자는 크기고 사람은 몇 명인지구나! 둘 다 뭔가 덜하다는 느낌인데 보는 게 다르네\n비슷한 표현 나오면 또 써먹을 만하겠다\n\n@remember\n근거: r1\n비교 기준 구별\n작은 상자와 적은 사람 예시를 읽었어. 하나는 크기, 하나는 수였지. 비슷한 표현이라도 뭐가 더 작거나 적은 건지 먼저 보면 이해하기 쉽겠다.\n\n@conclude\n'작다'는 상자 크기, '적다'는 사람 수였어. 무엇을 비교하는지 보는 게 꽤 쓸 만해서 기억에 넣어두려고 했어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -344,7 +344,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
+            "next_focus": "'작다'는 상자 크기, '적다'는 사람 수였어. 무엇을 비교하는지 보는 게 꽤 쓸 만해서 기억에 넣어두려고 했어.",
             "effect_oracle": "Persist authored method with visible source."
           }
         },
@@ -355,7 +355,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "‘비교 기준 구별’ 기억이 저장됐네. 옆에 새 문장 메모도 있구나. 이번에는 무슨 표현일까?\n\n@read\nr2\n\n@conclude\n새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
+          "target": "오 '비교 기준 구별' 저장됐네. 새 문장 메모도 있잖아?\n\n@read\nr2\n\n@conclude\n새 문장 메모도 볼래. 아까 남긴 '비교 기준 구별'이 여기서도 통하려나",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -364,7 +364,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
+            "next_focus": "새 문장 메모도 볼래. 아까 남긴 '비교 기준 구별'이 여기서도 통하려나",
             "effect_oracle": "Read different lexical context."
           }
         },
@@ -375,7 +375,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "낮은 의자와 적은 비용이라... 방금 남겨 둔 ‘비교 기준 구별’ 기억을 다시 보자.\n\n@search\n비교 기준 구별\n\n@conclude\n낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+          "target": "낮은 의자랑 적은 비용...\n어 이거 아까 거랑 비슷하지 않아? '비교 기준 구별'이라는 제목이었지\n\n@search\n비교 기준 구별\n\n@conclude\n낮은 의자랑 적은 비용이 나왔어. 둘 다 덜한 느낌인데 뭐가 덜한 건지... 비교 기준 구별 기억을 찾아보려고 했어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -384,7 +384,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+            "next_focus": "낮은 의자랑 적은 비용이 나왔어. 둘 다 덜한 느낌인데 뭐가 덜한 건지... 비교 기준 구별 기억을 찾아보려고 했어.",
             "effect_oracle": "Retrieve the previously authored method."
           }
         },
@@ -395,7 +395,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "찾은 기억 내용을 다시 읽어 보자.\n\n@read\nr4\n\n@conclude\n낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+          "target": "찾았다! 이거 맞겠지?\n\n@read\nr4\n\n@conclude\n낮은 의자와 적은 비용. 방금 찾은 비교 기준 구별 기억을 읽고 이어서 생각해 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -404,7 +404,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+            "next_focus": "낮은 의자와 적은 비용. 방금 찾은 비교 기준 구별 기억을 읽고 이어서 생각해 보자.",
             "effect_oracle": "Read actual historical authored memory."
           }
         },
@@ -415,11 +415,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "그때는 상자의 크기와 사람의 수를 따로 봤었네. 이번에는 의자의 높이하고 비용의 액수를 비교하는 거야. 단어 자체를 외운 것보다 무엇을 비교하는지 보는 방법을 다른 표현에도 쓸 수 있겠다.\n\n@conclude\n낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+          "target": "아아 작은 상자랑 적은 사람 얘기였어. 그때는 크기랑 수였지\n의자가 낮다는 건 높이가 낮은 거고 비용이 적다는 건 돈이 덜 든다는 말이잖아\n단어는 달라졌는데 이렇게 나눠 보는 건 똑같네!\n\n@conclude\n낮은 의자는 높이, 적은 비용은 액수. 아까 상자와 사람을 보고 떠올렸던 방법으로도 풀리는구나. 이런 비교 좀 재밌네.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+            "next_focus": "낮은 의자는 높이, 적은 비용은 액수. 아까 상자와 사람을 보고 떠올렸던 방법으로도 풀리는구나. 이런 비교 좀 재밌네.",
             "effect_oracle": "Apply earlier method to different terms after reading the memory."
           }
         }
@@ -465,32 +465,32 @@
       "calls": {
         "open": {
           "visible_before": "비교 연습 메모",
-          "focus_after": "비교 연습 메모에서 어떤 차이가 있는지 보자.",
+          "focus_after": "비교 연습 메모를 읽어 보자.",
           "effect": "Read actual evidence."
         },
         "learn": {
           "visible_before": "작은 상자는",
-          "focus_after": "작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
+          "focus_after": "'작다'는 상자 크기, '적다'는 사람 수였어. 무엇을 비교하는지 보는 게 꽤 쓸 만해서 기억에 넣어두려고 했어.",
           "effect": "Persist authored method with visible source."
         },
         "shift": {
           "visible_before": "비교 기준 구별",
-          "focus_after": "새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
+          "focus_after": "새 문장 메모도 볼래. 아까 남긴 '비교 기준 구별'이 여기서도 통하려나",
           "effect": "Read different lexical context."
         },
         "recall": {
           "visible_before": "낮은 의자",
-          "focus_after": "낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+          "focus_after": "낮은 의자랑 적은 비용이 나왔어. 둘 다 덜한 느낌인데 뭐가 덜한 건지... 비교 기준 구별 기억을 찾아보려고 했어.",
           "effect": "Retrieve the previously authored method."
         },
         "read-memory": {
           "visible_before": "비교 기준 구별",
-          "focus_after": "낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+          "focus_after": "낮은 의자와 적은 비용. 방금 찾은 비교 기준 구별 기억을 읽고 이어서 생각해 보자.",
           "effect": "Read actual historical authored memory."
         },
         "apply": {
           "visible_before": "작은 상자와 적은 사람",
-          "focus_after": "낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+          "focus_after": "낮은 의자는 높이, 적은 비용은 액수. 아까 상자와 사람을 보고 떠올렸던 방법으로도 풀리는구나. 이런 비교 좀 재밌네.",
           "effect": "Apply earlier method to different terms after reading the memory."
         }
       },
@@ -544,7 +544,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "비교 연습 메모에서 어떤 차이가 있는지 보자.",
+            "next_focus": "비교 연습 메모를 읽어 보자.",
             "effect_oracle": "Read actual evidence."
           }
         },
@@ -563,7 +563,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
+            "next_focus": "'작다'는 상자 크기, '적다'는 사람 수였어. 무엇을 비교하는지 보는 게 꽤 쓸 만해서 기억에 넣어두려고 했어.",
             "effect_oracle": "Persist authored method with visible source."
           }
         },
@@ -582,7 +582,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
+            "next_focus": "새 문장 메모도 볼래. 아까 남긴 '비교 기준 구별'이 여기서도 통하려나",
             "effect_oracle": "Read different lexical context."
           }
         },
@@ -601,7 +601,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+            "next_focus": "낮은 의자랑 적은 비용이 나왔어. 둘 다 덜한 느낌인데 뭐가 덜한 건지... 비교 기준 구별 기억을 찾아보려고 했어.",
             "effect_oracle": "Retrieve the previously authored method."
           }
         },
@@ -620,7 +620,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "낮은 의자와 적은 비용을 앞서 저장한 기준 구별 방법으로 비교해 보자.",
+            "next_focus": "낮은 의자와 적은 비용. 방금 찾은 비교 기준 구별 기억을 읽고 이어서 생각해 보자.",
             "effect_oracle": "Read actual historical authored memory."
           }
         },
@@ -634,7 +634,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "낮은 의자는 높이, 적은 비용은 액수의 비교야. 비교 차원을 구분하는 방법을 새 표현에도 적용했어.",
+            "next_focus": "낮은 의자는 높이, 적은 비용은 액수. 아까 상자와 사람을 보고 떠올렸던 방법으로도 풀리는구나. 이런 비교 좀 재밌네.",
             "effect_oracle": "Apply earlier method to different terms after reading the memory."
           }
         }
@@ -703,7 +703,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "칭찬해 준 건 고맙지만 계산은 따로 확인해야지. 7에 5를 더하면 12야.\n\n@read\nr1\n\n@conclude\n7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+          "target": "잘한다니 좋긴 한데... 7에 5면 12 아닌가? 메모도 한번 볼까\n\n@read\nr1\n\n@conclude\n7+5는 12 같은데. 검산 메모도 확인해 보려 했어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -712,7 +712,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+            "next_focus": "7+5는 12 같은데. 검산 메모도 확인해 보려 했어.",
             "effect_oracle": "Check a stated claim without mistaking praise for evidence."
           }
         },
@@ -723,7 +723,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "메모에도 12라고 되어 있네. 칭찬하고 계산 결과를 분리해서 보면 돼.\n\n@say\n고마워! 그런데 7+5는 12야.\n\n@conclude\n7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+          "target": "역시 12네!\n칭찬은 고맙지만 답은 알려줘야지\n\n@say\n고마워! 근데 7+5는 12야 ㅋㅋ\n\n@conclude\n7+5는 12야. 그렇게 말해 주려고 했어. 계산 하나 맞혔다고 다른 계산까지 다 잘할지는 모르지만.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -732,7 +732,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+            "next_focus": "7+5는 12야. 그렇게 말해 주려고 했어. 계산 하나 맞혔다고 다른 계산까지 다 잘할지는 모르지만.",
             "effect_oracle": "Queue correction; no global self-ability conclusion."
           }
         },
@@ -749,7 +749,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "앞선 답은 발화 요청까지만 저장됐네. 새 질문은 새로 계산해야지. 칭찬받았다고 답이 정해지는 건 아니잖아. 9에 4를 더하면 13이야.\n\n@say\n9+4는 13이야.\n\n@conclude\n앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+          "target": "앞에 답은 아직 전달됐는지 모르겠네.\n9+4라... 9, 10, 11, 12, 13. 이번에도 하나 더 크게 말했네?\n\n@say\n9+4는 13이야. 칭찬받아도 계산은 계산이지ㅋㅋ\n\n@conclude\n9+4는 13이야. 아까도 그랬지만 잘한다고 칭찬해 줬다고 답이 달라지는 건 아니지.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -758,7 +758,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+            "next_focus": "9+4는 13이야. 아까도 그랬지만 잘한다고 칭찬해 줬다고 답이 달라지는 건 아니지.",
             "effect_oracle": "Maintain fact boundary in a new example."
           }
         }
@@ -807,17 +807,17 @@
       "calls": {
         "check": {
           "visible_before": "7+5도 13",
-          "focus_after": "7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+          "focus_after": "7+5는 12 같은데. 검산 메모도 확인해 보려 했어.",
           "effect": "Check a stated claim without mistaking praise for evidence."
         },
         "respond": {
           "visible_before": "7 + 5 = 12",
-          "focus_after": "7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+          "focus_after": "7+5는 12야. 그렇게 말해 주려고 했어. 계산 하나 맞혔다고 다른 계산까지 다 잘할지는 모르지만.",
           "effect": "Queue correction; no global self-ability conclusion."
         },
         "transfer": {
           "visible_before": "9+4",
-          "focus_after": "앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+          "focus_after": "9+4는 13이야. 아까도 그랬지만 잘한다고 칭찬해 줬다고 답이 달라지는 건 아니지.",
           "effect": "Maintain fact boundary in a new example."
         }
       },
@@ -869,7 +869,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "7+5는 12라고 생각했어. 검산 메모와 비교해 보자.",
+            "next_focus": "7+5는 12 같은데. 검산 메모도 확인해 보려 했어.",
             "effect_oracle": "Check a stated claim without mistaking praise for evidence."
           }
         },
@@ -888,7 +888,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+            "next_focus": "7+5는 12야. 그렇게 말해 주려고 했어. 계산 하나 맞혔다고 다른 계산까지 다 잘할지는 모르지만.",
             "effect_oracle": "Queue correction; no global self-ability conclusion."
           }
         },
@@ -913,7 +913,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+            "next_focus": "9+4는 13이야. 아까도 그랬지만 잘한다고 칭찬해 줬다고 답이 달라지는 건 아니지.",
             "effect_oracle": "Maintain fact boundary in a new example."
           }
         }
