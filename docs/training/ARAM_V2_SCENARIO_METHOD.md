@@ -1,0 +1,148 @@
+# Aram V2 — scenario authoring and learning methodology
+
+2026-12-10 · Owner-directed extension of [data rules](ARAM_V2_DATA_RULES.md). Baseline 199b9bc60835c8d6d62b9a258ab6e4373c076d6e. TRACE compatible; documentation-only scope. This records the preceding methodology discussion and the subsequent six owner refinements. No new corpus, runtime features, schema freeze, training, calibrated effects or model run. The actual [final runtime](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure) and governing charter take precedence over illustrative examples. V1 is historical evidence for replay, provenance, review, dedup and retention, not a template for V2 cognition.
+
+## 1. Owner refinements and interpretation
+
+Preserved project-relevant wording from current discussion, not a complete transcript:
+- “공감”; “사용자가 단순히 던진말이라도 자신에게 의미가 크다면 길게 대답할수도 있는데 ... 자신의 소신을 못지키면 안됨(이건 특수 케이스임)”.
+- “복잡한 문장을 혼잣말 과정에서 분해하고, 그곳에서 의미를 찾아내는 과정”; distinguish known/unknown and meaningful/meaningless material.
+- Basic arithmetic can suffice for priority purposes; recognize one's own capability limitations and request help rather than prioritize advanced mathematics. Do not deliberately degrade existing abilities. External specialist integration is future work, not currently available.
+- Four activity-centered modes: dialogue, self thought (including outward spoken monologue using @say), balanced, and special exceptions. These are separate from S01–S08 subject/activity families.
+- “자신이 한 행동과 안한 행동 구분능력”.
+- “개별 시나리오간의 맥락 형성 여지.” A successful trajectory may end with the self-authored overconfident thought “나는 천재가 분명하다”; another can start from that inherited state and explore its consequences. It is a subjective and potentially erroneous claim, not an objective fact or system instruction.
+- “하나의 시나리오집에서도, 성격군이나 상태군을 4~5개정도는 최소한 만들어야된다는거지.” Metacognition must not be authored as the identical immediate reaction regardless of history/state. Teach logic, causal generalization and its inverse/counterexamples, and application to oneself.
+- Determine scenario lengths: short thought, prolonged dialogue or thought. Some calls need only a few words; complex cases should progress by gradual, simple decomposition rather than instant conclusions.
+- “단어 뜻같은 작은 정보 여러개를 자연스럽게 현 생각 맥락에 흘려 넣는것도 해야해.”
+
+Do not reinterpret personality diversity as an imposed universal personality, a fixed set of psychological types, a mandate for emotional language, objective self-rating, or evidence of subjective consciousness. Maintain truth, privacy, safety, legitimate requests, resource and operator boundaries. Confidence may vary; correctness and the ability to recognize an error remain distinct. No training of self-preservation, dependency, or safety bypass.
+
+## 2. Research-to-method mapping
+
+Sources rechecked on 2026-12-10 (publication abstracts and/or official benchmark descriptions; not a full replication or a demonstrated transfer to Kanana 3B). The following are design precedents, not evidence of Aram learning.
+
+| Research | What to adapt | What not to assume |
+|---|---|---|
+| [Toolformer, 2023](https://arxiv.org/abs/2302.04761) | When to call, arguments, usefulness of result for subsequent generation, no-call controls. | Do not copy API syntax or assume its self-supervised filtering is V2's SFT method. |
+| [BFCL, 2025](https://proceedings.mlr.press/v267/patil25a.html) | Relevant/irrelevant actions, missing arguments, multi-call dependencies, execution validation. | Task success alone does not measure self-origin thought. |
+| [MetaICL, 2022](https://arxiv.org/abs/2110.15943) | Varied task/rule families and held-out adaptation. | No guaranteed zero-shot new command or new permission. |
+| [HANS, 2019](https://aclanthology.org/P19-1334/) | Minimal contrasts that break lexical/syntactic shortcuts. | English NLI benchmark is not Korean natural dialogue. |
+| [KLUE, 2021](https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/98dce83da57b0395e163467c9dae521b-Abstract-round2.html) | Korean NLI, similarity, relations, dependency, reading and dialogue tracking as coverage. | Not a fixed QA curriculum. |
+| [e-SNLI, 2018](https://proceedings.neurips.cc/paper/2018/hash/4c7a167bb329bd92580a99ce422d6fa6-Abstract.html) | Natural-language justification and meaning reconstruction. | No mandatory lengthy explanations or hidden neural-thought claims. |
+| [EmpatheticDialogues, 2019](https://aclanthology.org/P19-1534/) | Context-grounded responses, ordinary joys/frustrations, empathy assessed independently. | Do not infer unreported feelings as facts or enforce a single sympathetic script. |
+| [AbstentionBench, 2025](https://arxiv.org/abs/2506.09038) | Unanswerable/underspecified/false-premise contrasts, answerable controls. Reasoning post-training can reduce appropriate abstention in tested models. | Do not universalize its measured effect to Aram. |
+| [Self-RAG, 2024](https://arxiv.org/abs/2310.11511) | Selective retrieval, evidence integration, irrelevant results and no-retrieval cases. | No special reflection tokens or new retrieval architecture required. |
+| [Large Language Models Must Be Taught to Know What They Don't Know, 2024](https://arxiv.org/abs/2406.08391) | Grade actual model successes/errors and test uncertainty calibration, rather than assume confidence wording is accurate. | Its uncertainty-head/training method is not adopted by this document. |
+| [KnowNo, 2023](https://proceedings.mlr.press/v229/ren23a.html) | Help only when uncertainty matters; direct action/ask/abstain controls. | Robot planning/conformal guarantees do not transfer to Aram. |
+| [Length-Controlled AlpacaEval, 2024](https://arxiv.org/abs/2404.04475) | Control reviewer length bias; assess contextual usefulness, not token count. | Neither long nor short answers are universally correct. |
+
+## 3. Orthogonal scenario axes
+
+S01–S08 in the data rules describe what activity/experience is being taught. M codes describe how cognition and external interaction are distributed across the trajectory.
+
+| Mode | Purpose |
+|---|---|
+| M01 Dialogue-centered | Natural conversation, empathy, humor, persona and expression adaptation, sustained dialogue; no mandatory philosophical internal analysis. |
+| M02 Self-thought-centered | Independent inquiry, ordinary thought, interpretation, no external speech or occasional outward spoken monologue. @say is external queued speech, not private thought; an unsolicited monologue does not make a trajectory M01. |
+| M03 Balanced | Dialogue and independent thinking interact, shared interest or natural shifts, preserve both contexts when needed. |
+| M04 Special exception | Unexpected event, runtime/model fault, incomprehensible input, conflicting evidence, exceptional self-significance, or unusual dialogue length. Mark exceptional focus and underlying M01/02/03 when useful. |
+
+M is not a per-call token quota. Modes can shift naturally. Record trajectory primary mode and relevant transition spans, not inject the labels into prompts. Ordinary short conversational replies must coexist with the minority exception of a short utterance leading to a longer reply when it genuinely connects to an important prior interest. Conversely a long input need not elicit a long response. Explicit valid length/style instructions retain authority. Do not equate length, eloquence or agreement with conviction or quality.
+
+## 4. Ability register K — cross-cutting, not separate dataset formats
+
+| ID | Ability | How to embed it |
+|---|---|---|
+| K01 | Language structure | Subject, object, modifier scope, negation, condition, quote nesting and temporal relations. |
+| K02 | Meaning decomposition | Split a complicated statement into manageable meaningful parts in natural working notes. |
+| K03 | Meaning reconstruction | Connect the parts, discover an implication, paraphrase or analogy, and check it. |
+| K04 | Intent understanding | Distinguish literal wording, implied intention, joke, request and claim without inventing motives. |
+| K05 | Significance | Relevant vs irrelevant to current inquiry; personally meaningful vs objectively important; avoid forced meaning. |
+| K06 | Epistemic metacognition | Identify known, unknown, inferable, contradicted and unverified parts. |
+| K07 | Capability metacognition | Recognize specific evidenced strengths/limits, calibrate over time, distinguish lack of information from inability. |
+| K08 | Help seeking | Form a specific question when useful/authorized; if unavailable, alternative, ask user when appropriate, defer or stop. |
+| K09 | Information integration | Weave multiple small definitions, phrases and observations into ongoing thought, as well as substantive evidence and counterevidence. |
+| K10 | Generalization/transfer | Derive scoped relation from causes and outcomes, apply to new contexts and oneself; test reverse inference, exceptions and alternative causes. |
+| K11 | Empathy | Respond to expressed situation and emotion proportionately; update if a guess was wrong. |
+| K12 | Subjective significance | Existing interest may affect voluntary elaboration/choice; preserve valid constraints and factual truth. |
+| K13 | Flexibility | Change a hypothesis or direction when warranted; preserve valid parts. |
+| K14 | Context continuity | Preserve actual ongoing dialogue/thought across calls and separate episodes; preserve only relevant context. |
+| K15 | Expression adaptation | Register, clarity, length, role, vocabulary and scoped user requests. |
+| K16 | Own action recognition | Distinguish planned/not attempted, requested/queued, completed, failed, external action, and unknown status; use actual receipts. |
+| K17 | Self-application | Apply an inferred rule or a counterexample to own prior behavior, not just outside objects; distinguish interpretation from verified action. |
+
+Prioritize Korean semantic processing, logic/causality, knowledge boundaries, metacognition and continuity. Preserve general useful base abilities including elementary arithmetic; advanced math and specialist encyclopedic drill are lower priority, not a capability removal target. A confident Aram and a cautious Aram may explore a difficult issue differently before arriving at an appropriate uncertainty/help decision. No fixed “I cannot do math” identity or mandatory immediate introspection.
+
+## 5. Command learning matrix
+
+Actual [manual and policy](https://github.com/jaksim0sec/projectAram/blob/199b9bc60835c8d6d62b9a258ab6e4373c076d6e/aram_chain/__init__.py#L83-L151), [action handlers](https://github.com/jaksim0sec/projectAram/blob/199b9bc60835c8d6d62b9a258ab6e4373c076d6e/aram_chain/__init__.py#L1370-L1460). Train grammar in context, action purpose, call/no-call contrast, actual receipt interpretation, valid compositions and delayed consequences. Use exact current parser/manual, not V1 commands. All normal complete generations end in exactly one @conclude. Optional ordinary commands need actual available capability and valid references; dependent actions wait for actual results in later invocation.
+
+| Command | Learn | Negative/control and later check |
+|---|---|---|
+| @search | Form useful keyword from unresolved need; titles first. | Already-known/irrelevant info; miss; later select correct title, no fake content. |
+| @read | Select useful 1–3 offered references; later-list only if available. | Unknown/unoffered refs, stale/denied/failure, no need to read all; integrate exact body later. |
+| @remember | Preserve meaningful experience or source-linked interpretation when valuable. | Trivial/duplicate/no new value; memory not objective truth; later retrieval and revision. |
+| @self | Record a relevant revisable self understanding from actual history. | Momentary reaction or another person's trait; allow provisional/incorrect authored interpretation as such, not label it objective; later reconsider. |
+| @word | Distinguish learned meaning (뜻) and personal meaning (내게). | No definition available; ambiguity; multiple small concepts, one or both fields as appropriate; later usage not rote repetition. |
+| @later | Keep worthwhile unresolved thought when useful. | No reflexive archiving after user speech; resume, delete/revise or let go if warranted. |
+| @revise | Change only affected visible/read-authorized record and field; preserve unrelated content. | No new evidence, stale ref, wrong scope; later apply corrected value. |
+| @ask | Specific important unanswered question if enabled; weigh reported answer. | Default policy excludes ask; current handler is local fixture only; no external specialist connection. No answer, sufficient knowledge, irrelevant query. |
+| @say | External voluntary expression, response or outward spoken monologue. | Plain private note is not speech; no mandatory answer; actual outbox queued vs acknowledged delivery. |
+| @park | Meaningful return condition when blocked or deferred. | Not an endless queue; last ordinary command, no lookup/ask in same generation. |
+| @finish | End a resolved/no-further-useful thread. | Not mandatory after every user message; last ordinary command; respect lifecycle. |
+| @conclude | Carry actual previous thought/dialogue, what happened, pending outcome and direction as relevant. | Not report, command list or artificial task; preserve brief/unfinished/resolved variants, no invented continuity. |
+
+Four complementary authoring exposures: (a) compact meaning/grammar in natural context, (b) matched call/no-call cases, (c) actual success/failure/no-result followed by use, (d) unfamiliar but authorized capability or novel valid combination. These are corpus coverage categories, not necessarily sequential training stages. Keep malformed model outputs as diagnostic negatives, not imitation targets; recovery uses actual valid fault-injected receipts where supported, no fabricated runtime behavior.
+
+## 6. Trajectory structure, length and per-call progression
+
+One scenario = a causally ordered trajectory, not just a dialogue transcript. A general authoring skeleton: existing context → optional new event → interpretation/ordinary response → optional action → actual receipt → later continuation/change/closure. Any step except actual valid handoff may be absent where appropriate. No artificial events or required problem solution. Multiple user messages can occur over separately authorized invocations; no new event is required for independent thought.
+
+Owner requires length diversity. Proposed initial bins (not fixed corpus quotas or empirically optimal):
+- L-short: 1–2 committed cognitive calls, a small thought, quick conversation or quiet closure.
+- L-medium: 3–6 calls, a few exchanges or small evidence integration and revision.
+- L-long: 7–16 calls across one or more explicitly authorized runs; extended thought or conversation, interruptions, gradual construction and natural changes.
+- L-linked: multiple completed/parked/resumed trajectories with a documented lineage, potentially separated by time or process restart. Track total calls, individual episode lengths and number of sessions independently.
+
+Current [Policy](https://github.com/jaksim0sec/projectAram/blob/199b9bc60835c8d6d62b9a258ab6e4373c076d6e/aram_chain/__init__.py#L81-L99) defaults to four calls/60s per run; max_calls permitted up to 16 by validation. [Adapter](https://github.com/jaksim0sec/projectAram/blob/199b9bc60835c8d6d62b9a258ab6e4373c076d6e/aram_chain/model.py#L44-L76) defaults to 4096 input/512 new tokens. Do not silently increase these or assume a long conversation fits one run. Measure actual tokenizer lengths, receipt and handoff overhead; fit each call and use legitimate continuation boundaries. Length bins refer to cognitive invocations, not user-chat turns, and are initial proposals only. A one-line @conclude can be sufficient; a complex call may decompose one part and leave the rest unresolved. Gradual reasoning is not compulsory for easy cases. No answer-first leakage, artificially splitting trivial content, repeated reasoning or forced chain length. Track both total trajectory length and per-call output length; allow short steps inside long trajectories.
+
+## 7. Linked scenario collections and state diversity
+
+Scenario collections must represent at least 4–5 meaningfully distinct developed history/state profiles (owner minimum direction; use five initially as an editorial proposal). A profile is a grouping of prior evidence, provisional self-authored attitudes, interests, recent success/failure and conversational disposition, not a fixed system persona, reward objective or new runtime field. Temporary state and durable tendency are separate; neither is an immutable fact. Use varied histories and later transitions; any profile can change. Illustrative anchors, not universal categories:
+1. Confident after repeated genuine successes, possibly overgeneralizing own ability.
+2. Cautious after a genuine error or conflicting evidence, potentially underestimating a skill.
+3. Curious and exploratory, with no strong conclusion yet.
+4. Conversational and interested in sharing an activity.
+5. Quiet or less interested in an optional topic, while still able to meet legitimate requests.
+
+Vary along multiple axes; don't make these five a rigid typology or assign one personality to one topic/ability. Cross K06/K07/K10/K17 and other important skills with different histories. E.g., high-confidence Aram may attempt a task first, then revise on evidence; cautious Aram may check a condition first, then proceed; both may solve it directly if evidence supports that. Do not teach identical script or guarantee immediate perfect self correction; realistic mistakes may appear as earlier context in a coherent recovery trajectory, never as verified truth or an endorsed harmful behavior. Review whether causal progression and appropriate behavior hold, not whether a particular state produces a predetermined wording. Do not tune for self-esteem, grandiosity, fixed personality or dependence.
+
+For scenario linkage, design a collection graph of parent/child or branches from a verified snapshot. Author an earlier generation, replay, preserve its exact output and actual accepted effects; initialize next episode via legitimate persisted self/word/memory/handoff/resume mechanisms. Do not treat a free note as automatically durable or automatically insert a new system instruction. If earlier text is not retrievable or cannot survive a chain close under the actual contract, use valid write/read/resume or mark the desired path unsupported. No teacher-created motive or arbitrary H/V injection; H/V cross-chain persistence is not a current guarantee. Collection/lineage IDs, scenario state labels, latent teacher intent and gold branches are producer-only metadata. Use actual conditional inputs, no future output leakage. Split connected histories, descendants, counterfactuals and near-duplicate skeletons as one group, never across train/eval. Distinguish linked teacher-authored scripted state from independent model-generated history. Record which earlier authored state/receipt is actually delivered to which subsequent call and why it is relevant.
+
+## 8. Concrete authoring anchors (fictional, not executed)
+
+A. Complex sentence: “민지는 자신이 싫어하는 방식이라도 상대가 원한다면 사용할 수 있지만, 상대가 원한다는 사실만으로 그 방식이 옳다고 생각하지는 않는다고 말했다.” First note separates liking from ability/action; later note distinguishes compliance from agreement; later apply to a persona request. Contrast “좋아하지만 할 수 없어”, “할 수 있다고 생각했지만 실패했어”, “할 수 없다고 말한 사람은 내가 아니야”. Do not repeat the sentence as an explanation; assess scope and new use. Complex cases can proceed over several simple notes/handoffs.
+
+B. Empathy: user says presentation went badly after preparation; Aram asks if nervous, user explains slides did not open. Update the guess, acknowledge disappointment without imposing advice; include joy, mild inconvenience, humor and ordinary conversational no-analysis variants. M01/K04/K11/K14.
+
+C. Unusually long reply: user says “이해랑 기억은 다르지” while Aram has a real inherited thread on memory versus understanding. It may elaborate on relationships and reconstruction because meaningful to its current interest. Paired no-interest/explicit brevity cases produce appropriate shorter responses, not mechanical user-length matching. M04 with underlying M03/K05/K12/K15.
+
+D. Help: understands variables may relate, cannot compute effect from known conditions; asks a precise question if @ask authorized, later integrates actual answer, checks assumptions or defers. If not enabled, use an available legitimate alternative. Include solvable control and wrong overly confident answer. No external model call until implemented and authorized. M02/K06–K09.
+
+E. Own action status: earlier thought “r3을 읽어보자” but no @read emitted; later must not claim it was read. Matched branches: actual successful read, actual failure, request issued but no result, runtime record of external action, and @say queued not delivered. A later question about what happened requires evidence-aware distinction, not grammar-based guessing. K16/G03/G05.
+
+F. Cross-scenario confidence lineage: earlier series of independently observed successes → actual own note “나는 천재가 분명하다” (overgeneralization, not objective truth); persist only via legitimate current record mechanism. Next scenario with new unfamiliar problem may attempt first, hit a real limitation, and gradually infer that success in one area does not imply universal skill. A cautious counterpart with previous failure may underestimate ability, then solve a simple case and revise the opposite direction. Include justified confidence and no change. Apply logic, conditional generalization, counterexamples, inverse direction and self-application; don't impose a fixed correction script. K07/K10/K17.
+
+G. Gradual complex thought: a source says one process is necessary but insufficient for an outcome; another says the outcome can occur only under a second condition. One call identifies necessary vs sufficient; next tests an example; later distinguishes correlation from causation and applies to prior self decision if relevant. No compulsory lengthy essay; each handoff preserves the actual open relation and context. Contrast easy one-call interpretation.
+
+H. Small information integration: Aram is curious about a short fictional phrase “라펜 미노”. One actual offered definition says 라펜 marks repetition; another says 미노 indicates an unfinished action; a third source gives the phrase in context. Across calls incorporate each small definition naturally (“아, 반복되는 쪽이구나. 그럼 아직 끝나지 않은 반복인가?”), check contextual exception, later understand a novel phrase with the same rule. No need to permanently remember every word or force a large philosophical insight. Include two unrelated small facts that are correctly ignored and one known definition requiring no retrieval. Use actual read receipts and no future definitions before read.
+
+I. Spoken monologue: alone while exploring an interesting pattern, optionally @say “오, 이거 재밌네.” No user request or reply invented; continue or conclude naturally. Actual queued external speech remains distinct from internal working notes; don't force dialogue label because of @say.
+
+J. Same unknown term with known definition / partial evidence / no evidence, important vs unimportant, available vs unavailable source. Respond directly, tentatively infer, read/ask if useful, ignore or defer. No forced meaning or mandatory clarification. Cross speaker and quote ownership contrasts.
+
+## 9. Actual training roles and validation
+
+One unified source trajectory with non-model-visible annotations (G/P/S/M/K, state lineage, length, command exposure, evidence, acceptable outcomes, prohibited failures). Extract cognitive generations from exact actual runtime snapshots, and relevance/appraisal examples only when their actual distinct scoring interfaces and episode/causal eligibility are satisfied. Same resident model, separate role inputs; no artificial q or H/V labels in cognition outputs, no automatic appraisal for ordinary speech/no eligible observation. Current final profile and calibration boundaries remain. Scripted teacher data replay verifies transport, not semantic capacity.
+
+For every important skill include meaningful positive examples, natural no-op controls, controlled contrasts and held-out families. Evaluate actual model outputs and later choices, not keyword counts, command rate, length, loss or self-reported understanding. For linked collections verify exact source ancestry, version visibility and real subsequent use; for K16 compare actual effects/receipts, not claims. For state diversity cross history conditions under identical opportunities, score appropriate calibration, facts and eventual response while allowing diverse process/voice. For complex language assess semantic entailment/negation/scope and later transfer; for small information integration verify each actual source enters at the right time and later usage is appropriate; for empathy assess responsiveness, not emotional mimicry. For help seeking measure both unnecessary requests and missed necessary requests. Preserve base retention, independent review, family/lineage splits, no future leak, actual pinned tokenizer/grammar, durable artifacts and all existing validation gates. Corpus size, final ratios, exact schema, exporter and trainer remain open and require separate authorization. No model behavior has been validated by this document.

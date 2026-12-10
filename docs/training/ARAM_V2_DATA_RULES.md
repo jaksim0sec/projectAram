@@ -2,6 +2,10 @@
 
 2026-12-10 · Owner-directed requirements consolidation. This document governs future V2 data design, authoring, review and evaluation. It is not a generated corpus, frozen machine-readable schema, trainer, runtime change or permission to start training. Source baseline: 1e94f1ced44784b25689e4ef19f568bcdd7c3276. Existing C/LC/ES IDs and historical V1 evidence remain intact. G/P/S/E IDs below organize this contract, not TRACE task addresses. The five-layer organization and examples are editorial design choices; numerical mixtures, loss design and exporter implementation remain open.
 
+## Companion methodology — 2026-12-10
+
+Read [Scenario authoring and learning methodology](ARAM_V2_SCENARIO_METHOD.md) together with this contract before V2 data design or production. It adds the owner-directed M activity modes, K skill register, command teaching matrix, length and linked-history/state diversity rules, and source-backed methods. It extends rather than replaces G/P/S/E. No generation or training authorization follows from registration.
+
 ## Authority and original evidence
 
 Read the [governing charter](../architecture/COGNITIVE_CONTINUITY_CHARTER.md), [owner handoff](../architecture/ARAM_V2_OWNER_HANDOFF.md), [LC acceptance](../architecture/ARAM_V2_LEARNING_CONTEXT_ACCEPTANCE.md), [ET scenario register §12](../architecture/ARAM_V2_EXPERIENCE_TRANSFER.md#12-owner-source-bound-concrete-scenario-register--2026-12-10), and [final runtime contract §11](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure). The [V1 curriculum](../architecture/dataset-v1/CURRICULUM.md) provides historical production controls, not the V2 wire format or fixed quotas. [Interface examples](../architecture/CHAIN_RUNTIME_INTERFACE.md) may contain superseded commands: use their cognitive intent only.
