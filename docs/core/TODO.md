@@ -4,6 +4,8 @@
 
 ## P0 · Current route — 2026-12-10
 
+- [ ] Research note (not an implementation task): evaluate runtime-side TF-IDF keyword extraction for Korean memory/current thought/handoff and retrieval candidate support. Compare morphology or character n-grams, short-text behavior, corpus statistics and cost against existing lexical retrieval; preserve explicit model-generated queries and calibrated episode retrieval. No implementation or training authorized.
+
 - [x] [CHAIN-002](../tasks/archive/CHAIN-002.md): final executable runtime and structural verification completed (187/187 CPU). See the [frozen final episode/HV contract](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure).
 - [ ] Next separately authorized V2 data design: use actual model-facing input/output, cognitive continuity and separate appraisal/relevance interfaces; then authorized data generation and training. Actual V2 experience utilization, independent evaluator calibration, held-out semantic and hardware/resource checks are post-training work, NOT RUN; retain the original F02/F06–F09 evidence and gates. CHAIN-001 is historical PARTIAL; no automatic training or resumption of held legacy tasks.
 
