@@ -103,7 +103,9 @@ class ApprovalTests(unittest.TestCase):
         with self.assertRaises(ValueError):production.check_plan(self.root)
         with self.assertRaises(ValueError):production.check_plan(self.root,self.authority)
         self.keys.plan(plan)
-        self.assertEqual(production.check_plan(self.root,self.authority)[0],plan)
+        # An authenticated plan still needs an actual assignment artifact.
+        with self.assertRaisesRegex(ValueError,"signed author orders"):
+            production.check_plan(self.root,self.authority)
         with self.assertRaises(ValueError):production.check_adapter(plan,adapter())
 
 
@@ -131,6 +133,8 @@ def actual_signed_fixture(snapshot):
                     focus=op["target"].split("@conclude\n")[-1]
                     op["expected"]["next_focus"]=focus
                     slot["calls"][op["call_id"]]=dict(visible_before=word,focus_after=focus,effect=op["expected"]["effect_oracle"])
+            slot["route"]=production.pilot.route(src)
+            slot["setup"]={k:src[k] for k in production.pilot.SETUP}
             production.write(path,src)
             slots.append(slot)
         production.write(root/"allocation.json",dict(schema="aram-author-orders-v1",stage="batch",slots=slots))

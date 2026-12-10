@@ -9,7 +9,8 @@ TARGETS = {
     "chain": dict(ordinary=75,attribution=50,transfer=50,correction=40,preference=35),
 }
 MATCH = ("trajectory_id","family","collection","history_profile","activity_mode","logical_primary","length_bin")
-FIELDS = set(MATCH) | {"coverage_ids","scenario","chain","goal","alternate","failure","calls"}
+SETUP = ("policy","fixture_refs","local_answers","dictionary_refs","parent")
+FIELDS = {"route","setup"} | set(MATCH) | {"coverage_ids","scenario","chain","goal","alternate","failure","calls"}
 
 
 def assignments(allocation, splits, registry):
@@ -22,8 +23,10 @@ def assignments(allocation, splits, registry):
     orders={}
     for slot in slots:
         require(isinstance(slot,dict) and set(slot)==FIELDS,"invalid slot fields")
-        require(all(isinstance(slot[k],str) and slot[k].strip() for k in FIELDS-{"coverage_ids","calls"}),
+        require(all(isinstance(slot[k],str) and slot[k].strip() for k in FIELDS-{"coverage_ids","calls","route","setup"}),
                 "blank slot field")
+        require(isinstance(slot["route"],list) and slot["route"] and isinstance(slot["setup"],dict) and
+                set(slot["setup"])==set(SETUP),"missing assigned route or setup")
         ids=slot["coverage_ids"]
         require(isinstance(ids,list) and all(isinstance(x,str) for x in ids) and
                 len(ids)==len(set(ids)) and set(ids)<=known and slot["scenario"] in ids,"invalid coverage")
@@ -49,16 +52,25 @@ def assignments(allocation, splits, registry):
     return orders
 
 
+def route(source):
+    # Author fills only supervised targets. A priming context or diagnostic
+    # generation can teach a later call the answer and must be planned too.
+    return [{k:v for k,v in op.items() if not (k=="target" and op.get("purpose")=="supervised")}
+            for op in source["operations"]]
+
+
 def check_source(source, orders):
     slot=orders.get(source["trajectory_id"])
     require(slot is not None and all(slot[k]==source[k] for k in MATCH),"source outside assignment")
     require(sorted(slot["coverage_ids"])==sorted(source["coverage_ids"]),"unassigned coverage")
+    require(slot["setup"]=={k:source[k] for k in SETUP},"unassigned runtime or fixture setup")
     calls={op["call_id"]:op for op in source["operations"] if op.get("purpose")=="supervised"}
     require(calls.keys()==slot["calls"].keys(),"missing or unassigned supervised call")
     for cid,op in calls.items():
         anchors=slot["calls"][cid]
         require(op["expected"]["next_focus"]==anchors["focus_after"] and
                 op["expected"]["effect_oracle"]==anchors["effect"],"changed call oracle")
+    require(route(source)==slot["route"],"changed event order, context target or receipt contract")
 
 
 def check_replay(source, replay, slot, bins):

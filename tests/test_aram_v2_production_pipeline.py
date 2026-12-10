@@ -281,5 +281,7 @@ class AuthorOrdersTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"before call"):pilot.check_replay(s,r,bad,bins)
                 bad=copy.deepcopy(s);bad["operations"][-1]["expected"]["next_focus"]="unrelated"
                 with self.assertRaisesRegex(ValueError,"oracle"):pilot.check_source(bad,orders)
+                extra=dict(s,operations=[dict(op="reopen")]+s["operations"])
+                with self.assertRaisesRegex(ValueError,"event order"):pilot.check_source(extra,orders)
             self.assertEqual(records[0][0]["messages"],records[1][0]["messages"])
             self.assertNotEqual(records[0][1]["messages"],records[1][1]["messages"])

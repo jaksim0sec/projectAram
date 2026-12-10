@@ -145,7 +145,7 @@ def publish(stage,dest):
     fsync_dir(dest.parent)
 
 
-def check_plan(root,authority=None):
+def check_plan(root,authority=None,*,include_orders=False):
     p=validate(load(root/"plan.json"),CONTRACT["schemas"]["plan"])
     require(p["version"]!=PSM_FIXTURE_PROFILE or p["dataset_id"].startswith("fixture-"),"PSM profile is fixture-only")
     if not p["dataset_id"].startswith("fixture-"):
@@ -163,7 +163,8 @@ def check_plan(root,authority=None):
         fixtures[f["id"]]=load(resolve(root,f["artifact"]))
     assignment_path=resolve(root,p["allocation_review"])
     if not p["dataset_id"].startswith("fixture-"):
-        p["_orders"]=pilot.assignments(load(assignment_path),splits,CONTRACT["registry"])
+        orders=pilot.assignments(load(assignment_path),splits,CONTRACT["registry"])
+        if include_orders:p["_orders"]=orders
     return p,splits,fixtures
 
 
@@ -281,7 +282,7 @@ def check_adapter(plan,adapter):
 def replay(root,source_path,adapter,*,authority=None):
     root=root.resolve()
     with locked(root):
-        plan,splits,fixtures=check_plan(root,authority)
+        plan,splits,fixtures=check_plan(root,authority,include_orders=True)
         check_adapter(plan,adapter)
         s=check_source(root,source_path,plan,splits,fixtures,authority=authority)
         source_ref=artifact(root,source_path)
@@ -437,7 +438,7 @@ def verify_journal(root,s,source_ref,r,*,authority=None):
 
 
 def review_rows(root,source_path,replay_path,review_path,adapter,*,authority=None):
-    plan,splits,fixtures=check_plan(root,authority)
+    plan,splits,fixtures=check_plan(root,authority,include_orders=True)
     check_adapter(plan,adapter)
     s=check_source(root,source_path,plan,splits,fixtures,authority=authority)
     r=validate(load(replay_path),CONTRACT["schemas"]["replay"])
@@ -516,7 +517,7 @@ def _export(root,triples,adapter,*,authority):
     root=root.resolve()
     triples=sorted(triples,key=lambda t:(load(t[0])["trajectory_id"],load(t[0])["revision"]))
     with locked(root):
-        plan,_,_=check_plan(root,authority)
+        plan,_,_=check_plan(root,authority,include_orders=True)
         check_adapter(plan,adapter)
         is_fixture=plan["dataset_id"].startswith("fixture-")
         require(is_fixture==(authority is None),"fixture and production stage cannot be interchanged")
@@ -604,7 +605,7 @@ def release_production(root,adapter,*,authority):
     """Publish independently approved data, NEVER authorize a training execution."""
     root=Path(root).resolve()
     with locked(root):
-        plan,_,_=check_plan(root,authority)
+        plan,_,_=check_plan(root,authority,include_orders=True)
         require(not plan["dataset_id"].startswith("fixture-") and isinstance(authority,Authority),"fixture cannot be released")
         check_adapter(plan,adapter)
         candidate=root/"candidate"
