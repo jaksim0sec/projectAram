@@ -28,7 +28,10 @@
     "docs/training/ARAM_V2_FIRST_PILOT.md",
     "docs/training/pilot-preview",
     "training/aram_v2_commission.py",
-    "training/aram_v2_pilot_report.py"
+    "training/aram_v2_pilot_report.py",
+    "training/aram_v2_psm_study.py",
+    "tests/test_aram_v2_psm_study.py",
+    "docs/training/ARAM_V2_PSM_STUDY.md"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",

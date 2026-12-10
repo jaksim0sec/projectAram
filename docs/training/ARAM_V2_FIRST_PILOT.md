@@ -70,3 +70,6 @@ The matched later reading alternatives now describe the same story with differen
 
 
 The r2 narrow commissioning revision preserves r1 source bytes in a hash-bound prior directory during replay. Use profile revised-v1. The separate compositional profile is PSM fixture-only, with three diagnostic trajectories, not a representative family allocation or production approval. Both profiles remain excluded from training.
+
+
+For the PSM promotion prerequisite see [matched model study](ARAM_V2_PSM_STUDY.md). Public diagnostic samples never constitute sealed model evaluation or signed semantic admission.
