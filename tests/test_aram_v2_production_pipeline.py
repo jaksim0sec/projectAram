@@ -240,7 +240,7 @@ if __name__=="__main__":
 class AuthorOrdersTests(unittest.TestCase):
     def test_ownership_pair_and_invalid_assignments(self):
         from training import aram_v2_pilot as pilot
-        bundles=[p.load(f) for f in sorted((p.ROOT/"docs/training/pilot-preview").glob("*.json"))]
+        bundles=[p.load(f) for f in sorted((p.ROOT/"docs/training/pilot-preview").glob("score-owner-*.json"))]
         self.assertEqual(len(bundles),2)
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

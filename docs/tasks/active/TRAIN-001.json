@@ -26,7 +26,8 @@
     "tests/test_aram_v2_approval.py",
     "training/aram_v2_pilot.py",
     "docs/training/ARAM_V2_FIRST_PILOT.md",
-    "docs/training/pilot-preview"
+    "docs/training/pilot-preview",
+    "training/aram_v2_commission.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -39,5 +40,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: commission two five-history training families under signed work orders; review actual tickets and signed semantic evidence before the representative pilot."
+  "next": "TRAIN-001/T2: independently review ten public commissioning candidates against exact tickets; revise or reject and sign admitted slots before representative authoring."
 }

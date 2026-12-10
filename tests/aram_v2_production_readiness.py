@@ -58,6 +58,10 @@ def tokenizer_test(output):
         output.mkdir(parents=True,exist_ok=True)
         from test_aram_v2_approval import actual_signed_fixture
         signed=actual_signed_fixture(snapshot)
+        from training.aram_v2_commission import run as replay_commission
+        commission=replay_commission(output/"commissioning",snapshot)
+        assert commission["trajectories"]==10 and commission["call_counts"]=={"supervised":11,"context_only":9}
+        print("COMMISSIONING_PREVIEW_PASS",commission["call_counts"],flush=True)
         from test_psm_production import exercise as psm_exercise
         with tempfile.TemporaryDirectory() as psm_temp:
             psm_report=psm_exercise(Path(psm_temp),adapter)
