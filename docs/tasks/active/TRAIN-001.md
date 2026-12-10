@@ -2,7 +2,7 @@
 
 - Owner request 2026-12-10: register experiment 1 and build its own Colab trainer for the actual V2 runtime, applying prior checkpoint lessons. Preparation authorized; no corpus production or GPU execution authorized by this registration.
 - Baseline: main `74aa82590f2a5889d9b5fe7b09838c3d98d37731`. CHAIN-002 structural closure retained; V1/RUNTIME-001/ICD-001 holds retained.
-- Status: PROTOTYPED; validation PARTIAL (structural CPU PASS, actual tokenizer/GPU/fault injection NOT RUN). New experiment-only trainer and notebook committed; schema is a provisional **trainer intake** contract, not final scenario source schema or production approval.
+- Status: PROTOTYPED; validation PARTIAL overall (structural and actual CPU fault injection PASS; actual tokenizer/export/GPU NOT RUN). New experiment-only trainer and notebook committed; schema is a provisional **trainer intake** contract, not final scenario source schema or production approval.
 - Intent: use Kanana-2-3B-Instruct as initialization, learn independent first-person cognitive continuity, grounded experience use, natural Korean expression and counterbalanced assessment/relevance roles. Preserve useful general abilities, ordinary affective expression, legitimate safety behavior and operator-controlled permissions. Independent external action verification remains defense-in-depth; never remove model safeguards or train blanket refusal suppression.
 - Decisions: maintain exact current runtime transport (no_think template, escaped input, runtime EOS); raw text is not the current runtime interface. FP16 LoRA first, optional NF4 QLoRA on a separate run identity if memory demands it. Initial conservative pilot r16, attention+MLP, lr 5e-5, batch1/accum8, 20 optimizer steps; compare r32/64 and alternative LR only after pilot. 1k/5k/20k trajectories are candidate staged scales, not approved corpus quotas. Mixtures, base retention allocation and final training schedule remain open.
 
@@ -14,11 +14,11 @@ Artifacts: [trainer](../../../training/aram_v2_exp1.py), [Colab notebook](../../
 | --- | --- | --- |
 | E01 exact runtime cognitive/scoring input and target masks | python -m unittest discover -s tests -p test_aram_v2_exp1.py -v; actual tokenizer preflight on reviewed runtime replay | PARTIAL: CPU mask/grammar tests PASS; real tokenizer NOT RUN |
 | E02 export review, provenance, no split/family overlap or truncation | same unit tests; actual independently audited export manifest and token coverage | PARTIAL: synthetic manifest/leakage tests PASS; actual export NOT RUN |
-| E03 durable checkpoint full state, integrity, no silent restart | new exact-trainer CPU fault injection: SIGKILL, partial save, corruption, fresh process, final-step resume; review receipt | NOT RUN; historical T7 23/23 is precedent only |
+| E03 durable checkpoint full state, integrity, no silent restart | new exact-trainer CPU fault injection: SIGKILL, partial save, corruption, fresh process, final-step resume; review receipt | PASS for new exact shared CPU fit path, 8/8; independent receipt approval and actual Drive/GPU still pending |
 | E04 actual Colab mount, finite FP16/optional QLoRA training, recovery | pinned notebook preflight then separately approved probe and new-session resume, inspect next verified step and Drive flush | NOT RUN |
 | E05 independent semantic/retention validation | held-out cognitive rollout, appraisal/relevance calibration, base Korean/reasoning/safety retention, resource and merged local checkpoint tests | NOT RUN |
 
-The initial trainer deliberately refuses GPU execution without an approved corpus and exact-trainer reviewed fault-test receipt. No receipt generated. New tests and proof must exercise the new trainer path; copying old T7 results is not acceptable. Review of the receipt is an operator requirement, not cryptographic proof of test truth. New dataset generation and actual training need separate approval.
+The initial trainer deliberately refuses GPU execution without an approved corpus and exact-trainer reviewed fault-test receipt. Raw CPU PASS report now exists; independent review/approval and Drive placement remain pending. New tests exercise the new trainer path; old T7 evidence is not substituted. Review of the receipt is an operator requirement, not cryptographic proof of test truth. New dataset generation and actual training need separate approval.
 
 ## T2 — Approved pilot export and verified recovery
 
@@ -28,7 +28,7 @@ Freeze the scenario source/replay exporter and production schema, generate and i
 
 After separately approved staged training, evaluate E05 and export an unquantized merged local Qwen3-compatible checkpoint with pinned identity, tokenizer and generation config; verify runtime loading and profile-specific recalibration. No claim of cognitive efficacy or completed experiment before actual evidence.
 
-Next: TRAIN-001/T1 — direct structural unit tests, same-trainer CPU fault injection and reviewed receipt; dataset source/export and actual Colab test remain gated.
+Next: TRAIN-001/T2 — separately authorized source/export and reviewed pilot design, actual tokenizer preflight, independent receipt review; actual Colab/GPU remains separately gated.
 
 ### Structural CI evidence
 
@@ -37,3 +37,25 @@ At test commit `b29b41761056a3d82c85eae94e1180bcf168fa35`, [CI 48475987172](http
 ### T1 checkpoint recovery follow-up — 2026-12-10
 
 New exact shared `fit()` path used by the production CLI and the tiny CPU harness. No GPU authorized. Source review found an interruption window after sealing a later checkpoint before recording recovery evidence, stale final adapter/after-eval identity, and skipped rotation after a kill immediately following the final seal. Changed the fit path to reconstruct recovery from verified later seals, bind final adapter and post-eval artifacts to final checkpoint seal and reconcile retention on resume. No legacy/runtime code touched. New CPU harness `tests/aram_v2_exp1_fault_injection.py` compares actual Trainer/PEFT optimizer-step parameter hashes and final tensors/eval loss against an uninterrupted baseline, tests SIGKILL, partial optimizer save, corruption, final-seal interruption, fresh-process resume, all-corrupt fail-closed and completed reopen. Command: `python tests/aram_v2_exp1_fault_injection.py --work exp1-fault-injection` (requires pinned CPU ML dependencies). Dedicated workflow `.github/workflows/aram-v2-exp1-recovery.yml`, raw logs/report uploaded. Candidate revision `6f2f26f0e9a18c5c2c7be0dfb72873bff661f2b1`. Execution evidence pending CI; NOT RUN until logs are verified; no approved receipt.
+
+### T1 actual CPU recovery closure — 2026-12-10
+
+- Before correction: [CI 48476519535](https://github.com/jaksim0sec/projectAram/actions/runs/48476519535), job 148913298324, revision 07890dcc23ba4a04fa522f4c03c0e8dcb98e7c0b, **7/8 FAIL overall**. final_checkpoint_resume retained checkpoint-10/15/20 instead of two; no parameter mismatch or extra optimizer step. Root cause: SIGKILL after sealing checkpoint-20 but before retention callback rotation. Preserve failed evidence.
+- After correction: [CI 48476574595](https://github.com/jaksim0sec/projectAram/actions/runs/48476574595), job 148913481136, revision 6f2f26f0e9a18c5c2c7be0dfb72873bff661f2b1, **8/8 PASS**, actual CPU HF Trainer/PEFT, 20 optimizer steps, tiny randomly initialized Llama, FP32, synthetic tokenized rows. The existing shared persistence module was not changed. Recovery tests compared all observed optimizer-step hashes and final adapter tensors/evaluation loss with uninterrupted baseline, not merely return codes.
+
+| Case | Before | After | Measured outcome after fix |
+| --- | --- | --- | --- |
+| reference | PASS | PASS | 20 steps, adapter hash below |
+| sigkill | PASS | PASS | actual -9 after step 12, new process resumes, identical weights/eval |
+| interrupted_save | PASS | PASS | -9 during partial optimizer write at 15; incomplete checkpoint quarantined; identical weights/eval |
+| fresh_process_resume | PASS | PASS | -9 after seal at 10; marker reconstructed; identical weights/eval |
+| final_checkpoint_resume | FAIL | PASS | -9 after seal at 20; zero extra optimizer steps; only checkpoint-15/20 retained |
+| corruption | PASS | PASS | optimizer byte corruption detected, quarantine and fallback; identical weights/eval |
+| all_corrupt | PASS | PASS | return code 1, no new steps, both invalid checkpoints quarantined |
+| completed_reopen | PASS | PASS | return code 0, no new steps |
+
+All five recovery arms had mismatch_steps=[] and adapter_equal=true, metrics_equal=true, final_step=20, verified_checkpoints=[checkpoint-15,checkpoint-20]. Reference final adapter tensor SHA256 fd4c57635316972097d21cce5c32dafd73ccda2aa7c0667704d8a6fe89cdc951, eval loss 4.130720615386963 -> 4.129559516906738 (synthetic baseline only, not Aram performance). Corrected revision also passed [TRACE/Node/Python CI 48476574650](https://github.com/jaksim0sec/projectAram/actions/runs/48476574650), job 148913481694, Python 191/191 in 26.828 s.
+
+Evidence archives were retrieved, SHA256 matched GitHub artifact digests, and fault-tests.json was opened and inspected; each ZIP contains eight event streams and 23 attempt logs. Failed [artifact 16369030212](https://github.com/jaksim0sec/projectAram/actions/runs/48476519535/artifacts/16369030212): ZIP SHA256 98b6e0bd5b054d0fc2296a511b4d9132cab5c912cf8a2d9e12da5f6436aa399a; raw report SHA256 a1b3d13743792d6a4d94b021e56e01b74231e1935f2265bcfab61c640633bcc1. Passed [artifact 16367727844](https://github.com/jaksim0sec/projectAram/actions/runs/48476574595/artifacts/16367727844): ZIP SHA256 b2049cf93a5f2c5e88291780a48eb5ed34982154c3b8f02bc1ebe6962273bb5d; raw report SHA256 eac1a7dad4962ea35ddd52da540e6adb2a327e3a17f0dcd31a7b033f277127a2. Both expire 2027-03-10; this durable summary retains findings. Corrected report trainer SHA256 e9dfc4dc1597278d2db42fa6675836bc174ecac6f93c4a3252c8e7ee618c23d1, persistence SHA256 097caf4b502eac6d5dc0472f8839cd38feda896bb011f6c34bbdcf94cabb740e. Current main at f97308c9351f4945c1bccd6bebda9fcea19c3251 has identical trainer blob b6fdc6c0e70da87131f93ef651b48cf376e5dd2b, persistence blob f133a7144f654d3cfbbbce4d60fdbab9f7d353f8 and harness blob a41d6500e68e095f3b977919069e726115aa1039 as passing revision. Colab notebook pins that trainer commit; notebook cells themselves NOT RUN. The raw PASS report is available for independent review; no independent approval claimed or GPU receipt placed in Drive. No corpus generated, GPU executed or production weights changed.
+
+CPU preparation and checkpoint-recovery scope complete. E01/E02 real tokenizer and actual reviewed export remain T2 prerequisites; E04 real T4/Drive persistence, scaler and QLoRA compatibility, and E05 semantic evaluation NOT RUN. Next TRAIN-001/T2 only with separate data-design/pilot authorization; no automatic GPU training.
