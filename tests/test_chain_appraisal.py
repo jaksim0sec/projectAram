@@ -574,7 +574,7 @@ class HarnessTests(unittest.TestCase):
         errors=[]
         for c in manifest["cases"]:
             try:
-                adapter=FixtureAdapter([out(conclude="현재 문제를 살펴보자.")]*6)
+                adapter=FixtureAdapter([out(conclude="현재 문제를 살펴보자.")]*7)
                 result=gold_case(adapter,c,1)
                 arms=result["arms"]
                 for arm,q in (("gold",c["gold_q"]),("reversed",-c["gold_q"])):
@@ -583,7 +583,8 @@ class HarnessTests(unittest.TestCase):
                     self.assertEqual(events[0]["q"],q)
                     self.assertEqual(events[0]["admission"],"trusted-oracle-control-v1")
                 first={k:arms[k]["turns"][0] for k in ("gold","reversed","neutral")}
-                self.assertTrue(all("error" not in row for row in first.values()))
+                self.assertTrue(all(len(arm["turns"])==1 and "error" not in arm["turns"][0]
+                                    for arm in arms.values()))
                 self.assertTrue(all(row["input"][0]==first["neutral"]["input"][0] for row in first.values()))
                 self.assertEqual(adapter.calls,[])
                 counts["cases"]+=1
