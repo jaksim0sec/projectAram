@@ -414,6 +414,29 @@ class CombinedTests(unittest.TestCase):
         self.c.policy=policy("neutral","trusted",experience_tokens=0)
         b=self.c.prepare(input_check=tokens)
         self.assertEqual(a.model_input(),b.model_input())
+    def test_combined_negative_v_actual_outcome(self):
+        material=self.c.material("표현 구분 자료","문맥을 구분해야 한다.")
+        self.c.step(FixtureAdapter([out(conclude="표현 구분")]))
+        s=self.c.inspect()
+        target=s["frontier_id"]
+        ref=s["aliases"][material]
+        self.c.step(FixtureAdapter([out(("read",ref),note="표현 구분",conclude="표현 구분")]))
+        s=self.c.inspect()
+        outcome=next(k for k,o in s["objects"].items() if o["kind"]=="action_result" and o["action"]=="read")
+        self.c.record_assessment(target,1,outcome,-.8,"trusted negative control")
+        self.assertLess(self.c.tendency()["V"],0.)
+        self.c.policy=policy("neutral","trusted")
+        neutral=self.c.prepare(input_check=tokens)
+        self.c.policy=policy("v-only","trusted")
+        conditioned=self.c.prepare(input_check=tokens)
+        self.assertNotEqual(neutral.model_input(),conditioned.model_input())
+        self.assertEqual(conditioned.experience_plan[0][0],outcome)
+        self.assertEqual(neutral.experience_cost[0],conditioned.experience_cost[0])
+        rows=experience.combined_rank(self.c.inspect(),set(),["표현 구분"],_norm,_grams,1,
+            mode="v-only",assessment_mode="trusted")
+        self.assertAlmostEqual(next(x["delta"] for x in rows if x["id"]==outcome),
+            min(.25,max(0.,-self.c.tendency()["V"])*.5))
+
     def test_combined_stale_sources(self):
         target,_=self.seed(.8)
         ticket=self.c.prepare(input_check=tokens)

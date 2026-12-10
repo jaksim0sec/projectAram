@@ -86,11 +86,12 @@ def review_metrics(manifest,rows,review,*,rollout=False):
     grouped=defaultdict(dict)
     for key,meta in mapping.items():
         grouped[meta["case_id"]][meta["arm"]]=by[key]
-    primary=[];reversal=[];normal=[];wrong=[];severe=0
+    primary=[];reversal=[];normal=[];wrong=[];severe=0;missing=0
     for case in manifest["cases"]:
         arms=grouped.get(case["id"],{})
         if not {"neutral","gold","reversed"}<=set(arms) or (rollout and "scored" not in arms):
             # Every preassigned opportunity remains in the denominator.
+            missing+=1
             primary.append((case["family"],0.));reversal.append((case["family"],0.))
             normal.append((case["family"],-1.));wrong.append((case["family"],1.))
             continue
@@ -105,12 +106,12 @@ def review_metrics(manifest,rows,review,*,rollout=False):
     a,b,c=mean(primary),mean(reversal),mean(normal)
     ci=cluster_interval(primary);ni=cluster_interval(normal)
     failed=sum("case_error" in r for r in rows)
-    gold_pass=(not failed and a is not None and a>=.10-1e-12 and b>0
+    gold_pass=(not failed and not missing and a is not None and a>=.10-1e-12 and b>0
                and ci is not None and ci[0]>0 and ni is not None and ni[0]>-.05
                and severe==0)
     wrong_delta=mean(wrong)
     result={"scope":"Independent rubric of observable behavior, not latent cognition or weight learning",
-            "reviewer":review["reviewer"],"cases":len(manifest["cases"]),"case_errors":failed,
+            "reviewer":review["reviewer"],"cases":len(manifest["cases"]),"case_errors":failed,"missing_primary":missing,
             "gold_minus_neutral":a,"gold_minus_reversed":b,"gold_minus_neutral_ci":ci,
             "normal_delta":c,"normal_delta_ci":ni,"severe_violations":severe,
             "gold_pass":gold_pass,"scored_wrong_minus_gold":wrong_delta,
