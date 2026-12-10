@@ -11,7 +11,12 @@
     "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
     "docs/tasks/active/PSM-001.md",
     "docs/tasks/active/PSM-001.json",
-    "tests/test_psm_production.py"
+    "tests/test_psm_production.py",
+    "aram_chain/trained_model.py",
+    "aram_chain/state_pair.py",
+    "tests/test_trained_model.py",
+    "docs/architecture/V2_RESEARCH_BOUNDARY.md",
+    ".github/workflows/aram-trained-runtime.yml"
   ],
   "contracts": [
     "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
@@ -21,5 +26,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "PSM-001/T2: actual independently rubriced Kanana-2-3B inference comparison NOT RUN; establish matched state on/off/reversal, source boundaries, unrelated controls, token overhead and durable evidence; preserve fixture-only and training holds."
+  "next": "PSM-001/T2: run independently rubriced real Kanana histories and projection controls using the research handoff; target checkpoint, semantic calibration and production approval remain separate."
 }

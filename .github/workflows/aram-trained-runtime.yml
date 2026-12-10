@@ -1,0 +1,26 @@
+name: Aram trained runtime CPU
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aram_chain/trained_model.py'
+      - 'aram_chain/model.py'
+      - 'aram_chain/__main__.py'
+      - 'tests/test_trained_model.py'
+      - '.github/workflows/aram-trained-runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.57.6 peft==0.18.0 accelerate==1.12.0
+      - run: python -m unittest discover -s tests -p test_trained_model.py -v

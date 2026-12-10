@@ -144,3 +144,30 @@ class PersonalStateTests(unittest.TestCase):
             self.step(mixed)
         self.assertEqual(before,self.chain.inspect())
         self.assertEqual(self.chain.take_outbox(),[])
+
+    def test_matched_projection_only_and_source_unchanged(self):
+        from aram_chain.state_pair import observe_pair
+        self.step(change())
+        self.step("@conclude\n같은 생각")
+        before = self.chain.inspect()
+
+        class Observer:
+            def encode(self, messages):
+                return list(messages[1]["content"])
+
+            def generate(self, messages):
+                if personal_state.HEADER in messages[1]["content"]:
+                    return Generation(change(value="부정"), True)
+                return Generation("invalid", False)
+
+        report = observe_pair(self.chain, Observer(), "같은 자극")
+        visible, hidden = (report["arms"][key] for key in ("visible", "hidden"))
+        self.assertEqual(visible["messages"][0], hidden["messages"][0])
+        block = personal_state.HEADER+'\n나는 "피아노"에 대해 좋아한다.\n\n'
+        self.assertEqual(visible["messages"][1]["content"].replace(block, ""),
+                         hidden["messages"][1]["content"])
+        self.assertEqual(report["token_delta"], len(block))
+        self.assertEqual((visible["status"], hidden["status"]), ("commit", "reject"))
+        self.assertEqual(visible["state"][0]["value"], "부정")
+        self.assertEqual(hidden["state"][0]["value"], "긍정")
+        self.assertEqual(before, self.chain.inspect())

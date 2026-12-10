@@ -12,6 +12,7 @@ def main(argv=None):
     mode.add_argument("--model",help="Existing local Kanana-2-3B-Instruct checkpoint directory")
     mode.add_argument("--script",help="JSON file with fixed generated strings (test fixture only)")
     mode.add_argument("--preview",action="store_true",help="Show next actual model input without generation")
+    p.add_argument("--lora",help="Sealed experiment-1 adapter directory, used with --model")
     lifecycle = p.add_mutually_exclusive_group()
     lifecycle.add_argument("--resume",action="store_true")
     lifecycle.add_argument("--new",action="store_true")
@@ -33,11 +34,16 @@ def main(argv=None):
     p.add_argument("--experience-tokens",type=int,default=256)
     p.add_argument("--episode-recall",action="store_true",help="Causal episode recall with H/V; requires local model and combined profile")
     p.add_argument("--personal-state",action="store_true",help="Opt-in experimental typed personal state profile")
+    p.add_argument("--hide-state-projection",action="store_true",help="Matched research control; keep @state available")
     p.add_argument("--calibration",help="Matching sealed appraisal calibration manifest")
     p.add_argument("--dtype",choices=["float32","fp16","bf16"])
     args=p.parse_args(argv)
     chain=None
     try:
+        if args.lora and not args.model:
+            raise ChainError("--lora requires --model")
+        if args.hide_state_projection and not args.personal_state:
+            raise ChainError("--hide-state-projection requires --personal-state")
         calibration=None
         if args.episode_recall and not args.model:
             raise ChainError("episode recall requires local model")
@@ -52,6 +58,7 @@ def main(argv=None):
             if not args.model or args.assessment_mode!="model-scored":
                 raise ChainError("matching model-scored profile required for calibration")
         policy=Policy(commands=Policy().commands+(("state",) if args.personal_state else ()),
+                      show_personal_state=not args.hide_state_projection,
                       max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
                       feedback_context=args.feedback_context,clock_mode=args.clock_mode,
                       assessment_mode=args.assessment_mode,experience_mode=args.experience_mode,
@@ -64,9 +71,13 @@ def main(argv=None):
                 raise ChainError("matching model-scored profile required for calibration")
         # Load before mutating state, so a missing model does not append input.
         if args.model:
-            adapter=KananaAdapter.from_local(args.model,device=args.device,
-                                             max_input_tokens=args.input_tokens,
-                                             max_new_tokens=args.output_tokens,dtype=args.dtype)
+            options = dict(device=args.device, max_input_tokens=args.input_tokens,
+                           max_new_tokens=args.output_tokens, dtype=args.dtype)
+            if args.lora:
+                from .trained_model import TrainedKananaAdapter
+                adapter = TrainedKananaAdapter.from_artifacts(args.model, args.lora, **options)
+            else:
+                adapter = KananaAdapter.from_local(args.model, **options)
             if calibration is not None and adapter.identify_appraisal()!=calibration["identity"]:
                 raise ChainError("calibration model identity mismatch")
         elif args.script:

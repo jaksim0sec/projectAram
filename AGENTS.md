@@ -16,6 +16,8 @@
 
 For all future V2 dataset design, authoring and review, read [Aram V2 training data rules](docs/training/ARAM_V2_DATA_RULES.md) together with the governing charter and final runtime contract. The owner-directed five-layer requirement catalog supersedes conflicting legacy data-authoring guidance for V2, not the actual wire contract. Do not generate a corpus or start training solely from this document registration.
 
+For current V2 capability claims and successor-model experiments, read the [runtime and research handoff](docs/architecture/V2_RESEARCH_BOUNDARY.md) first.
+
 ## 작업 진입 경로
 
 | 요청 유형 | 먼저 확인 | 연결 대상 |

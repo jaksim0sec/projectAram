@@ -96,8 +96,11 @@ class Policy:
     kappa_positive: float = 1.
     kappa_negative: float = 1.
     episode_recall: bool = False
+    show_personal_state: bool = True
 
     def __post_init__(self):
+        require(type(self.show_personal_state) is bool and
+                (self.show_personal_state or "state" in self.commands), "invalid state projection control")
         require(dynamics.valid_rate(self.kappa_positive) and dynamics.valid_rate(self.kappa_negative),
                 "invalid temperament rate")
         require(self.context_mode != "off" or (self.kappa_positive == 1 and self.kappa_negative == 1),
@@ -885,7 +888,7 @@ class Chain:
         if not parts:
             parts.append("실행 계기: 초기 호출")
         system_text = manual(self.policy.commands)
-        if "state" in self.policy.commands:
+        if "state" in self.policy.commands and self.policy.show_personal_state:
             budget = self.policy.input_chars - len(system_text) - len("\n\n".join(parts)) - 2
             rows = personal_state.project(s, budget)
             if rows:
