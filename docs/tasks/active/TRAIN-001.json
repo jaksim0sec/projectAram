@@ -19,7 +19,11 @@
     "tests/test_aram_v2_production_pipeline.py",
     "docs/training/ARAM_V2_PRODUCTION_READINESS.md",
     "tests/aram_v2_production_readiness.py",
-    ".github/workflows/aram-v2-production-readiness.yml"
+    ".github/workflows/aram-v2-production-readiness.yml",
+    "training/aram_v2_dictionary.py",
+    "training/aram_v2_approval.py",
+    "tests/test_aram_v2_dictionary.py",
+    "tests/test_aram_v2_approval.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -32,5 +36,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: actual tokenizer 24 fixture rows PASS CI 48480472828; dictionary recovered, memory audit complete; authenticated independent review/release, dictionary ingestion and disk index remediation pending; no corpus/GPU authorization."
+  "next": "TRAIN-001/T2: dictionary/Ed25519/disk index implemented; 207 regression, actual signed tokenizer fixture 24 rows, new trainer CPU recovery 8/8 PASS. Verify final follow-up CI and independently provision actual trust/approval before any separately authorized pilot; no corpus/GPU authorization."
 }
