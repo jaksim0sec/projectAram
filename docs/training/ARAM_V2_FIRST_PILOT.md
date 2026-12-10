@@ -76,3 +76,6 @@ For the PSM promotion prerequisite see [matched model study](ARAM_V2_PSM_STUDY.m
 
 
 Voice correction: current revised-v1, PSM and compositional candidates supersede the prior report-like text; all 52 calls are re-authored against methodology §16.4/16.5. Historical bundles remain under pilot-preview/history, not extra candidate counts. Actual runtime replay remains mandatory, and owner voice judgment/independent review are separate from structural PASS.
+
+
+Additional lived-cognition commissioning: run profile `lived-v1` to inspect the separate three new content-first diagnostics, derived from the authoring mechanism in the original scenario reference rather than paraphrasing prior samples. These are fixture-only, and actual independent semantic/style review remains required. See TRAIN-001 for concrete behavioral oracles.

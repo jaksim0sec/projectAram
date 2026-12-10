@@ -76,6 +76,10 @@ def tokenizer_test(output):
         assert comp["trajectories"]==3 and comp["call_counts"]=={"supervised":12}
         assert not revised["training_authorized"] and not comp["training_authorized"]
         print("REVISED_COMMISSIONING_PASS",revised["call_counts"],"COMPOSITIONAL_PASS",comp["call_counts"],flush=True)
+        lived=replay_commission(output/"lived-commissioning",snapshot,profile="lived-v1")
+        assert lived["trajectories"]==3 and lived["call_counts"]=={"supervised":14,"context_only":1}
+        assert not lived["training_authorized"]
+        print("LIVED_COGNITION_PASS",lived["call_counts"],flush=True)
         from test_psm_production import exercise as psm_exercise
         with tempfile.TemporaryDirectory() as psm_temp:
             psm_report=psm_exercise(Path(psm_temp),adapter)

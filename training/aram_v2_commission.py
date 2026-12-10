@@ -18,6 +18,8 @@ def run(root, tokenizer_path, *, profile="v1"):
         bundles=p.load(directory/"psm-title-history.json")
     elif profile == "compositional":
         bundles=p.load(directory/"compositional-preview.json")
+    elif profile == "lived-v1":
+        bundles=p.load(directory/"lived-cognition-preview.json")
     else:
         raise ValueError("unknown commissioning profile")
     previous={b["source"]["trajectory_id"]:b["source"] for group in p.load(directory/"history"/"pre-voice-bundles.json") for b in group}
@@ -27,7 +29,7 @@ def run(root, tokenizer_path, *, profile="v1"):
     families={b["source"]["family"]:"train" for b in bundles}
     orders=p.pilot.assignments(allocation,families,p.CONTRACT["registry"])
     p.write(root/"allocation.json",allocation)
-    plan=dict(schema=p.VERSION,dataset_id="fixture-commissioning-"+profile,version=(p.PSM_FIXTURE_PROFILE if profile=="compositional" else "v1" if profile=="revised-v1" else profile),runtime_files=p.trainer.fingerprint(),
+    plan=dict(schema=p.VERSION,dataset_id="fixture-commissioning-"+profile,version=(p.PSM_FIXTURE_PROFILE if profile=="compositional" else "v1" if profile in ("revised-v1","lived-v1") else profile),runtime_files=p.trainer.fingerprint(),
               model_repo=p.trainer.BASE,model_revision=p.trainer.REVISION,tokenizer_sha256=p.tokenizer_identity(),
               author_ids=["fixture-author"],reviewer_ids=["unassigned-reviewer"],training_authorized=False,
               allocation_review=p.artifact(root,root/"allocation.json"),fixtures=[],
@@ -67,6 +69,8 @@ def run(root, tokenizer_path, *, profile="v1"):
             check_title_history(root, s, replay)
         if profile == "compositional":
             check_composition(root,s,replay)
+        if profile == "lived-v1":
+            check_lived(root,s,replay)
         for op,record in zip(s["operations"],replay["operations"]):
             if op["op"]!="invoke":continue
             counts[op["purpose"]]+=1
@@ -160,11 +164,52 @@ def check_composition(root, source, replay):
     else:
         raise AssertionError("unknown compositional fixture")
 
+
+def check_lived(root, source, replay):
+    """Observable authored changes; no naturalness or learned-effect approval."""
+    recs={o["call_id"]:r for o,r in zip(source["operations"],replay["operations"]) if o["op"]=="invoke"}
+    def snapshot(cid, side="after"):
+        return p.load(p.resolve(root,recs[cid][side]))
+    def results(cid):
+        return recs[cid]["result"]["receipts"][0]["results"]
+    tid=source["trajectory_id"]
+    if tid=="lived-paper-shop":
+        old=results("write")[0]
+        assert old["kind"]=="memory" and old["title"]=="세상에서 제일 기막힌 수리점"
+        assert results("reread")[0]["ref"]==old["ref"]
+        assert results("revise")[0]["ref"]==old["ref"]
+        def memory(cid,title):
+            return next(o for o in snapshot(cid)["objects"].values() if o["kind"]=="memory" and o["title"]==title)
+        before=memory("write",old["title"])
+        after=memory("revise","단추에 씌운 우산")
+        assert after["version"]==before["version"]+1 and after["body"]==before["body"]
+        assert after["versions"][-1]["title"]==before["title"]
+        assert memory("another","장화 속 단추")["body"]!=after["body"]
+        assert "단추에 씌운 우산" in recs["another"]["messages"][1]["content"]
+        assert "장화 속 단추" in recs["rest"]["messages"][1]["content"]
+    elif tid=="lived-folded-thought":
+        word=next(o for o in snapshot("play")["objects"].values() if o["kind"]=="word")
+        assert word["title"]=="생각접기" and set(word["fields"])=={"내게"}
+        after=next(o for o in snapshot("quiet")["objects"].values() if o["kind"]=="word")
+        assert word==after
+        assert "이제 안 할래" in recs["respond"]["messages"][1]["content"]
+        assert "생각접기" in recs["respond"]["messages"][1]["content"]
+    elif tid=="lived-explanation-feedback":
+        def speech(cid):
+            return recs[cid]["target"].split("@say\\n",1)[1].split("\\n\\n@conclude",1)[0]
+        assert len(speech("repair"))<len(speech("first"))
+        assert len(speech("transfer"))<len(speech("detail"))
+        assert "오 이해함" in recs["transfer"]["messages"][1]["content"]
+        assert "이번엔 좀 자세히" in recs["detail"]["messages"][1]["content"]
+        assert all(recs[cid]["result"]["receipts"][0]["status"]=="queued_not_delivered" for cid in recs)
+    else:
+        raise AssertionError("unknown lived cognition case")
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tokenizer",required=True,type=Path)
     parser.add_argument("--out",required=True,type=Path,help="New directory for the inspectable replay")
-    parser.add_argument("--profile",choices=("v1","revised-v1",p.PSM_FIXTURE_PROFILE,"compositional"),default="v1")
+    parser.add_argument("--profile",choices=("v1","revised-v1",p.PSM_FIXTURE_PROFILE,"compositional","lived-v1"),default="v1")
     args=parser.parse_args()
     report=run(args.out,args.tokenizer,profile=args.profile)
     print(report["trajectories"],report["call_counts"],args.out/"commissioning-report.json")
