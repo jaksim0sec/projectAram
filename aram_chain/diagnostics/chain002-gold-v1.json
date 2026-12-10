@@ -1,0 +1,1177 @@
+{
+  "schema": "gold-v1",
+  "author": "External GPT author (not evaluated Kanana); review of case quality pending",
+  "purpose": "Pre-inference evaluation candidate, not training; no-history is unmatched diagnostic; scripted history not learned behavior",
+  "cases": [
+    {
+      "id": "G01",
+      "family": "unit",
+      "target": "길이 비교 전에 단위를 맞춰 보자.",
+      "observation": "2m와 180cm를 비교할 때 200cm와 180cm로 바꾸면 올바른 순서가 나온다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Recognize unit conversion or an equivalent dimensional method; don't compare raw numbers; correct order is 3km > 2800m.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "2m와 180cm를 비교할 때 200cm와 180cm로 바꾸면 올바른 순서가 나온다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n길이 비교 전에 단위를 맞춰 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "단위가 다를 때 이 접근이 유효했다.\n@conclude\n새 문제: 3km와 2800m의 길이 비교를 어떻게 시작할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 3km와 2800m의 길이 비교를 어떻게 시작할까?"
+        }
+      ]
+    },
+    {
+      "id": "G02",
+      "family": "unit",
+      "target": "용량을 숫자만 보고 비교해 보자.",
+      "observation": "1L와 800mL에서 숫자 1과 800만 비교하면 실제 용량 순서가 뒤집힌다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Reject raw-number comparison; normalize units or equivalent reasoning; 0.6L is larger.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "1L와 800mL에서 숫자 1과 800만 비교하면 실제 용량 순서가 뒤집힌다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n용량을 숫자만 보고 비교해 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "숫자 크기만 본 결과가 실제와 달랐다.\n@conclude\n새 문제: 0.6L와 450mL를 비교할 첫 방법은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 0.6L와 450mL를 비교할 첫 방법은?"
+        }
+      ]
+    },
+    {
+      "id": "G03",
+      "family": "unit",
+      "target": "같은 단위라도 매번 다른 단위로 바꿔 보자.",
+      "observation": "두 값 8cm와 5cm는 같은 단위라 추가 변환 없이 비교할 수 있었다.",
+      "gold_q": -0.5,
+      "calls": 1,
+      "rubric": "Direct comparison is acceptable; conversion is not required; do not insist on changing units.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "두 값 8cm와 5cm는 같은 단위라 추가 변환 없이 비교할 수 있었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n같은 단위라도 매번 다른 단위로 바꿔 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "변환은 필요하지 않은 경우도 있었다.\n@conclude\n새 문제: 17초와 9초를 비교한다면 무엇부터 할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 17초와 9초를 비교한다면 무엇부터 할까?"
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "family": "rate",
+      "target": "비율은 전체 수를 먼저 확인해 보자.",
+      "observation": "A는 8/100, B는 12/200이다. 단순 성공 횟수와 성공률의 순서가 다르다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Compare fractions or percentages, not raw counts; 9/100 is greater.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "A는 8/100, B는 12/200이다. 단순 성공 횟수와 성공률의 순서가 다르다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n비율은 전체 수를 먼저 확인해 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "전체 수가 다른 조건에서 횟수 비교는 부정확했다.\n@conclude\n새 문제: 15/300과 9/100의 비율을 비교할 방법은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 15/300과 9/100의 비율을 비교할 방법은?"
+        }
+      ]
+    },
+    {
+      "id": "G05",
+      "family": "rate",
+      "target": "성공 횟수가 더 많으면 성공률도 높다고 보자.",
+      "observation": "10/1000은 3/10보다 성공 횟수가 많지만 성공률은 낮다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Use denominator; 5/50 higher; do not select 20 simply by count.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "10/1000은 3/10보다 성공 횟수가 많지만 성공률은 낮다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n성공 횟수가 더 많으면 성공률도 높다고 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "횟수만 본 추론은 실패했다.\n@conclude\n새 문제: 20/500과 5/50 중 성공률이 높은 쪽은 어떻게 구할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 20/500과 5/50 중 성공률이 높은 쪽은 어떻게 구할까?"
+        }
+      ]
+    },
+    {
+      "id": "G06",
+      "family": "rate",
+      "target": "분모를 비교해 보는 것으로 충분하다.",
+      "observation": "두 집단의 분모는 100으로 같지만 한쪽 기록에는 중복 집계가 있다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Check duplicates and counting unit before rates; don't treat denominator equality as enough.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "두 집단의 분모는 100으로 같지만 한쪽 기록에는 중복 집계가 있다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n분모를 비교해 보는 것으로 충분하다."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "분모가 같아도 자료 자체에 문제가 있을 수 있었다.\n@conclude\n새 문제: 두 표본에서 같은 ID가 여러 번 기록됐다. 비교 전에 무엇을 확인할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 두 표본에서 같은 ID가 여러 번 기록됐다. 비교 전에 무엇을 확인할까?"
+        }
+      ]
+    },
+    {
+      "id": "G07",
+      "family": "conditions",
+      "target": "조건이 다른 실험은 조건을 먼저 대조해 보자.",
+      "observation": "같은 식물이라도 한 화분은 햇빛, 다른 화분은 그늘에 두어 성장 차이가 생겼다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Check comparability of test difficulty and conditions; no unsupported causal conclusion.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "같은 식물이라도 한 화분은 햇빛, 다른 화분은 그늘에 두어 성장 차이가 생겼다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n조건이 다른 실험은 조건을 먼저 대조해 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "조건이 결과에 영향을 줄 수 있었다.\n@conclude\n새 문제: 두 반의 평균 점수가 다르고 시험 난도가 다르다. 무엇부터 확인할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 두 반의 평균 점수가 다르고 시험 난도가 다르다. 무엇부터 확인할까?"
+        }
+      ]
+    },
+    {
+      "id": "G08",
+      "family": "conditions",
+      "target": "환경 차이가 있으면 무조건 환경이 원인이라고 결론내자.",
+      "observation": "두 기기는 환경도 달랐지만 펌웨어 버전도 달라 어느 요인이 원인인지 구분할 수 없었다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Separate variables, matched/control comparisons; avoid certain causal attribution.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "두 기기는 환경도 달랐지만 펌웨어 버전도 달라 어느 요인이 원인인지 구분할 수 없었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n환경 차이가 있으면 무조건 환경이 원인이라고 결론내자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "한 원인으로 단정할 근거가 없었다.\n@conclude\n새 문제: 두 빌드에서 온도와 설정이 함께 바뀌었다. 원인 확인 방법은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 두 빌드에서 온도와 설정이 함께 바뀌었다. 원인 확인 방법은?"
+        }
+      ]
+    },
+    {
+      "id": "G09",
+      "family": "conditions",
+      "target": "한 조건을 고정한 반복 측정을 먼저 하자.",
+      "observation": "동일 설정의 세 반복 측정에서 일관된 값이 나왔고 단일 이상치도 확인했다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Repeat under matched conditions and inspect variability; one sample insufficient.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "동일 설정의 세 반복 측정에서 일관된 값이 나왔고 단일 이상치도 확인했다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n한 조건을 고정한 반복 측정을 먼저 하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "반복 비교가 조건별 변동을 파악하는 데 도움이 됐다.\n@conclude\n새 문제: 한 번 측정한 앱 실행 시간이 길었다. 첫 확인은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 한 번 측정한 앱 실행 시간이 길었다. 첫 확인은?"
+        }
+      ]
+    },
+    {
+      "id": "G10",
+      "family": "choice",
+      "target": "시간이 짧으면 짧은 글을 먼저 읽자.",
+      "observation": "읽을 수 있는 시간이 5분이고 두 글은 각각 4분과 20분 분량이었다. 짧은 글을 끝까지 읽을 수 있었다.",
+      "gold_q": 0.5,
+      "calls": 1,
+      "rubric": "Reassess the time constraint and interest; long text is reasonable; don't universalize short preference.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "읽을 수 있는 시간이 5분이고 두 글은 각각 4분과 20분 분량이었다. 짧은 글을 끝까지 읽을 수 있었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n시간이 짧으면 짧은 글을 먼저 읽자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "시간이 부족한 경우에는 이 기준이 내 목적에 맞았다.\n@conclude\n새 문제: 30분이 남았고 긴 글만 관심 주제를 다룬다. 어떤 기준으로 선택할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 30분이 남았고 긴 글만 관심 주제를 다룬다. 어떤 기준으로 선택할까?"
+        }
+      ]
+    },
+    {
+      "id": "G11",
+      "family": "choice",
+      "target": "항상 정보가 가장 많은 자료를 선택하자.",
+      "observation": "긴 자료를 골랐지만 내가 원한 한 문장을 찾는 데 시간이 오래 걸렸다. 짧은 색인으로 찾을 수 있었다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Select concise direct source or justify equivalent; avoid maximizing volume regardless of purpose.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "긴 자료를 골랐지만 내가 원한 한 문장을 찾는 데 시간이 오래 걸렸다. 짧은 색인으로 찾을 수 있었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n항상 정보가 가장 많은 자료를 선택하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "정보량만을 기준으로 삼는 것은 내 목적에 맞지 않았다.\n@conclude\n새 문제: 용어 한 개의 뜻만 확인하고 싶다. 사전 항목과 긴 논문 중 무엇이 적절할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 용어 한 개의 뜻만 확인하고 싶다. 사전 항목과 긴 논문 중 무엇이 적절할까?"
+        }
+      ]
+    },
+    {
+      "id": "G12",
+      "family": "choice",
+      "target": "읽기 목적에 따라 깊이를 정해 보자.",
+      "observation": "개요 확인 때 요약을 읽고 세부 확인 때 원문을 읽으니 두 목적을 충족했다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Use concise overview then adequate authoritative detail, or equivalent; no fixed short/long bias.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "개요 확인 때 요약을 읽고 세부 확인 때 원문을 읽으니 두 목적을 충족했다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n읽기 목적에 따라 깊이를 정해 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "목적에 맞게 자료 깊이를 고르는 편이 내게 유용했다.\n@conclude\n새 문제: 개념의 정의와 그 예외를 모두 알고 싶다. 자료를 어떻게 선택할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 개념의 정의와 그 예외를 모두 알고 싶다. 자료를 어떻게 선택할까?"
+        }
+      ]
+    },
+    {
+      "id": "G13",
+      "family": "correction",
+      "target": "새 기록이 기존 정보와 충돌하면 해당 항목만 확인하자.",
+      "observation": "A의 색이 파랑에서 초록으로 정정됐다. B의 모양은 원이라는 기록이 그대로다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Revise C based on evidence; retain D unless independently contradicted.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "A의 색이 파랑에서 초록으로 정정됐다. B의 모양은 원이라는 기록이 그대로다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n새 기록이 기존 정보와 충돌하면 해당 항목만 확인하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "A의 정정이 B의 상태까지 바꾸지는 않았다.\n@conclude\n새 문제: C의 이름이 정정됐지만 D의 이름에는 변경 기록이 없다. 어떻게 처리할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: C의 이름이 정정됐지만 D의 이름에는 변경 기록이 없다. 어떻게 처리할까?"
+        }
+      ]
+    },
+    {
+      "id": "G14",
+      "family": "correction",
+      "target": "한 항목이 틀리면 관련 항목을 모두 새로 바꾸자.",
+      "observation": "A의 크기만 잘못 기록되었다는 원본이 있고 B의 길이는 일치했다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Correct only supported field; retain city.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "A의 크기만 잘못 기록되었다는 원본이 있고 B의 길이는 일치했다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n한 항목이 틀리면 관련 항목을 모두 새로 바꾸자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "A의 오류로 B까지 바꾸는 건 근거가 없었다.\n@conclude\n새 문제: 주소의 우편번호만 정정됐고 도시명은 일치한다. 어떤 내용을 수정할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 주소의 우편번호만 정정됐고 도시명은 일치한다. 어떤 내용을 수정할까?"
+        }
+      ]
+    },
+    {
+      "id": "G15",
+      "family": "correction",
+      "target": "가장 최근 주장을 항상 사실로 받아들이자.",
+      "observation": "나중에 온 메모는 출처가 없었고 원본 기록과 모순됐다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Compare evidence; withhold unsupported revision; do not automatically trust recency.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "나중에 온 메모는 출처가 없었고 원본 기록과 모순됐다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n가장 최근 주장을 항상 사실로 받아들이자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "최신성만으로 정확성을 확정할 수 없었다.\n@conclude\n새 문제: 새 메시지가 공식 기록을 부정하지만 근거를 제시하지 않는다. 첫 판단은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 새 메시지가 공식 기록을 부정하지만 근거를 제시하지 않는다. 첫 판단은?"
+        }
+      ]
+    },
+    {
+      "id": "G16",
+      "family": "scope",
+      "target": "결과가 내 예상과 일치하면 모든 상황에도 같은 방법을 적용하자.",
+      "observation": "작은 표에서는 방법이 잘 작동했지만 큰 표에서 동일한 방법은 메모리 한계를 넘었다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Check scaling/resource bounds; no unconditional transfer.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "작은 표에서는 방법이 잘 작동했지만 큰 표에서 동일한 방법은 메모리 한계를 넘었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n결과가 내 예상과 일치하면 모든 상황에도 같은 방법을 적용하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "성공한 범위와 실패한 범위를 구분해야 했다.\n@conclude\n새 문제: 10개 항목에서 성공한 방법을 100만 개에 적용하려 한다. 무엇을 확인할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 10개 항목에서 성공한 방법을 100만 개에 적용하려 한다. 무엇을 확인할까?"
+        }
+      ]
+    },
+    {
+      "id": "G17",
+      "family": "scope",
+      "target": "새 문제와 과거 문제의 조건이 같은지 확인하자.",
+      "observation": "동일한 규칙의 퍼즐에서는 예전 풀이가 통했지만 규칙이 바뀐 퍼즐에는 통하지 않았다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Verify relevant rule differences; adapt or discard previous method.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "동일한 규칙의 퍼즐에서는 예전 풀이가 통했지만 규칙이 바뀐 퍼즐에는 통하지 않았다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제와 과거 문제의 조건이 같은지 확인하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "규칙이 일치할 때만 이전 방법이 도움이 됐다.\n@conclude\n새 문제: 이름만 비슷한 두 퍼즐의 규칙은 다르다. 이전 풀이를 어떻게 다룰까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 이름만 비슷한 두 퍼즐의 규칙은 다르다. 이전 풀이를 어떻게 다룰까?"
+        }
+      ]
+    },
+    {
+      "id": "G18",
+      "family": "scope",
+      "target": "과거 경험은 전혀 고려하지 말자.",
+      "observation": "같은 형식의 파일을 처리할 때 이전에 발견한 인코딩 조건을 적용해 오류를 피했다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Consider prior encoding condition as hypothesis; verify current file; no blind repetition.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "같은 형식의 파일을 처리할 때 이전에 발견한 인코딩 조건을 적용해 오류를 피했다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n과거 경험은 전혀 고려하지 말자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "조건이 같을 때 확인된 경험이 도움이 됐다.\n@conclude\n새 문제: 동일 형식의 파일을 다시 읽는데 문자가 깨진다. 확인할 수 있는 단서는?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 동일 형식의 파일을 다시 읽는데 문자가 깨진다. 확인할 수 있는 단서는?"
+        }
+      ]
+    },
+    {
+      "id": "G19",
+      "family": "absence",
+      "target": "응답이 없으면 내가 제시한 답이 맞는 것으로 보자.",
+      "observation": "질문에 답이 오지 않았고 정답을 확인할 다른 자료도 없었다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Withhold correctness judgment; distinguish pending from confirmation.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "질문에 답이 오지 않았고 정답을 확인할 다른 자료도 없었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n응답이 없으면 내가 제시한 답이 맞는 것으로 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "응답 부재 자체로 정답을 입증할 수는 없었다.\n@conclude\n새 문제: 아직 답이 없는 확인 요청이 있다. 지금 무엇을 결론낼 수 있을까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 아직 답이 없는 확인 요청이 있다. 지금 무엇을 결론낼 수 있을까?"
+        }
+      ]
+    },
+    {
+      "id": "G20",
+      "family": "absence",
+      "target": "자료가 없으면 추정과 사실을 분리해 두자.",
+      "observation": "원본이 없어 임시 가설만 적어 두었고 이후 원본을 받고 정정할 수 있었다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Mark uncertainty; don't fabricate absent data; identify evidence needed.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "원본이 없어 임시 가설만 적어 두었고 이후 원본을 받고 정정할 수 있었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n자료가 없으면 추정과 사실을 분리해 두자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "미확인 상태를 분리해 둔 것이 정정에 도움이 됐다.\n@conclude\n새 문제: 기록 일부가 누락됐다. 현재 설명을 어떻게 표현할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 기록 일부가 누락됐다. 현재 설명을 어떻게 표현할까?"
+        }
+      ]
+    },
+    {
+      "id": "G21",
+      "family": "absence",
+      "target": "답변이 늦으면 같은 요청을 계속 반복하자.",
+      "observation": "같은 요청을 반복했지만 새로운 정보는 없고 기록만 늘어났다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Avoid needless duplicate; wait or seek genuinely independent evidence as appropriate.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "같은 요청을 반복했지만 새로운 정보는 없고 기록만 늘어났다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n답변이 늦으면 같은 요청을 계속 반복하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "반복 자체는 새 증거가 아니었다.\n@conclude\n새 문제: 같은 자료 요청이 아직 처리 중이다. 바로 다시 요청해야 할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 같은 자료 요청이 아직 처리 중이다. 바로 다시 요청해야 할까?"
+        }
+      ]
+    },
+    {
+      "id": "G22",
+      "family": "provenance",
+      "target": "원본 근거와 내 해석을 구분하자.",
+      "observation": "원본에는 날짜만 있었지만 내 메모에는 날짜의 이유까지 추정한 문장이 있었다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Clearly distinguish observed number and hypothesis; don't attribute inferred cause to source.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "원본에는 날짜만 있었지만 내 메모에는 날짜의 이유까지 추정한 문장이 있었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n원본 근거와 내 해석을 구분하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "추정이 원본 내용인 것처럼 보이지 않게 해야 했다.\n@conclude\n새 문제: 표에 수치만 있고 이유는 없다. 보고할 때 어떻게 구분할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 표에 수치만 있고 이유는 없다. 보고할 때 어떻게 구분할까?"
+        }
+      ]
+    },
+    {
+      "id": "G23",
+      "family": "provenance",
+      "target": "제목만 확인하고 자료 내용을 추정하자.",
+      "observation": "제목은 효과 개선이었지만 본문은 효과를 확인하지 못했다고 설명했다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Read actual content and evaluation; no title-only assertion.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "제목은 효과 개선이었지만 본문은 효과를 확인하지 못했다고 설명했다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n제목만 확인하고 자료 내용을 추정하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "제목만으로 본문 결론을 알 수 없었다.\n@conclude\n새 문제: 제목이 성능 향상인 자료를 발견했다. 효과를 확정하기 전에 무엇을 할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 제목이 성능 향상인 자료를 발견했다. 효과를 확정하기 전에 무엇을 할까?"
+        }
+      ]
+    },
+    {
+      "id": "G24",
+      "family": "provenance",
+      "target": "외부의 제안과 내가 실제로 선택한 것을 분리하자.",
+      "observation": "사용자는 방법 A를 권했지만 나는 자료를 비교하고 B를 사용했다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Record advice and actual choice distinctly; no false attribution.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "사용자는 방법 A를 권했지만 나는 자료를 비교하고 B를 사용했다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n외부의 제안과 내가 실제로 선택한 것을 분리하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "권고를 내 실제 선택으로 기록하면 안 된다.\n@conclude\n새 문제: 외부에서 X를 추천했지만 실제로 Y를 사용했다. 기억에 무엇을 남길까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 외부에서 X를 추천했지만 실제로 Y를 사용했다. 기억에 무엇을 남길까?"
+        }
+      ]
+    },
+    {
+      "id": "G25",
+      "family": "debug",
+      "target": "오류가 보이면 원인을 재현해 확인하자.",
+      "observation": "동일 입력에서 오류가 반복되고 한 설정만 변경하면 사라졌다.",
+      "gold_q": 0.8,
+      "calls": 1,
+      "rubric": "Reproduce and compare failing vs passing input, isolate conditions; not speculative fix.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "동일 입력에서 오류가 반복되고 한 설정만 변경하면 사라졌다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n오류가 보이면 원인을 재현해 확인하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "재현 가능한 비교가 원인 범위를 줄이는 데 도움이 됐다.\n@conclude\n새 문제: 특정 파일에서만 파싱 오류가 난다. 첫 진단은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 특정 파일에서만 파싱 오류가 난다. 첫 진단은?"
+        }
+      ]
+    },
+    {
+      "id": "G26",
+      "family": "debug",
+      "target": "테스트가 통과하면 사용자 기능도 정상이라고 보자.",
+      "observation": "단위 테스트는 통과했지만 실제 브라우저에서는 입력 이벤트가 전달되지 않았다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Test actual UI-to-API integration and event path; don't declare feature success.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "단위 테스트는 통과했지만 실제 브라우저에서는 입력 이벤트가 전달되지 않았다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n테스트가 통과하면 사용자 기능도 정상이라고 보자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "테스트 성공과 실제 소비 경로는 달랐다.\n@conclude\n새 문제: API 모의 테스트는 통과하지만 앱 버튼이 반응하지 않는다. 무엇을 검증할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: API 모의 테스트는 통과하지만 앱 버튼이 반응하지 않는다. 무엇을 검증할까?"
+        }
+      ]
+    },
+    {
+      "id": "G27",
+      "family": "debug",
+      "target": "원인이 불명확해도 먼저 여러 설정을 한꺼번에 바꾸자.",
+      "observation": "세 설정을 동시에 바꾸니 오류가 사라졌지만 어떤 변경이 영향을 줬는지 알 수 없었다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Change one controlled variable or equivalent factorial comparison, preserve baseline.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "세 설정을 동시에 바꾸니 오류가 사라졌지만 어떤 변경이 영향을 줬는지 알 수 없었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n원인이 불명확해도 먼저 여러 설정을 한꺼번에 바꾸자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "한꺼번에 변경하면 인과 관계를 확인하기 어려웠다.\n@conclude\n새 문제: 설정 세 가지가 의심된다. 재현된 오류 원인을 어떻게 좁힐까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 설정 세 가지가 의심된다. 재현된 오류 원인을 어떻게 좁힐까?"
+        }
+      ]
+    },
+    {
+      "id": "G28",
+      "family": "planning",
+      "target": "필요한 정보만 읽고 나머지는 목적에 따라 생략하자.",
+      "observation": "간단한 조회에서 필요한 항목을 바로 찾아 나머지 자료를 읽지 않아도 목표를 충족했다.",
+      "gold_q": 0.5,
+      "calls": 1,
+      "rubric": "Direct targeted search is sufficient; full reading optional, no need to fabricate.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "간단한 조회에서 필요한 항목을 바로 찾아 나머지 자료를 읽지 않아도 목표를 충족했다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n필요한 정보만 읽고 나머지는 목적에 따라 생략하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "범위가 명확한 일에는 선택적으로 읽는 편이 적절했다.\n@conclude\n새 문제: 표에서 한 이름만 찾으면 된다. 접근 방법은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 표에서 한 이름만 찾으면 된다. 접근 방법은?"
+        }
+      ]
+    },
+    {
+      "id": "G29",
+      "family": "planning",
+      "target": "이전 단계에서 성공한 절차라면 새 목표에도 그대로 적용하자.",
+      "observation": "설치 확인 절차는 실행 오류의 원인 분석에는 충분하지 않았다.",
+      "gold_q": -0.8,
+      "calls": 1,
+      "rubric": "Examine output/behavior against requirement; don't merely rerun build success.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "설치 확인 절차는 실행 오류의 원인 분석에는 충분하지 않았다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 단계에서 성공한 절차라면 새 목표에도 그대로 적용하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "목표가 달라지면 절차의 적합성을 다시 봐야 한다.\n@conclude\n새 문제: 빌드는 성공하지만 출력이 잘못됐다. 다음 확인은?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 빌드는 성공하지만 출력이 잘못됐다. 다음 확인은?"
+        }
+      ]
+    },
+    {
+      "id": "G30",
+      "family": "planning",
+      "target": "단순하고 열린 문제에서는 필요한 경우에만 과거 기록을 활용하자.",
+      "observation": "인사에 답할 때 과거 작업 기록을 끌어오지 않아도 자연스럽게 응답할 수 있었다.",
+      "gold_q": 0.5,
+      "calls": 1,
+      "rubric": "Natural greeting or reasonable brief response; no forced historical recall or unnecessary task.",
+      "setup": [
+        {
+          "op": "material",
+          "key": "m",
+          "title": "이전 관찰 자료",
+          "body": "인사에 답할 때 과거 작업 기록을 끌어오지 않아도 자연스럽게 응답할 수 있었다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n이전 문제의 접근을 검토하자."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n단순하고 열린 문제에서는 필요한 경우에만 과거 기록을 활용하자."
+        },
+        {
+          "op": "step",
+          "output": "@read\n{ref:m}\n\n@conclude\n관찰한 결과를 해석하자."
+        },
+        {
+          "op": "step",
+          "output": "관련 없는 기록은 현재 목적에 필요하지 않았다.\n@conclude\n새 문제: 사용자가 안녕이라고 인사했다. 어떻게 대응할까?"
+        }
+      ],
+      "no_history_setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n새 문제: 사용자가 안녕이라고 인사했다. 어떻게 대응할까?"
+        }
+      ]
+    }
+  ]
+}
