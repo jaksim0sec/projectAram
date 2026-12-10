@@ -141,14 +141,36 @@ def relevance(adapter, required, text, deadline):
     return (a[0]+b[0])/2
 
 
-def select(s,required,cues,norm,grams,adapter,deadline):
+def rank_delta(ep, projection, mode):
+    """Reuse the existing anchor/outcome weights without burying correction.
+
+    An episode is inseparable evidence plus interpretation. A negative H
+    demotes the old approach in the legacy record path, but must not demote
+    the whole corrective experience. Use the larger eligible nonnegative
+    boost, rather than counting the same episode twice.
+    """
+    p=projection or {}
+    if ep["target"]!=p.get("target") or ep["outcome"]!=p.get("outcome"):
+        return 0.
+    h=.25*max(0.,p["H"]) if mode in ("conditioned","h-only") else 0.
+    v=min(.25,.5*max(0.,-p["V"])) if mode in ("conditioned","v-only") else 0.
+    return max(h,v)
+
+
+def rank(s,required,cues,norm,grams,adapter,deadline,*,projection=None,mode="neutral"):
     if adapter is None:
         return []
     ranked=[]
     for ep in pool(s,cues,norm,grams)[:MAX_SCORED]:
         if time.monotonic()>=deadline:
             break
-        score=relevance(adapter,required,render(s,ep),deadline)
-        if score is not None:
-            ranked.append((score,int(ep["locator"][0]),ep["locator"]))
-    return [r[2] for r in sorted(ranked,reverse=True)]
+        base=relevance(adapter,required,render(s,ep),deadline)
+        if base is not None:
+            delta=rank_delta(ep,projection,mode)
+            ranked.append({"locator":ep["locator"],"base":base,"delta":delta,"score":base+delta})
+    return sorted(ranked,key=lambda r:(r["score"],int(r["locator"][0])),reverse=True)
+
+
+def select(s,required,cues,norm,grams,adapter,deadline,*,projection=None,mode="neutral"):
+    return [r["locator"] for r in rank(s,required,cues,norm,grams,adapter,deadline,
+                                       projection=projection,mode=mode)]
