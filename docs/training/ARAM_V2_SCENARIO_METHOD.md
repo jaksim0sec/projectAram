@@ -75,6 +75,8 @@ Prioritize Korean semantic processing, logic/causality, knowledge boundaries, me
 
 ## 5. Command learning matrix
 
+Read the [Concrete command/action casebook](ARAM_V2_COMMAND_CASEBOOK.md) before authoring any command-bearing or matched no-command trajectory. It expands this overview into exact parser forms, concrete generation opportunities, paired examples and evidence gates; §12 governs all handoffs.
+
 Actual [manual and policy](https://github.com/jaksim0sec/projectAram/blob/199b9bc60835c8d6d62b9a258ab6e4373c076d6e/aram_chain/__init__.py#L83-L151), [action handlers](https://github.com/jaksim0sec/projectAram/blob/199b9bc60835c8d6d62b9a258ab6e4373c076d6e/aram_chain/__init__.py#L1370-L1460). Train grammar in context, action purpose, call/no-call contrast, actual receipt interpretation, valid compositions and delayed consequences. Use exact current parser/manual, not V1 commands. All normal complete generations end in exactly one @conclude. Optional ordinary commands need actual available capability and valid references; dependent actions wait for actual results in later invocation.
 
 | Command | Learn | Negative/control and later check |
