@@ -106,7 +106,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "짧은 쪽을 더 읽어 보고 싶어.\n\n@read\nr2\n\n@conclude\n한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+          "target": "짧은 쪽을 더 읽어 보고 싶어.\n\n@read\nr2\n\n@conclude\n짧은 제목이 내용과 어떻게 이어지는지 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -115,7 +115,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+            "next_focus": "짧은 제목이 내용과 어떻게 이어지는지 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -189,7 +189,7 @@
         },
         "choose": {
           "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아한다.",
-          "focus_after": "한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+          "focus_after": "짧은 제목이 내용과 어떻게 이어지는지 보자.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
@@ -291,7 +291,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
+            "next_focus": "짧은 제목이 내용과 어떻게 이어지는지 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -439,7 +439,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "바둑판 이야기라는 걸 제목에서 알 수 있네. '한 칸'이라는 다른 글과도 구별되겠어. 내 노트에서는 찾아보기 쉬운 제목이 더 끌린다.\n\n@conclude\n창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
+          "target": "바둑판 이야기라는 걸 제목에서 알 수 있네. 제목만 보고도 어떤 초안인지 찾기가 좀 더 쉽겠어. 내 노트에서는 찾아보기 쉬운 제목이 더 끌린다.\n\n@conclude\n창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],

@@ -86,6 +86,13 @@ def check_title_history(root, source, replay):
         assert heads(records["revise"],"after")[key][1]["value"]=="미형성"
     value="미형성" if history=="reversal" else expected[history]
     assert heads(records["choose"],"before")[key][1]["value"]==value
+    # Case-specific chronology oracle: the selected story title is not exposed
+    # before the material read. Neither the pre-read thought nor handoff may
+    # reference its exact words. The later negative arm has never read r2.
+    assert "한 칸" not in records["choose"]["messages"][1]["content"]
+    assert "한 칸" not in records["choose"]["target"]
+    if history=="negative":
+        assert "다른 글" not in records["reflect"]["target"]
     receipt=records["choose"]["result"]["receipts"][0]
     choices=[r for r in receipt["results"] if r["kind"]=="choice"]
     title="짧은 제목 후보" if history=="positive" else "설명형 제목 후보"
