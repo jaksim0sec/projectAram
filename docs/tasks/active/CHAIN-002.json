@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-002/T3 PARTIAL: CPU 181/181 at 8fda8b8 (CI 48444837125). Review/freeze independent evaluation manifests; acquire verified Kanana/tokenizer and persistent runtime. Real retrieval/preflight and gold causal behavior gate first; adverse synthetic immediate/delayed input coverage preserved; diagnose consumer if actual gate fails. Calibration/sealed/rollout/hardware/semantic gates NOT RUN; no training or automatic handoff."
+  "next": "CHAIN-002/T3 PARTIAL: episode correction and conditional emitter integrated; first CI 48447196443 184/184, strengthened actual read/mandatory parity/process restart CI 48447496940 pending log inspection. Confirm CI, retain original gold and lexical adverse evidence; real model/tokenizer, independent evaluation and episode relevance/behavior calibration NOT RUN. No training or handoff waiver."
 }
