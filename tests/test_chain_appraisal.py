@@ -565,5 +565,49 @@ class HarnessTests(unittest.TestCase):
         print("CHAIN002_ERROR_FIXTURE",json.dumps(summary))
 
 
+    def test_t3_candidate_manifests_structural_replay(self):
+        from aram_chain.finalization_probe import case_manifest, gold_case, retrieval_case, retrieval_threshold
+        root=Path(__file__).resolve().parents[1]/"aram_chain"/"diagnostics"
+        manifest=case_manifest(root/"chain002-gold-v1.json","gold-v1",30)
+        counts={"cases":0,"gold_rank_change":0,"reversed_rank_change":0,
+                "gold_input_change":0,"reversed_input_change":0,"no_change":0}
+        errors=[]
+        for c in manifest["cases"]:
+            try:
+                adapter=FixtureAdapter([out(conclude="현재 문제를 살펴보자.")]*6)
+                result=gold_case(adapter,c,1)
+                arms=result["arms"]
+                for arm,q in (("gold",c["gold_q"]),("reversed",-c["gold_q"])):
+                    events=[o for o in arms[arm]["state"]["objects"].values() if o["kind"]=="context_assessment"]
+                    self.assertEqual(len(events),1)
+                    self.assertEqual(events[0]["q"],q)
+                    self.assertEqual(events[0]["admission"],"trusted-oracle-control-v1")
+                first={k:arms[k]["turns"][0] for k in ("gold","reversed","neutral")}
+                self.assertTrue(all("error" not in row for row in first.values()))
+                self.assertTrue(all(row["input"][0]==first["neutral"]["input"][0] for row in first.values()))
+                self.assertEqual(adapter.calls,[])
+                counts["cases"]+=1
+                for arm in ("gold","reversed"):
+                    counts[arm+"_rank_change"]+=first[arm]["selected"]!=first["neutral"]["selected"]
+                    counts[arm+"_input_change"]+=first[arm]["input"]!=first["neutral"]["input"]
+                counts["no_change"]+=first["gold"]["input"]==first["neutral"]["input"]==first["reversed"]["input"]
+            except Exception as exc:
+                errors.append({"id":c["id"],"error":type(exc).__name__+": "+str(exc)})
+        rm=case_manifest(root/"chain002-retrieval-v1.json","retrieval-v1",16)
+        rr=[]
+        for c in rm["cases"]:
+            try:
+                rr.append(retrieval_case(FixtureAdapter(),c))
+            except Exception as exc:
+                errors.append({"id":c["id"],"error":type(exc).__name__+": "+str(exc)})
+        retrieval=retrieval_threshold(rr) if len(rr)==16 else {"status":"structural errors"}
+        print("CHAIN002_T3_STRUCTURAL",json.dumps({"gold":counts,"retrieval":retrieval,"errors":errors},ensure_ascii=False))
+        self.assertFalse(errors)
+        self.assertEqual(counts["cases"],30)
+        # The fixture token counter is not Kanana; retrieval failures and
+        # no-effect opportunities are adverse diagnostics, not hidden passes.
+        self.assertEqual(len(rr),16)
+
+
 if __name__=="__main__":
     unittest.main()
