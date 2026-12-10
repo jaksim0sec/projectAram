@@ -9,7 +9,9 @@
     "docs/training/ARAM_V2_EXPERIMENT_1.md",
     "training/aram_v2_exp1.py",
     "notebooks/aram_v2_experiment_1.ipynb",
-    "tests/test_aram_v2_exp1.py"
+    "tests/test_aram_v2_exp1.py",
+    "tests/aram_v2_exp1_fault_injection.py",
+    ".github/workflows/aram-v2-exp1-recovery.yml"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -22,5 +24,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T1: verify new trainer and exact runtime export; CPU fault injection receipt before separately authorized Colab probe; no training yet."
+  "next": "TRAIN-001/T1: inspect actual CPU fault injection CI and resolve demonstrated failures; real tokenizer/export and GPU remain gated."
 }
