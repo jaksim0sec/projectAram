@@ -1,0 +1,33 @@
+name: Aram V2 experiment 1 CPU recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'training/aram_v2_exp1.py'
+      - 'tests/aram_v2_exp1_fault_injection.py'
+      - 'aram_runtime/protocol_sft.py'
+      - '.github/workflows/aram-v2-exp1-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fault-injection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.57.6 peft==0.18.0 accelerate==1.12.0
+      - name: Actual shared trainer CPU fault injection
+        run: python tests/aram_v2_exp1_fault_injection.py --work exp1-fault-injection
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exp1-fault-injection
+          path: exp1-fault-injection
+          if-no-files-found: warn
