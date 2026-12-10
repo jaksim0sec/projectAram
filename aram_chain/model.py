@@ -4,6 +4,9 @@ This module imports torch/transformers only when local inference is requested.
 No downloads, remote code, training, inference endpoint or external tools.
 """
 from pathlib import Path
+from hashlib import sha256
+import inspect
+import time
 
 from . import Generation, require
 
@@ -71,6 +74,126 @@ class LocalTransformersAdapter:
             require(len(ids)+self.max_new_tokens<=self.context_limit,"model context budget exceeded")
         return ids
 
+    def label_plan(self,messages,labels,*,allow_multi=False):
+        """Actual template continuation, not isolated tokenization of a label."""
+        prefix = self.tokenizer.apply_chat_template(
+            _escaped_messages(messages,self.tokenizer), tokenize=False,
+            add_generation_prompt=True,thinking_mode="no_think")
+        require(isinstance(prefix,str) and bool(prefix),"missing rendered template")
+        ids = self.encode(messages)
+        def tokenize(text):
+            return list(self.tokenizer.encode(text,add_special_tokens=False))
+        require(tokenize(prefix)==ids,"rendered template token mismatch")
+        reserved=set(getattr(self.tokenizer,"all_special_ids",[]) or []) | set(self.eos)
+        continuations={}
+        for label in labels:
+            full=tokenize(prefix+label)
+            require(full[:len(ids)]==ids,"unstable label prefix")
+            suffix=full[len(ids):]
+            require(1<=len(suffix)<=(4 if allow_multi else 1)
+                    and not set(suffix)&reserved,"invalid label continuation")
+            require(self.tokenizer.decode(full,skip_special_tokens=False,
+                        clean_up_tokenization_spaces=False)==
+                    self.tokenizer.decode(ids,skip_special_tokens=False,
+                        clean_up_tokenization_spaces=False)+label,
+                    "label continuation does not decode literally")
+            require(len(full)<=min(4096,self.max_input_tokens) and
+                    (self.context_limit is None or len(full)<=self.context_limit),
+                    "appraisal input token budget exceeded")
+            continuations[label]=suffix
+        require(len(continuations)==4 and len({tuple(x) for x in continuations.values()})==4,
+                "non-distinct labels")
+        return {"prefix":ids,"continuations":continuations}
+
+    def score_labels(self,messages,labels,*,deadline,plan=None):
+        """Forward-only full-vocabulary conditional likelihoods of four labels."""
+        import torch
+        if plan is None:
+            plan=self.label_plan(messages,labels,allow_multi=True)
+        prefix=plan["prefix"]
+        sequences=plan["continuations"]
+        require(set(labels)==set(sequences) and len(labels)==4,"label plan mismatch")
+        require(bool(prefix) and all(1<=len(v)<=4 and
+                len(prefix)+len(v)<=min(4096,self.max_input_tokens)
+                and (self.context_limit is None or len(prefix)+len(v)<=self.context_limit)
+                for v in sequences.values()),"invalid score budget")
+        device=self.model.get_input_embeddings().weight.device
+        cuda=device.type=="cuda"
+        start=time.monotonic()
+        if cuda:
+            torch.cuda.reset_peak_memory_stats(device)
+        calls=0
+        tokens=0
+        log_probs={}
+        raw={}
+        self.model.eval()
+        params=inspect.signature(self.model.forward).parameters
+        def forward(ids,n):
+            nonlocal calls,tokens
+            require(time.monotonic()<deadline,"appraisal deadline")
+            inp=torch.tensor([ids],device=device)
+            options={"input_ids":inp,"attention_mask":torch.ones_like(inp),"use_cache":False}
+            if "logits_to_keep" in params:
+                options["logits_to_keep"]=n
+            elif "num_logits_to_keep" in params:
+                options["num_logits_to_keep"]=n
+            calls+=1
+            tokens+=len(ids)
+            out=self.model(**options)
+            require(out.logits.ndim==3 and out.logits.shape[0]==1 and out.logits.shape[1]>=n,
+                    "unexpected score shape")
+            rows=out.logits[0,-n:,:].float()
+            require(bool(torch.isfinite(rows).all().item()),"nonfinite logits")
+            probs=torch.log_softmax(rows,dim=-1)
+            require(bool(torch.isfinite(probs).all().item()),"nonfinite log probabilities")
+            require(time.monotonic()<=deadline,"appraisal deadline")
+            return rows,probs
+        with torch.inference_mode():
+            if all(len(v)==1 for v in sequences.values()):
+                rows,probs=forward(prefix,1)
+                for label,seq in sequences.items():
+                    raw[label]=float(rows[0,seq[0]].item())
+                    log_probs[label]=float(probs[0,seq[0]].item())
+                method="single-token"
+            else:
+                method="teacher-forced"
+                for label,seq in sequences.items():
+                    _,probs=forward(prefix+seq[:-1],len(seq))
+                    log_probs[label]=sum(float(probs[i,t].item()) for i,t in enumerate(seq))
+        return {"token_ids":prefix,"continuations":sequences,"log_probs":log_probs,
+                "raw_logits":raw,"method":method,"forward_count":calls,
+                "input_tokens":tokens,"wall_seconds":time.monotonic()-start,
+                "cuda_peak_bytes":int(torch.cuda.max_memory_allocated(device)) if cuda else None}
+
+    def identify_appraisal(self):
+        """Hash the actual local artifact and scorer transport, only on opt-in."""
+        import torch
+        import transformers
+        from . import appraisal,experience
+        path=Path(self.local_path)
+        require(not (path/"adapter_config.json").exists(),"base checkpoint required")
+        files={}
+        for file in sorted(path.rglob("*")):
+            if not file.is_file() or not (
+                file.suffix in (".safetensors",".bin",".json",".model",".jinja",".txt")
+                or file.name in ("merges.txt","vocab.txt")):
+                continue
+            h=sha256()
+            with file.open("rb") as stream:
+                for chunk in iter(lambda:stream.read(1024*1024),b""):
+                    h.update(chunk)
+            files[str(file.relative_to(path))]=h.hexdigest()
+        require("config.json" in files and any(k.endswith((".safetensors",".bin")) for k in files),
+                "checkpoint weights unavailable")
+        self.appraisal_identity={"files":files,"template_hash":experience.digest(self.tokenizer.chat_template),
+            "scorer_hash":sha256(Path(__file__).read_bytes()).hexdigest(),
+            "prompt_hash":appraisal.PROMPT_HASH,"dtype":str(self.model.get_input_embeddings().weight.dtype),
+            "torch":str(torch.__version__),"transformers":str(transformers.__version__),
+            "device":str(self.model.get_input_embeddings().weight.device.type),
+            "input_tokens":self.max_input_tokens,"output_tokens":self.max_new_tokens,
+            "adapter":"base"}
+        return self.appraisal_identity
+
     def decode_generated(self,token_ids):
         ids = list(token_ids)
         completed = bool(ids and ids[-1] in self.eos)
@@ -107,7 +230,7 @@ class KananaAdapter(LocalTransformersAdapter):
     """
     @classmethod
     def from_local(cls, model_dir, *, max_input_tokens=4096,max_new_tokens=512,
-                   device="cpu"):
+                   device="cpu", dtype=None):
         path = Path(model_dir).expanduser().resolve()
         require(path.is_dir() and (path/"config.json").is_file(),
                 "existing local model directory required")
@@ -115,8 +238,13 @@ class KananaAdapter(LocalTransformersAdapter):
         tokenizer = AutoTokenizer.from_pretrained(str(path),local_files_only=True,
                                                    trust_remote_code=False)
         require(bool(getattr(tokenizer,"chat_template",None)),"missing local chat template")
+        options={}
+        if dtype is not None:
+            import torch
+            require(dtype in ("float32","fp16","bf16"),"unsupported model dtype")
+            options["torch_dtype"]={"float32":torch.float32,"fp16":torch.float16,"bf16":torch.bfloat16}[dtype]
         model = AutoModelForCausalLM.from_pretrained(str(path),local_files_only=True,
-                                                   trust_remote_code=False)
+                                                   trust_remote_code=False,**options)
         require(getattr(model.config,"model_type",None)=="qwen3",
                 "expected Kanana-2/Qwen3 compatible model config")
         model.to(device)

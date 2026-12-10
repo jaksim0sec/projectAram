@@ -25,15 +25,23 @@ def main(argv=None):
     p.add_argument("--context-mode",choices=["off","neutral","conditioned","h-only","v-only"],default="off")
     p.add_argument("--feedback-context",action="store_true")
     p.add_argument("--clock-mode",choices=["calls","active"],default="calls")
-    p.add_argument("--assessment-mode",choices=["trusted","reviewed"],default="reviewed")
+    p.add_argument("--assessment-mode",choices=["trusted","reviewed","model-scored"],default="reviewed")
     p.add_argument("--kappa-positive",type=float,default=1.,help="Experimental positive appraisal rate multiplier (.25–4)")
     p.add_argument("--kappa-negative",type=float,default=1.,help="Experimental negative appraisal rate multiplier (.25–4)")
-    p.add_argument("--experience-mode",choices=["off","lexical"],default="off")
+    p.add_argument("--experience-mode",choices=["off","lexical","combined"],default="off")
     p.add_argument("--experience-min-score",type=int,help="Uncalibrated operator research threshold; absent means abstain")
     p.add_argument("--experience-tokens",type=int,default=256)
+    p.add_argument("--calibration",help="Matching sealed appraisal calibration manifest")
+    p.add_argument("--dtype",choices=["float32","fp16","bf16"])
     args=p.parse_args(argv)
     chain=None
     try:
+        calibration=json.loads(Path(args.calibration).read_text(encoding="utf-8")) if args.calibration else None
+        if calibration is not None:
+            from .appraisal import validate_calibration
+            validate_calibration(calibration)
+            if not args.model or args.assessment_mode!="model-scored" or args.experience_min_score!=calibration["retrieval_min_score"]:
+                raise ChainError("matching model-scored profile required for calibration")
         policy=Policy(max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
                       feedback_context=args.feedback_context,clock_mode=args.clock_mode,
                       assessment_mode=args.assessment_mode,experience_mode=args.experience_mode,
@@ -43,13 +51,15 @@ def main(argv=None):
         if args.model:
             adapter=KananaAdapter.from_local(args.model,device=args.device,
                                              max_input_tokens=args.input_tokens,
-                                             max_new_tokens=args.output_tokens)
+                                             max_new_tokens=args.output_tokens,dtype=args.dtype)
+            if calibration is not None and adapter.identify_appraisal()!=calibration["identity"]:
+                raise ChainError("calibration model identity mismatch")
         elif args.script:
             outputs=json.loads(Path(args.script).read_text(encoding="utf-8"))
             if not isinstance(outputs,list) or not all(isinstance(x,str) for x in outputs):
                 raise ChainError("script must contain a JSON list of generated strings")
             adapter=ScriptedAdapter(outputs)
-        chain=Chain(args.db,policy=policy)
+        chain=Chain(args.db,policy=policy,calibration=calibration)
         if args.user_file:
             if args.run_id:
                 raise ChainError("enqueue user input separately from a retryable run to avoid duplicate events")
