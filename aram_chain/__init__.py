@@ -444,8 +444,8 @@ class Chain:
         self.calibration = deepcopy(calibration)
         require(calibration is None or policy.assessment_mode=="model-scored", "calibration requires model-scored policy")
         if calibration is not None:
-            require(not policy.episode_recall,"legacy calibration cannot authorize experimental episode recall")
-            appraisal.validate_calibration(calibration)
+            appraisal.validate_calibration(calibration,episode_recall=policy.episode_recall)
+            require(appraisal.profile_matches(calibration,policy),"matching appraisal profile required")
         require(answers is None or isinstance(answers, dict), "local answers must be a mapping")
         self.answers = dict(answers or {})
         for key, value in self.answers.items():
@@ -963,7 +963,7 @@ class Chain:
                         sha256).hexdigest()
 
     def _experience_prepare(self, state, *, resume, new, renderer, deadline, input_check,
-                            probe_locators=None, visibility="excerpt", episode_adapter=None):
+                            probe_locators=None, visibility="excerpt", episode_adapter=None, projection=None):
         # Snapshot only mutates aliases/counter on its private copy. No I/O or
         # ranking is needed during submit; the plan is sealed for this Chain.
         def render(plan=()):
@@ -1007,7 +1007,8 @@ class Chain:
             if not any(_norm(cue) for cue in cues):
                 return messages,(),"no_query",cost
             recall_deadline = min(deadline,time.monotonic()+self.policy.max_seconds*.2)
-            ranked = episode.select(state,messages,cues,_norm,_grams,episode_adapter,recall_deadline)
+            ranked = episode.select(state,messages,cues,_norm,_grams,episode_adapter,recall_deadline,
+                                    projection=projection,mode=self.policy.context_mode)
             for loc in ranked:
                 if time.monotonic()>=deadline:
                     break
@@ -1086,6 +1087,8 @@ class Chain:
             deadline = min(deadline,_deadline)
         require(time.monotonic()<deadline,"generation budget exceeded")
         revision,state = self._load()
+        p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
+                                assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
         plan,reason,cost = (),"",None
         require(_probe_locators is None or self.policy.experience_mode in ("lexical","combined"),"experience probe disabled")
         require(_probe_locators is not None or _probe_visibility=="excerpt","visibility requires diagnostic probe")
@@ -1094,10 +1097,9 @@ class Chain:
         else:
             messages,plan,reason,cost = self._experience_prepare(state,resume=resume,new=new,
                 renderer=renderer,deadline=deadline,input_check=input_check,
-                probe_locators=_probe_locators,visibility=_probe_visibility,episode_adapter=_episode_adapter)
+                probe_locators=_probe_locators,visibility=_probe_visibility,episode_adapter=_episode_adapter,
+                projection=p)
             require(time.monotonic()<deadline,"generation budget exceeded")
-        p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
-                                assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
         ticket = PreparedInvocation(revision,tuple((m["role"],m["content"]) for m in messages),
                                   resume,new,renderer,deadline,None if p is None else (p["H"],p["V"]),
                                   self.policy.context_mode,self.policy.feedback_context,self.policy.clock_mode,
