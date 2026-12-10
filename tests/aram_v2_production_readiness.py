@@ -1,0 +1,105 @@
+"""CPU-only tokenizer/preflight diagnostics. No model weights, inference, or training."""
+import argparse
+import hashlib
+import json
+import resource
+import sys
+import tempfile
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT),str(ROOT/"tests")]
+from training import aram_v2_production as production
+from training import aram_v2_exp1 as trainer
+from aram_chain import appraisal,episode
+from aram_chain.model import LocalTransformersAdapter
+from aram_runtime import protocol_sft as durable
+from test_aram_v2_production_pipeline import fixture,make_review
+
+
+def tokenizer_test(output):
+    from huggingface_hub import snapshot_download
+    from transformers import AutoConfig, AutoTokenizer, GenerationConfig
+    import transformers
+    files=["config.json","generation_config.json","tokenizer.json","tokenizer_config.json",
+           "special_tokens_map.json","chat_template.jinja","vocab.json","merges.txt","added_tokens.json"]
+    snapshot=Path(snapshot_download(trainer.BASE,revision=trainer.REVISION,allow_patterns=files))
+    assert snapshot.name==trainer.REVISION, "snapshot revision mismatch"
+    assert not any(p.suffix in (".safetensors",".bin",".pt") for p in snapshot.rglob("*"))
+    tokenizer=AutoTokenizer.from_pretrained(snapshot,trust_remote_code=False,local_files_only=True)
+    config=AutoConfig.from_pretrained(snapshot,trust_remote_code=False,local_files_only=True)
+    generation=GenerationConfig.from_pretrained(snapshot,local_files_only=True)
+    adapter=LocalTransformersAdapter(SimpleNamespace(config=config,generation_config=generation),tokenizer)
+    hashes={p.name:durable.digest(p) for p in sorted(snapshot.iterdir()) if p.is_file()}
+    print("TOKENIZER_IDENTITY",json.dumps({"revision":snapshot.name,"files":hashes,
+          "transformers":transformers.__version__,"eos":adapter.eos,"tokenizer_eos":tokenizer.eos_token_id}),flush=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        paths=fixture(root)
+        # Pin actual downloaded artifact identity instead of the fake fixture hash.
+        plan=production.load(root/"plan.json")
+        plan["tokenizer_sha256"]=hashlib.sha256(json.dumps(hashes,sort_keys=True).encode()).hexdigest()
+        production.write(root/"plan.json",plan)
+        triples=[]
+        for s in paths:
+            r=production.replay(root,s,adapter)
+            triples.append((s,r,make_review(root,s,r)))
+        result=production.export_fixture(root,triples,adapter)
+        report=production.load(result/"preflight.json")
+        manifest=production.load(result/"manifest.json")
+        assert manifest["fixture_only"] and not manifest["experiment1_training_authorized"]
+        try:trainer.inspect_export(result,manifest,adapter,4608)
+        except ValueError:pass
+        else:raise AssertionError("fixture admitted")
+        print("TOKENIZER_ACTUAL_EXPORT",json.dumps(report,ensure_ascii=False),flush=True)
+        output.mkdir(parents=True,exist_ok=True)
+        production.write(output/"tokenizer-report.json",{"revision":snapshot.name,"files":hashes,
+            "report":report,"scope":"actual tokenizer/config only; no model weights or training",
+            "fixture_manifest":manifest,"status":"PASS"})
+
+
+def memory_test(n):
+    # Isolate actual inspect_export's global indices, not tokenization/model/row IO.
+    # Transient synthetic identities, not a dataset written to disk.
+    def rows(root,manifest,split):
+        for i in range(n):
+            role="cognition" if i%4<2 else ("appraisal" if i%4==2 else "relevance")
+            # Scoring pairs need two permutations; use alternating pair IDs.
+            if role=="cognition":
+                yield {"id":f"{split}-{i}","family":f"{split}-f{i//8}","role":role,
+                       "messages":[{"content":f"{split}-{i}"}],"target":"x"}
+            else:
+                j=i//4; reverse=j%2==1; pair=j//2
+                labels=appraisal.KOREAN if role=="appraisal" else episode.LABELS
+                symbols=tuple("DCBA" if reverse else "ABCD")
+                m=dict(zip(symbols,labels))
+                body={"case":f"{split}-{role}-{pair}","choices":m}
+                yield {"id":f"{split}-{i}","family":f"{split}-f{i//8}","role":role,
+                       "messages":[{"content":"test"},{"content":json.dumps(body,ensure_ascii=False)}],
+                       "target":symbols[0],"gold_label":labels[0],"pair_id":f"{split}-{role}-{pair}"}
+    manifest={"schema":trainer.SCHEMA,"runtime_files":trainer.fingerprint(),"review_status":"approved",
+              "replay_status":"pass","splits":{s:[] for s in ("train","validation","sealed")}}
+    base=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    start=time.monotonic()
+    with patch.object(trainer,"rows",rows),patch.object(trainer,"check_row",lambda row:row),patch.object(trainer,"encode",lambda *a:{"labels":[1]}):
+        report=trainer.inspect_export(Path("."),manifest,None,4608)
+    end=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    print("MEMORY_INDEX_BENCH",json.dumps({"rows":n*3,"baseline_peak_kib":base,"peak_kib":end,
+          "increment_kib":max(0,end-base),"seconds":time.monotonic()-start,
+          "scope":"actual global indices; synthetic in-memory metadata; row validation/tokenization stubbed"}),flush=True)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--output",type=Path)
+    p.add_argument("--memory",type=int)
+    args=p.parse_args()
+    if args.memory is not None:
+        assert args.memory in (4000,40000)
+        memory_test(args.memory)
+    else:
+        assert args.output
+        tokenizer_test(args.output)
