@@ -29,5 +29,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: local non-training fixture pipeline implemented; verify final integration CI, actual tokenizer/dictionary, independent production approval and semantic audit before any pilot; GPU not authorized."
+  "next": "TRAIN-001/T2: local fixture pipeline verified 7/7, regression 202/202 (CI 48479088338); actual tokenizer/dictionary, production approval and independent semantic audit pending, no corpus/GPU authorization."
 }
