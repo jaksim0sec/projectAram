@@ -412,6 +412,7 @@ def review_rows(root,source_path,replay_path,review_path,adapter):
 
 def export_fixture(root,triples,adapter):
     root=root.resolve()
+    triples=sorted(triples,key=lambda t:(load(t[0])["trajectory_id"],load(t[0])["revision"]))
     with locked(root):
         plan,_,_=check_plan(root)
         dest=root/"export"
@@ -422,37 +423,44 @@ def export_fixture(root,triples,adapter):
             return dest
         for p in root.glob(".export-pending-*"):quarantine(p,root)
         stage=root/(".export-pending-"+uuid.uuid4().hex);stage.mkdir()
-        buckets={s:[] for s in ("train","validation","sealed")}
-        lineage={};collections={};fixture_families={};trajectory_ids=set()
+        buffers={s:[] for s in ("train","validation","sealed")}
+        collections={};fixture_families={};trajectory_ids=set()
         fixture_hashes={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"]}
-        for triple in triples:
-            s=load(triple[0])
-            require(s["trajectory_id"] not in trajectory_ids,"multiple revisions of same trajectory in export")
-            trajectory_ids.add(s["trajectory_id"])
-            require(collections.setdefault(s["collection"],s["family"])==s["family"],"collection crosses families")
-            for f in s["fixture_refs"]:
-                require(f in fixture_hashes and fixture_families.setdefault(fixture_hashes[f],s["family"])==s["family"],"shared fixture crosses families")
-            split,rows,links=review_rows(root,*triple,adapter)
-            require(not set(lineage)&set(links),"duplicate row id")
-            lineage.update(links);buckets[split].extend(rows)
         manifest=dict(schema=trainer.SCHEMA,runtime_files=trainer.fingerprint(),review_status="approved",
-                      replay_status="pass",splits={},experiment1_training_authorized=False)
-        for split,rows in buckets.items():
-            manifest["splits"][split]=[]
-            rows.sort(key=lambda row:row["id"])
-            for i in range(0,len(rows),1000):
-                p=stage/f"{split}-{i//1000:04}.jsonl"
-                with p.open("w",encoding="utf-8") as f:
-                    for row in rows[i:i+1000]:f.write(json.dumps(row,ensure_ascii=False)+"\n")
-                manifest["splits"][split].append(dict(path=p.name,sha256=durable.digest(p),rows=min(1000,len(rows)-i)))
+                      replay_status="pass",splits={s:[] for s in buffers},experiment1_training_authorized=False)
+        counts=Counter();coverage=Counter()
+        shard_limit=CONTRACT["allocation"]["shard_target_rows"]
+        def flush(split):
+            batch=buffers[split]
+            if not batch:return
+            p=stage/f"{split}-{len(manifest['splits'][split]):04}.jsonl"
+            with p.open("w",encoding="utf-8") as f:
+                for row in batch:f.write(json.dumps(row,ensure_ascii=False)+"\n")
+            manifest["splits"][split].append(dict(path=p.name,sha256=durable.digest(p),rows=len(batch)))
+            batch.clear()
+        with (stage/"lineage.jsonl").open("w",encoding="utf-8") as links_out:
+            for triple in triples:
+                s=load(triple[0])
+                require(s["trajectory_id"] not in trajectory_ids,"multiple revisions of same trajectory in export")
+                trajectory_ids.add(s["trajectory_id"])
+                require(collections.setdefault(s["collection"],s["family"])==s["family"],"collection crosses families")
+                for f in s["fixture_refs"]:
+                    require(f in fixture_hashes and fixture_families.setdefault(fixture_hashes[f],s["family"])==s["family"],"shared fixture crosses families")
+                split,rows,links=review_rows(root,*triple,adapter)
+                coverage.update(s["coverage_ids"])
+                for row in sorted(rows,key=lambda row:row["id"]):
+                    links_out.write(json.dumps({"id":row["id"],**links[row["id"]]},ensure_ascii=False)+"\n")
+                    buffers[split].append(row);counts[split]+=1
+                    if len(buffers[split])>=shard_limit:flush(split)
+        for split in buffers:flush(split)
         report=trainer.inspect_export(stage,manifest,adapter,4608)
         # Never publish a trainer-admissible manifest for diagnostic fixtures.
         manifest["review_status"]="fixture_only"
         manifest["fixture_only"]=True
         write(stage/"manifest.json",manifest);write(stage/"identity.json",identity)
-        write(stage/"lineage.json",lineage);write(stage/"preflight.json",report)
-        write(stage/"coverage.json",{"fixture_only":True,"accepted_rows":sum(map(len,buckets.values())),
-                                    "declared_ids":dict(Counter(x for t in triples for x in load(t[0])["coverage_ids"])),
+        write(stage/"preflight.json",report)
+        write(stage/"coverage.json",{"fixture_only":True,"accepted_rows":sum(counts.values()),
+                                    "declared_ids":dict(coverage),
                                     "semantic_coverage":"NOT RUN"})
         write(stage/"dedup.json",{"exact_consumer_check":"PASS","semantic_review":"NOT RUN"})
         publish(stage,dest)
