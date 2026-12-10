@@ -1,6 +1,6 @@
 # Aram V2 — training experiment 1 intake and Colab contract (draft 1)
 
-This is the training consumer interface for a future reviewed exporter. It does not freeze the scenario source schema, certify the dataset, authorize training, or modify runtime. See [TRACE TRAIN-001](../tasks/active/TRAIN-001.md), [V2 rules](ARAM_V2_DATA_RULES.md), [final runtime](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure).
+This is the unchanged training consumer interface for the [v1 production contract](ARAM_V2_PRODUCTION_CONTRACT.md) and [machine contract](ARAM_V2_PRODUCTION_CONTRACT.json). The source/replay/review design is now frozen for Experiment 1; production exporter and reviewed data are pending. This does not certify the dataset, authorize training, or modify runtime. See [TRACE TRAIN-001](../tasks/active/TRAIN-001.md), [V2 rules](ARAM_V2_DATA_RULES.md), [final runtime](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure).
 
 ## Input directory
 
