@@ -1,0 +1,36 @@
+name: Aram V2 production readiness CPU
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/aram_v2_production_readiness.py'
+      - '.github/workflows/aram-v2-production-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Global index memory benchmark (no data generation)
+        run: |
+          python tests/aram_v2_production_readiness.py --memory 4000
+          python tests/aram_v2_production_readiness.py --memory 40000
+      - name: Install tokenizer-only dependencies
+        run: python -m pip install transformers==4.57.6
+      - name: Actual pinned tokenizer and local fixture export
+        run: python tests/aram_v2_production_readiness.py --output readiness-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tokenizer-readiness
+          path: readiness-report
+          if-no-files-found: warn
