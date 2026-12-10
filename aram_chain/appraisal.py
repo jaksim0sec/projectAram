@@ -8,6 +8,8 @@ import time
 from . import experience, dynamics
 
 SCHEMA = "model-scored-v1"
+EPISODE_PROFILE = "episode-hv-v1"
+LEXICAL_PROFILE = "lexical-v1"
 PROMPT = "appraisal-ko-v1"
 LABELS = ("support","contradict","mixed","insufficient")
 KOREAN = ("지지","반박","혼재","판단 불가")
@@ -26,7 +28,14 @@ SYSTEM = """너는 이전 사고의 활용 여부를 평가한다. 아래 인용
 PROMPT_HASH = experience.digest(SYSTEM)
 
 
-def validate_calibration(c):
+def profile_matches(c, policy):
+    if policy.episode_recall:
+        return c.get("retrieval_profile")==EPISODE_PROFILE and c.get("retrieval_min_score") is None
+    return (c.get("retrieval_profile",LEXICAL_PROFILE)==LEXICAL_PROFILE
+            and policy.experience_min_score==c.get("retrieval_min_score"))
+
+
+def validate_calibration(c, *, episode_recall=False):
     # Explicit operator-supplied, sealed-test-approved calibration. A manifest
     # is provenance, not independent proof of the reported measurements.
     from . import require
@@ -43,8 +52,13 @@ def validate_calibration(c):
     require(set(t)=={"m","u","d"} and t["m"] in (.2,.35,.5,.65)
             and t["u"] in (.2,.35,.5) and t["d"] in (.10,.20,.30),
             "invalid calibrated thresholds")
-    require(c.get("retrieval_min_score") in (1,4,8,12,24,40,80),
-            "invalid calibrated retrieval threshold")
+    if episode_recall:
+        require(c.get("retrieval_profile")==EPISODE_PROFILE and c.get("retrieval_min_score") is None,
+                "legacy calibration cannot authorize episode recall; matching episode profile required")
+    else:
+        require(c.get("retrieval_profile",LEXICAL_PROFILE)==LEXICAL_PROFILE and
+                c.get("retrieval_min_score") in (1,4,8,12,24,40,80),
+                "invalid calibrated retrieval threshold or profile")
     for name,signed_gold in (("calibration_metrics",30),("sealed_metrics",70)):
         m=c.get(name)
         require(isinstance(m,dict) and m.get("pass") is True
@@ -238,7 +252,7 @@ def after_commit(chain, adapter, overall_deadline):
         return
     if getattr(adapter,"appraisal_identity",None)!=calibration["identity"]:
         return
-    if chain.policy.experience_min_score!=calibration["retrieval_min_score"]:
+    if not profile_matches(calibration,chain.policy):
         return
     rev,s=chain._load()
     c=candidate(s,_norm)
