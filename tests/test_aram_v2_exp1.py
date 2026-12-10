@@ -96,5 +96,47 @@ class ExperimentIntakeTests(unittest.TestCase):
                 inspect_export(root,manifest,adapter(),4608)
 
 
+    def test_disk_global_index_rejects_exact_duplicates_and_invalid_pairs(self):
+        import copy
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def standard(split):
+                return [row("cognition",split)]+[row(role,split,reverse)
+                        for role in ("appraisal","relevance") for reverse in (False,True)]
+            def run(changes=None):
+                manifest=dict(schema=SCHEMA,runtime_files=fingerprint(),review_status="approved",
+                              replay_status="pass",splits={})
+                for split in ("train","validation","sealed"):
+                    records=standard(split)
+                    if changes:records=changes(split,records)
+                    # Split scoring pairs across two shards deliberately.
+                    manifest["splits"][split]=[]
+                    for i,batch in enumerate((records[:3],records[3:])):
+                        if not batch:continue
+                        p=root/(split+str(i)+".jsonl")
+                        p.write_text("".join(json.dumps(x,ensure_ascii=False)+"\n" for x in batch),encoding="utf-8")
+                        manifest["splits"][split].append(dict(path=p.name,sha256=durable.digest(p),rows=len(batch)))
+                return inspect_export(root,manifest,adapter(),4608)
+            good=run()
+            self.assertEqual(good["train"]["rows"],{"cognition":1,"appraisal":2,"relevance":2})
+            def duplicate_id(split,r):
+                if split=="train":r[1]["id"]=r[0]["id"]
+                return r
+            def duplicate_example(split,r):
+                if split=="train":r.append(dict(r[0],id="distinct-id"))
+                return r
+            def missing_pair(split,r):return r[:2]+r[3:] if split=="train" else r
+            def wrong_pair(split,r):
+                if split=="train":r[2]["pair_id"]="different-pair"
+                return r
+            def third_pair(split,r):
+                if split=="train":
+                    x=row("appraisal","another",True);x.update(family="train",pair_id=r[1]["pair_id"])
+                    r.append(x)
+                return r
+            for case in (duplicate_id,duplicate_example,missing_pair,wrong_pair,third_pair):
+                with self.subTest(case=case.__name__),self.assertRaises(ValueError):run(case)
+
+
 if __name__=="__main__":
     unittest.main()
