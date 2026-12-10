@@ -9,7 +9,8 @@ def packet(manifest,rows):
     entries=[]
     cases={c["id"]:c for c in manifest["cases"]}
     mapping={}
-    for result in rows:
+    order={c["id"]:i for i,c in enumerate(manifest["cases"])}
+    for result in sorted(rows,key=lambda r:order[r["id"]]):
         c=cases[result["id"]]
         for arm,r in result.get("arms",{}).items():
             if r.get("status")=="NOT RUN":

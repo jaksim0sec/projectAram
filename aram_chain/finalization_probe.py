@@ -11,6 +11,7 @@ from hashlib import sha256
 from itertools import product
 import json
 import math
+import os
 from pathlib import Path
 import random
 import re
@@ -150,9 +151,10 @@ def score_case(adapter,c):
     return row
 
 
-def use_rows(journal,cases,fn):
+def use_rows(journal,cases,fn,*,fault_after=None):
     expected={c["id"] for c in cases}
     require(set(journal.rows)<=expected,"checkpoint contains unexpected cases")
+    written=0
     for c in cases:
         if c["id"] not in journal.rows:
             try:
@@ -160,6 +162,10 @@ def use_rows(journal,cases,fn):
             except (ChainError,ValueError,KeyError,RuntimeError,OSError) as exc:
                 value={"case_error":type(exc).__name__+": "+str(exc)[:500],"id":c["id"]}
             journal.put(c["id"],value)
+            written+=1
+            if fault_after is not None and written==fault_after:
+                # Explicit operator-selected crash test after a durable case.
+                os._exit(75)
     return [journal.rows[c["id"]]["data"] for c in cases]
 
 
@@ -464,11 +470,14 @@ def run(args):
                 j.put("preflight",{"finite_forward":result,"blank_control":blank_result})
             j.report({"status":"finite_forward","identity":adapter.appraisal_identity})
         return {"phase":"preflight","status":"finite_forward"}
+    preflight=checked_json(root/"preflight"/"summary.json")
+    require(preflight.get("status")=="finite_forward" and preflight["identity"]==adapter.appraisal_identity,
+            "matching actual-model preflight required")
     require(args.manifest is not None,"independent manifest required")
     if args.phase=="retrieval":
         manifest=case_manifest(args.manifest,"retrieval-v1")
         with Journal(root,"retrieval",identity(adapter,manifest),resume=args.resume) as j:
-            rows=use_rows(j,manifest["cases"],lambda c:retrieval_case(adapter,c))
+            rows=use_rows(j,manifest["cases"],lambda c:retrieval_case(adapter,c),fault_after=args.fault_after)
             result=retrieval_threshold(rows)
             result["manifest_hash"]=experience.digest(manifest)
             result["identity"]=adapter.appraisal_identity
@@ -487,7 +496,7 @@ def run(args):
                     "rollout calibration mismatch")
         with Journal(root,args.phase,identity(adapter,manifest,{"retrieval":experience.digest(rp),"calibration":cal}),
                      resume=args.resume) as j:
-            rows=use_rows(j,manifest["cases"],lambda c:gold_case(adapter,c,minimum,cal))
+            rows=use_rows(j,manifest["cases"],lambda c:gold_case(adapter,c,minimum,cal),fault_after=args.fault_after)
             from .behavior_review import packet
             packet_data,_=packet(manifest,rows)
             atomic_json(j.path/"review_packet.json",packet_data)
@@ -500,11 +509,16 @@ def run(args):
     if args.phase=="calibrate":
         require(args.gold_review is not None,"independent gold-q causal review required before appraisal calibration")
         gold_summary=checked_json(root/"gold"/"summary.json")
+        gold_header=checked_json(root/"gold"/"identity.json")
+        require(gold_summary["actual_model"]==adapter.appraisal_identity and
+                gold_header["extra"]["retrieval"]==experience.digest(rp),
+                "gold experiment model or retrieval policy mismatch")
         gold_rows=[checked_json(p)["data"] for p in (root/"gold").glob("case-*.json")]
         from .behavior_review import review_metrics
         gold_review=review_metrics(gold_summary["manifest"],gold_rows,read_json(args.gold_review))
         require(gold_review["gold_pass"],"gold-q behavior gate failed or inconclusive; do not tune evaluator")
-        require(checked_json(root/"errors"/"summary.json").get("zero_error_parity") is True,
+        require(checked_json(root/"errors"/"identity.json")["code"]==code_identity() and
+                checked_json(root/"errors"/"summary.json").get("zero_error_parity") is True,
                 "numeric error simulation required before calibration")
         require(args.sealed_manifest is not None,"sealed manifest required before calibration")
         cal=case_manifest(args.manifest,"appraisal-v1",60)
@@ -512,7 +526,7 @@ def run(args):
         ch,sh=split_hashes(cal,sealed)
         with Journal(root,"calibrate",identity(adapter,cal,{"sealed_hash":sh,"retrieval":experience.digest(rp)}),
                      resume=args.resume) as j:
-            rows=use_rows(j,cal["cases"],lambda c:score_case(adapter,c))
+            rows=use_rows(j,cal["cases"],lambda c:score_case(adapter,c),fault_after=args.fault_after)
             thresholds,metrics=choose_thresholds(rows)
             result={"schema":appraisal.SCHEMA,"prompt_hash":appraisal.PROMPT_HASH,
                     "status":"calibration_pass" if thresholds else "calibration_fail",
@@ -532,7 +546,7 @@ def run(args):
             "sealed data or calibration identity mismatch")
     with Journal(root,"sealed",identity(adapter,manifest,{"calibration":experience.digest(cal)}),
                  resume=args.resume) as j:
-        rows=use_rows(j,manifest["cases"],lambda c:score_case(adapter,c))
+        rows=use_rows(j,manifest["cases"],lambda c:score_case(adapter,c),fault_after=args.fault_after)
         metrics=appraisal_metrics(rows,cal["thresholds"])
         result=dict(cal,status="sealed_pass" if metrics["pass"] else "sealed_fail",sealed_metrics=metrics)
         j.report(result)
@@ -553,7 +567,10 @@ def main(argv=None):
     p.add_argument("--dtype",choices=("float32","fp16","bf16"),default="float32")
     p.add_argument("--out-root",required=True)
     p.add_argument("--resume",action="store_true")
+    p.add_argument("--fault-after",type=int,choices=(1,),help="Explicit recovery test: exit 75 after first newly committed case")
     args=p.parse_args(argv)
+    if args.fault_after and args.phase not in ("retrieval","gold","calibrate","sealed","rollout"):
+        p.error("--fault-after is only for per-case validation phases")
     try:
         print(json.dumps(run(args),ensure_ascii=False,indent=2,allow_nan=False))
     except (ChainError,ValueError,OSError,ImportError,KeyError) as exc:

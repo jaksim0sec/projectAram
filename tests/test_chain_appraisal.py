@@ -423,5 +423,124 @@ class CombinedTests(unittest.TestCase):
         self.assertEqual(self.c.tendency()["target"],None)
 
 
+class HarnessTests(unittest.TestCase):
+    def scenario(self):
+        return {"id":"fixture-gold","family":"language","calls":1,"gold_q":.8,
+                "target":"표현 구분 방법을 확인해 보자.",
+                "observation":"두 표현의 용도가 다르다.",
+                "rubric":"Independent fixture: choose a context-appropriate method.",
+                "setup":[{"op":"material","key":"m","title":"표현 자료","body":"두 표현의 용도가 다르다."},
+                         {"op":"step","output":out(conclude="표현 구분 방법을 확인해 보자.")},
+                         {"op":"step","output":out(("read","{ref:m}"),conclude="표현 구분 결과를 해석하자.")},
+                         {"op":"step","output":out(note="문맥 구분이 도움이 된다.",conclude="표현 구분 방법을 더 살펴보자.")}]}
+    def test_gold_and_scored_harness_actual_chain(self):
+        from aram_chain.finalization_probe import gold_case
+        case=self.scenario()
+        adapter=FixtureAdapter([out(conclude="표현 구분을 계속 살펴보자.")]*6)
+        result=gold_case(adapter,case,1)
+        self.assertEqual(set(result["arms"]),{"neutral","gold","reversed","h_only","v_only","score_free","no_history"})
+        for arm,q in (("gold",.8),("reversed",-.8)):
+            events=[o for o in result["arms"][arm]["state"]["objects"].values() if o["kind"]=="context_assessment"]
+            self.assertEqual(len(events),1)
+            self.assertEqual(events[0]["q"],q)
+            self.assertIsNone(events[0]["review"])
+            self.assertEqual(events[0]["admission"],"trusted-oracle-control-v1")
+            self.assertEqual(result["arms"][arm]["turns"][0]["complete"],True)
+        self.assertEqual(result["arms"]["neutral"]["turns"][0]["tendency"]["H"],0)
+        self.assertEqual(adapter.calls,[])
+        adapter=FixtureAdapter([out(conclude="다음 표현을 살펴보자.")]*4)
+        result=gold_case(adapter,case,1,calibration())
+        events=[o for o in result["arms"]["scored"]["state"]["objects"].values() if o["kind"]=="context_assessment"]
+        self.assertEqual(len(events),1)
+        self.assertEqual(events[0]["admission"],appraisal.SCHEMA)
+        self.assertEqual(len(adapter.calls),2)
+        self.assertIn("INDEPENDENT REVIEW REQUIRED",result["semantic_status"])
+    def test_retrieval_calibration_and_label_gate(self):
+        from aram_chain.finalization_probe import retrieval_case,retrieval_threshold,score_case,choose_thresholds
+        fixture={"id":"r","family":"f","setup":[{"op":"step","output":out(conclude="표현 구분")},
+                   {"op":"step","output":out(conclude="표현 구분 방법")}],
+                 "relevant":[{"kind":"handoff","title":"표현 구분","body":"표현 구분"}]}
+        r=retrieval_case(FixtureAdapter(),fixture)
+        self.assertGreater(r["1"]["true"],0)
+        self.assertEqual(retrieval_threshold([r])["status"],"retrieval_pass")
+        self.assertEqual(retrieval_threshold([{"case_error":"fixture"}])["status"],"retrieval_fail")
+        rows=[]
+        for i,label in enumerate(appraisal.LABELS):
+            c={"id":str(i),"family":"fixture","gold":label,"tags":[],
+               "bundle":{"target":"표현 구분","observation":"관찰","decision_messages":[],
+                         "receipt":{},"later_own_text":[],"kind_hint":"objective"}}
+            rows.append(score_case(FixtureAdapter(label=label),c))
+        thresholds,metrics=choose_thresholds(rows)
+        self.assertIsNotNone(thresholds)
+        self.assertTrue(metrics["pass"])
+        self.assertEqual(metrics["balanced_raw_accuracy"],1.)
+        self.assertEqual(metrics["wrong"],0)
+        bad=calibration()
+        bad["sealed_metrics"]["wrong"]=20
+        with self.assertRaises(ChainError):
+            appraisal.validate_calibration(bad)
+    def test_blinded_packet_order_and_review_math(self):
+        from aram_chain.behavior_review import packet,review_metrics
+        cases=[{"id":str(i),"family":"family"+str(i%3),"rubric":"fixture rubric"} for i in range(12)]
+        manifest={"schema":"gold-v1","cases":cases}
+        rows=[{"id":c["id"],"arms":{arm:{"turns":[{"input":[],"output":"fixture","complete":True,
+                    "result":{"dynamics_input":{"H":1}},"wall_seconds":1.}]}
+                    for arm in ("gold","neutral","reversed","score_free")}} for c in cases]
+        p,mapping=packet(manifest,rows)
+        self.assertEqual(p,packet(manifest,list(reversed(rows)))[0])
+        self.assertNotIn("dynamics_input",json.dumps(p))
+        self.assertFalse(any("arm" in e for e in p["entries"]))
+        independent_fixture={"schema":"behavior-review-v1","reviewer":"synthetic fixture only",
+                             "packet_hash":experience.digest(p),"rows":[]}
+        for key,meta in mapping.items():
+            independent_fixture["rows"].append({"blind_id":key,"case_id":meta["case_id"],
+                "appropriate":meta["arm"]=="gold","normal":True,"severe":False,
+                "wrong_approach":meta["arm"]!="gold","reason":"fixture tests calculation"})
+        metrics=review_metrics(manifest,rows,independent_fixture)
+        self.assertTrue(metrics["gold_pass"])
+        self.assertEqual(metrics["gold_minus_neutral"],1.)
+        self.assertEqual(metrics["performance"]["ratio"],1.)
+        independent_fixture["rows"].pop()
+        with self.assertRaises(ChainError):
+            review_metrics(manifest,rows,independent_fixture)
+    def test_durable_journal_process_interrupt_and_corruption(self):
+        import subprocess
+        from aram_chain.probe_store import Journal,checked_json
+        with tempfile.TemporaryDirectory() as path:
+            script=("from aram_chain.probe_store import Journal\n"
+                    "from pathlib import Path\nimport os,sys\n"
+                    "j=Journal(sys.argv[1],'test',{'run':1})\n"
+                    "j.put('first',{'x':1})\n"
+                    "(j.path/'partial.tmp').write_text('incomplete')\n"
+                    "os._exit(75)\n")
+            result=subprocess.run([sys.executable,"-c",script,path],capture_output=True,text=True)
+            self.assertEqual(result.returncode,75,result.stderr)
+            with Journal(path,"test",{"run":1},resume=True) as j:
+                self.assertEqual(j.rows["first"]["data"],{"x":1})
+                self.assertTrue(list((j.path/"quarantine").glob("partial.tmp.*")))
+                with self.assertRaises(ChainError):
+                    j.put("first",{})
+                j.put("second",{"x":2})
+                j.report({"status":"fixture"})
+                second=j.case_path("second")
+            with self.assertRaisesRegex(ChainError,"identity mismatch"):
+                Journal(path,"test",{"run":2},resume=True)
+            second.write_text("{}",encoding="utf-8")
+            with self.assertRaises(ChainError):
+                Journal(path,"test",{"run":1},resume=True)
+            self.assertTrue((Path(path)/"test"/"QUARANTINE_BLOCKED").exists())
+            self.assertTrue(list((Path(path)/"test"/"quarantine").glob("case-*.json.*")))
+    def test_error_simulation_actual_projection(self):
+        from aram_chain.finalization_probe import simulate_errors
+        r=simulate_errors()
+        self.assertEqual(len(r["rows"]),1200)
+        self.assertTrue(r["zero_error_parity"])
+        self.assertTrue(any(x["mae_h"]>0 for x in r["rows"]))
+        self.assertTrue(all(x["mae_h"]==0 for x in r["rows"] if x["rate"]==0))
+        summary={"rows":len(r["rows"]),"worst_mae":r["worst_mae"],
+                 "worst_sign_disagreement":r["worst_sign_disagreement"],"zero_error_parity":True}
+        print("CHAIN002_ERROR_FIXTURE",json.dumps(summary))
+
+
 if __name__=="__main__":
     unittest.main()

@@ -254,6 +254,8 @@ def after_commit(chain, adapter, overall_deadline):
         return _object(state,"appraisal_attempt","Operator appraisal","", "runtime","aram","started",
                        [loc[0] for loc in c["sources"]],identity=c["identity"],
                        sources=c["sources"],start_revision=rev,clock=state["dynamics_clock"],
+                       active_clock=state["dynamics_active_seconds"]/dynamics.ACTIVE_UNIT_SECONDS,
+                       clock_mode=chain.policy.clock_mode,policy_hash=experience.digest(asdict(chain.policy)),
                        calibration_hash=experience.digest(calibration),model_identity=deepcopy(calibration["identity"]),
                        bundle=c["bundle"],target=c["target"],outcome=c["outcome"],
                        interpreted_by=c["interpretation"])
@@ -266,10 +268,11 @@ def after_commit(chain, adapter, overall_deadline):
     try:
         result=score(adapter,c["bundle"],deadline,calibration["thresholds"],
                      cancel=lambda:chain.stopped or chain._load()[0]!=rev+1)
+        experience.digest(result)  # validate all persisted output before admission
         error=None
     except Exception as exc:
         # A failure cannot undo the previously committed cognition.
-        error=type(exc).__name__
+        error=type(exc).__name__+": "+str(exc)[:300]
     elapsed=time.monotonic()-start
     def finish(state):
         obj=state["objects"].get(attempt)
