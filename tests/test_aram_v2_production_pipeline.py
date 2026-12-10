@@ -126,6 +126,10 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trainer.inspect_export(result,manifest,adapter(),4608)
         self.assertEqual(set(p.load(result/"preflight.json")),{"train","validation","sealed"})
+        count=sum(q["rows"] for shards in manifest["splits"].values() for q in shards)
+        self.assertEqual(len((result/"lineage.jsonl").read_text().splitlines()),count)
+        self.assertEqual(p.export_fixture(self.root,list(reversed(triples)),adapter()),result)
+        print("V2_PRODUCTION_ROWS "+json.dumps(p.load(result/"preflight.json"),sort_keys=True),flush=True)
 
     def test_review_rejects_bad_criteria_or_author(self):
         s,r,v=self.triples()[0]
@@ -183,6 +187,43 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(durable.sealed_files_valid(result))
         print("V2_PRODUCTION_SIGKILL replay=-9 export=-9 preserved_operation_sha="+durable.digest(prior)
               +" final_manifest_sha="+before,flush=True)
+
+    def test_linked_parent_and_forged_snapshot_rejected(self):
+        source=self.paths[0];replay=p.replay(self.root,source,adapter())
+        parent=p.load(replay)
+        s=p.load(source)
+        s["trajectory_id"]="branch"
+        s["length_bin"]="linked"
+        s["parent"]={"trajectory_id":"train","source":p.artifact(self.root,source),
+                     "replay":p.artifact(self.root,replay),"snapshot":parent["final_snapshot"]}
+        s["fixture_refs"]=[]
+        op=copy.deepcopy(s["operations"][6])
+        op["call_id"]="linked";op["target"]="@conclude\n이전 비교를 이어서 생각했다."
+        s["operations"]=[op]
+        path=self.root/"source"/"branch.json"
+        p.write(path,s)
+        branch=p.replay(self.root,path,adapter())
+        record=p.load(branch)["operations"][0]
+        self.assertIn("색 비교는 여기까지.",record["messages"][1]["content"])
+        self.assertEqual(record["status"],"commit")
+        # Even a consistent forged replay/snapshot reference cannot substitute for the parent journal.
+        parent["final_snapshot"]=p.artifact(self.root,self.root/"journal"/"train-r1"/"op-0001"/"chain.sqlite")
+        p.write(replay,parent)
+        s["parent"]["replay"]=p.artifact(self.root,replay)
+        s["parent"]["snapshot"]=parent["final_snapshot"]
+        p.write(path,s)
+        with self.assertRaises(ValueError):p.replay(self.root,path,adapter())
+
+    def test_oracle_mismatch_preserves_failure(self):
+        source=self.paths[0];s=p.load(source)
+        s["operations"][2]["expected"]["receipt_expectations"][0]["status"]="no_match"
+        p.write(source,s)
+        with self.assertRaisesRegex(ValueError,"receipt oracle mismatch"):
+            p.replay(self.root,source,adapter())
+        stage=list((self.root/"journal"/"train-r1").glob(".pending-*"))
+        self.assertEqual(len(stage),1)
+        self.assertIn("receipt oracle mismatch",p.load(stage[0]/"failure.json")["error"])
+        self.assertFalse((self.root/"replay"/"train-r1.json").exists())
 
     def test_corrupt_committed_operation_stops(self):
         s=self.paths[0];p.replay(self.root,s,adapter())
