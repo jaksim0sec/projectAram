@@ -114,7 +114,7 @@ class ContractTests(unittest.TestCase):
                 return {"log_probs":{k:0.0 for k in labels}}
         adapter=Recorder()
         # Real scoring prompt builder; equal scores deliberately abstain, no claim of model relevance.
-        current=c.prepare().model_input()[1]["content"]
+        current=c.prepare().model_input()
         self.assertIsNone(episode.relevance(adapter,current,episode.render(s,ep),time.monotonic()+5))
         self.assertEqual(len(adapter.messages),2)
         rr=[row("relevance",m,episode.LABELS[0],"r") for m in adapter.messages]
