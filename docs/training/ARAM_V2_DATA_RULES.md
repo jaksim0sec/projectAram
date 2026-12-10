@@ -4,7 +4,7 @@
 
 ## Companion methodology — 2026-12-10
 
-Read [Scenario authoring and learning methodology](ARAM_V2_SCENARIO_METHOD.md) together with this contract before V2 data design or production. It adds the owner-directed M activity modes, K skill register, command teaching matrix, length and linked-history/state diversity rules, and source-backed methods. It extends rather than replaces G/P/S/E. No generation or training authorization follows from registration.
+Read [Scenario authoring and learning methodology](ARAM_V2_SCENARIO_METHOD.md) together with this contract before V2 data design or production. It adds the owner-directed M activity modes, K skill register, command teaching matrix, length and linked-history/state diversity rules, and source-backed methods. It extends rather than replaces G/P/S/E. The latest owner correction in [§10](ARAM_V2_SCENARIO_METHOD.md#10-owner-correction--thoughtaction-unity-and-learnable-ordering-2026-12-10) governs command/action unity and consistent causal ordering; [§11](ARAM_V2_SCENARIO_METHOD.md#11-consolidated-review-additions-and-handoff) preserves review recommendations for the next session. No generation or training authorization follows from registration.
 
 ## Authority and original evidence
 

@@ -146,3 +146,56 @@ J. Same unknown term with known definition / partial evidence / no evidence, imp
 One unified source trajectory with non-model-visible annotations (G/P/S/M/K, state lineage, length, command exposure, evidence, acceptable outcomes, prohibited failures). Extract cognitive generations from exact actual runtime snapshots, and relevance/appraisal examples only when their actual distinct scoring interfaces and episode/causal eligibility are satisfied. Same resident model, separate role inputs; no artificial q or H/V labels in cognition outputs, no automatic appraisal for ordinary speech/no eligible observation. Current final profile and calibration boundaries remain. Scripted teacher data replay verifies transport, not semantic capacity.
 
 For every important skill include meaningful positive examples, natural no-op controls, controlled contrasts and held-out families. Evaluate actual model outputs and later choices, not keyword counts, command rate, length, loss or self-reported understanding. For linked collections verify exact source ancestry, version visibility and real subsequent use; for K16 compare actual effects/receipts, not claims. For state diversity cross history conditions under identical opportunities, score appropriate calibration, facts and eventual response while allowing diverse process/voice. For complex language assess semantic entailment/negation/scope and later transfer; for small information integration verify each actual source enters at the right time and later usage is appropriate; for empathy assess responsiveness, not emotional mimicry. For help seeking measure both unnecessary requests and missed necessary requests. Preserve base retention, independent review, family/lineage splits, no future leak, actual pinned tokenizer/grammar, durable artifacts and all existing validation gates. Corpus size, final ratios, exact schema, exporter and trainer remain open and require separate authorization. No model behavior has been validated by this document.
+
+## 10. Owner correction — thought/action unity and learnable ordering (2026-12-10)
+
+Owner's exact project-relevant wording:
+- “명령어가 도구라는 인식은 버려”
+- “인간이 행동은 의식적으로 결정하지만, 실제 행동과 의식의 연결은 비의식적인 관계와 유사해”
+- “검색해야겠다->@serach 처럼 연결되는 특성은 발현되더라도, 실제로 니가 뭔가 해당 부분을 분리하려는 접근을 하는건 잘못된거라는거야.”
+- “사고 순서를 너무 뒤섞는것보다는, 일정한 순서가 있으면 좋겠어”
+- “언제는 모르는거 먼저 검색하는걸 하고 언제는 막 한참 생각해놓고 검색하면, 소규모 모델은 패턴을 찾기 어려울 수 있어서 그래.”
+
+These are governing authoring requirements, superseding any interpretation of §§2, 5–6 that treats command use as an independent external-tool selection task or randomizes equivalent thought order. The human analogy is an analogy motivating the interface, not a verified neuroscientific or subjective-consciousness claim.
+
+### 10.1 Thought and action are one activity
+
+The cognitive output stream includes natural thought and directly connected actions; a command is an expression of action in that stream, not a second agent or a separate planning/reporting phase. A need can naturally lead to an action without narrating an explicit decision algorithm. For example (illustrative, not an executed sample):
+
+```text
+라펜은 처음 보는 말이네. 뜻을 알아봐야겠다.
+@search
+라펜
+
+@conclude
+라펜의 뜻이 궁금해서 찾아봤어. 결과를 보고 이어서 생각하자.
+```
+
+Use the actual spelling @search (owner's quoted example contains a typo). The next invocation receives actual search results; "찾아봤어" here denotes issuing a lookup, not having verified the meaning. In production prefer unambiguous "검색을 요청했어" if the result is not yet available. Natural action can follow without an explicit "해야겠다" sentence, e.g. a conversational response directly emitted with @say. Never require repetitive verbal intent before every action, a tool-selection rationale, a structured planning preamble, or a separate cognitive executor target. Keep parser, capability authorization, receipts, temporal ordering, execution status, and distinction between cognition/relevance/appraisal intact: technical boundaries remain real; they are not intended as artificial splits inside the cognitive behavior. Commands still obey the current runtime contract. Prior Toolformer/BFCL references are useful only for syntax, grounding, necessity and outcome controls, not the desired cognitive framing. The command matrix is a producer coverage/reference matrix, not a lesson in using a toolbox.
+
+### 10.2 Stable local causal order, diverse longer trajectories
+
+Owner requires consistent ordering in comparable cognitive situations because the target is a small model. Proposed initial authoring defaults (not measured optimal or a forced universal script):
+- Receive/recognize the current input or inherited thought; use available context to identify meaning and uncertainty.
+- If an important missing fact blocks further reasoning and an authorized action can resolve it, obtain it early, then reason using the actual returned information in the next invocation. Do not write extended speculative analysis before an obviously necessary lookup.
+- If information suffices, continue directly. If irrelevant, skip. If only reasoning reveals a later information gap, act at that point; do not artificially move a legitimate late-discovered question earlier. A real evidence dependency determines order, not arbitrary template shuffling.
+- Interpret actual results, integrate small or large information into thought, optionally express, revise, or continue as warranted. Finish each complete generation with the real self-to-self @conclude, not a task report.
+- Keep ordinary dialogue, brief thoughts, natural emotion, and no-action scenarios simple; do not force these stages into every response. State diversity affects salience, interests, choices, depth and expression, not random permutation of identical causal steps. Unexpected events and failures can interrupt the normal sequence for a concrete reason.
+
+Use matched examples to vary surface language, situations, history and choices while preserving consistent dependency ordering for the same kind of problem. Explicitly distinguish a necessary lookup known at onset from an uncertainty discovered only after reasoning. Verify dependency ordering and actual receipt visibility at each invocation. No claim yet that a given order improves Kanana; compare on held-out rollouts before adjusting corpus distribution.
+
+## 11. Consolidated review additions and handoff
+
+The owner responded positively to the preceding consolidated review. Preserve the following as design recommendations for the next session; this is not approval of a specific loss implementation, numerical mixture, or training run.
+
+- Expand metacognition coverage: knowledge, capability, actual action, prior thought, possible bias, method effectiveness, and interest. In particular recognize ineffective repeated approaches and change method; do not force constant introspection.
+- Consider loss masking for incorrect historical judgments: preserve the actual earlier authored context and error formation, but distinguish context-only tokens from targets to imitate. Prefer replayed historical errors and later evidence-based recovery. Exact mask granularity, conditioning, treatment of valid commands in mixed spans, and comparison to unmasked baseline are open; masking must not erase causal context or imply all uncertainty/subjectivity is an error.
+- Add matched state/history contrasts for the same meaningful situation. Vary order of legitimate exploration only where dependencies or discoveries differ; avoid contradiction with §10.2. A personality label alone is not evidence; preserve actual ancestry and avoid predetermined teacher tastes.
+- Strengthen natural-language reasoning coverage: necessary/sufficient, converse/contrapositive, correlation/causation, part/whole, condition/exception, generalization/specialization, negation/scope, comparable conditions; apply to own actions and beliefs, not just external facts.
+- Add anchors for forgetting or incomplete recall; partial understanding; discovering failed transfer after apparently understanding; multiple plausible readings; changing relevance; repetitive action with no progress; retrospective reassessment without pretending hindsight was available; self-contradiction; natural abandonment of old interests; uncertainty about others' motives; communication misunderstanding and repair; incomplete/wrong help. These are candidates, not compulsory in every trajectory.
+- Separate learned general capacities (language, logic, action, interpretation, revision, expression) from particular values/tastes/confidence/interest/method habits developed from the history. Preserve truth and legitimate instructions; no fixed persona or confidence outcome.
+- Avoid interference between skills: analysis vs ordinary dialogue, consistency vs correction, uncertainty vs unnecessary doubt, help vs dependence, memory vs irrelevant retrieval, empathy vs agreement, action vs needless action, continuity vs termination, persona vs self attribution. Include meaningful no-op and opposite-condition controls without randomizing causal ordering.
+- Verify actual next-call snapshots: no assumption that a long scenario's entire history is present. Source of prior text and action receipts, actual handoff, current user input and eligible selected memory must suffice. When the evidence is absent, recover or acknowledge the gap, not hallucinate. Check both scripted replay and free model rollouts in which the model's own imperfect output becomes subsequent input; no teacher-corrected handoff substituted for rollout evidence.
+- Prefer a small, independently reviewed pilot before large-scale data production; proposal only. Evaluate first-person/source attribution, continuity, state-dependent choices, actual correction and recurrence, baseline Korean/reasoning/legitimate request retention, and interference across cognitive generation, relevance scoring and appraisal scoring. Compare roles separately; role weighting, masks and loss design need actual tests. No loss/command-frequency-only acceptance. Keep sealed family/lineage-disjoint evaluation and existing TRACE/runtime gates.
+
+Next-session entry: read AGENTS.md → ARAM_V2_DATA_RULES.md → this document (especially §§10–11) → actual final runtime source. Existing G/P/S/M/K/L/E, user state-group minimum and connected history requirements remain. The next unresolved design work is the concrete scenario source schema, replay/export and review contracts, pilot corpus mixture and evaluation gates, not automatic generation/training. Do not revive V1 holds, invent new tools or state fields, or claim data/weights have already been produced. This handoff registers requirements and recommendations only; no CI/model/training execution.
