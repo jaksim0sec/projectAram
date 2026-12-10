@@ -36,5 +36,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: dictionary/Ed25519/disk index implemented; 207 regression, actual signed tokenizer fixture 24 rows, new trainer CPU recovery 8/8 PASS. Verify final follow-up CI and independently provision actual trust/approval before any separately authorized pilot; no corpus/GPU authorization."
+  "next": "TRAIN-001/T2: final CI 48489769997 207/207 and 48489769890 signed tokenizer fixture PASS; actual trusted principals, semantic audit, optional adjudication test, and separately authorized pilot pending. No production corpus or GPU authorization."
 }
