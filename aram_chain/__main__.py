@@ -31,15 +31,15 @@ def main(argv=None):
     p.add_argument("--experience-mode",choices=["off","lexical","combined"],default="off")
     p.add_argument("--experience-min-score",type=int,help="Uncalibrated operator research threshold; absent means abstain")
     p.add_argument("--experience-tokens",type=int,default=256)
-    p.add_argument("--episode-recall",action="store_true",help="Experimental causal episode recall; requires local model and combined profile, no legacy calibration")
+    p.add_argument("--episode-recall",action="store_true",help="Causal episode recall with H/V; requires local model and combined profile")
     p.add_argument("--calibration",help="Matching sealed appraisal calibration manifest")
     p.add_argument("--dtype",choices=["float32","fp16","bf16"])
     args=p.parse_args(argv)
     chain=None
     try:
         calibration=None
-        if args.episode_recall and (not args.model or args.calibration):
-            raise ChainError("episode recall requires local model without legacy calibration")
+        if args.episode_recall and not args.model:
+            raise ChainError("episode recall requires local model")
         if args.calibration:
             from .probe_store import read_json,checked_json
             calibration=read_json(args.calibration)
@@ -47,8 +47,8 @@ def main(argv=None):
                 calibration=checked_json(args.calibration)
         if calibration is not None:
             from .appraisal import validate_calibration
-            validate_calibration(calibration)
-            if not args.model or args.assessment_mode!="model-scored" or args.experience_min_score!=calibration["retrieval_min_score"]:
+            validate_calibration(calibration,episode_recall=args.episode_recall)
+            if not args.model or args.assessment_mode!="model-scored":
                 raise ChainError("matching model-scored profile required for calibration")
         policy=Policy(max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
                       feedback_context=args.feedback_context,clock_mode=args.clock_mode,
@@ -56,6 +56,10 @@ def main(argv=None):
                       experience_min_score=args.experience_min_score,experience_tokens=args.experience_tokens,
                       kappa_positive=args.kappa_positive,kappa_negative=args.kappa_negative,
                       episode_recall=args.episode_recall)
+        if calibration is not None:
+            from .appraisal import profile_matches
+            if not profile_matches(calibration,policy):
+                raise ChainError("matching model-scored profile required for calibration")
         # Load before mutating state, so a missing model does not append input.
         if args.model:
             adapter=KananaAdapter.from_local(args.model,device=args.device,
