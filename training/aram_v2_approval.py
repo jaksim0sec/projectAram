@@ -110,7 +110,13 @@ class Authority:
         binding={"policy_sha256":self.policy_hash,"plan_sha256":file_hash(plan_path),
                  "source_sha256":file_hash(source_path),"replay_sha256":file_hash(replay_path),
                  "review_sha256":file_hash(review_path)}
-        return self.verify(Path(review_path).with_suffix(".signature.json"),"review","reviewer",binding,review["reviewer"])
+        reviewer=self.verify(Path(review_path).with_suffix(".signature.json"),"review","reviewer",binding,review["reviewer"])
+        adjudicator=review.get("adjudicator")
+        if adjudicator is not None:
+            need(adjudicator!=reviewer,"adjudicator must be independent of original reviewer")
+            self.verify(Path(review_path).with_suffix(".adjudication.signature.json"),"adjudication","reviewer",
+                        dict(binding,reviewer=reviewer),adjudicator)
+        return reviewer
 
     def source(self,plan_path,source_path,source):
         binding={"policy_sha256":self.policy_hash,"plan_sha256":file_hash(plan_path),
