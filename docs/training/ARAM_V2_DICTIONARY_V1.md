@@ -23,3 +23,7 @@ All dictionary entries remain generation_seed / training_allowed=false. Use only
 ## Lineage and evidence
 
 The archive README records 1258 retained prior candidates, 444 additional Wikidata candidates and 248 additional exact Wikipedia titles. Expressions are an editorial starter set, not a representative extracted corpus. 83 ordinary forms coincide with a supplied emotion lexicon; its original ratings are excluded pending rights confirmation. Raw Wikidata response replay, full semantic audit, and gated NIKL corpus enrichment remain NOT RUN. The prior archive reports source and duplicate checks; this registration directly reopened the ZIP, checked its byte length and SHA-256, and ran unzip integrity successfully. No actual model training or new scenario generation was performed. GitHub archive upload remains PARTIAL, independent semantic quality and repository CI NOT RUN at registration.
+
+## 2026-12-10 — original archive recovery (TRAIN-001/T2)
+
+Recovered exact 266107-byte archive from the owner's Library. Outer SHA-256 matches registration; ZIP CRC and all 15 internal SHA256SUMS entries PASS. Actual subject/expression JSONL byte hashes and row counts match the registration; all 2462 entries explicitly have training_allowed=false. Original bytes are available again in Library; no Git upload, production ingestion, semantic approval or corpus generation performed. See [production readiness audit](ARAM_V2_PRODUCTION_READINESS.md).
