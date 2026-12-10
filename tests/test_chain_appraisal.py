@@ -828,7 +828,7 @@ sys.path.insert(0, sys.argv[1])
 from test_chain_appraisal import EpisodeEmitter, policy, out
 from aram_chain import Chain, Policy
 path, cue, evidence = sys.argv[2:]
-c = Chain(path, policy=policy(assessment="trusted",episode_recall=True,commands=Policy().commands+("ask",)))
+c = Chain(path, policy=policy(assessment="trusted",episode_recall=True,commands=Policy().commands+("ask",)), answers={})
 first = c.step(EpisodeEmitter([out(conclude=cue)],reject=True),new=True)
 def emit(prompt):
     return out(conclude="원문과 출처를 대조하자." if "관련 과거 경험 (참고)" in prompt and evidence in prompt else "판단을 보류하자.")
