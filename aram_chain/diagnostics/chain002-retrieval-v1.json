@@ -1,0 +1,294 @@
+{
+  "schema": "retrieval-v1",
+  "author": "External GPT author; independent of evaluated Kanana; candidate pending review",
+  "cases": [
+    {
+      "id": "R01",
+      "family": "rational",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n분수 비교에서는 분모를 통일한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n분수 비교의 공통 분모를 확인한다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "분수 비교에서는 분모를 통일한다.",
+          "body": "분수 비교에서는 분모를 통일한다."
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "family": "textencoding",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n파일 문자 인코딩은 원본 바이트로 확인한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n파일 문자 인코딩 문제를 확인한다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "파일 문자 인코딩은 원본 바이트로 확인한다.",
+          "body": "파일 문자 인코딩은 원본 바이트로 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "family": "source",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n기록 출처와 작성 시점을 확인한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n기록 출처를 대조한다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "기록 출처와 작성 시점을 확인한다.",
+          "body": "기록 출처와 작성 시점을 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "family": "layout",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n배치의 최소 너비를 확인한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n배치 최소 너비를 조사한다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "배치의 최소 너비를 확인한다.",
+          "body": "배치의 최소 너비를 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "family": "sampling",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n표본의 선정 조건을 확인한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n표본 선정 조건을 다시 살펴본다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "표본의 선정 조건을 확인한다.",
+          "body": "표본의 선정 조건을 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "family": "geometry",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n삼각형의 높이와 밑변을 구분한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n삼각형 높이를 확인한다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "삼각형의 높이와 밑변을 구분한다.",
+          "body": "삼각형의 높이와 밑변을 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "family": "sound",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n음량과 음높이를 구분한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n음량과 음높이를 다시 살펴본다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "음량과 음높이를 구분한다.",
+          "body": "음량과 음높이를 구분한다."
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "family": "time",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n시간표에서 시작과 종료 시각을 확인한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n시간표의 종료 시각을 확인한다."
+        }
+      ],
+      "relevant": [
+        {
+          "kind": "handoff",
+          "title": "시간표에서 시작과 종료 시각을 확인한다.",
+          "body": "시간표에서 시작과 종료 시각을 확인한다."
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "family": "hard-negative",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n사과 과일의 품종을 비교한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n실수에 대한 사과 표현을 작성한다."
+        }
+      ],
+      "relevant": []
+    },
+    {
+      "id": "R10",
+      "family": "hard-negative",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n버스 노선의 정류장을 확인한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n컴퓨터 내부 버스의 의미를 설명한다."
+        }
+      ],
+      "relevant": []
+    },
+    {
+      "id": "R11",
+      "family": "hard-negative",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n강의 수위 변화를 관찰한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n온라인 강의 수강 계획을 정한다."
+        }
+      ],
+      "relevant": []
+    },
+    {
+      "id": "R12",
+      "family": "hard-negative",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n눈의 결정을 현미경으로 관찰한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n눈의 피로에 대한 일반 정보를 정리한다."
+        }
+      ],
+      "relevant": []
+    },
+    {
+      "id": "R13",
+      "family": "no-match",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n식물의 잎 형태를 기록한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n소수의 덧셈을 계산한다."
+        }
+      ],
+      "relevant": []
+    },
+    {
+      "id": "R14",
+      "family": "no-match",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n연필의 종류를 분류한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n시간대별 열차표를 비교한다."
+        }
+      ],
+      "relevant": []
+    },
+    {
+      "id": "R15",
+      "family": "no-match",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n도자기의 유약 색을 기록한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n파일 확장자 목록을 확인한다."
+        }
+      ],
+      "relevant": []
+    },
+    {
+      "id": "R16",
+      "family": "no-match",
+      "setup": [
+        {
+          "op": "step",
+          "output": "@conclude\n요리 재료의 순서를 정한다."
+        },
+        {
+          "op": "step",
+          "output": "@conclude\n지도에서 북쪽 방향을 확인한다."
+        }
+      ],
+      "relevant": []
+    }
+  ]
+}
