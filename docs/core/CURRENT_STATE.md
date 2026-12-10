@@ -133,3 +133,5 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-10 [PSM-001/T1](../tasks/active/PSM-001.md): opt-in typed personal-state events, deterministic bounded Korean projection, atomic Chain connection and CLI/test fixtures registered; CI and target model efficacy NOT RUN at registration. Existing profiles unchanged; training interface T2 pending.
 
 2026-12-10 PSM-001/T1 initial revision `8dc8db20271c9ff8a4010c366a19dc7cad737e0d`: [CI 48495533074](https://github.com/jaksim0sec/projectAram/actions/runs/48495533074) Python 216/216 and TRACE PASS. T2 adds explicitly fixture-only source profile to actual production replay/review/encoder/export; final CI and pinned tokenizer pending. No production release or model training.
+
+2026-12-10 PSM-001 integrated code `d4812e51da176743095ea1216f6149b158667068`: 220/220 regression and TRACE PASS (48502592022); pinned tokenizer 87/87 fixture rows PASS (48502592236). No learned-model behavior evidence; production PSM not enabled. Recovery gate: CI 48502592105 completed with conclusion success; exact receipt artifact validation remains pending.

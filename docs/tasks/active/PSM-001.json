@@ -21,5 +21,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "PSM-001/T2: inspect final regression, recovery and actual tokenizer CI; correct any failures, then verify actual target model separately without corpus production or GPU training."
+  "next": "PSM-001/T2: verify recovery CI 48502592105 exact receipt; actual independent Kanana-2-3B behavior comparison remains NOT RUN. No production profile promotion or training without authorization."
 }
