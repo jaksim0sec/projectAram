@@ -84,7 +84,7 @@ These are instructions for producers/reviewers, never additional model-visible p
 | P23 | Include valid-output runtime failures, actual model errors and ambiguous causes. No hallucinated receipts, repeated side effects or imaginary recovery capabilities. |
 | P24 | Persona/format adaptation must persist within scope and stop when changed; avoid learning that external speech style is an immutable self trait. Legitimate constraints may change task reasoning, not automatically factual beliefs or preferences. |
 
-Prior recurring mistakes: [handoff §18](../architecture/ARAM_V2_OWNER_HANDOFF.md#18-이전-gpt가-특히-반복했던-오해), LC L188; use the above as rejection criteria. A model saying it learned a lesson is insufficient if the same error returns. Verify later behavior.
+Prior recurring mistakes: [handoff §18](https://github.com/jaksim0sec/projectAram/blob/1e94f1ced44784b25689e4ef19f568bcdd7c3276/docs/architecture/ARAM_V2_OWNER_HANDOFF.md#L404-L418), LC L188; use the above as rejection criteria. A model saying it learned a lesson is insufficient if the same error returns. Verify later behavior.
 
 ## L3/L4 — Scenario families and subtypes
 
