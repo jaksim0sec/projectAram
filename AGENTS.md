@@ -72,3 +72,5 @@ For current V2 capability claims and successor-model experiments, read the [runt
    - [ ] 재개 방법(같은 출력 경로, `--resume`, 단일 writer)을 문서화
    - [ ] 실제 환경에서 짧은 중단 → 재개를 확인
    - [ ] 최종 산출물(어댑터·평가·보고서)이 영속 저장소에 기록됨
+
+For V2 pilot authors and reviewing agents start at [first-pilot authoring](docs/training/ARAM_V2_FIRST_PILOT.md).

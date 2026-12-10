@@ -118,6 +118,23 @@ def actual_signed_fixture(snapshot):
         paths=fixture(root)
         plan=production.load(root/"plan.json")
         plan["dataset_id"]="test-production-mechanics"
+        slots=[]
+        for path in paths:
+            src=production.load(path)
+            word=src["operations"][0]["title"].split()[0]
+            src["coverage_ids"].append("S02")
+            slot={k:src[k] for k in production.pilot.MATCH}
+            slot.update(coverage_ids=src["coverage_ids"],scenario="S02",chain="transfer",goal="use visible evidence",
+                        alternate="defer uncertain interpretation",failure="assert unseen result",calls={})
+            for op in src["operations"]:
+                if op.get("purpose")=="supervised":
+                    focus=op["target"].split("@conclude\n")[-1]
+                    op["expected"]["next_focus"]=focus
+                    slot["calls"][op["call_id"]]=dict(visible_before=word,focus_after=focus,effect=op["expected"]["effect_oracle"])
+            production.write(path,src)
+            slots.append(slot)
+        production.write(root/"allocation.json",dict(schema="aram-author-orders-v1",stage="batch",slots=slots))
+        plan["allocation_review"]=production.artifact(root,root/"allocation.json")
         plan["tokenizer_sha256"]=production.tokenizer_identity()
         production.write(root/"plan.json",plan)
         keys.plan(plan)
@@ -139,6 +156,9 @@ def actual_signed_fixture(snapshot):
         production.write(v,old)
         candidate=production.stage_production(root,triples,adapter,authority=authority)
         manifest=production.load(candidate/"manifest.json")
+        analysis=production.load(candidate/"pilot-analysis.json")
+        assert len(analysis["by_split"])==3 and all(c["scenario"]=={"S02":1} and c["role_rows"]["cognition"]==4
+                   for c in analysis["by_split"].values())
         assert manifest["review_status"]=="pending_release" and not manifest["experiment1_training_authorized"]
         try:trainer.inspect_export(candidate,manifest,adapter,4608)
         except ValueError:pass

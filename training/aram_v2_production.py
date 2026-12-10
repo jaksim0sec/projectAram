@@ -9,6 +9,8 @@ import json
 import os
 import re
 import shutil
+import sqlite3
+from contextlib import closing
 import uuid
 from collections import Counter
 from contextlib import contextmanager
@@ -17,7 +19,7 @@ from pathlib import Path
 
 from aram_chain import Chain, ChainError, Generation, Policy, appraisal, episode, _norm
 from aram_chain import require
-from training import aram_v2_exp1 as trainer
+from training import aram_v2_exp1 as trainer, aram_v2_pilot as pilot
 from training.aram_v2_dictionary import verify_refs, ARCHIVE_SHA256
 from training.aram_v2_approval import Authority
 from aram_runtime import protocol_sft as durable
@@ -159,7 +161,9 @@ def check_plan(root,authority=None):
     for f in p["fixtures"]:
         require(f["id"] not in fixtures and f["privacy_status"]=="cleared","fixture unavailable")
         fixtures[f["id"]]=load(resolve(root,f["artifact"]))
-    resolve(root,p["allocation_review"])
+    assignment_path=resolve(root,p["allocation_review"])
+    if not p["dataset_id"].startswith("fixture-"):
+        p["_orders"]=pilot.assignments(load(assignment_path),splits,CONTRACT["registry"])
     return p,splits,fixtures
 
 
@@ -172,6 +176,8 @@ def check_source(root,path,plan,splits,fixtures,ancestors=(),authority=None):
         require(isinstance(authority,Authority),"production source requires authority")
         authority.source(root/"plan.json",path,s)
     require(s["trajectory_id"] not in ancestors and len(ancestors)<32,"cyclic or too deep linked history")
+    require(len(s["coverage_ids"])==len(set(s["coverage_ids"])),"duplicate declared coverage")
+    if "_orders" in plan:pilot.check_source(s,plan["_orders"])
     verify_refs(root,s["dictionary_refs"])
     require(len(set(s["fixture_refs"]))==len(s["fixture_refs"]) and set(s["fixture_refs"])<=set(fixtures),"unknown fixture")
     require(s["revision"]==1 if s["previous_revision"] is None else s["revision"]>1,"revision lineage")
@@ -390,6 +396,7 @@ def replay(root,source_path,adapter,*,authority=None):
                     policy=json.loads(json.dumps(asdict(policy))),fixture_hashes={f["id"]:f["artifact"]["sha256"] for f in plan["fixtures"] if f["id"] in s["fixture_refs"]},
                     operations=records,scoring_opportunities=opportunities,final_snapshot=artifact(root,previous))
         validate(output,CONTRACT["schemas"]["replay"])
+        if "_orders" in plan:pilot.check_replay(s,output,plan["_orders"][s["trajectory_id"]],CONTRACT["allocation"]["length_bins"])
         rp=root/"replay"/(s["trajectory_id"]+"-r"+str(s["revision"])+".json")
         if rp.exists():require(load(rp)==output,"published replay mismatch")
         else:write(rp,output);fsync_dir(rp.parent)
@@ -445,6 +452,7 @@ def review_rows(root,source_path,replay_path,review_path,adapter,*,authority=Non
         authority.review(root/"plan.json",source_path,replay_path,review_path,v)
     resolve(root,r["final_snapshot"])
     expected=verify_journal(root,s,r["source"],r,authority=authority)
+    if "_orders" in plan:pilot.check_replay(s,r,plan["_orders"][s["trajectory_id"]],CONTRACT["allocation"]["length_bins"])
     items={x["item_id"]:x for x in v["items"]}
     require(len(items)==len(v["items"]) and set(items)==set(expected),"review item coverage")
     rows=[];lineage={}
@@ -456,6 +464,10 @@ def review_rows(root,source_path,replay_path,review_path,adapter,*,authority=Non
         for cid,c in criteria.items():
             require(c["status"]!="FAIL" and (cid not in CONTRACT["critical_criteria"] or c["status"]=="PASS")
                     and set(c["evidence_locators"])<=set(evidence),"review criterion/evidence failed")
+        if "_orders" in plan and kind=="call":
+            before,after=record["evidence_locators"]
+            require(before in criteria["temporal_causal_order"]["evidence_locators"] and
+                    after in criteria["receipt_and_effect_truth"]["evidence_locators"],"missing temporal or effect review evidence")
         prefix=s["trajectory_id"]+"-r"+str(s["revision"])+"-"+item_id
         common=dict(family=s["family"],review="accepted",replay_sha256=v["replay"]["sha256"])
         if kind=="call":
@@ -519,6 +531,7 @@ def _export(root,triples,adapter,*,authority):
                   "approval_sha256":durable.digest(Path(__file__).with_name("aram_v2_approval.py")),
                   "dictionary_module_sha256":durable.digest(Path(__file__).with_name("aram_v2_dictionary.py")),
                   "plan_signature":None if is_fixture else artifact(root,root/"approvals"/"plan.json")}
+        identity["pilot_sha256"]=durable.digest(Path(pilot.__file__))
         if dest.exists():
             require(durable.sealed_files_valid(dest) and load(dest/"identity.json")==identity,"published export invalid or inputs changed")
             return dest
@@ -539,7 +552,10 @@ def _export(root,triples,adapter,*,authority):
                 for row in batch:f.write(json.dumps(row,ensure_ascii=False)+"\n")
             manifest["splits"][split].append(dict(path=p.name,sha256=durable.digest(p),rows=len(batch)))
             batch.clear()
-        with (stage/"lineage.jsonl").open("w",encoding="utf-8") as links_out:
+        analysis={}
+        index_path=stage/"prompt-index.sqlite"
+        with closing(sqlite3.connect(index_path)) as index, (stage/"lineage.jsonl").open("w",encoding="utf-8") as links_out:
+            index.execute("CREATE TABLE prompts (digest TEXT PRIMARY KEY, split TEXT NOT NULL) WITHOUT ROWID")
             for triple in triples:
                 s=load(triple[0])
                 require(s["trajectory_id"] not in trajectory_ids,"multiple revisions of same trajectory in export")
@@ -549,10 +565,17 @@ def _export(root,triples,adapter,*,authority):
                     require(f in fixture_hashes and fixture_families.setdefault(fixture_hashes[f],s["family"])==s["family"],"shared fixture crosses families")
                 split,rows,links=review_rows(root,*triple,adapter,authority=authority)
                 coverage.update(s["coverage_ids"])
+                if "_orders" in plan:pilot.count_trajectory(analysis,split,plan["_orders"][s["trajectory_id"]],s,load(triple[1]),rows)
                 for row in sorted(rows,key=lambda row:row["id"]):
+                    digest=appraisal.experience.digest(row["messages"])
+                    index.execute("INSERT OR IGNORE INTO prompts VALUES (?,?)",(digest,split))
+                    require(index.execute("SELECT split FROM prompts WHERE digest=?",(digest,)).fetchone()[0]==split,
+                            "identical model input crosses splits")
                     links_out.write(json.dumps({"id":row["id"],**links[row["id"]]},ensure_ascii=False)+"\n")
                     buffers[split].append(row);counts[split]+=1
                     if len(buffers[split])>=shard_limit:flush(split)
+        index_path.unlink()
+        if "_orders" in plan:require(trajectory_ids==set(plan["_orders"]),"incomplete assigned batch")
         for split in buffers:flush(split)
         report=trainer.inspect_export(stage,manifest,adapter,4608)
         # Never publish a trainer-admissible manifest for diagnostic fixtures.
@@ -560,6 +583,14 @@ def _export(root,triples,adapter,*,authority):
         manifest["fixture_only"]=is_fixture
         write(stage/"manifest.json",manifest);write(stage/"identity.json",identity)
         write(stage/"preflight.json",report)
+        if "_orders" in plan:
+            allocation=load(resolve(root,plan["allocation_review"]))
+            if allocation["stage"]=="first-pilot":
+                for split, counts in analysis.items():
+                    for role,labels in (("appraisal",appraisal.KOREAN),("relevance",episode.LABELS)):
+                        require(all(counts["gold_opportunities"][role+"/"+v] for v in labels),"missing pilot label in "+split)
+            write(stage/"pilot-analysis.json",{"stage":allocation["stage"],"by_split":analysis,
+                  "tokenizer_exposure":report,"semantic_status":"requires independent audit"})
         write(stage/"coverage.json",{"fixture_only":is_fixture,"accepted_rows":sum(counts.values()),
                                     "declared_ids":dict(coverage),
                                     "semantic_coverage":"NOT RUN"})
@@ -581,6 +612,7 @@ def release_production(root,adapter,*,authority):
         identity=load(candidate/"identity.json")
         require(identity["plan"]==artifact(root,root/"plan.json") and identity["trust_policy"]==authority.policy_hash
                 and identity["pipeline"]==durable.digest(Path(__file__)) and identity["contract"]==durable.digest(CONTRACT_PATH)
+                and identity.get("pilot_sha256")==durable.digest(Path(pilot.__file__))
                 and identity["trainer_sha256"]==durable.digest(Path(trainer.__file__))
                 and identity["approval_sha256"]==durable.digest(Path(__file__).with_name("aram_v2_approval.py"))
                 and identity["dictionary_module_sha256"]==durable.digest(Path(__file__).with_name("aram_v2_dictionary.py")),

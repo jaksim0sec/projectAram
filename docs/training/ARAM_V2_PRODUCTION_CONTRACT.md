@@ -71,3 +71,5 @@ See [readiness implementation and test evidence](ARAM_V2_PRODUCTION_READINESS.md
 ### Separate PSM diagnostic extension
 
 The frozen production-v1 machine schema remains unchanged. [PSM v1](../architecture/ARAM_PERSONAL_STATE_MODEL_V1.md) defines an explicitly versioned fixture-only source extension selected by plan.version = psm-fixture-v1. The existing actual replay/review/export pipeline is shared; production admission and signed release reject the fixture profile, and no training is authorized. Runtime fingerprint now includes the imported personal_state.py. Existing version-bound plans/recovery receipts require revalidation for the new revision, not automatic migration.
+
+Signed production plans now require the [first-pilot work order](ARAM_V2_FIRST_PILOT.md) as the content of allocation_review. Older opaque allocations need a new plan signature. Historical receipts retain their original scope.

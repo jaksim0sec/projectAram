@@ -62,7 +62,7 @@ def make_review(root,source,replay):
     def item(i,kind,evidence,label=None):
         return dict(item_id=i,kind=kind,verdict="accepted",gold_label=label,rationale="fixture-only assertion",
                     criteria=[dict(id=c,status="PASS",reason="synthetic fixture criterion",
-                                   evidence_locators=evidence[:1]) for c in p.CONTRACT["required_criteria"]])
+                                   evidence_locators=evidence) for c in p.CONTRACT["required_criteria"]])
     for op,rec in zip(s["operations"],r["operations"]):
         if op.get("purpose")=="supervised":
             items.append(item(op["call_id"],"call",rec["evidence_locators"]))
@@ -235,3 +235,51 @@ class PipelineTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class AuthorOrdersTests(unittest.TestCase):
+    def test_ownership_pair_and_invalid_assignments(self):
+        from training import aram_v2_pilot as pilot
+        bundles=[p.load(f) for f in sorted((p.ROOT/"docs/training/pilot-preview").glob("*.json"))]
+        self.assertEqual(len(bundles),2)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            fixture(root)
+            plan=p.load(root/"plan.json")
+            plan["fixtures"]=[]
+            plan["split_manifest"]=[dict(family="score-owner",split="train")]
+            for b in bundles:
+                tid=b["source"]["trajectory_id"]
+                f=root/"fixtures"/(tid+".json")
+                p.write(f,b["world"])
+                plan["fixtures"].append(dict(id=tid,source="authored preview",rights="synthetic",privacy_status="cleared",
+                                             artifact=p.artifact(root,f)))
+            p.write(root/"plan.json",plan)
+            allocation=dict(schema="aram-author-orders-v1",stage="batch",slots=[b["slot"] for b in bundles])
+            orders=pilot.assignments(allocation,{"score-owner":"train"},p.CONTRACT["registry"])
+            with self.assertRaisesRegex(ValueError,"allocation mismatch"):
+                pilot.assignments(dict(allocation,stage="first-pilot"),{"score-owner":"train"},p.CONTRACT["registry"])
+            records=[]
+            for b in bundles:
+                s=b["source"];slot=b["slot"]
+                pilot.check_source(s,orders)
+                path=root/"source"/(s["trajectory_id"]+".json")
+                p.write(path,s)
+                r=p.load(p.replay(root,path,adapter()))
+                bins=p.CONTRACT["allocation"]["length_bins"]
+                pilot.check_replay(s,r,slot,bins)
+                calls=[rec for rec in r["operations"] if rec["op"]=="invoke"]
+                records.append(calls)
+                self.assertNotIn(slot["calls"]["interpret"]["visible_before"],calls[0]["messages"][1]["content"])
+                for changed in (dict(s,coverage_ids=s["coverage_ids"]*2),dict(s,trajectory_id="unassigned"),
+                                dict(s,logical_primary="scope")):
+                    with self.assertRaises(ValueError):pilot.check_source(changed,orders)
+                with self.assertRaisesRegex(ValueError,"length"):
+                    pilot.check_replay(dict(s,length_bin="long"),r,slot,bins)
+                bad=copy.deepcopy(slot)
+                bad["calls"]["interpret"]["visible_before"]="미래에 받게 될 새 답"
+                with self.assertRaisesRegex(ValueError,"before call"):pilot.check_replay(s,r,bad,bins)
+                bad=copy.deepcopy(s);bad["operations"][-1]["expected"]["next_focus"]="unrelated"
+                with self.assertRaisesRegex(ValueError,"oracle"):pilot.check_source(bad,orders)
+            self.assertEqual(records[0][0]["messages"],records[1][0]["messages"])
+            self.assertNotEqual(records[0][1]["messages"],records[1][1]["messages"])
