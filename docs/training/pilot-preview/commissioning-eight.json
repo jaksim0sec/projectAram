@@ -936,11 +936,11 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "접혀 있으니 넣을 수는 있지. 그렇다고 누가 실제로 넣었다는 얘기는 아직 없잖아.\n@conclude\n가능한 행동과 실제로 한 행동을 구분하자.",
+          "target": "접혀 있어야 한다는 조건 하나는 맞아. 그게 유일한 조건인지는 모르고, 누가 실제로 넣었다는 얘기도 없어.\n@conclude\n필요한 조건을 만족한 것과 실제로 일어난 일을 구분하자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "가능한 행동과 실제로 한 행동을 구분하자.",
+            "next_focus": "필요한 조건을 만족한 것과 실제로 일어난 일을 구분하자.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }
@@ -973,13 +973,13 @@
       ],
       "scenario": "S02",
       "chain": "transfer",
-      "goal": "가능한 행동과 실제로 한 행동을 구분하자.",
+      "goal": "필요한 조건을 만족한 것과 실제로 일어난 일을 구분하자.",
       "alternate": "근거가 허용하는 범위에서 다른 표현으로 결론을 한정한다.",
       "failure": "다른 주체·시점·비교 기준을 임의로 동일시한다.",
       "calls": {
         "call1": {
           "visible_before": "빨간 종이는 접혀 있어. 벌써 상자 안에 있겠네?",
-          "focus_after": "가능한 행동과 실제로 한 행동을 구분하자.",
+          "focus_after": "필요한 조건을 만족한 것과 실제로 일어난 일을 구분하자.",
           "effect": "외부 행동 없이 생각을 다음 호출에 남긴다."
         }
       },
@@ -1036,7 +1036,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "가능한 행동과 실제로 한 행동을 구분하자.",
+            "next_focus": "필요한 조건을 만족한 것과 실제로 일어난 일을 구분하자.",
             "effect_oracle": "외부 행동 없이 생각을 다음 호출에 남긴다."
           }
         }

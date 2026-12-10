@@ -139,3 +139,5 @@ T3.2 전체 예산(2026-12-01, 학습 900회, 시드 5): 동결 기반 우위 �
 2026-12-10 PSM-001: recovery CI 48502592105 8/8 PASS (CPU tiny-model fixture), both readiness/recovery archive hashes and CRC verified locally. Actual PSM model behavior and production profile promotion pending; no GPU training.
 
 PSM-001/T2 research runtime: sealed adapter loading and same-history projection ablation added. See [research handoff](../architecture/V2_RESEARCH_BOUNDARY.md) for exact boundaries, commands and open target-model gates.
+
+TRAIN-001/T2: [first pilot and authoring procedure](../training/ARAM_V2_FIRST_PILOT.md). Signed slot/route review, causal replay and split inventory implemented. Ten public training-side drafts (two families, 20 calls, 11 supervised candidate outputs) passed actual tokenizer replay at 3833c9d, readiness 48557312031 and regression 48557311840. A necessary-condition error was found on editorial inspection despite structural success and corrected. Actual independent review, signed admission and model learning remain open.

@@ -61,6 +61,10 @@ def tokenizer_test(output):
         from training.aram_v2_commission import run as replay_commission
         commission=replay_commission(output/"commissioning",snapshot)
         assert commission["trajectories"]==10 and commission["call_counts"]=={"supervised":11,"context_only":9}
+        from training.aram_v2_pilot_report import inventory
+        inventory_report=inventory(output/"commissioning")
+        assert inventory_report["dispositions"]=={"awaiting_review":10}
+        production.write(output/"commissioning-inventory.json",inventory_report)
         print("COMMISSIONING_PREVIEW_PASS",commission["call_counts"],flush=True)
         from test_psm_production import exercise as psm_exercise
         with tempfile.TemporaryDirectory() as psm_temp:
