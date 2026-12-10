@@ -77,7 +77,7 @@ def load(path):
 
 
 def artifact(root,path):
-    require(path.is_file() and path.resolve().is_relative_to(root.resolve()),"artifact outside workspace")
+    require(not path.is_symlink() and path.is_file() and path.resolve().is_relative_to(root.resolve()),"artifact outside workspace")
     return {"path":path.relative_to(root).as_posix(),"sha256":durable.digest(path)}
 
 
@@ -293,6 +293,11 @@ def replay(root,source_path,adapter):
                     getattr(c,typ)(loc)
                 after=c.inspect()
                 write(stage/"after.json",after)
+            except Exception as exc:
+                write(stage/"failure.json",{"index":i,"op":typ,"error_type":type(exc).__name__,"error":str(exc),
+                                           "source":source_ref,"status":status,"messages":msg,"result":result})
+                fsync_dir(stage)
+                raise
             finally:c.close()
             def future(name):
                 return {"path":(dest/name).relative_to(root).as_posix(),"sha256":durable.digest(stage/name)}
