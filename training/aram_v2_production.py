@@ -171,7 +171,7 @@ def check_source(root,path,plan,splits,fixtures,ancestors=(),authority=None):
                 and replay["final_snapshot"]==par["snapshot"] and replay["runtime_files"]==trainer.fingerprint(),
                 "parent lineage mismatch")
         resolve(root,par["snapshot"])
-        verify_journal(root,parent,par["source"],replay)
+        verify_journal(root,parent,par["source"],replay,authority=authority)
     keys=set();calls=set()
     for op in s["operations"]:
         typ=op["op"]
@@ -378,13 +378,15 @@ def replay(root,source_path,adapter,*,authority=None):
         return rp
 
 
-def verify_journal(root,s,source_ref,r):
+def verify_journal(root,s,source_ref,r,*,authority=None):
     """Verify immutable replay provenance, including parent snapshots."""
     base=root/"journal"/(s["trajectory_id"]+"-r"+str(s["revision"]))
     ident=load(base/"identity.json")
     require(ident["source"]==source_ref==r["source"] and ident["plan"]==artifact(root,root/"plan.json")
             and ident["pipeline"]==durable.digest(Path(__file__)) and ident["contract"]==durable.digest(CONTRACT_PATH)
-            and ident["runtime"]==r["runtime_files"]==trainer.fingerprint(),"journal identity")
+            and ident["runtime"]==r["runtime_files"]==trainer.fingerprint()
+            and ident["trust_policy"]==(authority.policy_hash if authority else None)
+            and ident["source_signature"]==(artifact(root,(root/source_ref["path"]).with_suffix(".signature.json")) if authority else None),"journal identity")
     require(len(s["operations"])==len(r["operations"]),"journal operation count")
     previous=resolve(root,s["parent"]["snapshot"]) if s["parent"] else None
     expected={};scoring=[]
@@ -424,7 +426,7 @@ def review_rows(root,source_path,replay_path,review_path,adapter,*,authority=Non
     if not plan["dataset_id"].startswith("fixture-"):
         authority.review(root/"plan.json",source_path,replay_path,review_path,v)
     resolve(root,r["final_snapshot"])
-    expected=verify_journal(root,s,r["source"],r)
+    expected=verify_journal(root,s,r["source"],r,authority=authority)
     items={x["item_id"]:x for x in v["items"]}
     require(len(items)==len(v["items"]) and set(items)==set(expected),"review item coverage")
     rows=[];lineage={}
