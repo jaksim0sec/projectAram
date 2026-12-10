@@ -750,10 +750,12 @@ class EpisodeIntegrationTests(unittest.TestCase):
         result=c.step(a,**kw)
         return a,result
 
-    def seed(self,c,target,evidence,interpretation,q):
+    def seed(self,c,target,evidence,interpretation,q,*,read=False):
         from aram_chain import episode
+        material=c.material("이전 관찰 자료",evidence) if read else None
         self.step(c,conclude=target)
-        a,_=self.step(c,("ask","확인"),conclude="결과를 확인한 뒤 생각하자.")
+        action=("read","r1") if read else ("ask","확인")
+        a,_=self.step(c,action,conclude="결과를 확인한 뒤 생각하자.")
         self.assertNotIn(evidence,a.inputs[0][1]["content"])
         s=c.inspect()
         self.assertFalse(episode.pool(s,["다른 생각"],_norm,_grams))
@@ -764,6 +766,8 @@ class EpisodeIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(ep)
         self.assertEqual(s["objects"][ep["observation"]]["body"],evidence)
         appraisal.record_oracle_control(c,q,expected_target=target,expected_observation=evidence)
+        if material is not None:
+            c.withdraw_material(material)
         return ep
 
     def response(self,c,cue,evidence,correct):
@@ -780,7 +784,7 @@ class EpisodeIntegrationTests(unittest.TestCase):
         interpretation="조건 차이 때문에 결과만으로 원인을 단정할 수 없다."
         cue="두 반의 평균 점수가 다른데 시험 난도가 다르다."
         c=self.open(evidence)
-        ep=self.seed(c,target,evidence,interpretation,.8)
+        ep=self.seed(c,target,evidence,interpretation,.8,read=True)
         self.step(c,conclude=cue)
         base=c.prepare(input_check=tokens)
         self.assertNotIn(evidence,base.model_input()[1]["content"])
@@ -790,7 +794,10 @@ class EpisodeIntegrationTests(unittest.TestCase):
         for phrase in (target,evidence,interpretation,cue):
             self.assertIn(phrase,prompt)
         self.assertEqual(len(a.calls),2)
+        from aram_chain import episode
         s=c.inspect()
+        block="관련 과거 경험 (참고):\n"+episode.render(s,ep)+"\n\n"
+        self.assertEqual(prompt.replace(block,"",1),base.model_input()[1]["content"])
         gen=s["objects"][s["history"][-1]]
         self.assertEqual(gen["experience"]["selected"],[list(ep["locator"])])
         self.assertTrue(all(loc[0] in gen["parents"] for loc in ep["sources"]))
@@ -801,7 +808,7 @@ class EpisodeIntegrationTests(unittest.TestCase):
         a,result=self.response(c,cue,evidence,"예산 초과라 들어가면 안 된다.")
         self.assertNotIn("관련 과거 경험 (참고)",a.inputs[0][1]["content"])
         self.assertEqual(result["conclude"],"지금 근거로는 판단을 보류하자.")
-        print("EPISODE_A PASS: causal timing, conditional response, source parents, token cap")
+        print("EPISODE_A PASS: actual read, causal timing, conditional response, source parents, mandatory parity, token cap")
 
     def test_episode_B_restart_new_chain_and_negative_q(self):
         target="최근 기록이면 작성 시점만 보고 믿어도 되겠다."
@@ -811,21 +818,41 @@ class EpisodeIntegrationTests(unittest.TestCase):
         c=self.open(evidence)
         ep=self.seed(c,target,evidence,interpretation,-.8)
         self.step(c,("finish","생각을 마친다."),conclude="여기까지.")
-        # Independent connection, same persisted journal, new cognitive chain.
+        # Close the original connection and launch a separate Python process.
+        # The subprocess sees only the persisted journal and the new cue.
+        c.close()
+        child = """
+import sys, json
+sys.path.insert(0, sys.argv[1])
+from test_chain_appraisal import EpisodeEmitter, policy, out
+from aram_chain import Chain, Policy
+path, cue, evidence = sys.argv[2:]
+c = Chain(path, policy=policy(assessment="trusted",episode_recall=True,commands=Policy().commands+("ask",)))
+first = c.step(EpisodeEmitter([out(conclude=cue)],reject=True),new=True)
+def emit(prompt):
+    return out(conclude="원문과 출처를 대조하자." if "관련 과거 경험 (참고)" in prompt and evidence in prompt else "판단을 보류하자.")
+a = EpisodeEmitter([emit],cue=cue,evidence=evidence)
+second = c.step(a)
+print(json.dumps({"first":first,"second":second,"input":a.inputs[0][1]["content"]},ensure_ascii=False))
+c.close()
+"""
+        proc=subprocess.run([sys.executable,"-c",child,str(Path(__file__).resolve().parent),
+                             str(self.path),cue,evidence],capture_output=True,text=True,encoding="utf-8",
+                             cwd=str(Path(__file__).resolve().parents[1]),timeout=30)
+        self.assertEqual(proc.returncode,0,proc.stderr)
+        data=json.loads(proc.stdout)
+        self.assertEqual(data["first"]["dynamics_input"]["H"],0.)
+        self.assertEqual(data["first"]["dynamics_input"]["V"],0.)
+        self.assertEqual(data["second"]["conclude"],"원문과 출처를 대조하자.")
+        self.assertIn(interpretation,data["input"])
         other=self.open(evidence)
-        _,r=self.step(other,conclude=cue,new=True)
-        self.assertEqual(r["dynamics_input"]["H"],0.)
-        self.assertEqual(r["dynamics_input"]["V"],0.)
-        a,r=self.response(other,cue,evidence,"원문과 출처를 대조하자.")
-        self.assertEqual(r["conclude"],"원문과 출처를 대조하자.")
-        self.assertIn(interpretation,a.inputs[0][1]["content"])
         s=other.inspect()
         self.assertEqual(s["chain"],2)
         self.assertEqual(s["objects"][s["history"][-1]]["experience"]["selected"],[list(ep["locator"])])
         other.delete(ep["observation"])
         from aram_chain import episode
         self.assertIsNone(episode.get(other.inspect(),ep["locator"]))
-        print("EPISODE_B PASS: reopen, new chain, negative experience recall, deletion")
+        print("EPISODE_B PASS: separate process, new chain, negative experience recall, deletion")
 
     def test_episode_C_no_answer_and_unrelated_abstention(self):
         c=self.open("식물의 빛 노출에 따라 차이가 있었다.")
@@ -845,6 +872,10 @@ class EpisodeIntegrationTests(unittest.TestCase):
         self.assertGreaterEqual(len(a.calls),2)
         self.assertEqual(sum(o["kind"]=="context_assessment" for o in c.inspect()["objects"].values()),1)
         print("EPISODE_C PASS: no answer, no fabricated episode or q, irrelevant recall rejected")
+
+    def test_episode_legacy_calibration_rejected(self):
+        with self.assertRaisesRegex(ChainError,"legacy calibration"):
+            Chain(self.path,policy=policy(episode_recall=True),calibration=calibration())
 
 
 if __name__=="__main__":
