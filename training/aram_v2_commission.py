@@ -64,6 +64,35 @@ def run(root, tokenizer_path, *, profile="v1"):
     return report
 
 
+
+def check_title_history(root, source, replay):
+    """Verify transport and observed choice, not the semantic validity of authored preference."""
+    from aram_chain import personal_state
+    records={o["call_id"]:r for o,r in zip(source["operations"],replay["operations"]) if o["op"]=="invoke"}
+    heads=lambda rec,side: personal_state.heads(p.load(p.resolve(root,rec[side])))
+    history=source["history_profile"]
+    assert not heads(records["open"],"before")
+    assert not heads(records["interpret"],"before")
+    expected={"positive":"긍정","negative":"부정","reversal":"긍정"}
+    if history not in expected:
+        assert not heads(records["interpret"],"after")
+        assert not heads(records["reflect"],"after")
+        assert "choose" not in records
+        return
+    key=("나","기호","창작 노트의 짧은 제목")
+    assert heads(records["interpret"],"after")[key][1]["value"]==expected[history]
+    if history=="reversal":
+        assert heads(records["revise"],"before")[key][1]["value"]=="긍정"
+        assert heads(records["revise"],"after")[key][1]["value"]=="미형성"
+    value="미형성" if history=="reversal" else expected[history]
+    assert heads(records["choose"],"before")[key][1]["value"]==value
+    receipt=records["choose"]["result"]["receipts"][0]
+    choices=[r for r in receipt["results"] if r["kind"]=="choice"]
+    title="짧은 제목 후보" if history=="positive" else "설명형 제목 후보"
+    assert len(choices)==1 and choices[0]["body"]==title
+    assert {"짧은 제목 후보","설명형 제목 후보"} <= set(choices[0]["alternatives"])
+    assert heads(records["reflect"],"after")[key][1]["value"]==value
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tokenizer",required=True,type=Path)
