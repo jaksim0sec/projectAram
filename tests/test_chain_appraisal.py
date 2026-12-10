@@ -667,5 +667,40 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(summary["24"]["counts"]["mandatory_parity"],30)
 
 
+    def test_t3_delayed_clock_counterfactual(self):
+        from copy import deepcopy
+        from aram_chain.finalization_probe import case_manifest, gold_case
+        root=Path(__file__).resolve().parents[1]/"aram_chain"/"diagnostics"
+        manifest=case_manifest(root/"chain002-gold-v1.json","gold-v1",30)
+        summary={}
+        for minimum in (1,24):
+            counts=[{"gold_H_nonzero":0,"gold_input_change":0,"reversed_input_change":0,
+                     "gold_selected_change":0,"reversed_selected_change":0} for _ in range(4)]
+            for original in manifest["cases"]:
+                c=deepcopy(original)
+                c["calls"]=4
+                cue=c["setup"][-1]["output"].split("@conclude\n")[-1]
+                adapter=FixtureAdapter([out(conclude=cue)]*28)
+                result=gold_case(adapter,c,minimum)
+                arms=result["arms"]
+                for name in ("gold","reversed","neutral"):
+                    self.assertEqual(len(arms[name]["turns"]),4,c["id"])
+                    self.assertTrue(all("error" not in row for row in arms[name]["turns"]),c["id"])
+                for i,row in enumerate(counts):
+                    neutral=arms["neutral"]["turns"][i]
+                    gold=arms["gold"]["turns"][i]
+                    reverse=arms["reversed"]["turns"][i]
+                    row["gold_H_nonzero"]+=abs(gold["tendency"]["H"])>1e-9
+                    for name,branch in (("gold",gold),("reversed",reverse)):
+                        row[name+"_input_change"]+=branch["input"]!=neutral["input"]
+                        row[name+"_selected_change"]+=branch["selected"]!=neutral["selected"]
+            summary[str(minimum)]=counts
+        print("CHAIN002_T3_DELAYED_DIAGNOSTIC",json.dumps(summary,ensure_ascii=False))
+        self.assertEqual(summary["1"][0]["gold_H_nonzero"],0)
+        self.assertEqual(summary["24"][0]["gold_H_nonzero"],0)
+        self.assertEqual(summary["1"][1]["gold_H_nonzero"],30)
+        self.assertEqual(summary["24"][1]["gold_H_nonzero"],30)
+
+
 if __name__=="__main__":
     unittest.main()
