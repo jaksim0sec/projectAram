@@ -26,3 +26,7 @@ Baseline/post validation loss, role token accounting, trainer history and sealed
 ### Recovery implementation follow-up
 
 The CPU harness calls the same production `fit()` function with a tiny randomly initialized local model, FP32 CPU and synthetic tokenized rows; the public CLI cannot select these test modes. Final adapter and after-eval cache are bound to the final checkpoint seal, and resume reconciles skipped retention and missing recovery marker after a later sealed checkpoint. Dedicated CI preserves actual per-step hashes, logs and raw report. Neither a CPU pass nor receipt alone establishes real T4 FP16/QLoRA or Drive durability; independent review and all corpus/actual-GPU gates remain required.
+
+### Disk-backed preflight revision (TRAIN-001/T2)
+
+Trainer inspect_export now uses exact SQLite disk indices (4 MiB page cache) for global duplicate/family/pair checks, not Python global row dictionaries. Colab pins 25f13dc474a8cb4db61ea3b6a0d657f6cec00ad2; new exact trainer CPU recovery 8/8 PASS, CI 48488652568. Older T1 report is preserved but does not authorize this revision. Obtain independently reviewed new report before any actual GPU probe. Producer signed release never grants training authorization. [Readiness evidence](ARAM_V2_PRODUCTION_READINESS.md).
