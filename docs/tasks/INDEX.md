@@ -44,4 +44,4 @@ ICD-001/T3.2 전체 예산 완료(2026-12-01): 곱셈 고유 이득 미확인, J
 
 - RUNTIME-001/T6 execution-boundary expansion: synthetic CPU baseline 62/62 + TRACE PASS, measured independent toy-world controls; overall V1 PARTIAL pending full mutation provenance and real model validation. [Task record](active/RUNTIME-001.md).
 
-- [PSM-001](active/PSM-001.md): opt-in typed personal state runtime; T1 structural PASS; T2 fixture replay/actual tokenizer PASS, recovery receipt and actual model gate pending.
+- [PSM-001](active/PSM-001.md): opt-in typed personal state runtime; T1 structural PASS; T2 fixture replay/actual tokenizer and CPU recovery PASS; actual model gate pending.

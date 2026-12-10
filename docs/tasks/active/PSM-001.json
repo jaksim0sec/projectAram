@@ -21,5 +21,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "PSM-001/T2: verify recovery CI 48502592105 exact receipt; actual independent Kanana-2-3B behavior comparison remains NOT RUN. No production profile promotion or training without authorization."
+  "next": "PSM-001/T2: actual independently rubriced Kanana-2-3B inference comparison NOT RUN; establish matched state on/off/reversal, source boundaries, unrelated controls, token overhead and durable evidence; preserve fixture-only and training holds."
 }
