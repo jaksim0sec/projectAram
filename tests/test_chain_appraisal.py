@@ -35,7 +35,11 @@ IDENTITY={"fixture":"not actual Kanana"}
 def calibration():
     return {"schema":appraisal.SCHEMA,"prompt_hash":appraisal.PROMPT_HASH,
             "status":"sealed_pass","identity":IDENTITY,"thresholds":{"m":.35,"u":.35,"d":.20},
-            "calibration_hash":"a"*64,"sealed_hash":"b"*64,"retrieval_min_score":1}
+            "calibration_hash":"a"*64,"sealed_hash":"b"*64,"retrieval_hash":"c"*64,"retrieval_min_score":1,
+            "calibration_metrics":{"pass":True,"signed_gold":30,"accepted":24,"signed_accepted":24,
+                                   "wrong":0,"inversions":0,"missing_admissions":0},
+            "sealed_metrics":{"pass":True,"signed_gold":70,"accepted":56,"signed_accepted":56,
+                              "wrong":0,"inversions":0,"missing_admissions":0}}
 
 
 class FixtureAdapter:

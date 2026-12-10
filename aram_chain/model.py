@@ -108,8 +108,9 @@ class LocalTransformersAdapter:
     def score_labels(self,messages,labels,*,deadline,plan=None):
         """Forward-only full-vocabulary conditional likelihoods of four labels."""
         import torch
-        if plan is None:
-            plan=self.label_plan(messages,labels,allow_multi=True)
+        actual=self.label_plan(messages,labels,allow_multi=True)
+        require(plan is None or plan==actual,"label plan mismatch")
+        plan=actual
         prefix=plan["prefix"]
         sequences=plan["continuations"]
         require(set(labels)==set(sequences) and len(labels)==4,"label plan mismatch")

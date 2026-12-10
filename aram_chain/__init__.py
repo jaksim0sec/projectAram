@@ -1196,7 +1196,8 @@ class Chain:
                 # versions, including direct receipts and the previous frontier.
                 snapshot = appraisal.snapshot(state, ticket, messages, exposure_rows,
                                               visible_outcomes, input_check,
-                                              extra_sources=prior)
+                                              extra_sources=prior,policy=self.policy,
+                                              calibration=self.calibration)
                 state["objects"][invocation]["snapshot_v1"] = snapshot
                 state["objects"][invocation]["parents"] = list(dict.fromkeys(
                     prior+[loc[0] for loc in snapshot["sources"]]))

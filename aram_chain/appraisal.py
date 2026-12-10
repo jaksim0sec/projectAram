@@ -1,5 +1,6 @@
 """Out-of-flow, operator-bounded appraisal; no model command or weight update."""
 from copy import deepcopy
+from dataclasses import asdict
 from hashlib import sha256
 import json
 import math
@@ -33,7 +34,7 @@ def validate_calibration(c):
             and c.get("status")=="sealed_pass" and isinstance(c.get("identity"),dict)
             and bool(c["identity"]) and isinstance(c.get("thresholds"),dict),
             "sealed matching calibration required")
-    for field in ("calibration_hash","sealed_hash"):
+    for field in ("calibration_hash","sealed_hash","retrieval_hash"):
         x=c.get(field)
         require(isinstance(x,str) and len(x)==64 and all(ch in "0123456789abcdef" for ch in x),
                 "invalid calibration provenance")
@@ -44,6 +45,19 @@ def validate_calibration(c):
             "invalid calibrated thresholds")
     require(c.get("retrieval_min_score") in (1,4,8,12,24,40,80),
             "invalid calibrated retrieval threshold")
+    for name,signed_gold in (("calibration_metrics",30),("sealed_metrics",70)):
+        m=c.get(name)
+        require(isinstance(m,dict) and m.get("pass") is True
+                and m.get("signed_gold")==signed_gold
+                and all(type(m.get(k)) is int and m[k]>=0 for k in
+                        ("accepted","wrong","inversions","signed_accepted","missing_admissions")),
+                "calibration acceptance evidence missing")
+        accepted,signed=m["accepted"],m["signed_accepted"]
+        require(0<signed<=signed_gold and signed<=accepted<=signed_gold*2
+                and m["inversions"]<=signed and m["wrong"]<=accepted
+                and signed/signed_gold>=.5 and m["inversions"]/signed<=.05
+                and m["wrong"]/accepted<=.10 and m["missing_admissions"]==0,
+                "calibration acceptance gates failed")
     return c
 
 
@@ -116,7 +130,7 @@ def score(adapter,bundle,deadline,thresholds=None,*,cancel=None):
     return dict(result,permutations=rows)
 
 
-def snapshot(s,ticket,messages,exposures,visible_outcomes,input_check,extra_sources=()):
+def snapshot(s,ticket,messages,exposures,visible_outcomes,input_check,extra_sources=(),*,policy,calibration=None):
     objects=s["objects"]
     locs=[r["locator"] for r in exposures if r.get("locator") is not None]
     # Even title-only or unknown-version displayed sources are conservative
@@ -130,9 +144,8 @@ def snapshot(s,ticket,messages,exposures,visible_outcomes,input_check,extra_sour
             "sources":locs,"visibility":deepcopy(exposures),
             "frontier":list(experience.locator(front,objects[front])) if front else None,
             "renderer":ticket.renderer,"manual_hash":experience.digest(messages[0]["content"]),
-            "policy_hash":experience.digest({"context":ticket.context_mode,
-                 "experience":ticket.experience_mode,"clock":ticket.clock_mode,
-                 "assessment":ticket.assessment_mode,"rate":[ticket.kappa_positive,ticket.kappa_negative]}),
+            "policy_hash":experience.digest(asdict(policy)),
+            "calibration_hash":experience.digest(calibration) if calibration is not None else None,
             "token_ids":list(input_check(messages)) if input_check else None}
 
 
@@ -158,6 +171,8 @@ def candidate(s,norm):
     later_snap=later.get("snapshot_v1")
     if not snap or not later_snap or not snap["frontier"]:
         return None
+    if any(experience.digest(p["messages"])!=p["digest"] for p in (snap,later_snap)):
+        return None
     if any(r.get("locator") is None for p in (snap,later_snap) for r in p["visibility"]):
         return None
     target=snap["frontier"]
@@ -173,6 +188,7 @@ def candidate(s,norm):
     oid,outcome=receipts[0]
     obs=outcome.get("observation_v1")
     if (not obs or outcome.get("action_status")!="ok" or obs["target"]!=target
+        or experience.digest(obs["receipt"])!=obs["digest"]
         or oid not in later.get("visible_outcomes",[]) or len(obs["direct"])!=1
         or not experience.current(s,obs["direct"][0])):
         return None

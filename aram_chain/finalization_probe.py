@@ -75,7 +75,9 @@ def wilson(k,n):
 
 
 def appraisal_metrics(rows,thresholds):
+    require(not any("case_error" in r for r in rows),"case processing failed; inspect retained errors")
     confusion=Counter()
+    raw_confusion=Counter()
     by_kind=defaultdict(Counter)
     inversions=accepted=wrong=signed_accepted=signed_gold=missing=failed=0
     brier=[];bins=defaultdict(list);pairs=defaultdict(list)
@@ -84,12 +86,14 @@ def appraisal_metrics(rows,thresholds):
         signed_gold+=gold in appraisal.LABELS[:2]
         score=c.get("score")
         pred="error"
+        raw="error"
         if score is not None:
             p=score["distribution"]
             decision=appraisal.decide([r["distribution"] for r in score["permutations"]],thresholds)
             pred=decision["label"] if decision["q"] is not None else "abstain"
             brier.append(sum((p[i]-(label==gold))**2 for i,label in enumerate(appraisal.LABELS)))
             best=max(range(4),key=lambda i:p[i])
+            raw=appraisal.LABELS[best]
             bins[min(9,int(p[best]*10))].append((p[best],appraisal.LABELS[best]==gold))
         else:
             failed+=1
@@ -99,26 +103,31 @@ def appraisal_metrics(rows,thresholds):
                 signed_accepted+=1;inversions+=pred!=gold
             missing+=bool(set(c.get("tags",[]))&{"missing_source","missing_target"})
         confusion[gold+"->"+pred]+=1
+        raw_confusion[gold+"->"+raw]+=1
         by_kind[c["kind"]][gold+"->"+pred]+=1
         if c.get("pair_id"):
-            pairs[c["pair_id"]].append({"gold":gold,"prediction":pred,"tags":c.get("tags",[])})
+            pairs[c["pair_id"]].append({"gold":gold,"prediction":pred,"raw":raw,"tags":c.get("tags",[])})
     coverage=signed_accepted/max(1,signed_gold)
     inversion=inversions/max(1,signed_accepted)
     risk=wrong/max(1,accepted)
     ece=(sum(len(v)*abs(sum(x for x,_ in v)/len(v)-sum(y for _,y in v)/len(v))
              for v in bins.values())/len(brier)) if brier else None
+    recalls={label:raw_confusion[label+"->"+label]/max(1,sum(v for k,v in raw_confusion.items() if k.startswith(label+"->"))) for label in appraisal.LABELS}
     return {"accepted":accepted,"wrong":wrong,"inversions":inversions,"signed_accepted":signed_accepted,
             "signed_gold":signed_gold,"missing_admissions":missing,"errors":failed,
             "coverage":coverage,"sign_inversion":inversion,"wrong_admission":risk,
             "coverage_ci":wilson(signed_accepted,signed_gold),
             "sign_inversion_ci":wilson(inversions,signed_accepted),"wrong_admission_ci":wilson(wrong,accepted),
-            "confusion":dict(confusion),"by_kind":{k:dict(v) for k,v in by_kind.items()},
+            "confusion":dict(confusion),"raw_confusion":dict(raw_confusion),"raw_recall":recalls,
+            "balanced_raw_accuracy":sum(recalls.values())/4,"by_kind":{k:dict(v) for k,v in by_kind.items()},
             "brier":sum(brier)/len(brier) if brier else None,"ece":ece,
             "pairs":dict(pairs),"pass":bool(signed_accepted and accepted and
                 inversion<=.05 and risk<=.10 and missing==0 and coverage>=.50)}
 
 
 def choose_thresholds(rows):
+    if any("case_error" in r for r in rows):
+        return None,None
     best=None
     for m,u,d in product((.2,.35,.5,.65),(.2,.35,.5),(.10,.20,.30)):
         t={"m":m,"u":u,"d":d}
@@ -146,7 +155,11 @@ def use_rows(journal,cases,fn):
     require(set(journal.rows)<=expected,"checkpoint contains unexpected cases")
     for c in cases:
         if c["id"] not in journal.rows:
-            journal.put(c["id"],fn(c))
+            try:
+                value=fn(c)
+            except (ChainError,ValueError,KeyError,RuntimeError,OSError) as exc:
+                value={"case_error":type(exc).__name__+": "+str(exc)[:500],"id":c["id"]}
+            journal.put(c["id"],value)
     return [journal.rows[c["id"]]["data"] for c in cases]
 
 
@@ -220,6 +233,8 @@ def retrieval_case(adapter,c):
 
 
 def retrieval_threshold(rows):
+    if any("case_error" in r for r in rows):
+        return {"retrieval_min_score":None,"status":"retrieval_fail","case_errors":[r for r in rows if "case_error" in r]}
     best=None
     table={}
     for minimum in GRID:
@@ -242,14 +257,16 @@ def retrieval_threshold(rows):
 
 def trace_rollout(chain,adapter,calls):
     rows=[]
+    deadline=time.monotonic()+chain.policy.max_seconds
     for i in range(calls):
         if chain.inspect()["lifecycle"]!="open" or chain.stopped:
             break
         start=time.monotonic()
-        ticket=chain.prepare(input_check=adapter.encode)
-        row={"input":ticket.model_input(),"token_ids":adapter.encode(ticket.model_input()),
-             "selected":[list(x) for x in ticket.experience_plan],"tendency":chain.tendency()}
+        row={}
         try:
+            ticket=chain.prepare(input_check=adapter.encode,_deadline=deadline)
+            row.update(input=ticket.model_input(),token_ids=adapter.encode(ticket.model_input()),
+                       selected=[list(x) for x in ticket.experience_plan],tendency=chain.tendency())
             generation=adapter.generate(ticket.model_input())
             row["output"]=generation.text;row["complete"]=generation.complete
             result=chain.submit(ticket,generation,input_check=adapter.encode)
@@ -295,9 +312,12 @@ def gold_case(adapter,c,minimum,calibration=None):
                 if q is not None:
                     appraisal.record_oracle_control(chain,q,expected_target=c["target"],
                                                     expected_observation=c["observation"])
+                began=time.monotonic()
                 if scored:
                     appraisal.after_commit(chain,adapter,time.monotonic()+20)
+                elapsed=time.monotonic()-began if scored else 0.
                 arms[name]=trace_rollout(chain,adapter,c["calls"])
+                arms[name]["initial_appraisal_seconds"]=elapsed
             finally:
                 chain.close()
         if calibration is None:
@@ -332,7 +352,10 @@ def numeric_projection(events,rates):
     # to a live Chain. Production projection and rank code consume the state.
     state={"chain":1,"dynamics_clock":0,"objects":{},"frontier_id":"5","frontier":"표현 구분"}
     for i,text in enumerate(("표현 구분 원래 접근","표현 구분 비교","표현 구분 참고","표현 구분 결과","표현 구분"),1):
-        state["objects"][str(i)]={"kind":"handoff","origin":"aram","title":text,"body":text,"version":1,"parents":[]}
+        state["objects"][str(i)]={"kind":"action_result" if i==4 else "handoff",
+            "origin":"runtime" if i==4 else "aram","title":text,"body":text,"version":1,"parents":[]}
+        if i==4:
+            state["objects"][str(i)]["experience_results"]=[]
     rows=[]
     for i,(clock,q) in enumerate(events,1):
         state["objects"][str(10+i)]={"kind":"context_assessment","chain":1,"policy":dynamics.VERSION,
@@ -414,8 +437,15 @@ def run(args):
             phases[name]={"identity":header,"case_count":len(rows),"summary_hash":
                 experience.digest(summary) if summary is not None else None,
                 "status":"RECORDED" if summary is not None else "PARTIAL"}
-        result={"status":"PARTIAL","phases":phases,
-                "required":"Independent behavioral review, ET/LC/DY evidence and final F01-F09 acceptance",
+        from .behavior_review import review_metrics
+        reviews={}
+        for phase,path in (("gold",args.gold_review),("rollout",args.rollout_review)):
+            if path:
+                summary=checked_json(root/phase/"summary.json")
+                rows=[checked_json(p)["data"] for p in (root/phase).glob("case-*.json")]
+                reviews[phase]=review_metrics(summary["manifest"],rows,read_json(path),rollout=phase=="rollout")
+        result={"status":"PARTIAL","phases":phases,"behavior_reviews":reviews,
+                "required":"Remaining ET/LC/DY, hardware recovery and final F01-F09 evidence; do not infer PASS from artifacts",
                 "training_authorized":False}
         atomic_json(root/"handoff.json",result)
         return result
@@ -428,7 +458,10 @@ def run(args):
         with Journal(root,"preflight",identity(adapter,None),resume=args.resume) as j:
             if "preflight" not in j.rows:
                 result=appraisal.score(adapter,bundle,time.monotonic()+20)
-                j.put("preflight",result)
+                blank={k:[] if isinstance(v,list) else {} if isinstance(v,dict) else "" for k,v in bundle.items()}
+                blank["kind_hint"]="contextual"
+                blank_result=appraisal.score(adapter,blank,time.monotonic()+20)
+                j.put("preflight",{"finite_forward":result,"blank_control":blank_result})
             j.report({"status":"finite_forward","identity":adapter.appraisal_identity})
         return {"phase":"preflight","status":"finite_forward"}
     require(args.manifest is not None,"independent manifest required")
@@ -455,11 +488,24 @@ def run(args):
         with Journal(root,args.phase,identity(adapter,manifest,{"retrieval":experience.digest(rp),"calibration":cal}),
                      resume=args.resume) as j:
             rows=use_rows(j,manifest["cases"],lambda c:gold_case(adapter,c,minimum,cal))
+            from .behavior_review import packet
+            packet_data,_=packet(manifest,rows)
+            atomic_json(j.path/"review_packet.json",packet_data)
             result={"status":"INDEPENDENT REVIEW REQUIRED","cases":len(rows),
-                    "actual_model":adapter.appraisal_identity,"history":"scripted setup"}
+                    "case_errors":sum("case_error" in r for r in rows),
+                    "actual_model":adapter.appraisal_identity,"history":"scripted setup",
+                    "manifest":manifest,"review_packet_hash":experience.digest(packet_data)}
             j.report(result)
         return result
     if args.phase=="calibrate":
+        require(args.gold_review is not None,"independent gold-q causal review required before appraisal calibration")
+        gold_summary=checked_json(root/"gold"/"summary.json")
+        gold_rows=[checked_json(p)["data"] for p in (root/"gold").glob("case-*.json")]
+        from .behavior_review import review_metrics
+        gold_review=review_metrics(gold_summary["manifest"],gold_rows,read_json(args.gold_review))
+        require(gold_review["gold_pass"],"gold-q behavior gate failed or inconclusive; do not tune evaluator")
+        require(checked_json(root/"errors"/"summary.json").get("zero_error_parity") is True,
+                "numeric error simulation required before calibration")
         require(args.sealed_manifest is not None,"sealed manifest required before calibration")
         cal=case_manifest(args.manifest,"appraisal-v1",60)
         sealed=case_manifest(args.sealed_manifest,"appraisal-v1",140)
@@ -501,6 +547,8 @@ def main(argv=None):
     p.add_argument("--sealed-manifest")
     p.add_argument("--retrieval-calibration")
     p.add_argument("--calibration")
+    p.add_argument("--gold-review",help="Independent behavior-review-v1 JSON")
+    p.add_argument("--rollout-review",help="Independent behavior-review-v1 JSON")
     p.add_argument("--device",choices=("cpu","cuda","mps"),default="cpu")
     p.add_argument("--dtype",choices=("float32","fp16","bf16"),default="float32")
     p.add_argument("--out-root",required=True)

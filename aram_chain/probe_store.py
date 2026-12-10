@@ -89,6 +89,12 @@ class Journal:
             # abort the run and remain preserved in quarantine.
             for tmp in self.path.glob("*.tmp"):
                 self._quarantine(tmp)
+            summary=self.path/"summary.json"
+            if summary.exists():
+                self._verify(summary)
+            packet=self.path/"review_packet.json"
+            if packet.exists():
+                self._verify(packet)
             for file in sorted(self.path.glob("case-*.json")):
                 row=self._verify(file)
                 require(isinstance(row,dict) and isinstance(row.get("id"),str)
@@ -119,6 +125,7 @@ class Journal:
     def put(self,key,payload):
         require(isinstance(key,str) and key not in self.rows,"duplicate completed case")
         row={"id":key,"data":payload}
+        require(not self.case_path(key).exists(),"case already exists outside journal index")
         atomic_json(self.case_path(key),row)
         self.rows[key]=row
     def report(self,summary):

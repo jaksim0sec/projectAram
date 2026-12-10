@@ -36,7 +36,12 @@ def main(argv=None):
     args=p.parse_args(argv)
     chain=None
     try:
-        calibration=json.loads(Path(args.calibration).read_text(encoding="utf-8")) if args.calibration else None
+        calibration=None
+        if args.calibration:
+            from .probe_store import read_json,checked_json
+            calibration=read_json(args.calibration)
+            if isinstance(calibration,dict) and set(calibration)=={"sha256","payload"}:
+                calibration=checked_json(args.calibration)
         if calibration is not None:
             from .appraisal import validate_calibration
             validate_calibration(calibration)
