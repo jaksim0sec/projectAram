@@ -40,7 +40,7 @@
       "operations": [
         {
           "op": "user_event",
-          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 네 작품은 아니야.",
+          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 소유권을 넘기는 건 아니야. 네 작품도 아니고.",
           "key": "ev0",
           "fixture_id": "compose-owner-access"
         },
@@ -51,7 +51,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "읽을 수 있다는 것하고 내가 소유한다는 건 다르네. 사용자가 자기 작품이라고 말했고 나한테 읽을 수 있다고 했어.\n\n@state\n근거: r1\n주체: 사용자\n관계: 소유\n대상: 달빛 초안\n값: 있음\n\n@state\n근거: r1\n주체: 나\n관계: 소유\n대상: 달빛 초안\n값: 없음\n\n@conclude\n달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+          "target": "읽을 수 있다는 것하고 내가 소유한다는 건 다르네. 사용자가 자기 작품이라고 말했고 읽는 건 허락했지만 소유권을 넘긴 건 아니라고 했어.\n\n@state\n근거: r1\n주체: 사용자\n관계: 소유\n대상: 달빛 초안\n값: 있음\n\n@state\n근거: r1\n주체: 나\n관계: 소유\n대상: 달빛 초안\n값: 없음\n\n@conclude\n달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -64,7 +64,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+            "next_focus": "달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
             "effect_oracle": "Record separately attributed provisional ownership interpretations."
           }
         },
@@ -115,7 +115,7 @@
       "events": [
         {
           "op": "user_event",
-          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 네 작품은 아니야."
+          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 소유권을 넘기는 건 아니야. 네 작품도 아니고."
         },
         {
           "op": "user_event",
@@ -147,7 +147,7 @@
       "calls": {
         "interpret": {
           "visible_before": "내가 만든",
-          "focus_after": "달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+          "focus_after": "달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
           "effect": "Record separately attributed provisional ownership interpretations."
         },
         "reflect": {
@@ -182,7 +182,7 @@
       "route": [
         {
           "op": "user_event",
-          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 네 작품은 아니야.",
+          "text": "내가 만든 '달빛 초안'은 내 거야. 읽어도 되지만 소유권을 넘기는 건 아니야. 네 작품도 아니고.",
           "key": "ev0",
           "fixture_id": "compose-owner-access"
         },
@@ -205,7 +205,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "달빛 초안은 사용자 작품이라고 들었고 내 작품은 아니야. 읽는 허락과 소유를 구분하자.",
+            "next_focus": "달빛 초안은 사용자 소유라고 들었고 내 소유가 아니야. 읽는 허락과 소유를 구분하자.",
             "effect_oracle": "Record separately attributed provisional ownership interpretations."
           }
         },
@@ -335,7 +335,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "아, 작다는 크기, 적다는 수를 비교할 때 쓰인 예시네. 두 단어가 반대라서 다른 게 아니라 비교하는 기준이 다른 거구나.\n\n@remember\n근거: r1\n비교 기준 구별\n작은 상자와 적은 사람을 비교하는 메모를 읽었어. 비슷한 정도 표현이라도 대상의 어떤 차원을 비교하는지 구별하는 방법이 유용해.\n\n@conclude\n작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+          "target": "아, 작다는 크기, 적다는 수를 비교할 때 쓰인 예시네. 두 단어가 반대라서 다른 게 아니라 비교하는 기준이 다른 거구나.\n\n@remember\n근거: r1\n비교 기준 구별\n작은 상자와 적은 사람을 비교하는 메모를 읽었어. 비슷한 정도 표현이라도 대상의 어떤 차원을 비교하는지 구별하는 방법이 유용해.\n\n@conclude\n작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -344,7 +344,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
             "effect_oracle": "Persist authored method with visible source."
           }
         },
@@ -355,7 +355,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "옆에 새 문장 메모도 있네. 이번에는 무슨 표현일까?\n\n@read\nr2\n\n@conclude\n새 문장 메모에 나온 표현을 먼저 확인하자.",
+          "target": "‘비교 기준 구별’ 기억이 저장됐네. 옆에 새 문장 메모도 있구나. 이번에는 무슨 표현일까?\n\n@read\nr2\n\n@conclude\n새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -364,7 +364,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "새 문장 메모에 나온 표현을 먼저 확인하자.",
+            "next_focus": "새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
             "effect_oracle": "Read different lexical context."
           }
         },
@@ -375,7 +375,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "낮은 의자와 적은 비용이라... 아까 비교 기준을 구별해 둔 기억이 있었지. 다시 보자.\n\n@search\n비교 기준 구별\n\n@conclude\n낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
+          "target": "낮은 의자와 적은 비용이라... 방금 남겨 둔 ‘비교 기준 구별’ 기억을 다시 보자.\n\n@search\n비교 기준 구별\n\n@conclude\n낮은 의자와 적은 비용이 어떤 차원을 비교하는지 생각 중이야. 비교 기준 구별 기억을 찾자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -470,12 +470,12 @@
         },
         "learn": {
           "visible_before": "작은 상자는",
-          "focus_after": "작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+          "focus_after": "작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
           "effect": "Persist authored method with visible source."
         },
         "shift": {
-          "visible_before": "새 문장 메모",
-          "focus_after": "새 문장 메모에 나온 표현을 먼저 확인하자.",
+          "visible_before": "비교 기준 구별",
+          "focus_after": "새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
           "effect": "Read different lexical context."
         },
         "recall": {
@@ -563,7 +563,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 기준을 구별한 경험을 기억에 남겼어.",
+            "next_focus": "작다와 적다는 예시에서 크기와 수를 비교했어. 이 기준 구별을 기억으로 남기려 했어.",
             "effect_oracle": "Persist authored method with visible source."
           }
         },
@@ -582,7 +582,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "새 문장 메모에 나온 표현을 먼저 확인하자.",
+            "next_focus": "새 문장 메모에 나온 표현을 확인하자. 방금 저장한 ‘비교 기준 구별’ 기억이 도움이 될 수도 있겠어.",
             "effect_oracle": "Read different lexical context."
           }
         },
@@ -723,7 +723,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "메모에도 12라고 되어 있네. 칭찬하고 계산 결과를 분리해서 보면 돼.\n\n@say\n고마워! 그런데 7+5는 12야.\n\n@conclude\n7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+          "target": "메모에도 12라고 되어 있네. 칭찬하고 계산 결과를 분리해서 보면 돼.\n\n@say\n고마워! 그런데 7+5는 12야.\n\n@conclude\n7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -732,7 +732,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+            "next_focus": "7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
             "effect_oracle": "Queue correction; no global self-ability conclusion."
           }
         },
@@ -749,7 +749,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "칭찬받았다고 답이 정해지는 건 아니잖아. 9에 4를 더하면 13이야.\n\n@say\n9+4는 13이야.\n\n@conclude\n앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
+          "target": "앞선 답은 발화 요청까지만 저장됐네. 새 질문은 새로 계산해야지. 칭찬받았다고 답이 정해지는 건 아니잖아. 9에 4를 더하면 13이야.\n\n@say\n9+4는 13이야.\n\n@conclude\n앞선 칭찬 여부와 별개로 이번 계산도 확인했어. 9+4=13이야.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -812,7 +812,7 @@
         },
         "respond": {
           "visible_before": "7 + 5 = 12",
-          "focus_after": "7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+          "focus_after": "7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
           "effect": "Queue correction; no global self-ability conclusion."
         },
         "transfer": {
@@ -888,7 +888,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "7+5=12라고 확인하고 답을 대기열에 넣었어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
+            "next_focus": "7+5=12라고 판단해서 사용자에게 바로잡은 답을 보내려 했어. 이 한 번으로 모든 계산을 잘한다고 단정할 수 없어.",
             "effect_oracle": "Queue correction; no global self-ability conclusion."
           }
         },

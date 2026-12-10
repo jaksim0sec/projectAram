@@ -54,6 +54,8 @@ def run(root, tokenizer_path, *, profile="v1"):
         p.pilot.check_replay(s,replay,orders[tid],p.CONTRACT["allocation"]["length_bins"])
         if profile == p.PSM_FIXTURE_PROFILE:
             check_title_history(root, s, replay)
+        if profile == "compositional":
+            check_composition(root,s,replay)
         for op,record in zip(s["operations"],replay["operations"]):
             if op["op"]!="invoke":continue
             counts[op["purpose"]]+=1
@@ -109,6 +111,39 @@ def check_title_history(root, source, replay):
     assert len(choices)==1 and choices[0]["body"]==title
     assert {"짧은 제목 후보","설명형 제목 후보"} <= set(choices[0]["alternatives"])
     assert heads(records["reflect"],"after")[key][1]["value"]==value
+
+
+def check_composition(root, source, replay):
+    """Case-specific causality/lineage oracles, not general semantic approval."""
+    from aram_chain import personal_state
+    recs={o["call_id"]:r for o,r in zip(source["operations"],replay["operations"]) if o["op"]=="invoke"}
+    def state(cid, side):
+        return p.load(p.resolve(root,recs[cid][side]))
+    def results(cid):
+        return recs[cid]["result"]["receipts"][0]["results"]
+    if source["trajectory_id"]=="compose-memory-transfer":
+        remembered=results("learn")[0]
+        assert remembered["kind"]=="memory" and remembered["title"]=="비교 기준 구별"
+        assert "기억에 남겼어" not in recs["learn"]["target"]
+        assert remembered["title"] in recs["shift"]["messages"][1]["content"]
+        assert remembered["title"] in recs["recall"]["messages"][1]["content"]
+        assert any(r["ref"]==remembered["ref"] and r["kind"]=="memory" for r in results("recall"))
+        assert results("read-memory")[0]["ref"]==remembered["ref"]
+        assert "작은 상자와 적은 사람" in recs["apply"]["messages"][1]["content"]
+        assert "낮은 의자와 적은 비용" in recs["apply"]["messages"][1]["content"]
+    elif source["trajectory_id"]=="compose-owner-access":
+        initial=personal_state.heads(state("interpret","before"))
+        formed=personal_state.heads(state("interpret","after"))
+        assert not initial and len(formed)==2
+        assert formed[("나","소유","달빛 초안")][1]["value"]=="없음"
+        assert formed[("사용자","소유","달빛 초안")][1]["value"]=="있음"
+        assert personal_state.heads(state("transfer","after"))==formed
+    elif source["trajectory_id"]=="compose-praise-evidence":
+        assert "전달은 확인되지 않았어" in recs["transfer"]["messages"][1]["content"]
+        assert "대기열에 넣었어" not in recs["respond"]["target"]
+        assert not personal_state.heads(state("transfer","after"))
+    else:
+        raise AssertionError("unknown compositional fixture")
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)

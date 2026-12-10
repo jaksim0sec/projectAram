@@ -984,7 +984,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "둘 다 길이 비교고 B가 중간에 있네. C가 B보다 길고 B가 A보다 기니까 C가 A보다 길어.\n\n@say\nC가 A보다 길어. B보다 C가 길고, A보다 B가 길잖아.\n\n@conclude\n같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+          "target": "둘 다 길이 비교고 B가 중간에 있네. C가 B보다 길고 B가 A보다 기니까 C가 A보다 길어.\n\n@say\nC가 A보다 길어. B보다 C가 길고, A보다 B가 길잖아.\n\n@conclude\n같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -993,7 +993,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+            "next_focus": "같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1032,7 +1032,7 @@
       "calls": {
         "call1": {
           "visible_before": "같은 자로 재니 C가 B보다 길었어. A와 C는 어떨까?",
-          "focus_after": "같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+          "focus_after": "같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
           "effect": "Queue a relevant answer; do not claim delivery."
         }
       },
@@ -1096,7 +1096,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "같은 길이 기준에서 C > B > A라고 설명했어. 발화는 전달 대기 중이야.",
+            "next_focus": "같은 길이 기준에서 C > B > A야. 이 관계를 알려 주려 했어.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1151,7 +1151,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+          "target": "@conclude\n파란 종이가 흰 종이보다 길다고 들었어. 무게에 관한 정보는 아직 없어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
@@ -1255,7 +1255,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n파란 쪽이 긴 건 알았어. 아직 무게는 재지 않았어.",
+          "target": "@conclude\n파란 종이가 흰 종이보다 길다고 들었어. 무게에 관한 정보는 아직 없어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
@@ -1525,7 +1525,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n지금 기록에는 A가 더 짧다고 돼 있어.",
+          "target": "@conclude\n아까 재 보니 A가 B보다 짧았다고 들었어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
@@ -1622,7 +1622,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@conclude\n지금 기록에는 A가 더 짧다고 돼 있어.",
+          "target": "@conclude\n아까 재 보니 A가 B보다 짧았다고 들었어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
@@ -1723,7 +1723,7 @@
           "resume": false,
           "new": false,
           "complete": true,
-          "target": "@say\n연보라 예쁘겠다! 뭘 접을지도 정했어?\n\n@conclude\n사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+          "target": "@say\n연보라 예쁘겠다! 뭘 접을지도 정했어?\n\n@conclude\n사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1732,7 +1732,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+            "next_focus": "사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
@@ -1772,7 +1772,7 @@
       "calls": {
         "call1": {
           "visible_before": "연보라 골랐어! 예쁘지?",
-          "focus_after": "사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+          "focus_after": "사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
           "effect": "Queue a relevant answer; do not claim delivery."
         }
       },
@@ -1836,7 +1836,7 @@
                 "status": "queued_not_delivered"
               }
             ],
-            "next_focus": "사용자가 연보라를 골랐어. 접을 것이 정해졌는지 물어봤고 답은 아직 없어.",
+            "next_focus": "사용자가 연보라를 골랐어. 뭘 접을 건지 궁금하다.",
             "effect_oracle": "Queue a relevant answer; do not claim delivery."
           }
         }
