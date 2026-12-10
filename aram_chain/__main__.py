@@ -17,6 +17,7 @@ def main(argv=None):
     lifecycle.add_argument("--resume",action="store_true")
     lifecycle.add_argument("--new",action="store_true")
     p.add_argument("--user-file",help="UTF-8 user message file (original text, no paraphrase)")
+    p.add_argument("--answers-file",help="Local JSON object mapping exact @ask questions to text or null")
     p.add_argument("--calls",type=int,default=4)
     p.add_argument("--seconds",type=float,default=180)
     p.add_argument("--input-tokens",type=int,default=4096)
@@ -57,7 +58,16 @@ def main(argv=None):
             validate_calibration(calibration,episode_recall=args.episode_recall)
             if not args.model or args.assessment_mode!="model-scored":
                 raise ChainError("matching model-scored profile required for calibration")
-        policy=Policy(commands=Policy().commands+(("state",) if args.personal_state else ()),
+        commands = Policy().commands
+        answers = None
+        if args.answers_file:
+            answers = json.loads(Path(args.answers_file).read_text(encoding="utf-8"))
+            if not isinstance(answers, dict):
+                raise ChainError("local answers file must contain an object")
+            commands += ("ask",)
+        if args.personal_state:
+            commands += ("state",)
+        policy=Policy(commands=commands,
                       show_personal_state=not args.hide_state_projection,
                       max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
                       feedback_context=args.feedback_context,clock_mode=args.clock_mode,
@@ -85,7 +95,7 @@ def main(argv=None):
             if not isinstance(outputs,list) or not all(isinstance(x,str) for x in outputs):
                 raise ChainError("script must contain a JSON list of generated strings")
             adapter=ScriptedAdapter(outputs)
-        chain=Chain(args.db,policy=policy,calibration=calibration)
+        chain=Chain(args.db,policy=policy,answers=answers,calibration=calibration)
         if args.user_file:
             if args.run_id:
                 raise ChainError("enqueue user input separately from a retryable run to avoid duplicate events")

@@ -160,12 +160,20 @@ class PersonalStateTests(unittest.TestCase):
                     return Generation(change(value="부정"), True)
                 return Generation("invalid", False)
 
+        empty = Chain(":memory:", policy=self.policy)
+        try:
+            control = observe_pair(empty, Observer(), "같은 자극")
+            self.assertFalse(control["projection_changed"])
+            self.assertEqual(control["token_delta"], 0)
+        finally:
+            empty.close()
         report = observe_pair(self.chain, Observer(), "같은 자극")
         visible, hidden = (report["arms"][key] for key in ("visible", "hidden"))
         self.assertEqual(visible["messages"][0], hidden["messages"][0])
         block = personal_state.HEADER+'\n나는 "피아노"에 대해 좋아한다.\n\n'
         self.assertEqual(visible["messages"][1]["content"].replace(block, ""),
                          hidden["messages"][1]["content"])
+        self.assertTrue(report["projection_changed"])
         self.assertEqual(report["token_delta"], len(block))
         self.assertEqual((visible["status"], hidden["status"]), ("commit", "reject"))
         self.assertEqual(visible["state"][0]["value"], "부정")
@@ -174,3 +182,21 @@ class PersonalStateTests(unittest.TestCase):
         self.chain.stop()
         with self.assertRaisesRegex(ChainError, "operator stopped"):
             observe_pair(self.chain, Observer(), "같은 자극")
+
+    def test_cli_local_observation_reaches_following_ticket(self):
+        import contextlib
+        import io
+        import json
+        from aram_chain.__main__ import main
+        root = Path(self.tmp.name)
+        db = root / "observation.db"
+        answers = root / "answers.json"
+        script = root / "script.json"
+        answers.write_text(json.dumps({"재료는?": "종이예요"}), encoding="utf-8")
+        script.write_text(json.dumps(["@ask\n재료는?\n\n@conclude\n재료를 확인하자"]), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            main(["--db",str(db),"--answers-file",str(answers),"--calls","1","--script",str(script)])
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            main(["--db",str(db),"--answers-file",str(answers),"--preview"])
+        self.assertIn("종이예요", json.loads(stream.getvalue())["messages"][1]["content"])

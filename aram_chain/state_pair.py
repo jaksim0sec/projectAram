@@ -1,7 +1,7 @@
 """One paired observation on private SQLite copies. The caller owns evidence storage."""
 from dataclasses import replace
 from . import Chain, ChainError, require
-from .personal_state import heads
+from .personal_state import HEADER, heads
 
 
 def observe_pair(source, adapter, stimulus, *, resume=False, new=False):
@@ -45,6 +45,14 @@ def observe_pair(source, adapter, stimulus, *, resume=False, new=False):
                 arm.close()
     finally:
         snapshot.close()
-    return {"source_revision": revision, "initial_state": initial_state,
+    visible, hidden = (runs[key]["messages"] for key in ("visible", "hidden"))
+    require(visible[0] == hidden[0], "unmatched system prompts")
+    changed = visible != hidden
+    if changed:
+        blocks = visible[1]["content"].split("\n\n")
+        require(any(block.startswith(HEADER + "\n") and
+                    "\n\n".join(blocks[:i] + blocks[i+1:]) == hidden[1]["content"]
+                    for i, block in enumerate(blocks)), "unmatched context outside state projection")
+    return {"projection_changed": changed, "source_revision": revision, "initial_state": initial_state,
             "stimulus": stimulus, "arms": runs,
             "token_delta": runs["visible"]["input_tokens"] - runs["hidden"]["input_tokens"]}
