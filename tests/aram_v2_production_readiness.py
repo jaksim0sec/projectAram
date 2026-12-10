@@ -56,7 +56,9 @@ def tokenizer_test(output):
         else:raise AssertionError("fixture admitted")
         print("TOKENIZER_ACTUAL_EXPORT",json.dumps(report,ensure_ascii=False),flush=True)
         output.mkdir(parents=True,exist_ok=True)
-        production.write(output/"tokenizer-report.json",{"revision":snapshot.name,"files":hashes,
+        from test_aram_v2_approval import actual_signed_fixture
+        signed=actual_signed_fixture(snapshot)
+        production.write(output/"tokenizer-report.json",{"revision":snapshot.name,"files":hashes,"signed_fixture":signed,
             "report":report,"scope":"actual tokenizer/config only; no model weights or training",
             "fixture_manifest":manifest,"status":"PASS"})
 
