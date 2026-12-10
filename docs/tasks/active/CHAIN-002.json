@@ -22,5 +22,5 @@
     "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md"
   ],
   "dependencies": [],
-  "next": "CHAIN-002/T3: verify finalization runtime, create independently authored/sealed evaluation manifests and execute CPU checks; obtain actual Kanana checkpoint/tokenizer and persistent local/Colab environment for preflight, gold-q causal experiment, independent review, calibration/sealed and rollout. T2 structural PASS at 83d1cc1 (CI 48442823537, 178/178 Python, TRACE 4/4); real model and semantic gates NOT RUN. No training."
+  "next": "CHAIN-002/T3 PARTIAL: CPU 181/181 at 8fda8b8 (CI 48444837125). Review/freeze independent evaluation manifests; acquire verified Kanana/tokenizer and persistent runtime. Real retrieval/preflight and gold causal behavior gate first; adverse synthetic immediate/delayed input coverage preserved; diagnose consumer if actual gate fails. Calibration/sealed/rollout/hardware/semantic gates NOT RUN; no training or automatic handoff."
 }
