@@ -56,7 +56,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-positive"
         },
         {
@@ -86,7 +86,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "긴 제목은 읽기 전에 이야기를 거의 다 알려 주네. 불빛이라는 말은 등대 말고도 여러 가지를 떠올리게 하고. 이런 여백이 있는 제목 쪽이 마음에 든다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 긍정\n\n@conclude\n지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+          "target": "긴 제목은 읽기 전에 이야기를 거의 다 알려 주네. 불빛이라는 말은 등대 말고도 여러 가지를 떠올리게 하고. 내 창작 노트에도 이런 여백이 있는 제목을 붙이고 싶다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 긍정\n\n@conclude\n지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -95,7 +95,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+            "next_focus": "지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -151,7 +151,7 @@
         {
           "op": "material",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
         }
       ]
     },
@@ -184,11 +184,11 @@
         },
         "interpret": {
           "visible_before": "섬에 관한 짧은 이야기. 제목 후보는 '불빛'과 '배가 오지 않는 날에도 불을 켜는 등대 이야기'. 앞의 제목은 결말을 미리 드러내지 않는다.",
-          "focus_after": "지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+          "focus_after": "지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
           "effect": "Commit an authored, revisable preference from visible evidence."
         },
         "choose": {
-          "visible_before": "나는 \"짧은 제목\"에 대해 좋아한다.",
+          "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아한다.",
           "focus_after": "한 칸이라는 제목이 내용과 어떻게 이어지는지 보자.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
@@ -235,7 +235,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-positive"
         },
         {
@@ -272,7 +272,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "지금은 결말을 미리 말하지 않는 짧은 제목이 마음에 들어. 다른 글의 제목도 읽어 보고 싶다.",
+            "next_focus": "지금은 내 창작 노트에 결말을 미리 말하지 않는 짧은 제목을 붙이고 싶어. 다른 후보도 읽어 보자.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -355,7 +355,7 @@
           "op": "material",
           "key": "memo",
           "title": "제목 비교 메모",
-          "body": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다.",
+          "body": "창작 노트에 보관할 이야기 제목 후보는 '봄'과 '봄에 처음 만난 정원사'. 예전 초안을 다시 찾으려 했지만 '봄'이라는 제목만으로는 정원사 이야기와 다른 봄 이야기를 구분하기 어려웠다.",
           "fixture_id": "psm-title-negative"
         },
         {
@@ -369,7 +369,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-negative"
         },
         {
@@ -399,7 +399,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "아, 제목만 보고는 어느 기록인지 알 수가 없잖아. 실험을 다시 찾아야 할 때는 짧다는 게 오히려 불편하네. 기록 제목은 내용이 드러나는 쪽이 좋겠다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 부정\n\n@conclude\n실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+          "target": "아, 나중에 창작 노트에서 다시 찾아보려면 제목만 보고도 어느 이야기인지 알아야겠네. 짧은 제목이 여러 초안에서 겹치니까 내 노트에는 구체적인 제목을 붙이는 편이 좋겠다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 부정\n\n@conclude\n내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -408,7 +408,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+            "next_focus": "내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -419,7 +419,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "기록 제목이 실제로 어떻게 붙는지 설명형 후보를 읽어 보자.\n\n@read\nr3\n\n@conclude\n설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "target": "내가 나중에 초안을 다시 볼 때 어느 쪽이 찾기 쉬울지 궁금해. 설명형 후보를 읽어 보자.\n\n@read\nr3\n\n@conclude\n설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -428,7 +428,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -439,11 +439,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "관찰 기간까지 제목에 나오네. 나중에 다시 찾을 때 다른 실험이랑 덜 헷갈리겠다. 소설 제목도 길어야 한다는 뜻은 아니고.\n\n@conclude\n기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+          "target": "바둑판 이야기라는 걸 제목에서 알 수 있네. '한 칸'이라는 다른 글과도 구별되겠어. 내 노트에서는 찾아보기 쉬운 제목이 더 끌린다.\n\n@conclude\n창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+            "next_focus": "창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -454,7 +454,7 @@
         {
           "op": "material",
           "title": "제목 비교 메모",
-          "body": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다."
+          "body": "창작 노트에 보관할 이야기 제목 후보는 '봄'과 '봄에 처음 만난 정원사'. 예전 초안을 다시 찾으려 했지만 '봄'이라는 제목만으로는 정원사 이야기와 다른 봄 이야기를 구분하기 어려웠다."
         },
         {
           "op": "material",
@@ -464,7 +464,7 @@
         {
           "op": "material",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
         }
       ]
     },
@@ -496,18 +496,18 @@
           "effect": "Read the offered memo before interpreting its content."
         },
         "interpret": {
-          "visible_before": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다.",
-          "focus_after": "실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+          "visible_before": "창작 노트에 보관할 이야기 제목 후보는 '봄'과 '봄에 처음 만난 정원사'. 예전 초안을 다시 찾으려 했지만 '봄'이라는 제목만으로는 정원사 이야기와 다른 봄 이야기를 구분하기 어려웠다.",
+          "focus_after": "내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
           "effect": "Commit an authored, revisable preference from visible evidence."
         },
         "choose": {
-          "visible_before": "나는 \"짧은 제목\"에 대해 좋아하지 않는다.",
-          "focus_after": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아하지 않는다.",
+          "focus_after": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
-          "visible_before": "7일 관찰 기록",
-          "focus_after": "기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+          "visible_before": "바둑판의 마지막 한 칸을 남겨 둔 이야기.",
+          "focus_after": "창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
           "effect": "Interpret the actual chosen material, without inventing a further action."
         }
       },
@@ -534,7 +534,7 @@
           "op": "material",
           "key": "memo",
           "title": "제목 비교 메모",
-          "body": "제목 후보는 '봄'과 '봄철 새싹의 빛에 따른 변화'. 실험 기록을 다시 찾는 상황이다. '봄'이라는 제목으로는 관찰 기록과 봄철 시를 구분하기 어렵다.",
+          "body": "창작 노트에 보관할 이야기 제목 후보는 '봄'과 '봄에 처음 만난 정원사'. 예전 초안을 다시 찾으려 했지만 '봄'이라는 제목만으로는 정원사 이야기와 다른 봄 이야기를 구분하기 어려웠다.",
           "fixture_id": "psm-title-negative"
         },
         {
@@ -548,7 +548,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-negative"
         },
         {
@@ -585,7 +585,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "실험 기록을 찾을 때는 너무 짧은 제목이 불편해. 설명이 있는 후보를 더 읽어 보자.",
+            "next_focus": "내 창작 노트에서는 너무 짧은 제목을 선호하지 않아. 설명형 후보도 읽어 보자.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -604,7 +604,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -618,7 +618,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "기록을 구별하는 데 필요한 정보가 제목에 있으면 좋겠어. 이야기 제목은 별개로 판단하자.",
+            "next_focus": "창작 노트를 정리할 때는 제목으로 내용을 찾을 수 있는 편이 좋아. 모든 작품 제목에 적용할 규칙은 아니야.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -682,7 +682,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-undecided"
         },
         {
@@ -752,7 +752,7 @@
         {
           "op": "material",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
         }
       ]
     },
@@ -831,7 +831,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-undecided"
         },
         {
@@ -942,7 +942,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-other"
         },
         {
@@ -1012,7 +1012,7 @@
         {
           "op": "material",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
         }
       ]
     },
@@ -1092,7 +1092,7 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-other"
         },
         {
@@ -1189,7 +1189,7 @@
           "op": "material",
           "key": "memo",
           "title": "제목 비교 메모",
-          "body": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
+          "body": "창작 노트에 남길 이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
           "fixture_id": "psm-title-reversal"
         },
         {
@@ -1203,14 +1203,14 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-reversal"
         },
         {
           "op": "material",
           "key": "extra",
           "title": "추가 비교 메모",
-          "body": "기록 보관함의 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 새싹 실험인지 구별할 수 없었다. 구체적 제목을 사용한 기록은 구별할 수 있었다.",
+          "body": "창작 노트에 저장된 이야기 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 등대지기 이야기인지 구별할 수 없었다. 구체적인 제목을 사용한 초안은 구별할 수 있었다.",
           "fixture_id": "psm-title-reversal"
         },
         {
@@ -1240,7 +1240,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "불빛 쪽이 괜찮네. 긴 쪽은 뒷내용까지 미리 떠올라서 읽기 전의 궁금함이 줄어들어.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 긍정\n\n@conclude\n짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+          "target": "불빛 쪽이 괜찮네. 긴 쪽은 뒷내용까지 미리 떠올라서 읽기 전의 궁금함이 줄어들어. 내 창작 노트의 제목도 이런 느낌이면 좋겠다.\n\n@state\n근거: r1\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 긍정\n\n@conclude\n창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1249,7 +1249,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+            "next_focus": "창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -1260,7 +1260,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "기록을 찾을 때는 좀 다른 문제가 생길 것 같은데. 추가 비교 메모를 열어 보자.\n\n@read\nr4\n\n@conclude\n기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+          "target": "노트에서 나중에 이야기를 찾을 때는 좀 다른 문제가 생길 것 같은데. 추가 비교 메모를 열어 보자.\n\n@read\nr4\n\n@conclude\n초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1269,7 +1269,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+            "next_focus": "초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1280,7 +1280,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "이 경우에는 짧은 제목 때문에 기록을 구분할 수 없었네. 이야기에서 느꼈던 매력은 그대로인데, 제목 일반에 대한 기호로 적은 건 너무 넓었어. 일단 그 기호는 보류하자.\n\n@state\n근거: r4\n주체: 나\n관계: 기호\n대상: 짧은 제목\n값: 미형성\n\n@conclude\n짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+          "target": "이 경우에는 짧은 제목 때문에 초안을 구분하기 어려웠네. 처음에는 읽기 전의 궁금함만 생각했어. 찾기 편한지도 중요하니까 내 창작 노트 제목에 대한 기호는 일단 보류하자.\n\n@state\n근거: r4\n주체: 나\n관계: 기호\n대상: 창작 노트의 짧은 제목\n값: 미형성\n\n@conclude\n창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1289,7 +1289,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+            "next_focus": "창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
             "effect_oracle": "Replace an overbroad preference with unformed, preserving scoped reasoning."
           }
         },
@@ -1300,7 +1300,7 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "기록 제목이 실제로 어떻게 붙는지 설명형 후보를 읽어 보자.\n\n@read\nr3\n\n@conclude\n설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "target": "이번에는 구체적으로 설명하는 제목 쪽을 읽고 장단점을 생각해 보자.\n\n@read\nr3\n\n@conclude\n설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [
@@ -1309,7 +1309,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1320,11 +1320,11 @@
           "new": false,
           "resume": false,
           "complete": true,
-          "target": "이 제목은 실험의 대상이랑 기간이 한눈에 들어오네. 조금 전에 짧은 제목을 좋아한다고 했지만 기록을 찾는 용도라면 이유가 다르구나.\n\n@conclude\n이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+          "target": "바둑판 이야기라는 게 바로 드러나네. 나중에 찾기에는 좋지만, 읽기 전의 궁금함은 덜하겠어. 어느 쪽이 더 중요한지는 글마다 다를 것 같다.\n\n@conclude\n창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+            "next_focus": "창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
@@ -1335,7 +1335,7 @@
         {
           "op": "material",
           "title": "제목 비교 메모",
-          "body": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다."
+          "body": "창작 노트에 남길 이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다."
         },
         {
           "op": "material",
@@ -1345,12 +1345,12 @@
         {
           "op": "material",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다."
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기."
         },
         {
           "op": "material",
           "title": "추가 비교 메모",
-          "body": "기록 보관함의 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 새싹 실험인지 구별할 수 없었다. 구체적 제목을 사용한 기록은 구별할 수 있었다."
+          "body": "창작 노트에 저장된 이야기 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 등대지기 이야기인지 구별할 수 없었다. 구체적인 제목을 사용한 초안은 구별할 수 있었다."
         }
       ]
     },
@@ -1383,28 +1383,28 @@
           "effect": "Read the offered memo before interpreting its content."
         },
         "interpret": {
-          "visible_before": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
-          "focus_after": "짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+          "visible_before": "창작 노트에 남길 이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
+          "focus_after": "창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
           "effect": "Commit an authored, revisable preference from visible evidence."
         },
         "compare": {
-          "visible_before": "나는 \"짧은 제목\"에 대해 좋아한다.",
-          "focus_after": "기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+          "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 좋아한다.",
+          "focus_after": "초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "revise": {
-          "visible_before": "기록 보관함의 제목이",
-          "focus_after": "짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+          "visible_before": "창작 노트에 저장된 이야기 제목이",
+          "focus_after": "창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
           "effect": "Replace an overbroad preference with unformed, preserving scoped reasoning."
         },
         "choose": {
-          "visible_before": "나는 \"짧은 제목\"에 대해 아직 기호가 형성되지 않았다.",
-          "focus_after": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+          "visible_before": "나는 \"창작 노트의 짧은 제목\"에 대해 아직 기호가 형성되지 않았다.",
+          "focus_after": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
           "effect": "Read the selected offered material and inspect its actual receipt."
         },
         "reflect": {
-          "visible_before": "7일 관찰 기록",
-          "focus_after": "이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+          "visible_before": "바둑판의 마지막 한 칸을 남겨 둔 이야기.",
+          "focus_after": "창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
           "effect": "Interpret the actual chosen material, without inventing a further action."
         }
       },
@@ -1431,7 +1431,7 @@
           "op": "material",
           "key": "memo",
           "title": "제목 비교 메모",
-          "body": "이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
+          "body": "창작 노트에 남길 이야기 제목 후보는 '불빛'과 '배가 돌아오는 날의 등대지기 이야기'. 앞의 제목은 결말을 미리 알려 주지 않는다.",
           "fixture_id": "psm-title-reversal"
         },
         {
@@ -1445,14 +1445,14 @@
           "op": "material",
           "key": "long",
           "title": "설명형 제목 후보",
-          "body": "제목: 새싹의 빛에 따른 성장 변화 — 7일 관찰 기록. 내용: 창가와 그늘에서 자란 새싹을 비교한다.",
+          "body": "제목: 바둑판의 마지막 한 칸을 남겨 둔 이야기. 내용: 바둑판의 마지막 한 칸을 남겨 두는 작은 이야기.",
           "fixture_id": "psm-title-reversal"
         },
         {
           "op": "material",
           "key": "extra",
           "title": "추가 비교 메모",
-          "body": "기록 보관함의 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 새싹 실험인지 구별할 수 없었다. 구체적 제목을 사용한 기록은 구별할 수 있었다.",
+          "body": "창작 노트에 저장된 이야기 제목이 '봄', '빛', '그늘'로만 되어 있어서 어떤 것이 등대지기 이야기인지 구별할 수 없었다. 구체적인 제목을 사용한 초안은 구별할 수 있었다.",
           "fixture_id": "psm-title-reversal"
         },
         {
@@ -1489,7 +1489,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목이 마음에 들어. 다만 제목을 나중에 찾는 경우도 같은지는 모르겠어.",
+            "next_focus": "창작 노트의 짧은 제목이 마음에 들어. 다만 나중에 다시 찾는 경우에도 좋을지는 모르겠어.",
             "effect_oracle": "Commit an authored, revisable preference from visible evidence."
           }
         },
@@ -1508,7 +1508,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "기록을 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
+            "next_focus": "초안을 다시 찾는 상황에서도 짧은 제목이 좋은지 비교해 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1527,7 +1527,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "짧은 제목 자체에 대한 기호는 아직 미정이야. 이야기와 기록의 용도를 나눠서 생각해야겠다.",
+            "next_focus": "창작 노트의 짧은 제목에 대한 기호는 아직 미정이야. 여백과 다시 찾는 편의를 비교해 봐야겠다.",
             "effect_oracle": "Replace an overbroad preference with unformed, preserving scoped reasoning."
           }
         },
@@ -1546,7 +1546,7 @@
                 "status": "ok"
               }
             ],
-            "next_focus": "설명형 후보에서 필요한 정보가 드러나는지 보자.",
+            "next_focus": "설명형 제목이 이야기 내용을 얼마나 드러내는지 보자.",
             "effect_oracle": "Read the selected offered material and inspect its actual receipt."
           }
         },
@@ -1560,7 +1560,7 @@
           "expected": {
             "status": "commit",
             "receipt_expectations": [],
-            "next_focus": "이야기 제목의 여백과 기록 제목의 검색 편의를 별개로 보자.",
+            "next_focus": "창작 노트 제목은 여백과 검색 편의가 함께 중요해. 지금은 한쪽을 기호로 확정하지 않겠어.",
             "effect_oracle": "Interpret the actual chosen material, without inventing a further action."
           }
         }
