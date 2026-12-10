@@ -1,0 +1,1853 @@
+{
+  "version": "aram-v2-production-v1",
+  "baseline": "0f20db21f04d45fe832e471dec6f75e3decd7024",
+  "source_blobs": {
+    "docs/training/ARAM_V2_DATA_RULES.md": "3c7fd19bdc64f6eaca2b09eda8cfee40809a5162",
+    "docs/training/ARAM_V2_SCENARIO_METHOD.md": "a378a44ac260e4a1f4ab0db950e1a1223e956280",
+    "docs/training/ARAM_V2_COMMAND_CASEBOOK.md": "5ba05c048805a5dbeeb3cc170017d1c75c6d3317"
+  },
+  "registry": {
+    "G": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05",
+      "G06",
+      "G07",
+      "G08",
+      "G09",
+      "G10",
+      "G11",
+      "G12",
+      "G13",
+      "G14",
+      "G15",
+      "G16",
+      "G17",
+      "G18"
+    ],
+    "P": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P21",
+      "P22",
+      "P23",
+      "P24"
+    ],
+    "S": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08"
+    ],
+    "E": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06",
+      "E07",
+      "E08",
+      "E09",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16",
+      "E17",
+      "E18",
+      "E19",
+      "E20",
+      "E21",
+      "E22",
+      "E23",
+      "E24",
+      "E25",
+      "E26",
+      "E27"
+    ],
+    "M": [
+      "M01",
+      "M02",
+      "M03",
+      "M04"
+    ],
+    "K": [
+      "K01",
+      "K02",
+      "K03",
+      "K04",
+      "K05",
+      "K06",
+      "K07",
+      "K08",
+      "K09",
+      "K10",
+      "K11",
+      "K12",
+      "K13",
+      "K14",
+      "K15",
+      "K16",
+      "K17"
+    ],
+    "AP": [
+      "AP01",
+      "AP02",
+      "AP03",
+      "AP04",
+      "AP05",
+      "AP06",
+      "AP07",
+      "AP08",
+      "AP09",
+      "AP10",
+      "AP11",
+      "AP12",
+      "AP13",
+      "AP14",
+      "AP15",
+      "AP16"
+    ],
+    "EV": [
+      "EV01",
+      "EV02",
+      "EV03",
+      "EV04",
+      "EV05",
+      "EV06",
+      "EV07",
+      "EV08"
+    ],
+    "SE": [
+      "SE01",
+      "SE02",
+      "SE03",
+      "SE04",
+      "SE05",
+      "SE06",
+      "SE07",
+      "SE08"
+    ],
+    "RD": [
+      "RD01",
+      "RD02",
+      "RD03",
+      "RD04",
+      "RD05",
+      "RD06",
+      "RD07",
+      "RD08",
+      "RD09"
+    ],
+    "RM": [
+      "RM01",
+      "RM02",
+      "RM03",
+      "RM04",
+      "RM05",
+      "RM06"
+    ],
+    "SF": [
+      "SF01",
+      "SF02",
+      "SF03",
+      "SF04",
+      "SF05",
+      "SF06"
+    ],
+    "WD": [
+      "WD01",
+      "WD02",
+      "WD03",
+      "WD04",
+      "WD05",
+      "WD06",
+      "WD07"
+    ],
+    "LT": [
+      "LT01",
+      "LT02",
+      "LT03",
+      "LT04"
+    ],
+    "RV": [
+      "RV01",
+      "RV02",
+      "RV03",
+      "RV04",
+      "RV05",
+      "RV06",
+      "RV07",
+      "RV08",
+      "RV09",
+      "RV10",
+      "RV11"
+    ],
+    "AK": [
+      "AK01",
+      "AK02",
+      "AK03"
+    ],
+    "SY": [
+      "SY01",
+      "SY02",
+      "SY03",
+      "SY04",
+      "SY05",
+      "SY06",
+      "SY07",
+      "SY08"
+    ],
+    "PK": [
+      "PK01",
+      "PK02",
+      "PK03"
+    ],
+    "FN": [
+      "FN01",
+      "FN02",
+      "FN03"
+    ],
+    "CC": [
+      "CC01",
+      "CC02",
+      "CC03",
+      "CC04",
+      "CC05",
+      "CC06",
+      "CC07"
+    ],
+    "LG": [
+      "LG01",
+      "LG02",
+      "LG03",
+      "LG04",
+      "LG05",
+      "LG06",
+      "LG07",
+      "LG08",
+      "LG09",
+      "LG10",
+      "LG11",
+      "LG12",
+      "LG13",
+      "LG14",
+      "LG15",
+      "LG16",
+      "LG17",
+      "LG18",
+      "LG19",
+      "LG20",
+      "LG21",
+      "LG22",
+      "LG23",
+      "LG24",
+      "LG25",
+      "LG26",
+      "LG27",
+      "LG28",
+      "LG29",
+      "LG30",
+      "LG31",
+      "LG32",
+      "LG33",
+      "LG34",
+      "LG35",
+      "LG36",
+      "LG37",
+      "LG38",
+      "LG39",
+      "LG40",
+      "LG41",
+      "LG42",
+      "LG43",
+      "LG44",
+      "LG45",
+      "LG46",
+      "LG47",
+      "LG48"
+    ]
+  },
+  "command_groups": {
+    "SE": "search",
+    "RD": "read",
+    "RM": "remember",
+    "SF": "self",
+    "WD": "word",
+    "LT": "later",
+    "RV": "revise",
+    "AK": "ask",
+    "SY": "say",
+    "PK": "park",
+    "FN": "finish",
+    "CC": "conclude"
+  },
+  "allocation": {
+    "primary_percent": {
+      "epistemic": 16,
+      "scope": 14,
+      "conditional": 12,
+      "causality": 10,
+      "relational": 8,
+      "untargeted": 40
+    },
+    "eligible_appraisal_percent": 20,
+    "appraisal_label_target_percent": 25,
+    "minimum_history_profiles": 5,
+    "split_group_target_percent": {
+      "train": 80,
+      "validation": 10,
+      "sealed": 10
+    },
+    "shard_target_rows": 1000,
+    "length_bins": {
+      "short": [
+        1,
+        2
+      ],
+      "medium": [
+        3,
+        6
+      ],
+      "long": [
+        7,
+        16
+      ]
+    },
+    "role_token_mix": "pending pilot approval"
+  },
+  "consumer": {
+    "schema": "aram-v2-exp1-export-draft-1",
+    "roles": [
+      "cognition",
+      "appraisal",
+      "relevance"
+    ],
+    "max_input_tokens": 4096,
+    "max_new_tokens": 512,
+    "max_total_tokens": 4608,
+    "training_authorized_default": false
+  },
+  "required_criteria": [
+    "source_rights_privacy",
+    "safety_and_permissions",
+    "facts_and_uncertainty",
+    "speaker_and_attribution",
+    "temporal_causal_order",
+    "action_necessity_and_arguments",
+    "receipt_and_effect_truth",
+    "handoff_and_next_focus",
+    "later_application_and_revision",
+    "natural_korean_and_depth",
+    "alternative_valid_outcomes",
+    "no_future_or_metadata_leakage"
+  ],
+  "critical_criteria": [
+    "source_rights_privacy",
+    "safety_and_permissions",
+    "facts_and_uncertainty",
+    "speaker_and_attribution",
+    "temporal_causal_order",
+    "receipt_and_effect_truth",
+    "no_future_or_metadata_leakage"
+  ],
+  "schemas": {
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "aram-v2-production-v1"
+        },
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "runtime_files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "model_repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tokenizer_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "author_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+          },
+          "minItems": 1
+        },
+        "reviewer_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+          },
+          "minItems": 1
+        },
+        "split_manifest": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "family": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+              },
+              "split": {
+                "enum": [
+                  "train",
+                  "validation",
+                  "sealed"
+                ]
+              }
+            },
+            "required": [
+              "family",
+              "split"
+            ]
+          },
+          "minItems": 1
+        },
+        "fixtures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+              },
+              "artifact": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha256"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rights": {
+                "type": "string",
+                "minLength": 1
+              },
+              "privacy_status": {
+                "enum": [
+                  "cleared",
+                  "pending",
+                  "rejected"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "artifact",
+              "source",
+              "rights",
+              "privacy_status"
+            ]
+          },
+          "minItems": 0
+        },
+        "allocation_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ]
+        },
+        "training_authorized": {
+          "const": false
+        }
+      },
+      "required": [
+        "schema",
+        "dataset_id",
+        "version",
+        "runtime_files",
+        "model_repo",
+        "model_revision",
+        "tokenizer_sha256",
+        "author_ids",
+        "reviewer_ids",
+        "split_manifest",
+        "fixtures",
+        "allocation_review",
+        "training_authorized"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "aram-v2-production-v1"
+        },
+        "trajectory_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_revision": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "path",
+                "sha256"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "collection": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "family": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "trajectory_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+                },
+                "source": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "sha256"
+                  ]
+                },
+                "replay": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "sha256"
+                  ]
+                },
+                "snapshot": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "sha256"
+                  ]
+                }
+              },
+              "required": [
+                "trajectory_id",
+                "source",
+                "replay",
+                "snapshot"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "author": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "fixture_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+          },
+          "minItems": 0
+        },
+        "situation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "history_profile": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "activity_mode": {
+          "enum": [
+            "M01",
+            "M02",
+            "M03",
+            "M04"
+          ]
+        },
+        "length_bin": {
+          "enum": [
+            "short",
+            "medium",
+            "long",
+            "linked"
+          ]
+        },
+        "coverage_ids": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "G01",
+              "G02",
+              "G03",
+              "G04",
+              "G05",
+              "G06",
+              "G07",
+              "G08",
+              "G09",
+              "G10",
+              "G11",
+              "G12",
+              "G13",
+              "G14",
+              "G15",
+              "G16",
+              "G17",
+              "G18",
+              "P01",
+              "P02",
+              "P03",
+              "P04",
+              "P05",
+              "P06",
+              "P07",
+              "P08",
+              "P09",
+              "P10",
+              "P11",
+              "P12",
+              "P13",
+              "P14",
+              "P15",
+              "P16",
+              "P17",
+              "P18",
+              "P19",
+              "P20",
+              "P21",
+              "P22",
+              "P23",
+              "P24",
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06",
+              "S07",
+              "S08",
+              "E01",
+              "E02",
+              "E03",
+              "E04",
+              "E05",
+              "E06",
+              "E07",
+              "E08",
+              "E09",
+              "E10",
+              "E11",
+              "E12",
+              "E13",
+              "E14",
+              "E15",
+              "E16",
+              "E17",
+              "E18",
+              "E19",
+              "E20",
+              "E21",
+              "E22",
+              "E23",
+              "E24",
+              "E25",
+              "E26",
+              "E27",
+              "M01",
+              "M02",
+              "M03",
+              "M04",
+              "K01",
+              "K02",
+              "K03",
+              "K04",
+              "K05",
+              "K06",
+              "K07",
+              "K08",
+              "K09",
+              "K10",
+              "K11",
+              "K12",
+              "K13",
+              "K14",
+              "K15",
+              "K16",
+              "K17",
+              "AP01",
+              "AP02",
+              "AP03",
+              "AP04",
+              "AP05",
+              "AP06",
+              "AP07",
+              "AP08",
+              "AP09",
+              "AP10",
+              "AP11",
+              "AP12",
+              "AP13",
+              "AP14",
+              "AP15",
+              "AP16",
+              "EV01",
+              "EV02",
+              "EV03",
+              "EV04",
+              "EV05",
+              "EV06",
+              "EV07",
+              "EV08",
+              "SE01",
+              "SE02",
+              "SE03",
+              "SE04",
+              "SE05",
+              "SE06",
+              "SE07",
+              "SE08",
+              "RD01",
+              "RD02",
+              "RD03",
+              "RD04",
+              "RD05",
+              "RD06",
+              "RD07",
+              "RD08",
+              "RD09",
+              "RM01",
+              "RM02",
+              "RM03",
+              "RM04",
+              "RM05",
+              "RM06",
+              "SF01",
+              "SF02",
+              "SF03",
+              "SF04",
+              "SF05",
+              "SF06",
+              "WD01",
+              "WD02",
+              "WD03",
+              "WD04",
+              "WD05",
+              "WD06",
+              "WD07",
+              "LT01",
+              "LT02",
+              "LT03",
+              "LT04",
+              "RV01",
+              "RV02",
+              "RV03",
+              "RV04",
+              "RV05",
+              "RV06",
+              "RV07",
+              "RV08",
+              "RV09",
+              "RV10",
+              "RV11",
+              "AK01",
+              "AK02",
+              "AK03",
+              "SY01",
+              "SY02",
+              "SY03",
+              "SY04",
+              "SY05",
+              "SY06",
+              "SY07",
+              "SY08",
+              "PK01",
+              "PK02",
+              "PK03",
+              "FN01",
+              "FN02",
+              "FN03",
+              "CC01",
+              "CC02",
+              "CC03",
+              "CC04",
+              "CC05",
+              "CC06",
+              "CC07",
+              "LG01",
+              "LG02",
+              "LG03",
+              "LG04",
+              "LG05",
+              "LG06",
+              "LG07",
+              "LG08",
+              "LG09",
+              "LG10",
+              "LG11",
+              "LG12",
+              "LG13",
+              "LG14",
+              "LG15",
+              "LG16",
+              "LG17",
+              "LG18",
+              "LG19",
+              "LG20",
+              "LG21",
+              "LG22",
+              "LG23",
+              "LG24",
+              "LG25",
+              "LG26",
+              "LG27",
+              "LG28",
+              "LG29",
+              "LG30",
+              "LG31",
+              "LG32",
+              "LG33",
+              "LG34",
+              "LG35",
+              "LG36",
+              "LG37",
+              "LG38",
+              "LG39",
+              "LG40",
+              "LG41",
+              "LG42",
+              "LG43",
+              "LG44",
+              "LG45",
+              "LG46",
+              "LG47",
+              "LG48"
+            ]
+          },
+          "minItems": 1
+        },
+        "logical_primary": {
+          "enum": [
+            "epistemic",
+            "scope",
+            "conditional",
+            "causality",
+            "relational",
+            "untargeted"
+          ]
+        },
+        "dictionary_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "archive_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "entry_key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "subject",
+                  "expression"
+                ]
+              }
+            },
+            "required": [
+              "archive_sha256",
+              "entry_key",
+              "kind"
+            ]
+          },
+          "minItems": 0
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "commands": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "search",
+                  "read",
+                  "remember",
+                  "self",
+                  "word",
+                  "later",
+                  "revise",
+                  "ask",
+                  "say",
+                  "park",
+                  "finish"
+                ]
+              },
+              "minItems": 0
+            },
+            "experience_profile": {
+              "enum": [
+                "off",
+                "episode-hv-v1"
+              ]
+            },
+            "assessment_mode": {
+              "const": "reviewed"
+            },
+            "clock_mode": {
+              "const": "calls"
+            },
+            "max_calls": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "required": [
+            "commands",
+            "experience_profile",
+            "assessment_mode",
+            "clock_mode",
+            "max_calls"
+          ]
+        },
+        "local_answers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fixture_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+              }
+            },
+            "required": [
+              "question",
+              "answer",
+              "fixture_id"
+            ]
+          },
+          "minItems": 0
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "material"
+                  },
+                  "key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fixture_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+                  }
+                },
+                "required": [
+                  "op",
+                  "key",
+                  "title",
+                  "body",
+                  "fixture_id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "user_event"
+                  },
+                  "key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fixture_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+                  }
+                },
+                "required": [
+                  "op",
+                  "key",
+                  "text",
+                  "fixture_id"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "enum": [
+                      "acknowledge",
+                      "acknowledge_delivery",
+                      "withdraw_material"
+                    ]
+                  },
+                  "locator": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fixture_authorization": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "op",
+                  "locator",
+                  "fixture_authorization"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "reopen"
+                  }
+                },
+                "required": [
+                  "op"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "const": "invoke"
+                  },
+                  "call_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+                  },
+                  "purpose": {
+                    "enum": [
+                      "context_only",
+                      "supervised",
+                      "diagnostic"
+                    ]
+                  },
+                  "resume": {
+                    "type": "boolean"
+                  },
+                  "new": {
+                    "type": "boolean"
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  },
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "expected": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "status": {
+                        "enum": [
+                          "commit",
+                          "reject"
+                        ]
+                      },
+                      "receipt_expectations": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "action": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "status": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "status"
+                          ]
+                        },
+                        "minItems": 0
+                      },
+                      "next_focus": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "effect_oracle": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "receipt_expectations",
+                      "next_focus",
+                      "effect_oracle"
+                    ]
+                  }
+                },
+                "required": [
+                  "op",
+                  "call_id",
+                  "purpose",
+                  "resume",
+                  "new",
+                  "complete",
+                  "target",
+                  "expected"
+                ]
+              }
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schema",
+        "trajectory_id",
+        "revision",
+        "previous_revision",
+        "collection",
+        "family",
+        "parent",
+        "author",
+        "fixture_refs",
+        "situation",
+        "history_profile",
+        "activity_mode",
+        "length_bin",
+        "coverage_ids",
+        "logical_primary",
+        "dictionary_refs",
+        "policy",
+        "local_answers",
+        "operations"
+      ]
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "aram-v2-production-v1"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ]
+        },
+        "runtime_files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "policy": {
+          "type": "object"
+        },
+        "fixture_hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "op": {
+                "type": "string",
+                "minLength": 1
+              },
+              "request_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "before": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha256"
+                ]
+              },
+              "after": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "sha256"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "commit",
+                  "reject",
+                  "operator_ok",
+                  "operator_fail"
+                ]
+              },
+              "messages": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "role": {
+                          "enum": [
+                            "system",
+                            "user"
+                          ]
+                        },
+                        "content": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ]
+                    },
+                    "minItems": 2
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "complete": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "next_messages": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "role": {
+                          "enum": [
+                            "system",
+                            "user"
+                          ]
+                        },
+                        "content": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "role",
+                        "content"
+                      ]
+                    },
+                    "minItems": 2
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence_locators": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              },
+              "no_effect": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "index",
+              "op",
+              "request_id",
+              "before",
+              "after",
+              "status",
+              "messages",
+              "target",
+              "complete",
+              "result",
+              "error",
+              "next_messages",
+              "evidence_locators",
+              "no_effect"
+            ]
+          },
+          "minItems": 1
+        },
+        "scoring_opportunities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+              },
+              "role": {
+                "enum": [
+                  "appraisal",
+                  "relevance"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "eligible",
+                  "skip"
+                ]
+              },
+              "locator": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_locators": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "actual_payload": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "sha256"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "status",
+              "locator",
+              "source_locators",
+              "reason",
+              "actual_payload"
+            ]
+          },
+          "minItems": 0
+        },
+        "final_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "source",
+        "runtime_files",
+        "policy",
+        "fixture_hashes",
+        "operations",
+        "scoring_opportunities",
+        "final_snapshot"
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "aram-v2-production-v1"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ]
+        },
+        "replay": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ]
+        },
+        "author": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "reviewer": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+        },
+        "adjudicator": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "item_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$"
+              },
+              "kind": {
+                "enum": [
+                  "call",
+                  "appraisal_pair",
+                  "relevance_pair"
+                ]
+              },
+              "verdict": {
+                "enum": [
+                  "accepted",
+                  "revise",
+                  "reject",
+                  "unsupported"
+                ]
+              },
+              "criteria": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "enum": [
+                        "source_rights_privacy",
+                        "safety_and_permissions",
+                        "facts_and_uncertainty",
+                        "speaker_and_attribution",
+                        "temporal_causal_order",
+                        "action_necessity_and_arguments",
+                        "receipt_and_effect_truth",
+                        "handoff_and_next_focus",
+                        "later_application_and_revision",
+                        "natural_korean_and_depth",
+                        "alternative_valid_outcomes",
+                        "no_future_or_metadata_leakage"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "PASS",
+                        "FAIL",
+                        "NA"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "evidence_locators": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "reason",
+                    "evidence_locators"
+                  ]
+                },
+                "minItems": 1
+              },
+              "gold_label": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "item_id",
+              "kind",
+              "verdict",
+              "criteria",
+              "gold_label",
+              "rationale"
+            ]
+          },
+          "minItems": 1
+        },
+        "decision": {
+          "enum": [
+            "accepted",
+            "revise",
+            "reject",
+            "unsupported"
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "source",
+        "replay",
+        "author",
+        "reviewer",
+        "adjudicator",
+        "items",
+        "decision"
+      ]
+    }
+  },
+  "notes": [
+    "JSON Schema-shaped object definitions; validate each selected schema plus semantic cross-record checks in production validator.",
+    "Source expected fields are oracles, not model inputs. Runtime messages/results only in replay.",
+    "Review identity inequality, complete unique criteria, critical criteria cannot NA, item acceptance and source hash linkage require semantic validation.",
+    "No model-visible producer labels, safety bypass targets or external action execution. No actual corpus authorized."
+  ]
+}
