@@ -27,7 +27,7 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
-- [Aram V2 인지 교육 및 재활용 가능한 논리 형성 연구 보고서 (2026-12-11)](../research/ARAM_V2_COGNITIVE_EDUCATION.md): owner-discussed conceptual research, REGISTERED / empirical validation NOT RUN. Read alongside existing training rules before subsequent curriculum discussion; overlap/conflict audit and contract adoption remain separate. No runtime change, corpus generation or training authorized.
+- [Aram V2 인지 교육 및 재활용 가능한 논리 형성 연구 보고서 (2026-12-11)](../research/ARAM_V2_COGNITIVE_EDUCATION.md): owner-discussed conceptual research, REGISTERED / empirical validation NOT RUN. Read alongside existing training rules before subsequent curriculum discussion; the [application handoff](../research/ARAM_V2_COGNITIVE_EDUCATION_HANDOFF.md) maps proposed work to existing owners. Contract adoption remains separate. No runtime change, corpus generation or training authorized.
 
 - [TRAIN-001](active/TRAIN-001.md): Aram V2 training experiment 1; dedicated trainer/Colab candidate, T1 verification pending; no GPU training or corpus production.
 
