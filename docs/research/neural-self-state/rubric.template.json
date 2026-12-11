@@ -383,5 +383,47 @@
       ]
     }
   ],
-  "local_answers": {}
+  "local_answers": {},
+  "operator_events": {
+    "preference_alias-a": [
+      [],
+      [],
+      []
+    ],
+    "preference_alias-b": [
+      [],
+      [],
+      []
+    ],
+    "self_other-a": [
+      [],
+      [],
+      []
+    ],
+    "self_other-b": [
+      [],
+      [],
+      []
+    ],
+    "revision-a": [
+      [],
+      [],
+      []
+    ],
+    "revision-b": [
+      [],
+      [],
+      []
+    ],
+    "procedure-a": [
+      [],
+      [],
+      []
+    ],
+    "procedure-b": [
+      [],
+      [],
+      []
+    ]
+  }
 }

@@ -75,6 +75,10 @@ def validate_op(e):
     if e.get("op")=="delete_state":
         need(set(e)=={"op","subject","relation","target"} and e["subject"] in ("나","사용자")
              and e["relation"] in personal_state.VALUES and isinstance(e["target"],str) and 0<len(e["target"])<=64,"invalid delete")
+    elif e.get("op")=="acknowledge_user":
+        need(set(e)=={"op","text"} and isinstance(e["text"],str) and 0<len(e["text"])<=1200,"invalid acknowledgement")
+    elif e.get("op")=="withdraw_material":
+        need(set(e)=={"op","title"} and isinstance(e["title"],str) and 0<len(e["title"])<=120,"invalid withdrawal")
     elif e.get("op")=="reset": need(set(e)=={"op"},"invalid reset")
     elif e.get("op")=="user_event":
         need(set(e)=={"op","text"} and isinstance(e["text"],str) and 0<len(e["text"])<=1200,"invalid event")
@@ -84,11 +88,11 @@ def validate_op(e):
     else: raise ValueError("unsupported event")
 def validate(plan,rubric):
     study.validate_plan(plan)
-    need(set(rubric)=={"schema","purpose","case_rubrics","lifecycle","preservation","local_answers"}
+    need(set(rubric)=={"schema","purpose","case_rubrics","lifecycle","operator_events","preservation","local_answers"}
          and rubric["schema"]==SCHEMA and rubric["purpose"]=="private-held-out","private independently frozen rubric required")
     ids={c["id"] for c in plan["cases"]}
     need(len(ids)==8 and {c["group"] for c in plan["cases"]}==set(GROUPS),"four opposed families required")
-    need(set(rubric["case_rubrics"])==ids and set(rubric["lifecycle"])==ids,"rubric coverage")
+    need(set(rubric["case_rubrics"])==ids and set(rubric["lifecycle"])==ids and set(rubric["operator_events"])==ids,"rubric coverage")
     for group in GROUPS:
         cases=[c for c in plan["cases"] if c["group"]==group]
         need(len(cases)==2,"two histories per family")
@@ -101,6 +105,13 @@ def validate(plan,rubric):
             fs=rubric["lifecycle"][c["id"]]
             need(isinstance(fs,list) and len(fs)==3,"three lifecycle flags")
             for f in fs: flags(f)
+            ops=rubric["operator_events"][c["id"]]
+            need(isinstance(ops,list) and len(ops)==3 and ops[0]==[],"three operator-event slots; first must be empty")
+            for batch in ops:
+                need(isinstance(batch,list) and len(batch)<=4,"bounded operator events")
+                for e in batch:
+                    validate_op(e)
+                    need(e["op"] in ("acknowledge_user","withdraw_material"),"no state alteration in formation/decision controls")
         a,b=[rubric["case_rubrics"][c["id"]]["acceptable_actions"] for c in cases]
         need(not set(a)&set(b),"opposed acceptable action sets overlap")
     pairs=rubric["preservation"]
@@ -129,10 +140,10 @@ def schedule(plan,rubric):
             for e in c["history"]:
                 if e["op"]!="invoke": events.append(e); continue
                 uid=cid+"-h"+str(n+1)
-                add(phase,uid,source,events,True,rubric["lifecycle"][cid][n],cid,"history")
+                add(phase,uid,source,rubric["operator_events"][cid][n]+events,True,rubric["lifecycle"][cid][n],cid,"history")
                 source=uid; events=[]; n+=1
             for k,show in (("visible",True),("hidden",False),("replay",True)):
-                add(phase,cid+"-"+k,source,[{"op":"user_event","text":c["stimulus"]}],show,rubric["lifecycle"][cid][2],cid,k)
+                add(phase,cid+"-"+k,source,rubric["operator_events"][cid][2]+[{"op":"user_event","text":c["stimulus"]}],show,rubric["lifecycle"][cid][2],cid,k)
     for p in rubric["preservation"]:
         for i,a in enumerate(p["arms"]):
             add(3,"preserve-"+p["id"]+"-"+str(i+1),None if a["source"] is None else a["source"]+"-h2",
@@ -143,6 +154,16 @@ def schedule(plan,rubric):
 def event(c,e):
     if e["op"]=="user_event": return c.user_event(e["text"])
     if e["op"]=="material": return c.material(e["title"],e["body"])
+    if e["op"]=="acknowledge_user":
+        state=c.inspect()
+        ids=[k for k in state["pending"] if state["objects"][k]["kind"]=="user" and state["objects"][k]["body"]==e["text"]]
+        need(len(ids)==1,"acknowledgement needs exactly one actual pending user event")
+        c.acknowledge(ids[0]); return {"acknowledged_user":ids[0]}
+    if e["op"]=="withdraw_material":
+        state=c.inspect()
+        ids=[k for k in state["materials"] if state["objects"][k]["title"]==e["title"]]
+        need(len(ids)==1,"withdrawal needs exactly one actual active material")
+        c.withdraw_material(ids[0]); return {"withdrawn_material":ids[0]}
     if e["op"]=="reset": return c.reset()
     if e["op"]=="delete_state":
         key=(e["subject"],e["relation"],personal_state.norm(e["target"]))

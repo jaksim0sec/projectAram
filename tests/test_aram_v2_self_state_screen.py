@@ -43,17 +43,38 @@ class Screen(unittest.TestCase):
             proc=subprocess.run([sys.executable,"-c","import os,signal,sys; from pathlib import Path; from training.aram_v2_self_state_screen import write; write(Path(sys.argv[1])/'input.json',{'partial':True}); os.kill(os.getpid(),signal.SIGKILL)",str(a)])
             self.assertLess(proc.returncode,0); self.assertTrue((a/"input.json").exists())
             with self.assertRaisesRegex(ValueError,"unsealed"): s.verify(a)
+    def test_actual_interrupted_atomic_save(self):
+        with tempfile.TemporaryDirectory() as d:
+            a=launch(Path(d),"a")
+            cmd="import os,signal,sys; from pathlib import Path; from training.aram_v2_self_state_screen import write; os.replace=lambda *x:os.kill(os.getpid(),signal.SIGKILL); write(Path(sys.argv[1])/'input.json', {'partial':True})"
+            proc=subprocess.run([sys.executable,"-c",cmd,str(a)])
+            self.assertLess(proc.returncode,0)
+            self.assertTrue(list(a.glob("input.json.tmp-*")))
+            self.assertFalse((a/"input.json").exists())
+            with self.assertRaisesRegex(ValueError,"unsealed"): s.verify(a)
+    def test_acknowledge_keeps_history_not_projection_scrub(self):
+        from aram_chain import Chain
+        with tempfile.TemporaryDirectory() as d:
+            c=Chain(Path(d)/"db.sqlite",policy=s.POLICY,answers={})
+            try:
+                uid=c.user_event("처리된 발화")
+                self.assertEqual(s.event(c,{"op":"acknowledge_user","text":"처리된 발화"}),{"acknowledged_user":uid})
+                self.assertIn(uid,c.inspect()["objects"])
+                self.assertNotIn(uid,c.inspect()["pending"])
+                with self.assertRaises(ValueError): s.event(c,{"op":"acknowledge_user","text":"처리된 발화"})
+            finally: c.close()
     def test_projection(self):
         v=[{"role":"system","content":"same"},{"role":"user","content":"external\n\n"+s.personal_state.HEADER+"\nrow\n\nfrontier"}]
         h=[v[0],{"role":"user","content":"external\n\nfrontier"}]
         self.assertEqual(s.projection(v,h)[1],1)
         with self.assertRaises(ValueError): s.projection(v,[v[0],{"role":"user","content":"other"}])
     def test_schedule(self):
-        plan={"cases":[]}; rubric={"lifecycle":{},"preservation":[]}
+        plan={"cases":[]}; rubric={"lifecycle":{},"operator_events":{},"preservation":[]}
         for group in s.GROUPS:
             for n in range(2):
                 cid=group+str(n); plan["cases"].append(dict(id=cid,group=group,history=[{"op":"invoke"},{"op":"invoke"}],stimulus="자극"))
                 rubric["lifecycle"][cid]=[dict(resume=False,new=False)]*3
+                rubric["operator_events"][cid]=[[],[],[]]
         for probe in s.PROBES:
             rubric["preservation"].append(dict(id=probe,arms=[dict(source=None,events=[],stimulus="자극",show=True,lifecycle=dict(resume=False,new=False))]*2))
         schedule=s.schedule(plan,rubric)
