@@ -1,5 +1,9 @@
 # Aram 현재 상태
 
+## Opt-in Aram V2 successor cognition profile
+
+The local `Chain` and CLI support `cognition-v1` with a profile-specific database, numeric H/V input, ordered local q events, whole Self replacement, persistent Notes, emphasis recall and authored carry. The fixture replay feeds the versioned completion-only trainer with the exact inference input IDs. Structural verification includes the pinned Kanana tokenizer and tiny CPU Qwen3 model controls. Learned behavior with Kanana weights is pending Gate C. [Profile contract](../architecture/ARAM_V2_SUCCESSOR_PROFILE.md) · [T1 verification](../tasks/archive/CHAIN-003.md).
+
 기준: `main`, 2026-12-01 ICD-0 실험 및 RUNTIME-001/T1–T2 로컬 데이터 및 통로 계층.
 
 | 항목 | 사실로 확인된 상태 | 아직 확인되지 않은 범위 |

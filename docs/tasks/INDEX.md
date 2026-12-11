@@ -20,6 +20,8 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## 보관된 작업
 
+- [CHAIN-003/T1](archive/CHAIN-003.md): opt-in cognition-v1 runtime and trainer compatibility, structural Gate B complete; learned-model Gate C deferred.
+
 - [INFRA-001: TRACE 기본 틀 적용](archive/INFRA-001.md) (초기 스캐폴드, 추가 실전 검증은 TODO)
 - [CHAIN-002](archive/CHAIN-002.md): executable Aram V2 runtime complete under owner-revised structural acceptance; actual learned-model verification deferred until V2 exists.
 
@@ -27,7 +29,6 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
-- [CHAIN-003/T1 — Aram V2 successor runtime](active/CHAIN-003.md): single integrated implementation and structural verification stage; read the [Astra V2 successor-runtime handoff](../architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md) and coordinate PSM-001/TRAIN-001 ownership before claiming shared paths. Gate C and production training remain separate.
 
 - [RESEARCH-002](active/RESEARCH-002.md): Colab reference screen preparation; actual model and independent review not run.
 

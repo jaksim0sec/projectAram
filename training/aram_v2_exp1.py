@@ -10,8 +10,8 @@ from importlib.metadata import version
 from pathlib import Path
 from types import SimpleNamespace
 
-from aram_chain import Generation, parse, manual, COMMANDS, require
-from aram_chain import appraisal, episode
+from aram_chain import COGNITION_PROFILE, LEGACY_PROFILE, Generation, parse, manual, COMMANDS, require
+from aram_chain import appraisal, episode, successor
 from aram_chain.model import LocalTransformersAdapter, _escaped_messages, KANANA_REPOSITORY, KANANA_REFERENCE_REVISION
 from aram_runtime import protocol_sft as durable
 
@@ -19,13 +19,15 @@ BASE = KANANA_REPOSITORY
 REVISION = KANANA_REFERENCE_REVISION
 ROLES = ("cognition", "appraisal", "relevance")
 SCHEMA = "aram-v2-exp1-export-draft-1"
+SUCCESSOR_SCHEMA = "aram-v2-cognition-export-v1"
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_FILES = ("aram_chain/__init__.py", "aram_chain/model.py", "aram_chain/appraisal.py",
                  "aram_chain/episode.py", "aram_chain/experience.py", "aram_chain/dynamics.py",
                  "aram_chain/personal_state.py")
 
-def fingerprint():
-    return {p: durable.digest(ROOT / p) for p in RUNTIME_FILES}
+def fingerprint(profile=LEGACY_PROFILE):
+    paths = RUNTIME_FILES + (("aram_chain/successor.py",) if profile == COGNITION_PROFILE else ())
+    return {p: durable.digest(ROOT / p) for p in paths}
 
 def rows(root, manifest, split):
     for shard in manifest["splits"][split]:
@@ -39,8 +41,13 @@ def rows(root, manifest, split):
                 yield json.loads(line)
         require(n == shard["rows"], "shard row count mismatch")
 
-def check_row(row):
-    require(row["role"] in ROLES and row["review"] == "accepted", "unreviewed or unknown role")
+def check_row(row, *, fixture=False):
+    profile = row.get("profile", LEGACY_PROFILE)
+    roles = ROLES if profile == LEGACY_PROFILE else ("cognition",)
+    require(profile in (LEGACY_PROFILE, COGNITION_PROFILE) and row["role"] in roles,
+            "unreviewed or unknown role")
+    review = "fixture_only" if fixture and profile == COGNITION_PROFILE else "accepted"
+    require(row["review"] == review, "unreviewed or unknown role")
     require(all(isinstance(row[k], str) and row[k] for k in ("id", "family", "replay_sha256")), "missing lineage")
     require(len(row["replay_sha256"]) == 64 and all(c in "0123456789abcdef" for c in row["replay_sha256"]), "invalid replay hash")
     m = row["messages"]
@@ -50,9 +57,22 @@ def check_row(row):
     require(isinstance(target, str) and bool(target.strip()), "empty target")
     if row["role"] == "cognition":
         commands = row["commands"]
-        require(isinstance(commands, list) and len(commands) == len(set(commands)) and set(commands) <= set(COMMANDS), "invalid capability list")
-        require(m[0]["content"] == manual(tuple(commands)), "runtime manual mismatch")
-        parse(Generation(target, True), tuple(commands))
+        allowed = set(COMMANDS) | ({"note"} if profile == COGNITION_PROFILE else set())
+        require(isinstance(commands, list) and len(commands) == len(set(commands))
+                and set(commands) <= allowed, "invalid capability list")
+        if profile == COGNITION_PROFILE:
+            require(row.get("encoding") == successor.ENCODING, "cognition encoding version mismatch")
+            require(m[0]["content"] == successor.manual(commands), "runtime manual mismatch")
+            fields = m[1]["content"].split("\n", 2)
+            require(len(fields) == 3 and fields[0].startswith("H: ") and fields[1].startswith("V: "),
+                    "missing cognition H/V")
+            h, v = float(fields[0][3:]), float(fields[1][3:])
+            require(math.isfinite(h) and -1 <= h <= 1 and math.isfinite(v)
+                    and abs(v) <= 2 * successor.RATE, "invalid cognition H/V")
+            successor.parse(Generation(target, True), commands)
+        else:
+            require(m[0]["content"] == manual(tuple(commands)), "runtime manual mismatch")
+            parse(Generation(target, True), tuple(commands))
     else:
         role = row["role"]
         require(m[0]["content"] == (appraisal.SYSTEM if role == "appraisal" else episode.SYSTEM), "scoring prompt mismatch")
@@ -76,10 +96,12 @@ def check_row(row):
                     ensure_ascii=False) == m[1]["content"] for reverse in (False,True)), "noncanonical relevance serialization")
     return row
 
-def encode(adapter, row, limit):
-    row = check_row(row)
+def encode(adapter, row, limit, *, fixture=False):
+    row = check_row(row, fixture=fixture)
     tok = adapter.tokenizer
     messages, target = row["messages"], row["target"]
+    if row.get("profile") == COGNITION_PROFILE:
+        return adapter.encode_completion(messages, target, limit)
     prefix = adapter.encode(messages)
     if row["role"] == "cognition":
         rendered = tok.apply_chat_template(_escaped_messages(messages, tok), tokenize=False,
@@ -108,7 +130,18 @@ def inspect_export(root, manifest, adapter, limit):
     """
     import sqlite3
     import tempfile
-    require(manifest["schema"] == SCHEMA and manifest["runtime_files"] == fingerprint(), "export/runtime version mismatch")
+    profile = manifest.get("profile", LEGACY_PROFILE)
+    if profile == COGNITION_PROFILE:
+        expected_schema, roles = SUCCESSOR_SCHEMA, ("cognition",)
+        require(manifest.get("encoding") == successor.ENCODING, "cognition encoding version mismatch")
+        from training.aram_v2_production import check_adapter
+        check_adapter({"dataset_id": "cognition-v1", "tokenizer_sha256": manifest.get("tokenizer_sha256")},
+                      adapter)
+    else:
+        require(profile == LEGACY_PROFILE, "unknown runtime profile")
+        expected_schema, roles = SCHEMA, ROLES
+    require(manifest["schema"] == expected_schema and manifest["runtime_files"] == fingerprint(profile),
+            "export/runtime version mismatch")
     require(set(manifest["splits"]) == {"train","validation","sealed"}, "three disjoint splits required")
     require(manifest["review_status"] == "approved" and manifest["replay_status"] == "pass", "review/replay approval required")
     with tempfile.TemporaryDirectory(prefix="aram-exp1-index-") as temp:
@@ -130,6 +163,7 @@ def inspect_export(root, manifest, adapter, limit):
                 counts,tokens=Counter(),Counter()
                 for row in rows(root,manifest,split):
                     check_row(row)
+                    require(row.get("profile", LEGACY_PROFILE) == profile, "row/runtime profile mismatch")
                     try:db.execute("INSERT INTO ids VALUES (?)",(row["id"],))
                     except sqlite3.IntegrityError:raise ValueError("duplicate row id") from None
                     db.execute("INSERT OR IGNORE INTO families VALUES (?,?)",(row["family"],split))
@@ -153,7 +187,7 @@ def inspect_export(root, manifest, adapter, limit):
                         else:
                             require(old[-1]==0 and old[:3]==values[:3] and old[3]!=values[3] and old[4]!=values[4],"invalid counterbalanced pair")
                             db.execute("UPDATE pairs SET complete=1 WHERE split=? AND role=? AND pair_id=?",identity)
-                require(all(counts[r]>0 for r in ROLES),"missing role in split")
+                require(all(counts[r]>0 for r in roles),"missing role in split")
                 report[split]={"rows":dict(counts),"target_tokens":dict(tokens)}
                 db.commit()
             require(db.execute("SELECT 1 FROM pairs WHERE complete=0 LIMIT 1").fetchone() is None,"invalid counterbalanced pair")
@@ -177,6 +211,8 @@ def run(args):
     require(not args.execute or torch.cuda.is_available(), "GPU required for training")
     set_seed(args.seed)
     manifest = durable.read_json(root / "manifest.json")
+    require(not args.execute or manifest.get("profile") != COGNITION_PROFILE,
+            "successor training requires a separately authorized production release")
     local = snapshot_download(BASE, revision=REVISION, token=os.environ.get("HF_TOKEN"),
                               allow_patterns=None if args.execute else ["*.json","*.jinja","*.model","*.txt","*.tiktoken"])
     tokenizer = AutoTokenizer.from_pretrained(local, trust_remote_code=False, local_files_only=True)
@@ -185,6 +221,8 @@ def run(args):
     generation_config = GenerationConfig.from_pretrained(local, local_files_only=True)
     adapter = LocalTransformersAdapter(SimpleNamespace(config=config,generation_config=generation_config),
                                        tokenizer,max_input_tokens=4096,max_new_tokens=512)
+    if manifest.get("profile") == COGNITION_PROFILE:
+        adapter.production_tokenizer_path = Path(local)
     report = inspect_export(root, manifest, adapter, args.max_length)
     print(json.dumps(report, ensure_ascii=False, indent=2), flush=True)
     if not args.execute:
@@ -276,6 +314,7 @@ def fit(args, output, model, tokenizer, train, val, identity, report, *, cpu_tes
             shutil.rmtree(old)
     if (output/"training-complete.json").exists():
         require(durable.sealed_files_valid(output/"adapter"), "completed adapter corrupted")
+        require(adapter_profile_matches(output/"adapter", identity), "completed adapter profile mismatch")
         require(resume_path is not None and resume_path.name == f"checkpoint-{args.steps}", "completed run missing final checkpoint")
         require(durable.read_json(output/"adapter"/"checkpoint-source.json") ==
                 {"sha256":durable.digest(resume_path/durable.SEAL)}, "completed adapter/checkpoint mismatch")
@@ -314,16 +353,14 @@ def fit(args, output, model, tokenizer, train, val, identity, report, *, cpu_tes
     source = durable.digest(trainer_dir/f"checkpoint-{args.steps}"/durable.SEAL)
     if final.exists() and (not durable.sealed_files_valid(final) or
             not (final/"checkpoint-source.json").exists() or
-            durable.read_json(final/"checkpoint-source.json") != {"sha256":source}):
+            durable.read_json(final/"checkpoint-source.json") != {"sha256":source} or
+            not adapter_profile_matches(final, identity)):
         quarantine.mkdir(exist_ok=True)
         import uuid
         os.replace(final,quarantine/("adapter-"+uuid.uuid4().hex))
     if not final.exists():
         final.mkdir()
-        model.save_pretrained(final)
-        tokenizer.save_pretrained(final)
-        durable.atomic_json(final/"checkpoint-source.json",{"sha256":source})
-        durable.seal_files(final)
+        seal_adapter(final, model, tokenizer, source, identity.get("runtime_profile"))
     require(durable.sealed_files_valid(final),"adapter seal invalid")
     after_path = output/"after.json"
     if after_path.exists() and durable.read_json(after_path).get("checkpoint_sha256") != source:
@@ -334,6 +371,23 @@ def fit(args, output, model, tokenizer, train, val, identity, report, *, cpu_tes
     durable.atomic_json(output/"train-history.json",history)
     durable.atomic_json(output/"training-complete.json",{"steps":args.steps,"semantic_acceptance":"NOT RUN","sealed_test":"NOT RUN","runtime_calibration":"NOT RUN"})
     print("Adapter saved. Merge/export and independent runtime evaluation remain separate gates.")
+
+
+def adapter_profile_matches(path, identity):
+    marker = path / "runtime-profile.json"
+    expected = identity.get("runtime_profile")
+    return (not marker.exists() if expected is None
+            else marker.is_file() and durable.read_json(marker) == expected)
+
+
+def seal_adapter(path, model, tokenizer, checkpoint_sha, runtime_profile=None):
+    model.save_pretrained(path)
+    tokenizer.save_pretrained(path)
+    durable.atomic_json(path / "checkpoint-source.json", {"sha256": checkpoint_sha})
+    if runtime_profile is not None:
+        durable.atomic_json(path / "runtime-profile.json", runtime_profile)
+    durable.seal_files(path)
+
 
 def main():
     p = argparse.ArgumentParser()

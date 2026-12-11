@@ -1,0 +1,36 @@
+{
+  "id": "CHAIN-003",
+  "status": "done",
+  "baseline": "c1ec311a4db3aa3963080768f2ee6f3d75dd2b7a",
+  "detail": "docs/tasks/archive/CHAIN-003.md",
+  "scope": [
+    "docs/tasks/INDEX.md",
+    "docs/tasks/archive/CHAIN-003.md",
+    "docs/tasks/archive/CHAIN-003.json",
+    "docs/tasks/evidence/CHAIN-003_GATE_A.md",
+    "tests/chain003_candidate_probe.py",
+    "aram_chain/__init__.py",
+    "aram_chain/__main__.py",
+    "aram_chain/trained_model.py",
+    "training/aram_v2_exp1.py",
+    "aram_chain/successor.py",
+    "aram_chain/model.py",
+    "training/aram_v2_successor.py",
+    "tests/test_chain_successor.py",
+    "tests/chain003_pinned_check.py",
+    "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md",
+    "docs/core/CURRENT_STATE.md",
+    "tests/fixtures/chain003-multi-turn.json"
+  ],
+  "contracts": [
+    "docs/architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md",
+    "docs/architecture/ARAM_V2_CONFIRMED_PLAN_1.md",
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
+    "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md",
+    "docs/training/ARAM_V2_PRODUCTION_CONTRACT.md",
+    "docs/training/pilot-preview/history/aram_v2_cognition_scenario_01-original.json",
+    "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md"
+  ],
+  "dependencies": [],
+  "next": "CHAIN-003/T1 is structurally complete. Gate C learned-model evaluation is deferred until separately authorized training and reviewed checkpoints exist."
+}

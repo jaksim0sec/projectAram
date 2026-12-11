@@ -2,12 +2,13 @@
 import argparse
 import json
 from pathlib import Path
-from . import Chain, ChainError, Policy, ScriptedAdapter, KananaAdapter
+from . import COGNITION_PROFILE, LEGACY_PROFILE, Chain, ChainError, Policy, ScriptedAdapter, KananaAdapter
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Run one bounded local Aram cognitive quantum.")
     p.add_argument("--db",required=True,help="Separate V2 SQLite state path")
+    p.add_argument("--profile", choices=[LEGACY_PROFILE, COGNITION_PROFILE], default=LEGACY_PROFILE)
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--model",help="Existing local Kanana-2-3B-Instruct checkpoint directory")
     mode.add_argument("--script",help="JSON file with fixed generated strings (test fixture only)")
@@ -59,6 +60,8 @@ def main(argv=None):
             if not args.model or args.assessment_mode!="model-scored":
                 raise ChainError("matching model-scored profile required for calibration")
         commands = Policy().commands
+        if args.profile == COGNITION_PROFILE:
+            commands += ("note",)
         answers = None
         if args.answers_file:
             answers = json.loads(Path(args.answers_file).read_text(encoding="utf-8"))
@@ -67,7 +70,7 @@ def main(argv=None):
             commands += ("ask",)
         if args.personal_state:
             commands += ("state",)
-        policy=Policy(commands=commands,
+        policy=Policy(commands=commands, profile=args.profile,
                       show_personal_state=not args.hide_state_projection,
                       max_calls=args.calls,max_seconds=args.seconds,context_mode=args.context_mode,
                       feedback_context=args.feedback_context,clock_mode=args.clock_mode,
@@ -85,7 +88,8 @@ def main(argv=None):
                            max_new_tokens=args.output_tokens, dtype=args.dtype)
             if args.lora:
                 from .trained_model import TrainedKananaAdapter
-                adapter = TrainedKananaAdapter.from_artifacts(args.model, args.lora, **options)
+                adapter = TrainedKananaAdapter.from_artifacts(args.model, args.lora,
+                                                            profile=args.profile, **options)
             else:
                 adapter = KananaAdapter.from_local(args.model, **options)
             if calibration is not None and adapter.identify_appraisal()!=calibration["identity"]:

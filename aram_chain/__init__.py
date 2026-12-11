@@ -25,6 +25,9 @@ MAX_OUTPUT = 8192
 MAX_OFFERS = 24
 LATER_PAGE = 4
 APP_ID = 0x41524332
+COGNITION_APP_ID = 0x41524333
+LEGACY_PROFILE = "legacy"
+COGNITION_PROFILE = "cognition-v1"
 
 
 class ChainError(ValueError):
@@ -72,6 +75,8 @@ class PreparedInvocation:
     experience_probe: bool = False
     kappa_positive: float = 1.
     kappa_negative: float = 1.
+    profile: str = LEGACY_PROFILE
+    cognition_tokens: tuple | None = None
 
     def model_input(self):
         return [{"role":role,"content":content} for role,content in self.messages]
@@ -97,13 +102,21 @@ class Policy:
     kappa_negative: float = 1.
     episode_recall: bool = False
     show_personal_state: bool = True
+    profile: str = LEGACY_PROFILE
 
     def __post_init__(self):
+        require(self.profile in (LEGACY_PROFILE, COGNITION_PROFILE), "unknown cognition profile")
+        cognition = self.profile == COGNITION_PROFILE
+        if cognition:
+            require(self.context_mode == "off" and self.experience_mode == "off"
+                    and self.clock_mode == "calls" and self.assessment_mode == "reviewed"
+                    and not self.feedback_context and not self.episode_recall,
+                    "cognition profile cannot combine legacy dynamics or experience modes")
         require(type(self.show_personal_state) is bool and
                 (self.show_personal_state or "state" in self.commands), "invalid state projection control")
         require(dynamics.valid_rate(self.kappa_positive) and dynamics.valid_rate(self.kappa_negative),
                 "invalid temperament rate")
-        require(self.context_mode != "off" or (self.kappa_positive == 1 and self.kappa_negative == 1),
+        require(cognition or self.context_mode != "off" or (self.kappa_positive == 1 and self.kappa_negative == 1),
                 "temperament requires dynamics context")
         require(self.experience_mode in ("off","lexical","combined") and
                 (self.experience_min_score is None or
@@ -122,8 +135,9 @@ class Policy:
                 "invalid dynamics policy")
         require(self.assessment_mode != "model-scored" or self.experience_mode == "combined",
                 "model scoring requires combined experience")
+        allowed = set(COMMANDS) | ({"note"} if cognition else set())
         require(isinstance(self.commands, tuple) and len(set(self.commands)) == len(self.commands)
-                and set(self.commands) <= set(COMMANDS), "invalid capabilities")
+                and set(self.commands) <= allowed, "invalid capabilities")
         require(1 <= self.input_chars <= 100000 and 1 <= self.output_chars <= MAX_OUTPUT
                 and 0 < self.max_seconds <= 180 and type(self.max_calls) is int
                 and 1 <= self.max_calls <= 16, "invalid limits")
@@ -259,7 +273,8 @@ def _describe(item, *, full=False):
     kinds = {"note":"생각", "handoff":"이전 맥락", "user":"발화", "material":"자료",
              "choice":"실제 선택", "memory":"기억", "self":"자기 이해", "later":"나중에 볼 내용", "word":"개념 사전",
              "action_result":"실제 실행 기록", "context_feedback":"외부 평가",
-             "answer":"답변", "authored_meaning":"작성한 생각", "personal_state":"개인 상태"}
+             "answer":"답변", "authored_meaning":"작성한 생각", "personal_state":"개인 상태",
+             "registered_note":"Note", "self_document":"Self"}
     label = origins.get(item["origin"], item["origin"])
     if item["kind"] == "choice":
         label = "내 선택 (실제 관찰)"
@@ -361,9 +376,9 @@ def _prepare(actions, offered, grants, numbers, allowed):
                 a["list"] = True
             else:
                 a["refs"] = _refs(p,offered)
-        elif n in ("remember","self","word","later"):
+        elif n in ("remember","self","word","later","note"):
             a["refs"],lines = _source_header(lines,offered)
-            if n in ("self","later"):
+            if n in ("self","later","note"):
                 a["body"] = valid_text("\n".join(lines),MAX_RECORD)
                 a["title"] = a["body"][:80]
             else:
@@ -397,7 +412,7 @@ def _prepare(actions, offered, grants, numbers, allowed):
             else:
                 target = _refs(parts[0],offered,1)[0]
                 entry = offered[target]
-                require(entry["kind"] in ("memory","word") and grants.get(target)==entry["version"],
+                require(entry["kind"] in ("memory","word","registered_note") and grants.get(target)==entry["version"],
                         "read complete original in previous invocation before revision")
                 a["target"] = target
                 require(target not in a["refs"],"duplicate target")
@@ -429,7 +444,8 @@ def _search(state, cutoff, query):
     matches = []
     for key,obj in state["objects"].items():
         if int(key)>=cutoff or obj["kind"] not in (
-            "note","handoff","user","material","choice","memory","self","word","answer","action_result","later","context_feedback"
+            "note","handoff","user","material","choice","memory","self","word","answer","action_result","later",
+            "context_feedback","registered_note"
         ):
             continue
         if obj["kind"] == "later" and not obj.get("active"):
@@ -448,6 +464,8 @@ def _search(state, cutoff, query):
 class Chain:
     def __init__(self, path, *, policy=Policy(), answers=None, reviewer=None, calibration=None):
         self.policy = policy
+        self._cognition = policy.profile == COGNITION_PROFILE
+        app_id = COGNITION_APP_ID if self._cognition else APP_ID
         self._experience_key = secrets.token_bytes(32)
         require(reviewer is None or callable(reviewer),"invalid local appraisal reviewer")
         self.reviewer = reviewer
@@ -465,12 +483,13 @@ class Chain:
         require("ask" not in policy.commands or answers is not None, "ask requires explicit local fixture")
         self.db = sqlite3.connect(str(path), isolation_level=None, timeout=5)
         try:
+            self.db.execute("BEGIN IMMEDIATE")
             app = self.db.execute("PRAGMA application_id").fetchone()[0]
             tables = self.db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-            require(app == APP_ID or (app == 0 and not tables), "not an isolated Aram V2 database")
+            require(app == app_id or (app == 0 and not tables),
+                    "not an isolated Aram V2 database for this runtime profile")
             self.db.execute("PRAGMA secure_delete=ON")
-            self.db.execute("BEGIN IMMEDIATE")
-            self.db.execute("PRAGMA application_id=" + str(APP_ID))
+            self.db.execute("PRAGMA application_id=" + str(app_id))
             self.db.execute("CREATE TABLE IF NOT EXISTS chain_state (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, data TEXT NOT NULL)")
             self.db.execute("INSERT OR IGNORE INTO chain_state VALUES(1,0,?)", (json.dumps(_empty(), ensure_ascii=False),))
             self.db.execute("COMMIT")
@@ -526,8 +545,42 @@ class Chain:
 
     def tendency(self):
         """Operator diagnostics; does not generate or mutate."""
-        return dynamics.projection(self._load()[1],clock_mode=self.policy.clock_mode,
+        state = self._load()[1]
+        if self._cognition:
+            return successor.projection(state)
+        return dynamics.projection(state, clock_mode=self.policy.clock_mode,
                                    assessment_mode=self.policy.assessment_mode)
+
+    def seed_cognition(self, h, v, *, previous="", self_text="", notes=()):
+        """Seed an empty successor database from explicit operator-provided fixture data."""
+        require(self._cognition, "cognition profile required")
+        goal = successor.seed_target(h, v)
+        require(isinstance(notes, (tuple, list)) and len(notes) <= MAX_OFFERS,
+                "invalid seed Notes")
+        for text in (previous, self_text):
+            if text != "":
+                valid_text(text, MAX_RECORD)
+        for text in notes:
+            valid_text(text, MAX_RECORD)
+
+        def op(state):
+            require(not state["objects"] and state["dynamics_clock"] == 0,
+                    "cognition seed requires an empty database")
+            seed = _object(state, "cognition_seed", "초기 H/V", "", "operator", "self", "provided",
+                           chain_number=state["chain"], anchor=float(h), goal=goal, clock=0)
+            if previous:
+                key = _object(state, "handoff", previous[:80], previous,
+                              "operator", "self", "provided", [seed])
+                state.update(frontier=previous, frontier_id=key)
+            if self_text:
+                _object(state, "self_document", "Self", self_text, "operator", "self", "provided",
+                        [seed], basis=[seed], versions=[], active=True)
+            for body in notes:
+                _object(state, "registered_note", body[:80], body, "operator", "self", "provided",
+                        [seed], basis=[seed], versions=[], active=True)
+            return seed
+
+        return self._mutate(op)
 
     def _record_context_evidence(self, kind, target, version, outcome, reason, q=None, *, interpreted_by=None, proposer=None):
         """Trusted local evaluator boundary, never exposed in generated grammar.
@@ -535,6 +588,7 @@ class Chain:
         A receipt is evidence that a result exists, not proof of its utility.
         The evaluator explicitly owns the interpretation. No automatic score.
         """
+        require(not self._cognition, "legacy appraisal is disabled for the cognition profile")
         require(not self.stopped,"operator stopped")
         require(kind!="context_assessment" or self.policy.assessment_mode!="model-scored" or self.reviewer is not None,
                 "model-scored policy requires explicit independent review for operator q")
@@ -780,7 +834,7 @@ class Chain:
 
     def _snapshot(self, s, *, resume=False, new=False, renderer="natural",
                   experience_plan=(), exposure_rows=None, experience_visibility="excerpt",
-                  personal_sources=None):
+                  personal_sources=None, input_check=None):
         require(renderer in ("natural","sectioned"),"unknown renderer")
         require(not (resume and new),"ambiguous lifecycle")
         require(s["lifecycle"]=="open" or (resume and s["lifecycle"]=="parked")
@@ -794,7 +848,8 @@ class Chain:
                     _offer(s,key,offered)
         for key in s["materials"]+s["pending"]:
             _offer(s,key,offered)
-        for ref in re.findall(r"(?<![A-Za-z0-9_])r[1-9][0-9]*(?![A-Za-z0-9_])",s["frontier"]):
+        frontier = "" if new and self._cognition else s["frontier"]
+        for ref in re.findall(r"(?<![A-Za-z0-9_])r[1-9][0-9]*(?![A-Za-z0-9_])",frontier):
             prior = s["offered"].get(ref)
             if prior and prior["id"] in s["objects"]:
                 _offer(s,prior["id"],offered)
@@ -839,7 +894,12 @@ class Chain:
         elif resume:
             parts.append("실행 계기: 보류된 구간 재개\n보류 이유: "+quote(s["condition"]))
         for receipt in s["receipts"]:
-            parts.append(_describe_receipt(receipt["public"]))
+            public = receipt["public"]
+            if self._cognition and public["action"] in ("self", "note"):
+                parts.append(f'[나] @{public["action"]}\n[런타임] {public["status"]}')
+            else:
+                section = _describe_receipt(public)
+                parts.append("[나] " + section if self._cognition else section)
             for item in receipt["public"]["results"]:
                 mark_current(item,receipt.get("experience_results",()))
             for key,version in receipt.get("number_versions",{}).items():
@@ -864,9 +924,16 @@ class Chain:
         for key in s["pending"]:
             # JSON quotation is reversible; the original is not paraphrased.
             ref = _alias(s,key)
-            line = "사용자 발화 "+ref+": "+quote(s["objects"][key]["body"])
+            speaker = "[유저] " if self._cognition else "사용자 발화 "
+            line = speaker+ref+": "+quote(s["objects"][key]["body"])
             parts.append(line)
             record(key,"full",line,ref,"mandatory")
+        if self._cognition:
+            sources = personal_sources if personal_sources is not None else []
+            require(renderer == "natural", "cognition renderer is versioned by its profile")
+            messages = successor.snapshot(s, self.policy, "\n\n".join(parts), offered, new=new,
+                                          input_check=input_check, sources=sources)
+            return messages, offered, grants, numbers
         if renderer=="sectioned":
             parts = [f"[외부 정보 {i+1}]\n{p}" for i,p in enumerate(parts)]
         optional_position = len(parts)
@@ -1110,11 +1177,14 @@ class Chain:
         revision,state = self._load()
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
+        if self._cognition:
+            p = successor.projection(state, new=new)
         plan,reason,cost = (),"",None
         require(_probe_locators is None or self.policy.experience_mode in ("lexical","combined"),"experience probe disabled")
         require(_probe_locators is not None or _probe_visibility=="excerpt","visibility requires diagnostic probe")
         if self.policy.experience_mode == "off":
-            messages = self._snapshot(state,resume=resume,new=new,renderer=renderer)[0]
+            messages = self._snapshot(state, resume=resume, new=new, renderer=renderer,
+                                      input_check=input_check if self._cognition else None)[0]
         else:
             messages,plan,reason,cost = self._experience_prepare(state,resume=resume,new=new,
                 renderer=renderer,deadline=deadline,input_check=input_check,
@@ -1125,7 +1195,9 @@ class Chain:
                                   resume,new,renderer,deadline,None if p is None else (p["H"],p["V"]),
                                   self.policy.context_mode,self.policy.feedback_context,self.policy.clock_mode,
                                   self.policy.assessment_mode,self.policy.experience_mode,plan,reason,cost)
-        ticket = replace(ticket,kappa_positive=self.policy.kappa_positive,kappa_negative=self.policy.kappa_negative)
+        ticket = replace(ticket,kappa_positive=self.policy.kappa_positive,kappa_negative=self.policy.kappa_negative,
+                         profile=self.policy.profile, cognition_tokens=successor.checked_tokens(messages, input_check)
+                         if self._cognition else None)
         if self.policy.experience_mode != "off":
             ticket = replace(ticket,experience_visibility=_probe_visibility,experience_probe=_probe_locators is not None)
             ticket = replace(ticket,experience_seal=self._experience_signature(ticket))
@@ -1161,6 +1233,8 @@ class Chain:
 
     def step(self, adapter, *, resume=False, new=False, renderer="natural", request_id=None, _deadline=None):
         require(not self.stopped,"operator stopped")
+        require(getattr(adapter, "runtime_profile", self.policy.profile) == self.policy.profile,
+                "adapter runtime profile incompatible")
         retry = self._retry(self._load()[1],request_id)
         if retry is not None:
             return retry
@@ -1183,6 +1257,9 @@ class Chain:
         A model never supplies record IDs, permissions, revisions or deadlines.
         """
         require(isinstance(ticket,PreparedInvocation),"invalid input ticket")
+        require(ticket.profile == self.policy.profile
+                and (not self._cognition or (ticket.cognition_tokens is None) == (input_check is None)),
+                "input ticket profile or token check mismatch")
         require(not self.stopped and time.monotonic()<=ticket.deadline,
                 "operator stopped or generation budget exceeded")
         revision,state = self._load()
@@ -1202,22 +1279,31 @@ class Chain:
         personal_sources = []
         messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer,
             experience_plan=ticket.experience_plan,exposure_rows=exposure_rows,
-            experience_visibility=ticket.experience_visibility,personal_sources=personal_sources)
+            experience_visibility=ticket.experience_visibility,personal_sources=personal_sources,
+            input_check=input_check if self._cognition else None)
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
+        if self._cognition:
+            p = successor.projection(state, new=new)
+            require(successor.checked_tokens(messages, input_check) == ticket.cognition_tokens,
+                    "input token ticket mismatch")
         require(messages==ticket.model_input() and ticket.context_mode==self.policy.context_mode
                 and ticket.feedback_context==self.policy.feedback_context
                 and ticket.clock_mode==self.policy.clock_mode and ticket.assessment_mode==self.policy.assessment_mode
                 and ticket.kappa_positive==self.policy.kappa_positive and ticket.kappa_negative==self.policy.kappa_negative
                 and ticket.tendency==(None if p is None else (p["H"],p["V"])),"input ticket mismatch")
-        require(isinstance(generation, Generation) and len(generation.text) <= self.policy.output_chars,
+        require(isinstance(generation, Generation) and isinstance(generation.text, str)
+                and len(generation.text) <= self.policy.output_chars,
                 "generation exceeds output budget")
         if self.policy.clock_mode=="active":
             require(type(active_seconds) in (int,float) and isfinite(active_seconds)
                     and 0<=active_seconds<=self.policy.max_seconds,"actual active duration required")
         else:
             require(active_seconds is None,"duration only valid for active clock")
-        notes, actions, conclude, order = parse(generation, self.policy.commands)
+        if self._cognition:
+            notes, actions, conclude, order, q_events = successor.parse(generation, self.policy.commands)
+        else:
+            notes, actions, conclude, order = parse(generation, self.policy.commands)
         _prepare(actions, offered, grants, numbers, self.policy.commands)
         # Single transaction: local effects and receipts either all persist or none.
         self.db.execute("BEGIN IMMEDIATE")
@@ -1226,9 +1312,10 @@ class Chain:
             require(live == revision, "stale snapshot; new event retained")
             require(not self.stopped, "operator stopped")
             cutoff = state["next_id"]
+            frontier_id = None if new and self._cognition else state["frontier_id"]
             prior = list(dict.fromkeys([v["id"] for v in offered.values()] + [v["id"] for v in numbers.values()] +
                                       [r["invocation"] for r in state["receipts"]] +
-                                      ([state["frontier_id"]] if state["frontier_id"] else []) + personal_sources))
+                                       ([frontier_id] if frontier_id else []) + personal_sources))
             if self.policy.episode_recall and ticket.experience_plan:
                 ep = episode.get(state,ticket.experience_plan[0])
                 require(ep is not None,"stale episode source")
@@ -1252,14 +1339,24 @@ class Chain:
                                  chain_number=state["chain"],input_versions={v["id"]:v["version"] for v in
                                      list(offered.values())+list(numbers.values())},
                                  context_visible_versions=({v["id"]:v["version"] for v in offered.values()
-                                     if v.get("context_visible")} | ({state["frontier_id"]:
-                                     state["objects"][state["frontier_id"]]["version"]} if state["frontier_id"] else {})),
+                                     if v.get("context_visible")} | ({frontier_id:
+                                     state["objects"][frontier_id]["version"]} if frontier_id else {})),
                                  visible_outcomes=visible_outcomes,
                                  **({"personal_state_sources":list(personal_sources)} if "state" in self.policy.commands else {}),
                                  clock_mode=self.policy.clock_mode,active_seconds=active_seconds,
                                  dynamics_input=p,context_mode=self.policy.context_mode,
                                  feedback_context=self.policy.feedback_context,
                                  optional_context=[v["id"] for v in offered.values() if v.get("optional_context")])
+            if self._cognition:
+                state["objects"][invocation]["cognition"] = {
+                    "profile": self.policy.profile, "clock": state["dynamics_clock"] + 1,
+                    "q_events": q_events, "order": order, "cues": successor.cues_from(notes),
+                    "kappa_positive": self.policy.kappa_positive, "kappa_negative": self.policy.kappa_negative,
+                    "memory": sorted(([v["id"], v["version"]] for v in offered.values()
+                                      if v.get("optional_context")), key=lambda ref: int(ref[0]), reverse=True),
+                    "self": next(([key, state["objects"][key]["version"]] for key in personal_sources
+                                  if state["objects"][key]["kind"] == "self_document"), None),
+                }
             if self.policy.experience_mode=="combined":
                 # Preserve the exact decision context and its causal source
                 # versions, including direct receipts and the previous frontier.
@@ -1282,7 +1379,7 @@ class Chain:
                 if kind == "note":
                     body = notes[index]
                     note_keys.append(_object(state, "note", body[:80], body, "aram", "self", "authored", [invocation]))
-                else:
+                elif kind == "action":
                     self._dispatch(state, actions[index], offered, cutoff, invocation, index, note_keys,
                                    exposure_rows=exposure_rows)
             frontier = _object(state, "handoff", conclude[:80], conclude, "aram", "self",
@@ -1292,7 +1389,7 @@ class Chain:
             state["dynamics_clock"] += 1
             if active_seconds is not None:
                 state["dynamics_active_seconds"] += active_seconds
-            result = {"conclude":conclude, "lifecycle":state["lifecycle"],
+            result = {"carry" if self._cognition else "conclude":conclude, "lifecycle":state["lifecycle"],
                       "receipts":[r["public"] for r in state["receipts"]]}
             if p is not None:
                 result["dynamics_input"] = p
@@ -1303,8 +1400,9 @@ class Chain:
             # Do not commit a frontier that cannot be rendered at the next authorized wake.
             # This is a structural character-bound check; actual token budget remains adapter-owned.
             next_messages = self._snapshot(deepcopy(state), resume=state["lifecycle"]=="parked",
-                           new=state["lifecycle"]=="closed", renderer=renderer)[0]
-            if input_check is not None:
+                           new=state["lifecycle"]=="closed", renderer=renderer,
+                           input_check=input_check if self._cognition else None)[0]
+            if input_check is not None and not self._cognition:
                 checked = input_check(next_messages)
                 if pilot:
                     require(isinstance(checked,(list,tuple)) and all(type(x) is int for x in checked),
@@ -1347,7 +1445,7 @@ class Chain:
                 keys.append(key)
                 if obj["kind"] == "later" and obj.get("active"):
                     number_versions[key] = obj["version"]
-                if obj["kind"] in ("memory","self","word"):
+                if obj["kind"] in ("memory","self","word","registered_note"):
                     basis = obj["basis"][-3:]
                     all_basis = list(obj["basis"])
                     if obj["kind"]=="word":
@@ -1410,6 +1508,10 @@ class Chain:
                               personal_state_v1=row)
             keys.append(key)
             data.append(_public(s["objects"][key],_alias(s,key)))
+        elif self._cognition and name in ("self", "note"):
+            key = successor.register(s, a, offered, invocation)
+            keys.append(key)
+            data.append(_public(s["objects"][key], _alias(s, key)))
         elif name in ("remember","self","word","later"):
             existing = next((k for k,o in s["objects"].items()
                              if o["kind"]=="word" and _norm(o["title"])==_norm(a["title"])),None) if name=="word" else None
@@ -1557,4 +1659,5 @@ class ScriptedAdapter:
 
 
 # Compatibility import; this module itself uses only the Python standard library.
+from . import successor
 from .model import LocalTransformersAdapter, KananaAdapter

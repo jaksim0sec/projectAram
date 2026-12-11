@@ -74,6 +74,38 @@ class LocalTransformersAdapter:
             require(len(ids)+self.max_new_tokens<=self.context_limit,"model context budget exceeded")
         return ids
 
+    def encode_completion(self, messages, target, limit):
+        """Use inference input IDs and supervise only the exact completion and EOS."""
+        tok = self.tokenizer
+        prefix = self.encode(messages)
+        rendered = tok.apply_chat_template(
+            _escaped_messages(messages, tok), tokenize=False,
+            add_generation_prompt=True, thinking_mode="no_think",
+        )
+        require(tok.encode(rendered, add_special_tokens=False) == prefix, "runtime prefix mismatch")
+        full = tok.encode(rendered + target, add_special_tokens=False)
+        if full[:len(prefix)] == prefix:
+            suffix = full[len(prefix):]
+        else:
+            # A BPE token can span the last prompt character and first target character.
+            # The inference prefix already exists when the model emits its first token.
+            suffix = tok.encode(target, add_special_tokens=False)
+
+        def decode(ids):
+            return tok.decode(ids, skip_special_tokens=False, clean_up_tokenization_spaces=False)
+
+        reserved = set(tok.all_special_ids) | set(self.eos)
+        require(suffix and not set(suffix) & reserved, "reserved or empty completion")
+        require(decode(suffix) == target and decode(prefix + suffix) == decode(prefix) + target,
+                "completion cannot round trip at inference boundary")
+        require(tok.eos_token_id in self.eos, "tokenizer EOS not accepted by runtime")
+        completion = suffix + [tok.eos_token_id]
+        require(len(completion) <= self.max_new_tokens, "runtime output budget exceeded")
+        require(len(prefix) + len(completion) <= limit, "sequence too long; no truncation")
+        return {"input_ids": prefix + completion,
+                "attention_mask": [1] * (len(prefix) + len(completion)),
+                "labels": [-100] * len(prefix) + completion}
+
     def label_plan(self,messages,labels,*,allow_multi=False):
         """Actual template continuation, not isolated tokenization of a label."""
         prefix = self.tokenizer.apply_chat_template(

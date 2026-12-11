@@ -3,7 +3,7 @@
 - Address: **CHAIN-003/T1** — one integrated delivery stage, as requested by the owner on 2026-12-11.
 - Repository/ref: `jaksim0sec/projectAram`, `main`. Registration baseline: `c1ec311a4db3aa3963080768f2ee6f3d75dd2b7a`.
 - Execution baseline: `e5146b25070ace6d1158f84c0f42f29a037d724e`. Owner started T1 on 2026-12-11.
-- Implementation status: REGISTERED, with isolated candidate probes executed. Integrated successor verification: NOT RUN. Gate A answer sheet and owner-derived cross-check recorded; disputed runtime policies remain open. No production data or GPU training authorized.
+- Implementation status: INTEGRATED through the opt-in `cognition-v1` runtime and trainer interface. Gate A and the required structural Gate B are verified as recorded below. Gate C and production training remain separately scoped.
 - TRACE compatibility: the existing task schema, entrypoint, ownership records and check-infra tooling are compatible. Retrieved and hash-checked the baseline GitHub blob tree for local verification.
 - Governing successor direction: [Astra runtime handoff](../../architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md), including R01–R12, C01, Gate A01–A18, Gate B01–B18 and deferred Gate C; [확정1안](../../architecture/ARAM_V2_CONFIRMED_PLAN_1.md).
 - Preserve the [original four-turn fixture](../../training/pilot-preview/history/aram_v2_cognition_scenario_01-original.json) byte-for-byte. It is an illustrative draft, not a valid training export or proof of runtime replay.
@@ -50,4 +50,34 @@ See the [A01–A18 answer sheet, B01–B18 test mapping and evidence](../evidenc
 
 This checkpoint touches only its own records and new evidence/probe paths. PSM-001 and TRAIN-001 retain their shared product paths. No successor profile is enabled.
 
-**Next:** CHAIN-003/T1 — resolve the disputed curve, control grammar and versioned training boundary; document approved Note policy and exact shared-path coordination; implement and verify all required B gates through the live successor runtime. Preserve the original fixture and legacy profile. No artificial stage split.
+## 2026-12-11 — Integrated implementation and acceptance
+
+The owner directed implementation from the existing agreement, clarified that H continuity requires no additional approval, and delegated resolution of the tokenizer boundary. The [versioned profile contract](../../architecture/ARAM_V2_SUCCESSOR_PROFILE.md) records the implementation choices: retained-goal dynamics with sign-specific temperament and the existing call clock, ordered local q without semantic deduplication, explicit carry grammar with complete EOF actions, bounded Note selection using a decreasing integer cap with versioned exposure history, and native Kanana serialization with a verified completion-only boundary.
+
+Only the shared hooks in `aram_chain/__init__.py`, `aram_chain/__main__.py`, `aram_chain/trained_model.py` and `training/aram_v2_exp1.py` were coordinated with PSM-001 and TRAIN-001 for integration. Their structured scopes are restored upon closure. Their legacy runtime, typed state, review, corpus and training paths retain their existing route. Existing source-hash seals still require an exact matching revision. The original example Git blob is unchanged at `528ef52342d2c482b1a26f2ea77f8ffc703b4cfd`.
+
+Commands ran on Python 3.12.16 / CPU Torch 2.6.0 / Transformers 4.57.6 / PEFT 0.18.0, Node v24.24.0, with the official pinned tokenizer artifacts at `6a5d7889964c4c590299d16e309eabab1f73f8a9`. The full `python -m unittest discover -s tests -p 'test_*.py' -v` run passed 250/250, including the 234 prior tests and 16 successor tests. The outputs below are structural evidence.
+
+| Gate | Actual test or command | Observation |
+| --- | --- | --- |
+| B01 | `test_actual_adapter_hv_and_ticket`, pinned check | Changed H/V changed actual Kanana input IDs under fixed content. Both H/V values decoded correctly. A tampered token ticket failed before effect. |
+| B02 | `test_raw_ordered_q_and_rollback` | Raw target and all ordered offsets survived. Mixed signs and explicit zero remained distinct. Invalid or out-of-range q barred all writes. |
+| B03 | `test_curve_continuity_and_signs` | Rising and falling curves matched independent numeric checks for continuation, opposition, reversal, reinforcement, saturation and temperament. Finite differences agreed with V. |
+| B04 | `test_replay_q_exactly_once` | Reopening and retrying the same committed request preserved generation count, q records and projection. The legacy scorer stayed inactive. |
+| B05 | `test_self_replacement_and_version_conflict` | Latest full Self appeared once, previous version remained inspectable, and stale or conflicting replacement left storage unchanged. |
+| B06 | `test_registered_note_lifecycle` | Only explicit registered Note entered optional retrieval. Authorized read/revise updated the record version; deletion removed it and invalidated derived context. |
+| B07 | `test_korean_emphasis_and_quoted_literals` | Korean inflection matched its underlying expression. Duplicate, code, quoted, escaped, malformed and action-argument emphasis did not supply extra cues. |
+| B08 | `test_note_count_budget_and_display_order` | Caps 4/3/2, relevance before recency, capacity-limited empty search and newest-first display with the mandatory context preserved. |
+| B09 | `test_note_exposure_does_not_lock_selection` | Comparable unused Notes displaced repeatedly supplied records. Irrelevant records stayed outside selection. |
+| B10 | `test_locked_fixture_carry` | All three original transitions match the carried raw text in the actual successor Chain. |
+| B11 | `test_control_order_eof_and_lifecycle` | Complete EOF ask, ordered controls and exact escaped carry. Invalid and interrupted outputs failed atomically. Park, explicit resume, finish and new/reset projection exercised. |
+| B12 | `test_no_user_event_can_continue` | Second authorized invocation after empty search retained actual prior thought, with empty Memory and no fabricated external event. |
+| B13 | `test_receipts_and_actor_identity` | Read and local ask results appeared after dispatch with provenance. Missing answer stayed a real `no_answer` receipt. Ambiguous user words were retained. |
+| B14 | `test_transaction_rights_restart_reset_and_delete` plus B04 | Stale ticket, interrupted generation, operator stop, capacity, next-token-budget rollback, reset, close/reopen and deletion invalidation passed. |
+| B15 | `test_replay_to_completion_only_encoding`; `python tests/chain003_pinned_check.py /path/to/pinned-tokenizer`; replay CLI | Four fixture turns derived their actual contexts. Runtime and trainer prefixes matched, inputs were masked from loss, completions and EOS round-tripped. A tiny CPU Qwen3/LoRA diagnostic exercised finite causal loss, nonzero gradients, matching prompt/teacher-forced logits and controlled generation through the real adapter and live submit. |
+| B16 | `python tests/chain003_candidate_probe.py --tokenizer /path/to/pinned-tokenizer` and pinned check | Real tokenizer A/B/C differences measured. All three had a concatenated boundary failure for a leading newline. The selected native renderer preserves input IDs and makes the exact leading newline, target and EOS round-trip. Learned or base-weight A/B/C behaviors were not measured. |
+| B17 | `test_manifest_and_trained_loader_incompatibility` and pinned check | Version, runtime hash, tokenizer pin and review gate checked. Sealed legacy and successor adapter expectations were checked against missing and mismatched profiles. Role-marker input was escaped and reserved completion tokens were rejected. The shared artifact writer and successor loader were exercised with tiny adapters using the pinned tokenizer. |
+| B18 | Full Python command above; `node tools/check-infra.mjs`; `node --test tests/trace-contract.mjs`; local CLI smoke | 250 Python tests passed, TRACE checker passed, Node assertions 4/4 passed, and the real CLI ran two scripted cognition calls. |
+
+The tokenizer loader reported upstream regex and RoPE configuration warnings when opening the pinned assets. Their files were not altered. No optimizer step, production release, actual Kanana weight comparison, or Gate C learned-capability evaluation ran. Gate B is complete at its structural scope.
+

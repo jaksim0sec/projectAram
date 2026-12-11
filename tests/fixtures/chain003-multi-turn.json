@@ -1,0 +1,45 @@
+{
+  "profile": "cognition-v1",
+  "id": "structural-successor",
+  "commands": [
+    "search",
+    "read",
+    "remember",
+    "self",
+    "word",
+    "later",
+    "revise",
+    "say",
+    "park",
+    "finish",
+    "note",
+    "ask"
+  ],
+  "seed": {
+    "h": 0.25,
+    "v": 0,
+    "previous": "앞서 개념을 정리하고 있었어",
+    "self_text": "나는 기준을 비교하는 걸 좋아해",
+    "notes": [
+      "범주는 같은 기준으로 구분해"
+    ]
+  },
+  "answers": {
+    "다른 기준도 있어?": "목적이 달라지면 기준도 달라져."
+  },
+  "turns": [
+    {
+      "user": "나는 이 말이 애매해.",
+      "output": "\n새 단서가 들어왔어\nq: -0.25\n\n@carry\n**범주**를 더 확인하자"
+    },
+    {
+      "output": "@carry\n기준을 더 알아볼까?\n\n@ask\n다른 기준도 있어?"
+    },
+    {
+      "output": "@self\n나는 기준을 비교하는 걸 좋아하고 가정을 확인해\n\n@note\n목적에 맞춰 범주를 나누는 기준을 고를 수 있어\n\n@carry\n**범주**는 같은 목적 안에서 비교하자"
+    },
+    {
+      "output": "@carry\n다음에는 목적이 같아도 기준이 다른지 보자\nq: 0"
+    }
+  ]
+}
