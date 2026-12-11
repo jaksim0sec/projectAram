@@ -27,6 +27,8 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
+- [Astra V2 successor-runtime handoff](../architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md): owner-requested migration instructions and A/B/C acceptance gates. Document registered only; coordinate PSM-001 and TRAIN-001 ownership before authorized successor implementation. No new task or training authorization implied.
+
 - [RESEARCH-002](active/RESEARCH-002.md): Colab reference screen preparation; actual model and independent review not run.
 
 - [Aram V2 인지 교육 및 재활용 가능한 논리 형성 연구 보고서 (2026-12-11)](../research/ARAM_V2_COGNITIVE_EDUCATION.md): owner-discussed conceptual research, REGISTERED / empirical validation NOT RUN. Read alongside existing training rules before subsequent curriculum discussion; the [application handoff](../research/ARAM_V2_COGNITIVE_EDUCATION_HANDOFF.md) maps proposed work to existing owners. Contract adoption remains separate. No runtime change, corpus generation or training authorized.

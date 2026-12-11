@@ -6,6 +6,8 @@
 
 - [아람V2 확정1안](ARAM_V2_CONFIRMED_PLAN_1.md): H/V·q 조건부 인지 학습, 교체형 self·축적형 note, 강조 기반 다음 턴 자동 기억 조회, 순차 학습 데이터 생산 및 후속 ICAE 확장. 방향 APPROVED / REGISTERED; 새 실행 계약·구현·학습·실측 NOT RUN. 기존 실행 및 증거 보존, 후속 작업 별도 승인.
 
+- [Astra successor-runtime handoff and misunderstanding gates](ARAM_V2_ASTRA_RUNTIME_HANDOFF.md): latest conversation-derived deltas (local q, curve direction, self/note, carry, automatic recall), current-code comparison, and JSON/content/chat-template candidates. Read before any successor-runtime work; design direction and candidate choices distinguished, implementation/learning NOT RUN.
+
 ## Current governing direction — 2026-12-10
 
 [CHAIN-002 final runtime contract](ARAM_V2_RUNTIME_FINALIZATION.md) is the completed executable V2 runtime contract (see §11); structural execution verified, actual learned V2 model behavior and calibration deferred until after training. The governing charter and prior evidence retain authority.
