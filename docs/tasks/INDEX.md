@@ -25,6 +25,8 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
+- [RESEARCH-001](active/RESEARCH-001.md): independent self-state and continuity research, evidence and GPT G1–G3; Astra T2 then synthesis. Research only; no training, runtime change or adoption.
+
 - [TRAIN-001](active/TRAIN-001.md): Aram V2 training experiment 1; dedicated trainer/Colab candidate, T1 verification pending; no GPU training or corpus production.
 
 - [CHAIN-001](active/CHAIN-001.md): bounded V2 runtime, experience and temperament structural evidence; T1 PARTIAL, actual model unverified. Historical evidence preserved, runtime/test ownership transferred to CHAIN-002; no concurrent implementation. RUNTIME-001 and ICD-001 remain owner-held.

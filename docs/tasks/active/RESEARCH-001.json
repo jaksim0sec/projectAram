@@ -1,0 +1,22 @@
+{
+  "id": "RESEARCH-001",
+  "status": "in_progress",
+  "baseline": "522d36582c3812715d5bee10a42ad0f0d5e18b3c",
+  "detail": "docs/tasks/active/RESEARCH-001.md",
+  "scope": [
+    "docs/tasks/active/RESEARCH-001.md",
+    "docs/tasks/active/RESEARCH-001.json",
+    "docs/research/neural-self-state"
+  ],
+  "contracts": [
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
+    "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md",
+    "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
+    "docs/architecture/V2_RESEARCH_BOUNDARY.md",
+    "docs/training/ARAM_V2_DATA_RULES.md"
+  ],
+  "dependencies": [
+    "CHAIN-002"
+  ],
+  "next": "RESEARCH-001/T2: Astra single-pass difficult methodological research; read source package and GPT assessment, resolve representability/interference and minimum empirical selection gate, record evidence and next T3. No model execution/training or adoption."
+}

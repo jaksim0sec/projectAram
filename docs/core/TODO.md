@@ -4,6 +4,8 @@
 
 ## P0 · Current route — 2026-12-10
 
+- [ ] [RESEARCH-001](../tasks/active/RESEARCH-001.md): complete difficult methodological investigation and resource-constrained candidate selection; current V2 contracts remain unchanged pending separate approval and minimum real-model validation.
+
 - [ ] Research note (not an implementation task): evaluate runtime-side TF-IDF keyword extraction for Korean memory/current thought/handoff and retrieval candidate support. Compare morphology or character n-grams, short-text behavior, corpus statistics and cost against existing lexical retrieval; preserve explicit model-generated queries and calibrated episode retrieval. No implementation or training authorized.
 
 - [x] [CHAIN-002](../tasks/archive/CHAIN-002.md): final executable runtime and structural verification completed (187/187 CPU). See the [frozen final episode/HV contract](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure).
