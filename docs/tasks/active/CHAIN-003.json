@@ -1,0 +1,25 @@
+{
+  "id": "CHAIN-003",
+  "status": "planned",
+  "baseline": "c1ec311a4db3aa3963080768f2ee6f3d75dd2b7a",
+  "detail": "docs/tasks/active/CHAIN-003.md",
+  "scope": [
+    "docs/tasks/active/CHAIN-003.md",
+    "docs/tasks/active/CHAIN-003.json",
+    "aram_chain",
+    "training/aram_v2_exp1.py",
+    "training/aram_v2_production.py",
+    "docs/training/ARAM_V2_PRODUCTION_CONTRACT.md",
+    "docs/training/ARAM_V2_PRODUCTION_CONTRACT.json"
+  ],
+  "contracts": [
+    "docs/architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md",
+    "docs/architecture/ARAM_V2_CONFIRMED_PLAN_1.md",
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
+    "docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md",
+    "docs/training/ARAM_V2_PRODUCTION_CONTRACT.md",
+    "docs/training/pilot-preview/history/aram_v2_cognition_scenario_01-original.json"
+  ],
+  "dependencies": [],
+  "next": "CHAIN-003/T1: refresh main; read full Astra handoff and original fixture; pass Gate A, coordinate PSM-001/TRAIN-001 shared ownership and resolve open contracts; implement and verify the complete successor runtime with Gate B, preserve legacy evidence and defer Gate C/production data/GPU training."
+}
