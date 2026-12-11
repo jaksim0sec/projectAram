@@ -92,3 +92,7 @@
   - 대조: 무교류 쌍, 동일 초기 조건 반복, 가능한 경우 동일한 경험량/연산량을 맞춘 교류 대조 및 편지 순서/시점 통제. 단순 맞장구나 역할 유지와 이후 독립적인 선택의 변화를 구분한다. 합리적 신념 형성은 당시 접근 가능한 정보와 추론의 타당성에 따라 평가하며, 객관적 사실과의 불일치만으로 실패 처리하지 않는다.
   - 측정: 교류 중·후의 새로운 상황에서 실제 선택과 판단 변화, 신념별 거리/지속성, 출처 구분, 상대에 대한 이해와 자기 이해를 비교한다. 측정이 경험을 바꾸는 효과를 통제하기 위해 최종 아키텍처가 허용하는 경우 격리된 관측용 복제본 및 동일 시점 반사실 분기를 고려한다. 복제 가능 범위, 저장 표현, 생성 방식, 시간 스케줄, 자원 예산과 평가 기준은 추후 확정한다.
   - 현재 RESEARCH-001/TRAIN-001 및 기존 계약·승인 게이트에 영향 없음. 특정 런타임, 상태 표현, DB 복제, 내재화 기술을 전제하지 않는다. 구현·데이터 생산·학습·실험 실행 승인 아님; 검증 NOT RUN. 주관적 의식이나 인간 자유의지를 입증하는 실험으로 해석하지 않는다.
+
+## P2 · 추론 최적화
+
+- [ ] **Deferred optimization — prefix KV caching:** evaluate reuse of unchanged system/self-state prefixes across cognitive calls to reduce CPU inference cost; verify cache invalidation on state/model changes and output equivalence. Compare latency and memory against uncached inference. No architecture adoption, implementation or training authorized.
