@@ -2,8 +2,9 @@
 
 - Address: **CHAIN-003/T1** — one integrated delivery stage, as requested by the owner on 2026-12-11.
 - Repository/ref: `jaksim0sec/projectAram`, `main`. Registration baseline: `c1ec311a4db3aa3963080768f2ee6f3d75dd2b7a`.
-- Implementation status: PROPOSED / task REGISTERED, not started. Verification: NOT RUN. Authorization: task registration requested; execution on explicit task start. No production data or GPU training.
-- TRACE compatibility: existing task schema, entrypoint, contracts and check-infra tooling retained. Remote repository inspected; no local working tree was available for registration.
+- Execution baseline: `e5146b25070ace6d1158f84c0f42f29a037d724e`. Owner started T1 on 2026-12-11.
+- Implementation status: REGISTERED, with isolated candidate probes executed. Integrated successor verification: NOT RUN. Gate A answer sheet and owner-derived cross-check recorded; disputed runtime policies remain open. No production data or GPU training authorized.
+- TRACE compatibility: the existing task schema, entrypoint, ownership records and check-infra tooling are compatible. Retrieved and hash-checked the baseline GitHub blob tree for local verification.
 - Governing successor direction: [Astra runtime handoff](../../architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md), including R01–R12, C01, Gate A01–A18, Gate B01–B18 and deferred Gate C; [확정1안](../../architecture/ARAM_V2_CONFIRMED_PLAN_1.md).
 - Preserve the [original four-turn fixture](../../training/pilot-preview/history/aram_v2_cognition_scenario_01-original.json) byte-for-byte. It is an illustrative draft, not a valid training export or proof of runtime replay.
 
@@ -43,4 +44,10 @@ Before executing tests, add concrete test file/function names and commands for e
 - Update actual changed contracts and current state, record preserved historical evidence, exact limitations and final integration. No corpus production, GPU training, ICAE implementation, forced template change, or expansion of operator permissions. Do not claim model consciousness.
 - Registration evidence: handoff reopened, unique task ID checked, task schema and active owners inspected. Runtime implementation, A/B/C execution and full TRACE checker NOT RUN.
 
-**Next:** CHAIN-003/T1 — refresh main; perform Gate A and ownership coordination, resolve the open contract choices as required, then implement and verify the complete successor runtime against Gate B. Keep the single T1 address until the integrated structural outcome is actually verified; no artificial stage split.
+## 2026-12-11 — Gate A and isolated verification checkpoint
+
+See the [A01–A18 answer sheet, B01–B18 test mapping and evidence](../evidence/CHAIN-003_GATE_A.md). Baseline Python 234/234, TRACE CLI and Node 4/4 passed. The isolated parser/curve/Note probe passed 7/7, including exact carry across all three locked-fixture transitions. User direction for the Note limit is an integer value of a decreasing function. Prototype: round `3 - H` to nearest integer with ties toward the larger count. The owner also restated that Aram chooses the carry start for continuity, its standing Self document accumulates and updates authored traits through whole-document replacements, and Notes accumulate as separate records. Live ranking, actual exposure, memory persistence and edge grammar remain unverified. Actual pinned Kanana tokenizer A/B/C decoded the four original targets and accepted EOS. All three concatenated encodings broke prefix identity for a leading newline. Separately encoding that target preserved exact prefix IDs and decoded output in the probe. Base weights, successor replay/trainer integration and Gate C were not run.
+
+This checkpoint touches only its own records and new evidence/probe paths. PSM-001 and TRAIN-001 retain their shared product paths. No successor profile is enabled.
+
+**Next:** CHAIN-003/T1 — resolve the disputed curve, control grammar and versioned training boundary; document approved Note policy and exact shared-path coordination; implement and verify all required B gates through the live successor runtime. Preserve the original fixture and legacy profile. No artificial stage split.

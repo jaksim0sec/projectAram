@@ -27,7 +27,7 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
-- [CHAIN-003/T1 — Aram V2 successor runtime](active/CHAIN-003.md): single integrated implementation and structural verification stage, planned; read the [Astra V2 successor-runtime handoff](../architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md) and coordinate PSM-001/TRAIN-001 ownership before claiming shared paths. Gate C and production training remain separate.
+- [CHAIN-003/T1 — Aram V2 successor runtime](active/CHAIN-003.md): single integrated implementation and structural verification stage; read the [Astra V2 successor-runtime handoff](../architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md) and coordinate PSM-001/TRAIN-001 ownership before claiming shared paths. Gate C and production training remain separate.
 
 - [RESEARCH-002](active/RESEARCH-002.md): Colab reference screen preparation; actual model and independent review not run.
 
