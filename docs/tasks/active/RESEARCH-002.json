@@ -1,6 +1,6 @@
 {
   "id": "RESEARCH-002",
-  "status": "in_progress",
+  "status": "blocked",
   "baseline": "e85a891caa403205181225c34e7a34efca9313fb",
   "detail": "docs/tasks/active/RESEARCH-002.md",
   "scope": [
@@ -23,5 +23,5 @@
     "RESEARCH-001",
     "CHAIN-002"
   ],
-  "next": "RESEARCH-002/T1: verify exact CPU/TRACE CI; actual T2 requires private independent study, signed approvals, pinned checkpoint and authorized T4 with mounted Drive. No training."
+  "next": "RESEARCH-002/T2: owner/independent reviewers must resolve the immediate revision-receipt vs isolated-prompt eligibility issue, freeze private cases and rubric, provision genuine signed study with two reviewers, then separately authorize pinned T4 inference. Driver CPU/TRACE PASS at d1d5968; actual NOT RUN."
 }

@@ -31,3 +31,7 @@ Limits: max 56 calls, 5,400 seconds aggregate worker elapsed including model loa
 | Before actual inference | exact passing source CI, private study/independent signatures, model pins, mounted Drive, T4, explicit authorization; stop after first sealed call and verify fresh VM recovery |
 
 No approval, model run, production data or final adoption follows merely from notebook preparation.
+
+## Pre-execution methodological blocker (T1 source audit)
+
+The current T3 selection requires exact hidden prompt equality across opposed histories to advance. A successful opposite @state revision in the second formation call necessarily exposes different mandatory next-call receipts (see Chain._describe_receipt and state dispatch in [runtime](../../../aram_chain/__init__.py)). Removing only the PSM block cannot eliminate that difference. Do not run a structurally doomed isolated revision contrast or scrub evidence to make it pass. Owner and independent reviewers must decide before freezing the real plan: assess revision as natural-history-only with isolated inference reserved for eligible pairs elsewhere, or budget and pre-register an additional neutral continuation for affected histories. Neither adjustment is implemented or approved; the notebook retains the 56-call T3 contract. Even an intervening call cannot guarantee matched handoffs. The driver will fail closed and preserve natural observations. See [task record](../../tasks/active/RESEARCH-002.md).
