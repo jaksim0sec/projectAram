@@ -4,7 +4,8 @@
 
 ## P0 · Current route — 2026-12-10
 
-- [ ] [RESEARCH-001](../tasks/active/RESEARCH-001.md): complete difficult methodological investigation and resource-constrained candidate selection; current V2 contracts remain unchanged pending separate approval and minimum real-model validation.
+- [x] [RESEARCH-001](../tasks/archive/RESEARCH-001.md): research-only T1–T3 candidate selection complete; [bounded experiment contract](../research/neural-self-state/T3_SELECTION.md). No architecture adoption or runtime/training changes.
+- [ ] Separately authorized real-model screen (coordinate with PSM-001): reuse audited matched observations, then exact typed PSM + existing conclude reference (56-call ceiling); only after documented procedure deficit and successful full-text rescue, seek separate approval for one function-vector probe. Real-model, hardware and semantic gates NOT RUN; no automatic execution.
 
 - [ ] Research note (not an implementation task): evaluate runtime-side TF-IDF keyword extraction for Korean memory/current thought/handoff and retrieval candidate support. Compare morphology or character n-grams, short-text behavior, corpus statistics and cost against existing lexical retrieval; preserve explicit model-generated queries and calibrated episode retrieval. No implementation or training authorized.
 

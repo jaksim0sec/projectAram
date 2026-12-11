@@ -1,11 +1,11 @@
 {
   "id": "RESEARCH-001",
-  "status": "in_progress",
+  "status": "done",
   "baseline": "522d36582c3812715d5bee10a42ad0f0d5e18b3c",
-  "detail": "docs/tasks/active/RESEARCH-001.md",
+  "detail": "docs/tasks/archive/RESEARCH-001.md",
   "scope": [
-    "docs/tasks/active/RESEARCH-001.md",
-    "docs/tasks/active/RESEARCH-001.json",
+    "docs/tasks/archive/RESEARCH-001.md",
+    "docs/tasks/archive/RESEARCH-001.json",
     "docs/research/neural-self-state"
   ],
   "contracts": [
@@ -18,5 +18,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "RESEARCH-001/T3: synthesize G1–G3 and A1–A3, select at most two provisional routes with fallback and unresolved gates. Research only."
+  "next": "COMPLETE: T1–T3 research-only synthesis. See docs/research/neural-self-state/T3_SELECTION.md. Provisional exact typed PSM reference, conditional function-vector procedure probe; no adoption. Separate owner authorization for actual experiment; semantic/hardware/calibration NOT RUN."
 }

@@ -1,6 +1,6 @@
 # V2 neural self-state research evidence — 2026-12-11
 
-Research package for [RESEARCH-001](../../tasks/active/RESEARCH-001.md). All source documents are proposals and research evidence, not accepted architecture or verified Kanana capabilities. Runtime baseline `522d36582c3812715d5bee10a42ad0f0d5e18b3c`; model revision `6a5d7889964c4c590299d16e309eabab1f73f8a9` as cited by the reports. No model weights, private user records, production corpus, or credentials included.
+Research package for [RESEARCH-001](../../tasks/archive/RESEARCH-001.md). All source documents are proposals and research evidence, not accepted architecture or verified Kanana capabilities. Runtime baseline `522d36582c3812715d5bee10a42ad0f0d5e18b3c`; model revision `6a5d7889964c4c590299d16e309eabab1f73f8a9` as cited by the reports. No model weights, private user records, production corpus, or credentials included.
 
 ## Original uploaded artifacts
 
@@ -22,3 +22,7 @@ R2: [Prompt Baking](https://arxiv.org/abs/2409.13697), [context distillation](ht
 R3: [MemGPT](https://arxiv.org/abs/2310.08560), [Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/), [StreamingLLM](https://arxiv.org/abs/2309.17453), [RMT](https://arxiv.org/abs/2207.06881), [AutoCompressors](https://aclanthology.org/2023.emnlp-main.232/), and [COCONUT](https://arxiv.org/abs/2412.06769) motivate separating recent explicit working text, durable evidence, disposable exact-prefix cache and learned latent continuity. CCS is a proposed bounded prior-note plus authoritative event continuation, with optional authored handoff only after replacing all current conclude functions. Astra's 27 transitions included 22 with prior notes; among those 22, median substitution +10 input tokens, isolated prior conclude span median 28 tokens; five transitions lacked notes. These are tokenizer observations, not semantic or combined per-turn savings. Sol recurrence stress shows retention/overwriting tradeoff only. Preserve current required conclude (charter C11–C17), parser and runtime until explicitly approved successor contract and empirical evidence. Cache does not itself guarantee semantic continuity.
 
 Earlier conversation ranked several candidates before independent evidence; owner corrected this. No candidate is adopted. Current research purpose is evidence-based shortlisting under limited resources, then concentrated real-model testing; no full factorial training program. [Current technical review](GPT_ASSESSMENT.md).
+
+## Selection synthesis
+
+[T2 analysis](ASTRA_ASSESSMENT.md) and [advisor](T3_ADVISOR.md) are integrated by [T3 selection](T3_SELECTION.md). Research scope complete only; real-model efficacy, implementation and adoption remain unverified/unapproved.

@@ -23,9 +23,9 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 - [INFRA-001: TRACE 기본 틀 적용](archive/INFRA-001.md) (초기 스캐폴드, 추가 실전 검증은 TODO)
 - [CHAIN-002](archive/CHAIN-002.md): executable Aram V2 runtime complete under owner-revised structural acceptance; actual learned-model verification deferred until V2 exists.
 
-## Current route — 2026-12-10
+- [RESEARCH-001](archive/RESEARCH-001.md): T1–T3 research-only synthesis complete; [selection](../research/neural-self-state/T3_SELECTION.md), exact typed PSM reference and conditional function-vector probe. Actual experiment separately authorized, NOT RUN; no adoption.
 
-- [RESEARCH-001](active/RESEARCH-001.md): independent self-state and continuity research, evidence and GPT G1–G3; Astra T2 then synthesis. Research only; no training, runtime change or adoption.
+## Current route — 2026-12-10
 
 - [TRAIN-001](active/TRAIN-001.md): Aram V2 training experiment 1; dedicated trainer/Colab candidate, T1 verification pending; no GPU training or corpus production.
 

@@ -16,7 +16,7 @@
 | R02 | Re-run supplied Sol simulation without changing its source; compare entire results JSON. | PASS: local Python/NumPy 2.3.5, OPENBLAS_NUM_THREADS=1, fresh temp dir, exit 0, JSON equality across all groups. Synthetic only. |
 | R03 | G1–G3 source-level compatibility, cost, and evidence audit; explicit structural exclusions vs unknown semantic effects. | PASS for documented conceptual scope; hardware/model efficacy NOT RUN. |
 | R04 | One Astra turn: resolve difficult representational and cumulative-adaptation questions with decision-relevant analysis/new simulations only; design minimum-cost empirical gate. | PASS for analytical scope: [A1–A3 decision memo](../../research/neural-self-state/ASTRA_ASSESSMENT.md). Real model NOT RUN. |
-| R05 | Synthesize into at most two justified candidate routes (including typed-text fallback), with explicit residual uncertainties and prospective stop rules. No premature adoption. | NOT RUN; depends on R04. |
+| R05 | Synthesize into at most two justified candidate routes (including typed-text fallback), with explicit residual uncertainties and prospective stop rules. No premature adoption. | PASS for research-only synthesis: [T3 selection and next-observation contract](../../research/neural-self-state/T3_SELECTION.md). Real-model verification and adoption remain NOT RUN / NOT APPROVED. |
 | R06 | Preserve contracts, existing evidence, ownership, safety, user stop/delete, source attribution, training approval and current parser semantics; no runtime or training file changes. | PASS: remote tree diff limited to the ten research/routing files; manual active scope/dependency/link checks and TRACE contract CI succeeded at the evidence commit. No runtime/training changes. |
 
 ## T1 — Evidence package and ordinary technical triage (GPT)
@@ -39,7 +39,7 @@ Acceptance: one integrated report covers all three, gives decisions per role and
 
 Integrate T1/T2 evidence, including contrary findings. Decide which methods are redundant, structurally unsuitable for the required role, or still plausible. Select at most two *provisional* configurations/empirical routes, not two per feature; compare against current compact typed-text PSM and current exact handoff. Preserve an exact-data fallback and distinguish fixed-rule reduction, personal-state encoding, procedure transfer, continuity and compute caching. Include a resource envelope, rollout/reversibility plan, unresolved semantic gates, and precise impact on current training and runtime contracts. No final architecture approval or implementation. Report results and request owner approval only for any subsequent actual experiment or incompatible contract change.
 
-Next: RESEARCH-001/T3 — GPT selection synthesis using the [integrated T2 assessment](../../research/neural-self-state/ASTRA_ASSESSMENT.md). R05 remains pending.
+Next: research scope complete (R01–R06 within their documented scopes). Separate owner approval is required for the proposed bounded real-model screen; PSM-001 and TRAIN-001 ownership and all existing gates remain unchanged.
 
 ### T1 integration evidence
 
@@ -47,8 +47,12 @@ Evidence commit [`964337e`](https://github.com/jaksim0sec/projectAram/commit/964
 
 ### T2 protocol correction
 
-The [assessment](../../research/neural-self-state/ASTRA_ASSESSMENT.md) now specifies independent fresh-process workers, snapshot/token identity checks and disjoint crossed-input versus explicit-conflict scoring. The repository helper was inspected at `1018d18`; a cold-worker driver and real-model results remain NOT RUN. T3 remains the next synthesis stage.
+The [assessment](../../research/neural-self-state/ASTRA_ASSESSMENT.md) now specifies independent fresh-process workers, snapshot/token identity checks and disjoint crossed-input versus explicit-conflict scoring. The repository helper was inspected at `1018d18`; a cold-worker driver and real-model results remain NOT RUN. At that checkpoint T3 remained the next synthesis stage.
 
 ### T3 advisor input
 
-[Decision and evidence accounting](../../research/neural-self-state/T3_ADVISOR.md) is advisory input. R05 and final synthesis remain with the T3 owner.
+[Decision and evidence accounting](../../research/neural-self-state/T3_ADVISOR.md) is advisory input. At that checkpoint R05 and final synthesis remained with the T3 owner.
+
+### T3 research closure
+
+[T3 selection](../../research/neural-self-state/T3_SELECTION.md) integrates G1–G3, A1–A3 and the advisor's reduced evidence accounting. Provisional routes: typed PSM + exact conclude reference/fallback; one conditional function-vector procedure probe only after exact-state gates and full-text rescue. The original parameter-level goal is not satisfied by reference selection; hypernetwork is deferred, not disproven. Reduced reference ceiling 56 calls; conditional full maximum 84 calls and 90 GPU-min total, all prospective. No training, inference, runtime, corpus, calibration or product change; R05 research synthesis PASS, empirical validation NOT RUN, adoption NOT APPROVED. Original source/simulation evidence preserved. T3 is complete within the expressly research-only scope. Next is owner authorization for the bounded experiment, not an automatic execution step.

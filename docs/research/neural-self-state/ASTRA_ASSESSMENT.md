@@ -1,6 +1,6 @@
 # RESEARCH-001/T2 — What would change the choice?
 
-Research decision memo, 2026-12-11. Reviewed main `54ff8352d3ebd4f38853e2dbba2fbb339be1679b`. Inputs: [three source studies and simulation archive](README.md), [G1–G3 and E01–E10](GPT_ASSESSMENT.md), [matched observation contract](../../architecture/V2_RESEARCH_BOUNDARY.md), and the governing contracts in the [task](../../tasks/active/RESEARCH-001.md). Analysis and proposed screening thresholds only. No new simulation, inference, corpus, hardware measurement or adoption.
+Research decision memo, 2026-12-11. Reviewed main `54ff8352d3ebd4f38853e2dbba2fbb339be1679b`. Inputs: [three source studies and simulation archive](README.md), [G1–G3 and E01–E10](GPT_ASSESSMENT.md), [matched observation contract](../../architecture/V2_RESEARCH_BOUNDARY.md), and the governing contracts in the [task](../../tasks/archive/RESEARCH-001.md). Analysis and proposed screening thresholds only. No new simulation, inference, corpus, hardware measurement or adoption.
 
 ## A1. Which distinctions must survive?
 
