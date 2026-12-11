@@ -2,6 +2,10 @@
 
 **설계 상태: 미확정.** 이 문서는 아람의 모델 및 대화 시스템에 대한 단일 진입점이지만, 현재 확정된 기술 계약이나 실제 구현 모듈은 없다.
 
+## 2026-12-11 사용자 확정 1차 방향
+
+- [아람V2 확정1안](ARAM_V2_CONFIRMED_PLAN_1.md): H/V·q 조건부 인지 학습, 교체형 self·축적형 note, 강조 기반 다음 턴 자동 기억 조회, 순차 학습 데이터 생산 및 후속 ICAE 확장. 방향 APPROVED / REGISTERED; 새 실행 계약·구현·학습·실측 NOT RUN. 기존 실행 및 증거 보존, 후속 작업 별도 승인.
+
 ## Current governing direction — 2026-12-10
 
 [CHAIN-002 final runtime contract](ARAM_V2_RUNTIME_FINALIZATION.md) is the completed executable V2 runtime contract (see §11); structural execution verified, actual learned V2 model behavior and calibration deferred until after training. The governing charter and prior evidence retain authority.
