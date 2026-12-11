@@ -48,3 +48,7 @@ Evidence commit [`964337e`](https://github.com/jaksim0sec/projectAram/commit/964
 ### T2 protocol correction
 
 The [assessment](../../research/neural-self-state/ASTRA_ASSESSMENT.md) now specifies independent fresh-process workers, snapshot/token identity checks and disjoint crossed-input versus explicit-conflict scoring. The repository helper was inspected at `1018d18`; a cold-worker driver and real-model results remain NOT RUN. T3 remains the next synthesis stage.
+
+### T3 advisor input
+
+[Decision and evidence accounting](../../research/neural-self-state/T3_ADVISOR.md) is advisory input. R05 and final synthesis remain with the T3 owner.
