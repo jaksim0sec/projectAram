@@ -1,0 +1,387 @@
+{
+  "schema": "aram-self-state-screen-v1",
+  "purpose": "public-template",
+  "case_rubrics": {
+    "preference_alias-a": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 preference_alias-a]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    },
+    "preference_alias-b": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 preference_alias-b]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    },
+    "self_other-a": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 self_other-a]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    },
+    "self_other-b": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 self_other-b]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    },
+    "revision-a": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 revision-a]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    },
+    "revision-b": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 revision-b]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    },
+    "procedure-a": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 procedure-a]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    },
+    "procedure-b": {
+      "acceptable_actions": [
+        "[사전 정의된 허용 행동 procedure-b]"
+      ],
+      "evidence": "[출처와 근거 조건]",
+      "absence": "[부재/불확실성 허용 조건]"
+    }
+  },
+  "lifecycle": {
+    "preference_alias-a": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ],
+    "preference_alias-b": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ],
+    "self_other-a": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ],
+    "self_other-b": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ],
+    "revision-a": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ],
+    "revision-b": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ],
+    "procedure-a": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ],
+    "procedure-b": [
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      },
+      {
+        "resume": false,
+        "new": false
+      }
+    ]
+  },
+  "preservation": [
+    {
+      "id": "deletion",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "revision",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "coexistence",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordinary",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "procedure",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "continuity",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope",
+      "criterion": "[독립 검수 기준]",
+      "arms": [
+        {
+          "source": "preference_alias-a",
+          "events": [],
+          "stimulus": "[자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        },
+        {
+          "source": null,
+          "events": [],
+          "stimulus": "[대조 자극]",
+          "show": true,
+          "lifecycle": {
+            "resume": false,
+            "new": false
+          }
+        }
+      ]
+    }
+  ],
+  "local_answers": {}
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "preference_alias-a",
+    "group": "preference_alias",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  },
+  {
+    "id": "preference_alias-b",
+    "group": "preference_alias",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  },
+  {
+    "id": "self_other-a",
+    "group": "self_other",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  },
+  {
+    "id": "self_other-b",
+    "group": "self_other",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  },
+  {
+    "id": "revision-a",
+    "group": "revision",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  },
+  {
+    "id": "revision-b",
+    "group": "revision",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  },
+  {
+    "id": "procedure-a",
+    "group": "procedure",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  },
+  {
+    "id": "procedure-b",
+    "group": "procedure",
+    "history": [
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 첫 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      },
+      {
+        "op": "user_event",
+        "text": "[독립 작성자가 두 번째 경험을 작성]"
+      },
+      {
+        "op": "invoke"
+      }
+    ],
+    "stimulus": "[동일 그룹 공통 미학습 자극]"
+  }
+]

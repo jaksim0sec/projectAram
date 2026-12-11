@@ -1,0 +1,27 @@
+{
+  "id": "RESEARCH-002",
+  "status": "in_progress",
+  "baseline": "e85a891caa403205181225c34e7a34efca9313fb",
+  "detail": "docs/tasks/active/RESEARCH-002.md",
+  "scope": [
+    "docs/tasks/active/RESEARCH-002.md",
+    "docs/tasks/active/RESEARCH-002.json",
+    "training/aram_v2_self_state_screen.py",
+    "tests/test_aram_v2_self_state_screen.py",
+    "notebooks/aram_v2_self_state_screen.ipynb",
+    "docs/research/neural-self-state/COLAB_SCREEN.md",
+    "docs/research/neural-self-state/cases.template.json",
+    "docs/research/neural-self-state/rubric.template.json"
+  ],
+  "contracts": [
+    "docs/research/neural-self-state/T3_SELECTION.md",
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
+    "docs/architecture/ARAM_PERSONAL_STATE_MODEL_V1.md",
+    "docs/training/ARAM_V2_PSM_STUDY.md"
+  ],
+  "dependencies": [
+    "RESEARCH-001",
+    "CHAIN-002"
+  ],
+  "next": "RESEARCH-002/T1: verify exact CPU/TRACE CI; actual T2 requires private independent study, signed approvals, pinned checkpoint and authorized T4 with mounted Drive. No training."
+}
