@@ -81,3 +81,8 @@ Commands ran on Python 3.12.16 / CPU Torch 2.6.0 / Transformers 4.57.6 / PEFT 0.
 
 The tokenizer loader reported upstream regex and RoPE configuration warnings when opening the pinned assets. Their files were not altered. No optimizer step, production release, actual Kanana weight comparison, or Gate C learned-capability evaluation ran. Gate B is complete at its structural scope.
 
+## Integrated CI follow-up
+
+The first integration revision `c0a4919db569163009e765530bf004030be1bb55` passed [TRACE](https://github.com/jaksim0sec/projectAram/actions/runs/48803650923), [trained runtime](https://github.com/jaksim0sec/projectAram/actions/runs/48803651022) and [CPU recovery](https://github.com/jaksim0sec/projectAram/actions/runs/48803650907). The [production readiness job](https://github.com/jaksim0sec/projectAram/actions/runs/48803651011) failed in the existing `lived-v1` speech check. Calling `training.aram_v2_commission.run` for that fixture with the pinned tokenizer reproduced the identical split error on the pre-successor baseline `e5146b2` and the integrated revision.
+
+The existing diagnostic was splitting the raw target on a literal backslash plus n. The fixture contains actual newlines and had already produced the expected queued speech in the runtime. The verification-only fix in `training/aram_v2_commission.py` checks that each relevant call has exactly one queued speech receipt and measures that receipt's request text. The existing correction-length, detail contrast, and delivery assertions still apply. The actual pinned-tokenizer `lived-v1` replay passed in all three trajectories (14 supervised, one context-only), with training authorization false. TRAIN-001 retains ownership of the commissioning path.

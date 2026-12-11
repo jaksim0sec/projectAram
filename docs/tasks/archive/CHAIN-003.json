@@ -20,7 +20,8 @@
     "tests/chain003_pinned_check.py",
     "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md",
     "docs/core/CURRENT_STATE.md",
-    "tests/fixtures/chain003-multi-turn.json"
+    "tests/fixtures/chain003-multi-turn.json",
+    "training/aram_v2_commission.py"
   ],
   "contracts": [
     "docs/architecture/ARAM_V2_ASTRA_RUNTIME_HANDOFF.md",

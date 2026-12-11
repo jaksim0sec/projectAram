@@ -196,7 +196,11 @@ def check_lived(root, source, replay):
         assert "생각접기" in recs["respond"]["messages"][1]["content"]
     elif tid=="lived-explanation-feedback":
         def speech(cid):
-            return recs[cid]["target"].split("@say\\n",1)[1].split("\\n\\n@conclude",1)[0]
+            receipts = recs[cid]["result"]["receipts"]
+            queued = [r["request"] for r in receipts
+                      if r["action"] == "say" and r["status"] == "queued_not_delivered"]
+            assert len(queued) == 1
+            return queued[0]
         assert len(speech("repair"))<len(speech("first"))
         assert len(speech("transfer"))<len(speech("detail"))
         assert "오 이해함" in recs["transfer"]["messages"][1]["content"]
