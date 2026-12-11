@@ -44,3 +44,7 @@ Next: RESEARCH-001/T3 — GPT selection synthesis using the [integrated T2 asses
 ### T1 integration evidence
 
 Evidence commit [`964337e`](https://github.com/jaksim0sec/projectAram/commit/964337eda79952cfc6d24079df629646b1b8d2a0) verified as main after publication; exactly ten research/routing files changed, all four source blob identities match. Remote manual scope, dependency, and changed Markdown link checks: PASS, eight task records, zero errors. [TRACE contract check 48682589988](https://github.com/jaksim0sec/projectAram/actions/runs/48682589988): completed, success. Local full-repository checkout unavailable (GitHub DNS failure); CI is the repository checker evidence. No model or runtime behavior verified. T1 complete within research-only scope. At that checkpoint T2 had not yet run.
+
+### T2 protocol correction
+
+The [assessment](../../research/neural-self-state/ASTRA_ASSESSMENT.md) now specifies independent fresh-process workers, snapshot/token identity checks and disjoint crossed-input versus explicit-conflict scoring. The repository helper was inspected at `1018d18`; a cold-worker driver and real-model results remain NOT RUN. T3 remains the next synthesis stage.
