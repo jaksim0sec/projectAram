@@ -11,7 +11,8 @@
     "notebooks/aram_v2_self_state_screen.ipynb",
     "docs/research/neural-self-state/COLAB_SCREEN.md",
     "docs/research/neural-self-state/cases.template.json",
-    "docs/research/neural-self-state/rubric.template.json"
+    "docs/research/neural-self-state/rubric.template.json",
+    "docs/research/neural-self-state/CARRIER_V3_EVIDENCE.md"
   ],
   "contracts": [
     "docs/research/neural-self-state/T3_SELECTION.md",
@@ -23,5 +24,5 @@
     "RESEARCH-001",
     "CHAIN-002"
   ],
-  "next": "RESEARCH-002/T2: owner/independent reviewers must resolve the immediate revision-receipt vs isolated-prompt eligibility issue, freeze private cases and rubric, provision genuine signed study with two reviewers, then separately authorize pinned T4 inference. Driver CPU/TRACE PASS at d1d5968; actual NOT RUN."
+  "next": "RESEARCH-002: blocked; retain carrier v3 transport-only evidence, exclude prior proposed outcome criteria from current selection. Await separately agreed research objective/design. No execution or adoption."
 }

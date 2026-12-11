@@ -28,3 +28,5 @@ Earlier conversation ranked several candidates before independent evidence; owne
 [T2 analysis](ASTRA_ASSESSMENT.md) and [advisor](T3_ADVISOR.md) are integrated by [T3 selection](T3_SELECTION.md). Research scope complete only; real-model efficacy, implementation and adoption remain unverified/unapproved.
 
 [Colab reference experiment preparation](COLAB_SCREEN.md) (RESEARCH-002): no actual model execution or adoption.
+
+[Carrier v3 retained transport observations](CARRIER_V3_EVIDENCE.md) — supplied run evidence only; no semantic selection or adoption.
