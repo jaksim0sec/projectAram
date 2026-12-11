@@ -20,6 +20,67 @@ from aram_runtime import protocol_sft as durable
 from test_aram_v2_production_pipeline import fixture,make_review
 
 
+
+def owner_cognition_fixture_test(output, snapshot):
+    """Replay the owner's adapted history; preparation is context only, not training approval."""
+    from math import isclose
+    from aram_chain import Generation
+    from training.aram_v2_successor import replay_fixture
+    history=ROOT/"docs/training/pilot-preview/history"
+    source=production.load(history/"aram_v2_cognition_01_adjusted_fixture.json")
+    original_path=history/"aram_v2_cognition_scenario_01-original.json"
+    original=production.load(original_path)
+    assert hashlib.sha1(("blob "+str(original_path.stat().st_size)+"\0").encode()+original_path.read_bytes()).hexdigest()=="528ef52342d2c482b1a26f2ea77f8ffc703b4cfd"
+    adapter=production.load_production_adapter(snapshot)
+    entries=replay_fixture(source,adapter)
+    assert len(entries)==5
+    expected_hv=[(0.5454063666969333,0.05946035575013604),(0.6,0.05),
+                 (0.645908,0.0005),(0.646326,0.0212),(0.665771,0.0178)]
+    expected_q=[[],[-0.15,-0.30,0.15],[0.15],[0.0],[0.0]]
+    expected_notes=[[],[source["seed"]["notes"][1],source["seed"]["notes"][0]],
+                    [source["seed"]["notes"][2],source["seed"]["notes"][1]],[],
+                    [source["seed"]["notes"][0]]]
+    report=[]
+    for i,entry in enumerate(entries):
+        row=entry["row"]
+        event=entry["evidence"]["event"]
+        body=row["messages"][1]["content"]
+        h,v=(float(line.split(": ",1)[1]) for line in body.splitlines()[:2])
+        assert all(isclose(a,b,abs_tol=0.0001) for a,b in zip((h,v),expected_hv[i])), (i,h,v)
+        assert [q["q"] for q in event["q_events"]]==expected_q[i]
+        memory=body.split("[Memory]\n",1)[1]
+        actual_notes=[line.split(": ",1)[1] for line in memory.splitlines() if line.strip()]
+        assert actual_notes==expected_notes[i], (i,actual_notes)
+        assert len(event["memory"])==len(actual_notes)
+        assert row["review"]=="fixture_only"
+        prefix=adapter.encode(row["messages"])
+        batch=trainer.encode(adapter,row,4608,fixture=True)
+        assert batch["input_ids"][:len(prefix)]==prefix
+        assert batch["labels"][:len(prefix)]==[-100]*len(prefix)
+        assert adapter.decode_generated(batch["labels"][len(prefix):])==Generation(row["target"],True)
+        assert source["seed"]["self_text"] in body
+        if i:
+            authored=original["turns"][i-1]
+            assert row["target"].replace("**살아가는 것**","살아가는 것")==authored["output"]
+            actual_previous=body.split("[Previous Thought]\n",1)[1].split("\n\n[Inception]",1)[0]
+            assert actual_previous==authored["input"]["previous_thought"], (i,"carry")
+            inception=body.split("[Inception]\n",1)[1].split("\n\n[Self]",1)[0]
+            if authored["input"]["inception"] is not None:
+                question,answer=authored["input"]["inception"].split("\n")
+                assert question.removeprefix("[나] ") in inception
+                assert answer.removeprefix("[유저] ") in inception
+            else:
+                assert not inception.strip(), (i,inception)
+        report.append({"turn":i,"H":h,"V":v,"memory_count":len(actual_notes),
+                       "q":expected_q[i],"input_tokens":len(prefix),"replay_sha256":row["replay_sha256"],
+                       "role":"context_only" if i==0 else "fixture_only"})
+    output.mkdir(parents=True,exist_ok=True)
+    production.write(output/"owner-cognition-replay.json",{"status":"PASS","training_authorized":False,
+        "scope":"scripted targets, live runtime and pinned tokenizer; no model weights or semantic approval",
+        "turns":report,"entries":entries})
+    print("OWNER_COGNITION_REPLAY_PASS",json.dumps(report,ensure_ascii=False),flush=True)
+
+
 def tokenizer_test(output):
     from huggingface_hub import snapshot_download
     from transformers import AutoConfig, AutoTokenizer, GenerationConfig
@@ -36,6 +97,7 @@ def tokenizer_test(output):
     hashes={p.name:durable.digest(p) for p in sorted(snapshot.iterdir()) if p.is_file()}
     print("TOKENIZER_IDENTITY",json.dumps({"revision":snapshot.name,"files":hashes,
           "transformers":transformers.__version__,"eos":adapter.eos,"tokenizer_eos":tokenizer.eos_token_id}),flush=True)
+    owner_cognition_fixture_test(output, snapshot)
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
         paths=fixture(root)
