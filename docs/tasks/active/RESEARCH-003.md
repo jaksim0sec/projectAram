@@ -35,6 +35,52 @@ Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an effici
 
 두 쌍 모두 미래 상황을 경험 편입에 사용하지 않는다. 전이 소재는 이후 훈련 배치와 중복 검사 후 봉인한다. 기존 T18B/C와 A2–A5는 노출 가능성이 있어 독립 시험으로 세지 않는다. 기존 이력과 관계없는 문자 정렬 과제는 공통 기능 저하 대조로만 쓴다. 후속 자유 사고가 조건별로 달라지는 것은 허용하고 최초 입력만 일치시킨다.
 
+### T8 · Minimum base adaptation decision
+
+Baseline 6d49b4d. **Plan only.** No corpus, release, checkpoint or learning authorized. The current 200/25/25 representative pilot and independent review requirements stand. This smaller research run would require a separately reviewed scope. It cannot qualify the representative pilot.
+
+#### Scope and decision
+
+Choose one shared completion-only LoRA. The smallest diagnostic I would fund preserves three distinct functions in whole five-history units already accepted by the [author batch checker](../../../training/aram_v2_author.py). This is a design minimum under those coverage constraints. The empirical minimum for learned behavior is unknown.
+
+| Training assignment | Function | Failure left ambiguous if removed |
+| --- | --- | --- |
+| T01A–E | Trace repeated claims to their evidence, reconsider independent observations, matched H | Counting mentions can look like evaluating a source |
+| T17A–E | Separate simultaneous causes, test a change in one factor, reconsider evidence, matched V | A recent outcome can be attributed to the wrong feature |
+| T29A–E | Experience from score annotations, return, competing task, exception, quiet ending | Rule exercises alone cannot show whether a personal interest can be used selectively |
+
+Run the existing five-item review separately for each family. Check across all three for repeated tickets, near duplicates, copied phrases, family provenance and exposure. Eight planned solo histories, six free, one interlude. Eight required reuse links, one H pair and one V pair. Preserve actual self-directed runs, meaningful silence, ordinary speech when warranted, and at least one grounded Self change and one justified non-write across the reviewed set. If absent, fail coverage before training. A command receipt alone never establishes learning. No forced length, interest quota, preferred answer or HV-to-choice mapping. This design does not test full dialogue competence.
+
+Budget a further five validation and five sealed histories, one new independent family each. Use a validation family for syntax, continuation, and neutral behavior. Use the sealed family once for prospective choices and evidence revision with consequences, no scripted decisions after the starting input. Provide separate opportunities for both mechanisms and an unrelated control. If a single sealed family cannot cover them, expand held evaluation or mark the missing axis untested. Use independent creators and new IDs. Do not draw from the public orders or repurpose representative reservations. A separate blinded evaluator must check source and causal overlap. The signed three-split path needs reviewed cognition rows in every split. Keep live evaluation openings distinct from teacher targets. Sealed replay is for integrity only, never model selection. Total new work is 25 histories if commissioned, zero newly authored here.
+
+A1–D5 are commissioning material. A1 is a length reference only. Exclude T12, T18, T19 and identity I16–18 to avoid close rehearsal. K/M and R/T remain public diagnostics, outside all three splits. T01 shares an abstraction with R/T. Success there can reflect generic source reasoning. T29 must not teach a universal love of music. Count a thought that rejects the initial interpretation on new evidence as potentially valid.
+
+#### Cost model
+
+Run `python -m experiments.local_heart.formation_budget` from the repository root. [Calculator](../../../experiments/local_heart/formation_budget.py) reads the existing orders and checkpoint constants. [Pinned model configuration](https://huggingface.co/kakaocorp/kanana-2-3b-instruct/blob/6a5d7889964c4c590299d16e309eabab1f73f8a9/config.json), [A1 replay](https://github.com/jaksim0sec/projectAram/actions/runs/48969051489). No model weights required.
+
+- A1 input counts 609/685/693/696, full lengths 660/754/755/753. Four supervised calls sum to 2,922 positions with 239 target positions including EOS. One story gives a planning proxy with no confidence interval. With that mix, 15 histories imply 60 rows, 43,830 processed positions and 3,585 target positions. Two validation passes add 29,220 forward positions. Sealed integrity encoding is separate. Context-only calls contribute no standalone training rows. Rebudget from pinned replay and nonmasked label counts per family before authorization.
+- FP16 frozen Kanana, FP32 LoRA rank 16, alpha 32, dropout .05, seven projections, AdamW, LR 5e-5, seed 42, gradient checkpointing. Single GPU, batch 1, accumulation 6, ten optimizer updates at 60 rows. Save at 5, force a fresh process and resume through 10. Default 20 × 8 can repeat rows. Require a verified one-pass row trace through resume. For actual N, choose the smallest multiple of five at least ten with integer accumulation 1–8 and exact coverage. If none exists, pause for a reviewed partial-batch schedule. Never pad, discard or duplicate a story to meet the schedule.
+- Estimated 3,180,636,672 tied base parameters and 27,000,832 adapter parameters. Base at two bytes plus sixteen bytes per adapter parameter for weights, gradients and Adam moments gives 6.33 GiB before activations, CUDA, workspaces, logits or temporary copies. Adapter tensor payload 103 MiB, two full optimizer checkpoints around 309 MiB each, 721 MiB combined with final adapter before metadata, tokenizer, seals, cache, quarantine and base. Measure peak at longest actual ticket. No fit guarantee for a particular GPU. Keep Yoga for inference and later local evaluation.
+- Training alone at hypothetical 40/80/160 **full sequence positions per second** costs 18.3/9.1/4.6 minutes. Total seconds ≈ 43830/train_rate + 29220/eval_rate + startup, save, restart and finalization. At 80/s only 52 seconds remain in ten minutes before validation. Even at 160/s with evaluation at 320/s only 235 seconds remain for all overhead. No measured GPU rate or price. Paid cost is billed seconds × applicable rate. Do not schedule Colab on these assumptions. Check measured end-to-end feasibility first.
+- Diagnostic inference is separate. Four public openings × two models × up to three calls = at most 24 calls per decoding seed. Five sealed openings under the same cap add up to 30. Count aborted and malformed paths. Do not use these trials to tune the shared model.
+
+#### Reuse and blockers
+
+Reuse the current ticket renderer, pinned completion mask including EOS, link and flow checks, blind matching, split checks, checkpoint sealing and recovery logic. Notes and previous thought are input context. Keep the legacy appraisal and relevance heads out. No auxiliary teacher, joint training, personal weight writer or online optimizer.
+
+1. The [authoring contract](../../training/COGNITION_AUTHORING.md) stops at pending review. Independent signing, near-duplicate audit and a cognition-v1 release bridge are missing. Never relabel a fixture or bypass the older exporter.
+2. [Trainer](../../../training/aram_v2_exp1.py) inspect_export handles successor rows, but run explicitly rejects successor execution. Its identity still uses SCHEMA and fingerprint() with the legacy default, without runtime_profile. [Inference](../../../aram_chain/trained_model.py) requires the sealed cognition profile and encoding marker. Removing the rejection alone would yield an incompatible artifact. Preserve the lock. Before a future run require an authorized successor identity, correct runtime hash, seal and loader round trip plus rejection of wrong profiles, swapped manifests and stale receipts.
+3. Require fresh fault-test evidence bound to the exact trainer and persistence files, mounted durable output, sealed recovery probe and resume. Historical CPU recovery evidence does not authorize execution. Verify that a cross-machine base reference resolves on the Yoga. Never patch the marker after sealing.
+
+#### Decision after learning
+
+Freeze the only final checkpoint and compare with the unchanged base under identical native inputs. First separate parser failures, lost carry, unavailable observations and unsupported decisions. Malformed base responses diagnose interface mismatch only. Score without condition labels or teacher forcing. Run the retrospective protocol below. Continue only if both domains show a grounded distinction beyond role copying or contingency calculation. If only the protocol improves, record formation as unconfirmed. Do not automatically add epochs.
+
+On fresh sealed opportunities require an earlier self-selected action or inspection, observed consequence and later free reconsideration. Keep external opportunities matched. Do not force histories to diverge. A mere supplied autobiographical premise cannot pass. If both models already show the effect, record no demonstrated training gain. If the effect is absent even with evidence, stop personal editing. Freeze the behavioral distinction before opening transfer tasks. Strip the relevant evidence from every input channel, reset KV and compare identical tickets. If no loss occurs, investigate leakage and skip unnecessary edits. Only a repeatable loss motivates the T8 own/swapped/zero comparison above. Derive private deltas exclusively from prior experience. Never use evaluation answers or future reactions to fit them. Preserve independent revision, unrelated task, rollback and device gates.
+
+**Verification.** Local budget and history suite passed 22 tests, one optional Torch dependency skip. Arithmetic and plan coverage checked. No production, training, throughput measurement or learned result.
+
 ### T8 · Evaluation histories at baseline 8ddaddf
 
 **Scope.** Owner authorized two evaluation history pairs only. [Fixtures](../../../experiments/local_heart/formation.json) and [renderer](../../../experiments/local_heart/formation.py) are isolated from the corpus. English documentation and code, Korean stimuli to match cognition-v1. This supersedes the pending history authorization above. No generated continuation, teacher label, transfer item, training job or model write.

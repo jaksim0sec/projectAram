@@ -12,5 +12,5 @@
   ],
   "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
   "dependencies": ["CHAIN-004"],
-  "next": "T8 retrospective pairs K/M and R/T reserved. Await separately authorized compatible learned checkpoint with provenance before visible-history readout. No corpus production, training or editing. T2 device checks pending."
+  "next": "T8 budget scoped at 15/5/5 for a separate diagnostic only. Check signed successor release, profile identity and loader compatibility before any GPU decision. No production, training or personal edits. T2 device checks pending."
 }

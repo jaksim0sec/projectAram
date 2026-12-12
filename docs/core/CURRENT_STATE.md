@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Proposed separate 15/5/5 diagnostic. Successor signing and trainer identity remain unresolved. No corpus or learning.
+
 2026-12-12 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Two evaluation-only history pairs rendered in cognition-v1. Retrospective interpretation and autonomous formation remain untested.
 
 2026-12-12 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) 1차 목표는 경험에 따른 판단 형성, 재시작 후 무단서 전이, 새 근거에 따른 수정의 실기기 입증이다. A1은 연속 사고 자료이며 독립 검증 이력이 부족하다.

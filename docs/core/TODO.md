@@ -1,5 +1,7 @@
 # Aram 전역 TODO
 
+- [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Scope and budget first formation probe. Keep execution disabled pending signed successor release and verified reload.
+
 - [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Two matched retrospective pairs reserved. Hold learned readout for a compatible checkpoint with verified provenance. Corpus and training holds remain.
 
 - [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) 기호와 비기호 판단의 대조 조건과 독립 전이 소재 분리 완료. 문항은 미작성. 생산과 학습 보류 유지.

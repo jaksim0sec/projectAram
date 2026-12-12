@@ -600,3 +600,30 @@ class FormationTest(unittest.TestCase):
             self.assertEqual(counts, {(True, arm == "T"): 4, (False, arm == "R"): 4})
             self.assertEqual(keys, {(p, k, c): 2 for p in range(2)
                                     for k in "가나" for c in (True, False)})
+
+
+class FormationBudgetTest(unittest.TestCase):
+    def test_plan_is_counted_from_existing_families(self):
+        from experiments.local_heart.formation_budget import budget
+        b = budget()
+        self.assertFalse(b["training_authorized"])
+        self.assertEqual(b["histories"], 15)
+        self.assertEqual(b["flows"], {"solo": 8, "free": 6, "interlude": 1})
+        self.assertEqual((b["links"], b["paired_arms"]), (8, {"H": 2, "V": 2}))
+        self.assertEqual((b["train_positions"], b["loss_positions"]), (43830, 3585))
+        self.assertEqual(b["adapter_params"], 27000832)
+        self.assertEqual(b["retained_MiB"], 721)
+
+    def test_no_rounding_or_invented_rows(self):
+        from experiments.local_heart.formation_budget import schedule
+        self.assertEqual(schedule(60), dict(steps=10, accum=6, saves=2))
+        self.assertIsNone(schedule(61))
+        with self.assertRaises(ValueError):
+            schedule(0)
+        for n in range(1, 321):
+            plan = schedule(n)
+            if plan:
+                self.assertEqual(plan["steps"]*plan["accum"], n)
+                self.assertEqual(plan["saves"]*5, plan["steps"])
+                self.assertGreaterEqual(plan["steps"], 10)
+                self.assertLessEqual(plan["accum"], 8)
