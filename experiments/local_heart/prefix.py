@@ -37,3 +37,7 @@ if __name__=="__main__":
     rows = count(inputs(adapter))
     assert len(rows)==4 and all(0<n<length for length,n in rows[1:])
     print("A1_PREFIX_IDS",rows)
+    import sys
+    if "--tiny-transport" in sys.argv:
+        from .transport_probe import tiny
+        tiny(adapter)

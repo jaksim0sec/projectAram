@@ -197,6 +197,43 @@ class ContextTest(unittest.TestCase):
                 check_splits(fit,[replace(valid[0],**attrs)])
 
 
+@unittest.skipUnless(np_ok,"numpy")
+class DirectTest(unittest.TestCase):
+    def test_same_interaction_different_goal(self):
+        from dataclasses import replace
+        import numpy as np
+        from experiments.local_heart.context import contrasts
+        from experiments.local_heart.context_probe import panels
+        from experiments.local_heart.transport import solve,direct_score
+        row = panels(1)[0][0][0]
+        a = row.residuals[0,0]
+        v = contrasts([row])[0]
+        for focal,ref,sham in ((1,0,0),(0,-1,0),(0,0,-1),(-1,-2,0)):
+            r = np.array([[a,a+focal*v,a+sham*v],[a,a+ref*v,a]])
+            np.testing.assert_allclose(contrasts([replace(row,residuals=r)])[0],v,atol=1e-10)
+            if not focal:
+                with self.assertRaisesRegex(ValueError,"no direct"):
+                    solve(row.keys[:1],(r[0,1]-a)[None],row.keys[1:])
+        scores = direct_score(np.zeros((3,2)),[[1,0],[1,1],[-.01,0]],
+                              [[1,0],[1,0],[.01,0]],floor=1e-8)
+        self.assertLess(scores["relative"],.03)
+        self.assertEqual((scores["reversed"],scores["false_moves"]),(1,1))
+        self.assertIsNone(scores["rows"][1])
+
+    def test_direct_guard_and_null(self):
+        import numpy as np
+        from experiments.local_heart.transport import solve,direct_score
+        a,b,c = np.eye(3)
+        edit = solve([a+c,b+c],[a,-a],[c])
+        np.testing.assert_allclose(edit.shift(c),0,atol=1e-7)
+        np.testing.assert_allclose(edit.shift([a,b]),[a,-a],atol=.003)
+        with self.assertRaises(ValueError):
+            solve([a],[a],[a])
+        nothing = direct_score([a],[a],[a],floor=0)
+        self.assertIsNone(nothing["relative"])
+        self.assertEqual(nothing["false_moves"],0)
+
+
 @unittest.skipUnless(ml,"pinned CPU dependencies required")
 class TinyTest(unittest.TestCase):
     def test_cpu(self):
@@ -382,3 +419,40 @@ class TinyTest(unittest.TestCase):
                 self.assertIsNone(h._original)
                 h.clear()
                 torch.testing.assert_close(h.observe(plain).logits,a.logits,atol=2e-5,rtol=1e-4)
+
+                # Same captured pairs -> same edit -> predicted and actual held logits.
+                from experiments.local_heart.transport import capture, compare, preview
+                inputs = [[2,k,5,6,7,8,9] for k in (13,14,15,16)]
+                pairs = [(capture(h,p,[3,5,6]),capture(h,p[:1]+[11]+p[1:],[4,6,7]))
+                         for p in inputs]
+                protected = capture(h,guard,[5])
+                independent = capture(h,guided,[5])
+                report,methods = compare(h,pairs,protected,independent)
+                for site,layer in (("attn",h.model.model.layers[-1].self_attn.o_proj),
+                                   ("down",h.proj)):
+                    self.assertLess(report[site]["guard"]["drift_rms"],1e-5)
+                    predicted = preview(h,pairs[-1][0],**methods[site])
+                    h.clear()
+                    baseline = h.observe(inputs[-1]).logits
+                    if packed and site=="attn":
+                        # W8 o_proj is not an editable float matrix. Test only preview.
+                        np.testing.assert_allclose(preview(h,pairs[-1][0],site)[-1],
+                                                   baseline.numpy(),atol=3e-5)
+                        continue
+                    change = methods[site]["edit"]
+                    saved = layer.weight.detach().clone()
+                    try:
+                        with torch.no_grad():
+                            layer.weight.addmm_(torch.from_numpy(change.left),torch.from_numpy(change.right))
+                        warm = h.observe(inputs[-1])
+                        self.assertEqual(warm.evaluated,1)
+                        self.assertGreater((warm.logits-baseline).norm().item(),1e-6)
+                        h.clear()
+                        for n,pos in enumerate((3,5,6)):
+                            actual = h.observe(inputs[-1][:pos+1]).logits
+                            np.testing.assert_allclose(actual.numpy(),predicted[n],atol=3e-5)
+                        torch.testing.assert_close(warm.logits,actual,atol=3e-5,rtol=1e-4)
+                    finally:
+                        with torch.no_grad():
+                            layer.weight.copy_(saved)
+                    torch.testing.assert_close(h.observe(inputs[-1]).logits,baseline,atol=3e-5,rtol=1e-4)
