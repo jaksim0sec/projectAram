@@ -1,5 +1,9 @@
 # First Aram V2 authoring pilot · TRAIN-001/T2
 
+## 적용 범위 — 2026-12-13
+
+현재 코드의 대표 파일럿은 아래 250개 이력(200/25/25) 계획이다. T8의 15/5/5는 T01·T17·T29 A–E를 쓰는 별도 최소 진단으로 대표 모집단의 비율을 충족했다고 해석하지 않는다. 현재 세 A 슬롯만 생산·검토 범위다. 새 슬롯, 전체 생산, 실제 학습은 별도 승인 대상이다. A1–D5 준비 묶음, I01–I20 정체성 대조, 이전 profile의 작업표 역시 서로 합산하지 않는다. 이전/현행 비율과 실제 배정 코드를 보존한다. 변경 비율의 사용자 승인 근거는 이번 정리에서 재확인되지 않았으므로 변경/복원 결정은 보류한다. 교육 목적 충돌은 [작성 진입점의 보류 항목](COGNITION_AUTHORING.md#unresolved-design-questions--do-not-settle-during-authoring)으로 전달한다.
+
 ## cognition-pilot-v2 · 현재 배정
 
 [작성 진입점](COGNITION_AUTHORING.md)에서 시작한다. [40개 훈련 계열](cognition-families.json)과 [배정 코드](../../training/aram_v2_curriculum.py)가 현행 작업표다. `python -m training.aram_v2_author --curriculum`으로 재계산한다. 아래 수치는 대표 파일럿의 **독립 이력 수**다. 발화 횟수, 토큰 비율, 검증된 최적값과 구분한다.
