@@ -1,6 +1,6 @@
 # Aram 전역 TODO
 
-- [ ] [RESEARCH-003/T7](../tasks/active/RESEARCH-003.md) · 초기 학습과 편집을 함께 설계하기 전 독립 이력·미사용 과제 확보와 비용을 확인한다. T6의 관측량 최적화는 보류한다.
+- [x] [RESEARCH-003/T7](../tasks/active/RESEARCH-003.md) · 기존 이력과 연산량 점검 완료. 독립 이력이 부족해 공동 학습 실험은 보류한다. 이후 별도 승인된 기본 학습에서 근거가 보일 때 주관이 형성되는지 먼저 확인한다.
 - [x] [RESEARCH-003/T5](../tasks/active/RESEARCH-003.md) · 단일 관측과 여러 관측에서 부분 약화 후 인접 입력의 간섭과 보류율을 비교한다.
 - [ ] [RESEARCH-003/T2](../tasks/active/RESEARCH-003.md) · Separate Yoga latency/peak RAM, Kanana off-target drift and transfer before deciding on adoption. Existing training and data holds unchanged.
 

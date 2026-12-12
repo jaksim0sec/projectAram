@@ -273,3 +273,7 @@ Owner clarification supersedes the cold-start correction at f3a4e40. [A1](../../
 ### T2 · Seven retained Note slots
 
 Owner revision from 27b6213. [Runtime](../../architecture/ARAM_V2_SUCCESSOR_PROFILE.md) retains seven slots within the chain. Supervision remains completion-only. [A1](../../../data/candidates/cognition-v1/A1.json) now carries two retrieved records through calls 2–4, only the comic matters to the later interpretation. Supersedes previous disappearance expectations. Local unittest discovery 273 passed, one CPU dependency skip. Tests cover write priority, capped fresh retrieval, no-cue and miss, overflow, retention after restart, disclosure limits and chain reset. Require new tickets for changed fingerprints. Learned selectivity still untested.
+
+### T2 · Read-only portability correction at 48a66ea
+
+[RESEARCH-003/T7](RESEARCH-003.md) exposed an import-time POSIX lock dependency on Windows. Load fcntl only when entering the production writer and fail before filesystem changes when unavailable. Read-only diagnostics now pass the Windows CPU suite. Production locking remains POSIX-only. Linux production checks passed. No release, generation or training policy changed.
