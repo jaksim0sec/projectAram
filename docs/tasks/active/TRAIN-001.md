@@ -249,3 +249,7 @@ Local controls on structural fixtures cover 200 orders, both axes, single-family
 ### T2 · 2026-12-12 speaker and preference refinement
 
 Owner update from b90d0605. Cognition tickets mark incoming speech and successful local @ask replies [상대]. Preserve original fixture quotes and legacy profile. Rebuild affected tickets. [Authoring](../../training/COGNITION_AUTHORING.md) and producer-only briefs distinguish grounded formation, graded reactions, direct use of existing Self and rare narrowing (T30D). Meaning remains an independent review decision. Local unittest discovery passed 270 with one CPU ML dependency skip. No weights changed.
+
+### T2 · 2026-12-12 identity comparisons
+
+Baseline c7a0ef3. Owner requested grounded behavior across sparse and established Self. [Identity pack](../../training/COGNITION_AUTHORING.md) I01–I15 provides independent starting states only. Twelve one-variable contrasts include ordinary introduction, continuity, uncertainty, choice and H/V. Tests use mechanical outputs and verify actual rendered inputs, producer isolation and rejection of changed openings. Local unittest discovery 271 passed, one CPU dependency skip. Semantic review and learned generalization remain open.

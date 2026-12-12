@@ -100,7 +100,9 @@ def orders(pack="core"):
         pilot = curriculum.pilot_orders(catalog)
         require(not slots.keys() & pilot.keys(), "overlapping order IDs")
         slots.update(pilot)
-    require(pack in (None, "pilot") or pack in families, "unknown pack")
+    if pack in (None, "identity"):
+        slots.update(curriculum.identity_orders(catalog))
+    require(pack in (None, "pilot", "identity") or pack in families, "unknown pack")
     return {k:v for k,v in slots.items() if pack is None or v["pack"] == pack}
 
 
@@ -168,6 +170,11 @@ def draft(source, adapter=None):
     if slot.get("match"):
         m = slot["match"]
         require(all(source["seed"][k] == m[k] for k in ("h","v")), "wrong paired seed")
+    if slot["pack"] == "identity":
+        require(source["seed"] == slot["opening"]["seed"] and answers is None
+                and turns[0].get("user") == slot["opening"]["user"]
+                and not turns[0].get("new") and not turns[0].get("resume")
+                and turns[0].get("purpose","supervised") == "supervised", "identity opening changed")
     policy = Policy(profile=COGNITION_PROFILE, commands=commands)
     chain = Chain(":memory:", policy=policy, answers=answers)
     check = None if adapter is None else adapter.encode
@@ -326,6 +333,7 @@ def check_batch(sources, adapter):
                 pairs.append(pair)
     return dict(status="pending_review", training_authorized=False, split="train", pack=first["pack"],
                 coverage=dict(counts), matched_openings=pairs,
+                identity_comparisons=curriculum.identity_contrasts(results) if first["pack"]=="identity" else [],
                 target_tokens=dict(exposure), flows=dict(Counter(r["flow"]["plan"] for r in results)),
                 supervised_calls=len(seen), reports=results)
 

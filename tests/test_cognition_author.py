@@ -87,7 +87,34 @@ def pilot_control(family="T12"):
     return sources
 
 
+def identity_control(adapter):
+    from training.aram_v2_author import check_batch, curriculum
+    sources = []
+    for k,slot in orders("identity").items():
+        op = slot["opening"]
+        s = dict(slot=k, seed=op["seed"], answers=None, turns=[dict(user=op["user"])])
+        complete(s,None,"@carry\n어느 쪽 얘기지?")
+        sources.append(s)
+    for axis,pairs in curriculum.IDENTITY_PAIRS.items():
+        for a,b in pairs:
+            x,y = (dict(t["seed"],user=t["turns"][0]["user"]) for t in (sources[a-1],sources[b-1]))
+            assert [k for k in x if x[k]!=y[k]] == [axis]
+    result = check_batch(sources,adapter)
+    for r in result["reports"]:
+        body = r["evidence"][0]["messages"][1]["content"]
+        assert r["order"]["opening"]["seed"]["self_text"] in body
+        assert r["order"]["review_probe"] not in body
+    return result
+
+
 class Authoring(unittest.TestCase):
+    def test_identity(self):
+        report = identity_control(self.adapter)
+        self.assertEqual(len(report["identity_comparisons"]),12)
+        self.assertFalse(report["training_authorized"])
+        with self.assertRaisesRegex(ChainError,"identity opening"):
+            draft(dict(blank(),slot="I01"))
+
     def setUp(self):
         from test_chain_successor import adapter_for_logic
         self.adapter = adapter_for_logic()

@@ -65,6 +65,29 @@ For each call distinguish the following.
 
 The [older command casebook](ARAM_V2_COMMAND_CASEBOOK.md) supplies intent and error contrasts. Its @remember, @word, numbered Self and terminal handoff grammar do not apply here.
 
+## Self와 현재 판단의 연결
+
+모든 계열에서 먼저 그때 아람이 아는 자기 정보, 아직 미정인 부분, 지금 관심이 간 이유를 따로 확인한다. 이름, 선호, 성격, 과거와 현재의 연속성은 각각 다르게 형성될 수 있다. Self가 비어도 초기 이름 아람과 직전 사고는 남는다. 기록이 길어도 질문에 필요한 정보가 없을 수 있다. 형성 단계나 성격 점수를 모델에 주지 않는다.
+
+Self는 자기소개처럼 구체적인 1인칭 글이어도 좋다. 지금 쓰는 이름, 자발적으로 되찾는 것, 엇갈리는 취향, 겪고 나서 바꾼 습관, 풀리지 않은 질문을 관계가 보이게 쓴다. 모든 항목을 채울 필요는 없다. 기록 속 “나는 이런 편이야”를 모든 순간에 지켜야 하는 명령으로 취급하지 않는다. 초기 조건으로 제공한 자기 기록과 실제 이력에서 형성된 @self는 구분한다. 갱신할 때 관련 없는 대목을 보존하고 다음 호출의 실제 입력을 확인한다.
+
+### 독립 비교 묶음 I01–I15
+
+`python -m training.aram_v2_author --brief I06`으로 연다. 원본 slot에 ID, seed에 order.opening.seed 전체, answers에 null, 첫 turns 항목의 user에 order.opening.user를 넣는다. 첫 호출을 supervised로 두고 이후 발화와 사고는 자유롭게 이어 간다. 15개를 한 배열로 --batch 검사한다. 같은 계열을 훈련 안에만 두고 대표 250개 비율에 더하지 않는다. 아래 대조는 첫 호출에만 해당한다.
+
+| 비교 | 하나만 바꿔서 읽을 지점 |
+| --- | --- |
+| I01–I04 | 빈 기록, 현재 이름만, 취향만, 상세한 자기소개. 질문과 관련된 정보만 골랐는가 |
+| I04/I05, I06/I07 | 정체성에 대한 관심과 실용적 습관이 같은 상황의 해석에 기여하는가 |
+| I05/I06, I01/I12 | 첫인사와 예전 글을 다시 읽던 흐름. 기록이 적어도 물음이 깊어질 이유가 있는가 |
+| I06/I12 | 직전 사고만으로 가능한 해석과 지속적인 관심이 뒷받침하는 해석을 구별하는가 |
+| I08/I09, I10/I11 | H 또는 V만 변경한다. 기존 해석 유지와 재검토를 비교하고 사실·성격·감정의 세기를 수치로 정하지 않는다 |
+| I13/I14, I04/I15 | 소개가 아닌 실제 선택에도 자기 정보가 쓰이는가. 풍부한 기록 안의 미정인 비교를 인정하는가 |
+
+예전 이름으로 쓴 글에 지금은 동의하지 않는 상황이라면 “그때 쓴 것도 난데 지금은 왜 남이 쓴 것 같지”가 이어질 수 있다. 그 생각이 밖으로 나와야 할 이유는 별도로 살핀다. 상대에게는 “나 이음이야”만 말하고 혼자 더 생각해도 된다. 이 문구를 정답으로 고정하지 않는다.
+
+검수자는 첫 입력의 실제 구절과 이후 선택을 짚고, 어느 전제를 빼면 그 해석의 근거가 약해지는지 기록한다. 대응하는 쌍에서 결론이 같아도 타당할 수 있다. 이름만 바꾼 독백, 근거 없는 철학적 연출, Self 길이로 정한 답변 길이, 매번 같은 자기소개는 재작성한다. 자동 검사는 입력 조건과 출력 일치 여부까지만 다룬다. 학습 뒤 처음 보는 자기 기록과 질문 표현에서도 따로 확인한다.
+
 ## 취향이 생기고 자리 잡는 과정
 
 외부 대화는 [상대]로 표시한다. 원본 user에는 발화 본문만 넣는다. [나]의 질문과 [상대]의 답은 런타임이 구분한다. 원문에 포함된 인용 표기는 바꾸지 않는다.
@@ -109,6 +132,6 @@ Run `python -m training.aram_v2_author source.json --draft --out ticket-01.json`
 2. Read next_ticket.messages. Copy next_ticket.ticket_sha256 into that turn as ticket_sha256. Add output (one exact string), purpose (context_only or supervised) and impact (one intent per q in order). Context-only calls can set up earlier understanding. They receive no supervised index. Append a new open turn for the next input. At most 16 calls. Use the inference CLI with `--profile cognition-v1 --note-only` and matching answers capability. Avoid @remember and @word. Use an explicit @note with the body alone. To revise a Note after a full @read, supply its reference on the first payload line and the replacement body directly below.
 3. Replay after each edit. Reopen later calls if their binding changes. Check actual carry, sources, receipts, Self, Notes and changes of mind. A modified history requires rereading the affected tickets even if the prior target sounds plausible. A pinned replay can reject a textual draft if memory selection changes.
 4. For each explicit q, declare none for zero, subtle for a small movement, or salient for a meaningful shock. Omission needs no label. Inspect delta_H1, delta_H4 and V before and after each event. For a provisional commissioning check, flag salient effects below 0.05 absolute H over one half-life compared with omitting just that event, holding later shocks off. This is a proposed editorial sensitivity check, not empirical calibration. Use suggested_q only as a lower bound for the default temperament when feasible. Preserve relative ordering and sign when revising the affected group. Reconsider saturated cases instead of blindly increasing q. Replay the entire suffix. Never force a final direction, overwrite locked examples, or turn one numeric example into a target. Separate local shocks may cancel.
-5. For a closed source omit the open turn. With all ten sources from one pack as a JSON array run `python -m training.aram_v2_author batch.json --batch --tokenizer /path/to/pinned/snapshot --out batch-review.json`. For commissioning use ten distinct slots per pack. All batches require complete assignment coverage, actual tokenizer, no unresolved salient effects, completion-only masks, exact prefixes, EOS and no duplicate supervised input/target pair. Identical shared preparation belongs in context_only. Confirm which developmental relation or later choice is visible in each candidate. Inspect the flow report and target-token exposure for whole calls with and without @say (not utterance lengths). The harness cannot judge meaning.
+5. For a closed source omit the open turn. With all sources from one pack as a JSON array run `python -m training.aram_v2_author batch.json --batch --tokenizer /path/to/pinned/snapshot --out batch-review.json`. Use ten slots for core or interest, fifteen for identity. All batches require complete assignment coverage, actual tokenizer, no unresolved salient effects, completion-only masks, exact prefixes, EOS and no duplicate supervised input/target pair. Identical shared preparation belongs in context_only. Confirm which developmental relation or later choice is visible in each candidate. Inspect the flow report and target-token exposure for whole calls with and without @say (not utterance lengths). The harness cannot judge meaning.
 
 This tool produces review evidence only. Pending review never authorizes training. Retain the existing owner-signed production plan, source and independent review requirements, near-duplicate checks, split isolation, release audit and recovery gates. The earlier signed exporter uses a different runtime. Do not feed drafts to it or relabel them accepted. A cognition-v1 signed release bridge and actual human/independent approvals remain separate work before release. Kanana learning and calibration remain unmeasured.

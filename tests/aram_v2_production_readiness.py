@@ -99,11 +99,11 @@ def tokenizer_test(output):
     print("TOKENIZER_IDENTITY",json.dumps({"revision":snapshot.name,"files":hashes,
           "transformers":transformers.__version__,"eos":adapter.eos,"tokenizer_eos":tokenizer.eos_token_id}),flush=True)
     owner_cognition_fixture_test(output, snapshot)
-    from test_cognition_author import pinned_control, flow_source, pilot_control
+    from test_cognition_author import pinned_control, flow_source, pilot_control, identity_control
     from training.aram_v2_author import check_batch, orders
     candidate_adapter = production.load_production_adapter(snapshot)
     author_report = pinned_control(candidate_adapter)
-    flow_checks = {}
+    flow_checks = {"identity": identity_control(candidate_adapter)["identity_comparisons"]}
     for family in ("T01","T12"):
         pilot = check_batch(pilot_control(family), candidate_adapter)
         assert len(pilot["matched_openings"]) == 1 and not pilot["training_authorized"]

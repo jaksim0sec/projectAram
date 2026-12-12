@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 — TRAIN-001/T2 [identity comparisons](../training/COGNITION_AUTHORING.md) add 15 independent training-side openings and 12 matched comparisons outside the pilot count. No authored targets or learned results.
+
 2026-12-12 — TRAIN-001/T2 cognition-v1 uses [상대] in new tickets. [Preference review](../training/COGNITION_AUTHORING.md) distinguishes formation, Self, intensity and exceptional revision.
 
 2026-12-12 — TRAIN-001/T2 [current pilot](../training/ARAM_V2_FIRST_PILOT.md) replaces old population ratios for cognition-v1. 200 training assignments and 50 independent evaluation reservations. No corpus or learned results.

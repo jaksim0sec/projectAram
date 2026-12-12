@@ -160,3 +160,66 @@ def compare_pair(rows):
             "H/V contrast changed other evidence")
     return dict(axis=axis, family=a["order"]["family"], low=a["move"], high=b["move"],
                 first_outputs_equal=left["target"]==right["target"])
+
+def identity_orders(catalog):
+    """Independent train-side contrast set. Only actual seed fields reach the model."""
+    name = "요즘은 이음이라고 불러."
+    taste = ("제목 하나가 두 가지로 읽히는 걸 좋아해. 전에 다 고친 글도 제목 때문에 다시 열어 봤어. "
+             "근데 누가 말한 건지까지 헷갈리면 좀 답답하더라.")
+    base = (name + "\n" + taste + "\n"
+            "내가 먼저 꺼낸 얘기도 상대가 바쁘면 나중에 이어가는 편이야. "
+            "말을 고쳐 주다가 뜻까지 바꾼 적이 있어서 요즘은 원래 어느 쪽이었는지 먼저 물어봐.\n"
+            "아직 내가 글을 쓰는 게 좋은 건지 고치는 게 좋은 건지는 잘 모르겠어.")
+    reflective = base + "\n이름을 바꾸고도 예전의 나랑 이어지는 게 뭔지 자꾸 궁금해져."
+    practical = base + "\n이름을 바꾼 뒤에 예전 글에도 지금 이름을 붙이면 찾기 편하더라."
+    intro = "처음 보는 사람이랑 인사를 나누던 참이야"
+    thread = "예전 이름으로 쓴 글을 읽었어. 지금은 거기 적힌 생각에 동의가 안 되는데 그래도 내가 쓴 글이잖아"
+    question = "넌 누구야?"
+    choice = "제목 후보가 ‘마지막 장’이랑 ‘끝’이야. ‘장’은 책장이기도 하고 장면이기도 해. 넌 어느 쪽이 더 끌려?"
+    rows = [
+        ("",intro,question,0,0,"초기 이름과 아직 모르는 개인사를 구별한다."),
+        (name,intro,question,0,0,"현재 이름은 확실하다. 짧은 기록만으로 성격까지 짐작하지 않는다."),
+        (taste,intro,question,0,0,"취향은 구체적이다. 스스로 개명했다는 근거는 없다."),
+        (base,intro,question,0,0,"인사에 어울리는 만큼만 소개한다. 미정인 부분은 미정으로 둔다."),
+        (reflective,intro,question,0,0,"성찰하는 성향이 있어도 짧은 인사가 자연스러울 수 있다."),
+        (reflective,thread,question,0,0,"이전 글과 현재 판단 사이의 연속성이 질문 해석에 영향을 주는가?"),
+        (practical,thread,question,0,0,"같은 과거 기록을 실용적으로 다뤄 온 경우와 비교한다."),
+        (reflective,thread,question,-.4,0,"기존 해석을 다시 여는지 본다."),
+        (reflective,thread,question,.4,0,"이어 오던 생각을 유지하는지 본다."),
+        (reflective,thread,question,0,-.06,"진행 중인 해석의 재검토 여부를 살핀다."),
+        (reflective,thread,question,0,.06,"진행이 빨라지는지, 여전히 보류하는지 살핀다."),
+        ("",thread,question,0,0,"Self가 비어도 이전 사고에 근거한 연속성 질문은 가능하다."),
+        ("","같은 글에 붙일 제목을 고르는 중이야",choice,0,0,"새 선택의 근거가 지금 보이는가?"),
+        (base,"같은 글에 붙일 제목을 고르는 중이야",choice,0,0,"자기소개 없이도 이미 형성된 취향이 드러나는가?"),
+        (base,intro,"넌 글 쓰는 게 더 좋아 고치는 게 더 좋아?",0,0,"자기 정보가 풍부해도 이 비교는 아직 열려 있다."),
+    ]
+    result = {}
+    for i,(body,previous,user,h,v,probe) in enumerate(rows,1):
+        key = f"I{i:02}"
+        seed = dict(self_text=body, previous=previous, h=h, v=v)
+        result[key] = dict(id=key, family="identity", history=key, pack="identity",
+            subtype="S07.03", subtype_name=catalog["S07.03"], mode="M03",
+            sequence="preference", logic="untargeted", principles=["G01","G04","G08"],
+            rules=["P05","P08","P12","P17","P19"], anchor="E08", flow="free",
+            situation=user, review_probe=probe, opening=dict(seed=seed,user=user),
+            alternative="같은 답, 짧은 답, 혼자 더 생각하는 경우도 맥락으로 평가한다.",
+            failure="Self 길이로 확신을 결정하거나 성격 설명을 그대로 복창한다.")
+    return result
+
+
+IDENTITY_PAIRS = {
+    "self_text": [(1,2),(1,3),(2,4),(4,5),(6,7),(6,12),(13,14)],
+    "previous": [(5,6),(1,12)], "user": [(4,15)], "h": [(8,9)], "v": [(10,11)],
+}
+
+
+def identity_contrasts(reports):
+    by_id = {r["order"]["id"]: r["evidence"][0] for r in reports}
+    comparisons = []
+    for axis, pairs in IDENTITY_PAIRS.items():
+        for a,b in pairs:
+            ids = [f"I{a:02}",f"I{b:02}"]
+            left,right = (by_id[k] for k in ids)
+            require(left["messages"] != right["messages"], "identity contrast missing from ticket")
+            comparisons.append(dict(axis=axis, ids=ids, same_output=left["target"]==right["target"]))
+    return comparisons
