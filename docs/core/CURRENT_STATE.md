@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-13 · [TRAIN-001/T2](../tasks/active/TRAIN-001.md) Current cognition-v1 authoring documentation reconciled through the [single source route](../training/COGNITION_AUTHORING.md). Earlier examples, case IDs and allocation values preserved; obsolete wire/scoring rules historically scoped. Educational conflicts and ratio approval provenance unresolved. Three existing drafts remain pending review; no runtime, data or training change.
+
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) T01A, T17A and T29A only. Ten authored calls passed pinned replay. Await owner review before expansion.
 
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Approved minimum revision implemented. T8 authoring and signed review tooling verified. No corpus or training permission.
