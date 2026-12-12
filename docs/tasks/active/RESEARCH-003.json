@@ -12,5 +12,5 @@
   ],
   "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
   "dependencies": ["CHAIN-004"],
-  "next": "RESEARCH-003/T5: compare neighborhood preservation against single-key controls. T2 device measurements still pending."
+  "next": "RESEARCH-003/T6: test observation budgets and rare failures. T2 device measurements still pending."
 }

@@ -90,3 +90,29 @@ Base f20405f. Opt-in offline experiment only. Preserve T4, the training hold, ex
 - C2. Compare one vs multiple anchors, raw vs matched targets and pooled directions on untouched synthetic neighborhoods. Report target error, neutral drift, leakage after selective attenuation and screening refusals independently. Include contexts with the same token and opposite or absent effects.
 - C3. Hold out surface and origin groups. Verify negative controls including reversed shortcuts, contaminated effects and a non-identifiable case. Explicitly distinguish measurement from causation.
 - C4. Exercise read-only observation on random tiny CPU Qwen3 with no teacher labels. Check baseline invariance and existing T4 tests. Run python -m unittest discover -s tests -p test_local_heart.py -v, python -m experiments.local_heart.context_probe and node tools/check-infra.mjs. No inference about learned Aram.
+
+### T5 evidence · a74a7d1
+
+C1–C3 synthetic checks PASS for the stated numerical tests. Identification of the underlying cause remains PARTIAL. The estimator receives neither token counts nor preference labels. It measures a history-by-context interaction, assumes a matched reference and pools paired input/output projections per investigator-specified group. See the [procedure](../../../experiments/local_heart/README.md). No literature priority or cognitive capability is claimed.
+
+Reproduce with `OPENBLAS_NUM_THREADS=1 python -m experiments.local_heart.context_probe`. Synthetic seeds 0–31, two groups, rotated 96-dimensional keys and 32-dimensional outputs. One or eight fit observations per group, eight validation, eight cue intervention and twelve independent audit observations per group. Planted signed responses are linear with one direction per group, so this is a favorable setting for pooling. The fit never sees the audit oracle. Thresholds .15 operator gain, .4 error, .23 spill are exploratory and uncalibrated. Raw rows use the full state vs clean direction with the same T4 dual solver, not the T1 speech trial. Metrics below are medians of the larger group ratio per seed. Error is residual L2 error divided by planted effect L2. Muted is remaining L2 after removing that group divided by the same denominator. Eligibility here uses gain and the validation partition only. Audit reports include all gain-admissible seeds, including validation failures.
+
+| Method | Gain rejected / 32 | Validation pass / 32 | Audit error | Muted | Only target active error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw single | 0 | 0 | 1.0566 | .1879 | .9546 |
+| Raw multiple | 32 | 0 | — | — | — |
+| Matched single | 0 | 0 | .4857 | .1127 | .4639 |
+| Matched multiple | 0 | 32 | .1075 | .0532 | .0940 |
+| Matched pooled | 0 | 32 | .1171 | .0463 | .1059 |
+
+Multiple matched constraints were most accurate here. Pooling traded accuracy for lower muted interference and 2 columns instead of 16. All admissible methods had reference drift rounding to zero in this low-dimensional reference subspace. Do not extrapolate to natural language.
+
+Negative checks for the pooled screen across 32 seeds each
+
+- Ordinary and one-sided cases passed all 32. Null response, aliased group features and a reversed shortcut passed zero. A one-sided case has no planted response on one branch. Absence of a response is not evidence of dislike.
+- Context-dependent contamination passed 32/32 ordinary validations with zero planted personal effect. Removing the artifact in the challenge partition reduced passes to 0/32. When contamination persists, all 32 still pass. The positive and persistent-artifact worlds have identical observations by construction and distinct oracles. This is a counterexample to identification from these observations, not an estimated false-positive rate. An independent intervention or observable is necessary.
+- CPU cost on AMD EPYC 9V74, one OpenBLAS thread, seed 4700, 8192→2560, 16 fit observations, 16 validation, 16 challenge. Median 16.06 ms over 11 calls after warmup, 86,016 bytes of pooled factors. Excludes 288 model prefix evaluations, model merge, audit and I/O. Yoga and trained Kanana NOT RUN.
+
+C4 PASS · local NumPy 11 passed, one Torch skip. [Windows and Linux CPU](https://github.com/jaksim0sec/projectAram/actions/runs/48965397849) and [TRACE](https://github.com/jaksim0sec/projectAram/actions/runs/48965397843) passed on a74a7d1. Random tiny Qwen3, identical token multisets within each six-arm measurement. First fit contrast norms .03023 FP32 and .03041 W8. The gain check rejected .56893/.57310 against .15 before validation, with identical decisions on both OSes. This says nothing about the meaning of these inputs. A separate T4 test edit on the tiny model matched the read-only predictions of four crossed symbol/position log-odds contrasts within 3e-5. No T5 edit was written to a live model.
+
+Next T6 · test how few independently crossed observations are needed to reject surface shortcuts, including rare sign reversals, before expensive observations. Compare source reuse, omitted challenges and absent responses. Record family-specific errors, false passes and forward counts alongside aggregate error. Require independent behavioral evidence after training before interpreting a numerical candidate as a change in personal judgment. No automatic updates.
