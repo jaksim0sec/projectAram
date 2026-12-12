@@ -653,3 +653,86 @@ class IdentityAuditTest(unittest.TestCase):
         self.assertEqual(numbers["last_down_backup_bytes"], 80*1024**2)
         self.assertEqual(numbers["one_rank_fp32_bytes"], 42*1024)
         self.assertEqual(numbers["fp32_kv_bytes_per_token"]*4096, 1024**3)
+
+
+class PremiseBoundaryTest(unittest.TestCase):
+    def test_no_history_or_writeback(self):
+        from experiments.local_heart import premise
+        from aram_chain import Chain
+        with unittest.mock.patch.object(Chain, "submit", side_effect=AssertionError), \
+             unittest.mock.patch.object(Chain, "close", autospec=True, side_effect=Chain.close) as close:
+            for mode in ("direct", "quiet"):
+                hidden = premise.control(mode)
+                visible = premise.control(mode, visible=True)
+                self.assertEqual(visible[0], hidden[0])
+                self.assertNotIn("아람", str(hidden))
+                self.assertNotIn("이음", str(hidden))
+                self.assertNotIn("@finish \"완료\"", str(hidden))
+                self.assertIn("이음", visible[1]["content"])
+            self.assertEqual(close.call_count, 4)
+        with unittest.mock.patch.object(Chain, "prepare", side_effect=ValueError("interrupted")):
+            with self.assertRaisesRegex(ValueError, "interrupted"):
+                premise.control("direct")
+        with self.assertRaises(ValueError):
+            premise.control("I19")
+
+    def test_rendered_and_tokenizer_cues(self):
+        from experiments.local_heart import premise
+        from aram_chain import Chain
+        fake = unittest.mock.Mock()
+        fake.model_input.return_value = premise.control("direct")
+        fake.model_input.return_value[1]["content"] += "receipt"
+        with unittest.mock.patch.object(Chain, "prepare", return_value=fake):
+            with self.assertRaisesRegex(ValueError, "receipt"):
+                premise.control("direct")
+        adapter = unittest.mock.Mock()
+        adapter.encode.return_value = [1, 2]
+        adapter.tokenizer.decode.return_value = "이음"
+        with self.assertRaisesRegex(ValueError, "identity cue"):
+            premise.checked_ids(adapter, "quiet")
+        adapter.tokenizer.decode.return_value = "ok"
+        adapter.encode.side_effect = [[1], [2]]
+        with self.assertRaisesRegex(ValueError, "unstable"):
+            premise.checked_ids(adapter, "quiet")
+
+    def test_ceiling_and_recall_are_separate(self):
+        from experiments.local_heart.premise import classify
+        case = dict(visible=True, hidden=False, own=True, swap=True, restored=False)
+        self.assertEqual(classify(task="recall", **case), "recall_only")
+        self.assertEqual(classify(task="one_step", **case), "premise_candidate")
+        for key, expected in (("visible", "outside_visible_capability"),
+                              ("hidden", "unresolved_control"), ("swap", "no_selective_transfer"),
+                              ("restored", "unresolved_control")):
+            self.assertEqual(classify(task="one_step", **(case | {key: not case[key]})), expected)
+
+
+@unittest.skipUnless(np_ok, "numpy")
+class ReadGeometryTest(unittest.TestCase):
+    def test_grouped_value_exactness_and_conflict(self):
+        import numpy as np
+        from experiments.local_heart.value_geometry import reads, bound
+        rng = np.random.default_rng(39)
+        x = rng.normal(size=(30, 12))
+        p = rng.dirichlet(np.ones(30), size=4)
+        change = rng.normal(size=(12, 3))
+        np.testing.assert_allclose(reads(p, x) @ change, p @ (x @ change), atol=1e-12)
+        eye = np.eye(4)
+        same = np.repeat(eye[:1], 2, axis=0)
+        conflict = bound(same, [[1], [-1]], eye[1:2], eye[:1])
+        self.assertAlmostEqual(conflict["floor"], 1)
+        result = bound(eye[:2], [[1], [-1]], eye[2:], eye[:2])
+        self.assertLess(result["floor"], 1e-12)
+        self.assertEqual(result["guard"], 0)
+        self.assertAlmostEqual(result["spill"], 1)
+        self.assertAlmostEqual(bound(eye[:1], [[1]], eye[:1], eye[:1])["floor"], 1)
+        with self.assertRaises(ValueError):
+            reads(p*2, x)
+
+    def test_interference_and_w8_loss(self):
+        import numpy as np
+        from experiments.local_heart.value_geometry import bound, quantized_loss
+        for epsilon in (.1, .001):
+            case = bound([[1, epsilon]], [[1]], [[1, 0]], [[0, 1]])
+            self.assertAlmostEqual(case["cost"], 1/epsilon)
+            self.assertAlmostEqual(case["spill"], 1/epsilon)
+        self.assertEqual(quantized_loss([[1, 0]], [[0, .001]]), 1)

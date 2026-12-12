@@ -2,6 +2,15 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · Capability-relative gate and read-only experiment (469d319)
+
+The owner's limited-reasoning correction takes precedence over earlier demands for multi-hop performance. Keep the end goal and report what is outside the model's visible-evidence capability. No corpus production, training, decoding, real weight access or parameter changes in the new probe.
+
+- B1 Require a fresh disposable chain for every observation. Rebuild two public diagnostic inputs from allowed fields, retire the chain before returning messages, reject unexpected fields, receipts or template names, compare repeated pinned IDs and leave no submission path. Use existing I01/I02 only. A quiet opening is not a held reasoning task.
+- B2 Separate direct recall, a single application and optional extended reasoning. Require the evidence-visible control to work first, then swap, remove and restore at matched settings. If direct recall is the only scoreable task, premise use remains untested. Do not lower the standard by counting recall as application.
+- B3 Compare the current late edit to a candidate earlier grouped value projection and an output projection control. Require exact local reconstruction of frozen attention reads (atol 2e-6, rtol 1e-4), relative guard residual at most 1e-5, record attainable residual floor, cost and movement on a second input. All three seeds 17/33/71. Report the full panel. Synthetic conflicts must demonstrate refusal conditions. No behavioral or site selection inference from random models.
+- B4 Run python -m unittest discover -s tests -p test_local_heart.py and node tools/check-infra.mjs. Linux CPU additionally runs python -m experiments.local_heart.premise_probe offline with pinned tokenizer files. No personal update is generated or installed.
+
 ## T8 · First heart decision, 2026-12-13
 
 This decision supersedes earlier T8 sequencing and success criteria only. All previous findings, negative controls, prototype limits and the wider formation and revision goal remain in force. The [owner handoff](../../architecture/ARAM_V2_OWNER_HANDOFF.md), especially sections 20–27, and the later owner distinction between self knowledge and habits govern interpretation. No corpus, release, training, model writes or runtime changes are authorized here.
