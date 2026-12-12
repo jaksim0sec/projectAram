@@ -9,6 +9,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Run one bounded local Aram cognitive quantum.")
     p.add_argument("--db",required=True,help="Separate V2 SQLite state path")
     p.add_argument("--profile", choices=[LEGACY_PROFILE, COGNITION_PROFILE], default=LEGACY_PROFILE)
+    p.add_argument("--note-only", action="store_true", help="Use cognition-v1 body-only Note authoring commands")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--model",help="Existing local Kanana-2-3B-Instruct checkpoint directory")
     mode.add_argument("--script",help="JSON file with fixed generated strings (test fixture only)")
@@ -62,6 +63,11 @@ def main(argv=None):
         commands = Policy().commands
         if args.profile == COGNITION_PROFILE:
             commands += ("note",)
+        if args.note_only:
+            from .successor import note_commands
+            if args.profile != COGNITION_PROFILE:
+                raise ChainError("--note-only requires cognition-v1")
+            commands = note_commands(commands)
         answers = None
         if args.answers_file:
             answers = json.loads(Path(args.answers_file).read_text(encoding="utf-8"))

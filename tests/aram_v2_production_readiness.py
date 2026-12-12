@@ -98,6 +98,10 @@ def tokenizer_test(output):
     print("TOKENIZER_IDENTITY",json.dumps({"revision":snapshot.name,"files":hashes,
           "transformers":transformers.__version__,"eos":adapter.eos,"tokenizer_eos":tokenizer.eos_token_id}),flush=True)
     owner_cognition_fixture_test(output, snapshot)
+    from test_cognition_author import pinned_control
+    author_report = pinned_control(production.load_production_adapter(snapshot))
+    production.write(output/"commission-control.json",author_report)
+    print("COGNITION_AUTHOR_PASS",author_report["supervised_indices"],flush=True)
     with tempfile.TemporaryDirectory() as tmp:
         root=Path(tmp)
         paths=fixture(root)

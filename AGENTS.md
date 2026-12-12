@@ -73,4 +73,4 @@ For current V2 capability claims and successor-model experiments, read the [runt
    - [ ] 실제 환경에서 짧은 중단 → 재개를 확인
    - [ ] 최종 산출물(어댑터·평가·보고서)이 영속 저장소에 기록됨
 
-For V2 pilot authors and reviewing agents start at [first-pilot authoring](docs/training/ARAM_V2_FIRST_PILOT.md).
+For new cognition-v1 candidate writing and review start at [current commissioning](docs/training/COGNITION_AUTHORING.md) and [first-pilot authoring](docs/training/ARAM_V2_FIRST_PILOT.md). Use the assigned five-layer scenario and the current ticket. The owner accepts grounded provisional mistakes and optional self-directed naming. No automatic production, release or training.

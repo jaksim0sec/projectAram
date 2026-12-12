@@ -31,7 +31,11 @@
     "training/aram_v2_pilot_report.py",
     "training/aram_v2_psm_study.py",
     "tests/test_aram_v2_psm_study.py",
-    "docs/training/ARAM_V2_PSM_STUDY.md"
+    "docs/training/ARAM_V2_PSM_STUDY.md",
+    "training/aram_v2_author.py",
+    "tests/test_cognition_author.py",
+    "docs/training/COGNITION_AUTHORING.md",
+    "docs/training/cognition-commission.json"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -44,5 +48,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: inspect actual lived-v1 tickets and receipts, correct chronology or source violations, present novel examples for owner review; independent semantic approval and real checkpoint comparison remain pending."
+  "next": "TRAIN-001/T2: On authorization, use cognition-v1 commissioning orders A1–B5 to write train-side candidates from actual tickets. Review independently before signed successor release work. No automatic training."
 }

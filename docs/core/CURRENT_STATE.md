@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 — [TRAIN-001/T2 commissioning](../training/COGNITION_AUTHORING.md). Ten train-side writing assignments. Body-only Note workflow, Self-based chosen name, per-event impact review and live ticket binding. No authored corpus, signed successor release or training.
+
 2026-12-12 — [CHAIN-004/T1](../tasks/archive/CHAIN-004.md) corrects cue competition and title/body boundary matches, preserves read access to oversized Notes within budget and exposes a fixed-history local q sensitivity trace. No selected shock calibration or learned-model result.
 
 ## Opt-in Aram V2 successor cognition profile

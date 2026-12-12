@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'tests/aram_v2_production_readiness.py'
+      - 'training/aram_v2_author.py'
+      - 'tests/test_cognition_author.py'
+      - 'docs/training/cognition-commission.json'
       - 'tests/test_aram_v2_approval.py'
       - 'training/aram_v2_production.py'
       - 'training/aram_v2_commission.py'

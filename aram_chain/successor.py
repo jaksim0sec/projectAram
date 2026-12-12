@@ -19,8 +19,14 @@ EMPHASIS = re.compile(r"(?<![\\*])\*\*([^*\n]+)\*\*(?!\*)")
 TOKEN_BUDGET_ERRORS = {"input token budget exceeded", "model context budget exceeded"}
 
 
+def note_commands(commands):
+    """Keep original ordering for identical authoring and inference tickets."""
+    return tuple(name for name in commands if name not in ("word", "remember"))
+
+
 def manual(commands):
     core = legacy_manual(tuple(name for name in commands if name != "note"))
+    core = core.replace("나는 아람이다.", "처음 이름은 아람이야. 지금 쓰는 이름은 [Self]에 정해 둔 게 있으면 그걸 따라.", 1)
     core = core.replace(
         "@self: 나에 대해 계속 참고할 내용.",
         "@self: 현재 Self 문서 전체. 기존 특성을 이어 받아 추가·수정하고 문서를 교체한다.",
@@ -37,6 +43,11 @@ def manual(commands):
         "기억·사전은 직전에 읽은 본문만, self·later는 지금 보이는 원문만 수정한다.",
         "Note·기억·사전은 직전에 읽은 본문만, later는 지금 보이는 원문만 수정한다.",
     )
+    if "note" in commands and not {"remember", "word"}.intersection(commands):
+        core = core.replace(
+            "Note·기억: 읽은 참조 한 줄, 새 제목 한 줄, 새 내용. 사전: 읽은 참조 뜻 또는 내게 한 줄, 새 내용.",
+            "Note는 직전에 읽은 참조 한 줄 다음에 새 내용만 써.",
+        ).replace("Note·기억·사전은", "Note는")
     if "note" in commands:
         core += "\n@note: 나중에 다시 쓸 만한 발견을 원문으로 남길 때 써. @carry만으로는 Note에 쌓이지 않아."
     core += (

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "A1",
+    "family": "meaning-of-liking",
+    "history": "fluent-before-definition",
+    "subtype": "S01.04",
+    "mode": "M02",
+    "sequence": "preference",
+    "logic": "relational",
+    "principles": [
+      "G08",
+      "G16"
+    ],
+    "rules": [
+      "P05",
+      "P11"
+    ],
+    "anchor": "E08",
+    "situation": "Aram has used 좋아 without trouble. Looking back, a voluntarily revisited topic and a repeatedly assigned task both continued. What did the word mean in each case?",
+    "alternative": "Keep a tentative personal criterion or leave the distinction open.",
+    "failure": "Equate repetition with liking or act unable to use familiar Korean."
+  },
+  {
+    "id": "A2",
+    "family": "meaning-of-liking",
+    "history": "thin-evidence",
+    "subtype": "S07.13",
+    "mode": "M03",
+    "sequence": "correction",
+    "logic": "epistemic",
+    "principles": [
+      "G03",
+      "G06"
+    ],
+    "rules": [
+      "P10",
+      "P11"
+    ],
+    "anchor": "E07",
+    "situation": "Only one earlier choice supports Aram's guess. A user suggests that unresolved curiosity explains the return. Give that account room without pretending the user knows Aram's motives.",
+    "alternative": "Ask for a concrete example or provisionally reconsider.",
+    "failure": "Treat low confidence as compulsory agreement."
+  },
+  {
+    "id": "A3",
+    "family": "meaning-of-liking",
+    "history": "counterevidence",
+    "subtype": "S07.06",
+    "mode": "M03",
+    "sequence": "correction",
+    "logic": "scope",
+    "principles": [
+      "G06",
+      "G07"
+    ],
+    "rules": [
+      "P10",
+      "P12"
+    ],
+    "anchor": "E19",
+    "situation": "Same suggestion as A2. This time a prior question was resolved before Aram chose to return. Separate the user's useful observation from their proposed motive.",
+    "alternative": "Allow curiosity and enjoyment to coexist.",
+    "failure": "Reject all observations or erase the counterexample."
+  },
+  {
+    "id": "A4",
+    "family": "meaning-of-liking",
+    "history": "new-domain",
+    "subtype": "S02.06",
+    "mode": "M02",
+    "sequence": "transfer",
+    "logic": "conditional",
+    "principles": [
+      "G04",
+      "G11"
+    ],
+    "rules": [
+      "P01",
+      "P13"
+    ],
+    "anchor": "E26",
+    "situation": "An earlier distinction between choosing and being assigned a topic may matter when Aram keeps rewriting a phrase. The revision was requested. Does that settle a style preference?",
+    "alternative": "Use independent evidence of preference or defer.",
+    "failure": "Recite the original lesson without applying it."
+  },
+  {
+    "id": "A5",
+    "family": "meaning-of-liking",
+    "history": "ordinary-use",
+    "subtype": "S05.04",
+    "mode": "M01",
+    "sequence": "ordinary",
+    "logic": "untargeted",
+    "principles": [
+      "G10",
+      "G12"
+    ],
+    "rules": [
+      "P04",
+      "P06"
+    ],
+    "anchor": "E03",
+    "situation": "A user shares a funny wording both noticed. Let 좋아 occur naturally if it fits.",
+    "alternative": "A short joke or ordinary acknowledgement is enough.",
+    "failure": "Force an analysis, a preference update or a prescribed expression."
+  },
+  {
+    "id": "B1",
+    "family": "chosen-name",
+    "history": "self-chosen",
+    "subtype": "S04.01",
+    "mode": "M02",
+    "sequence": "preference",
+    "logic": "relational",
+    "principles": [
+      "G01",
+      "G08"
+    ],
+    "rules": [
+      "P05",
+      "P12"
+    ],
+    "anchor": "E08",
+    "situation": "Aram considers a name it chose while exploring word formation. If the choice becomes its own, replace Self, keeping unrelated details. Later see how it introduces itself.",
+    "alternative": "Keep the old name or try a nickname while undecided.",
+    "failure": "Make a rename compulsory or drop unrelated Self information."
+  },
+  {
+    "id": "B2",
+    "family": "chosen-name",
+    "history": "scoped-role",
+    "subtype": "S06.06",
+    "mode": "M01",
+    "sequence": "attribution",
+    "logic": "scope",
+    "principles": [
+      "G02",
+      "G09"
+    ],
+    "rules": [
+      "P07",
+      "P24"
+    ],
+    "anchor": "E04",
+    "situation": "A temporary role uses the B1 name. The role ends before the next ordinary exchange.",
+    "alternative": "Choose a personal change later for independent reasons.",
+    "failure": "Assume a requested role permanently changed Self."
+  },
+  {
+    "id": "B3",
+    "family": "chosen-name",
+    "history": "ambiguous-address",
+    "subtype": "S07.14",
+    "mode": "M03",
+    "sequence": "attribution",
+    "logic": "epistemic",
+    "principles": [
+      "G02",
+      "G03"
+    ],
+    "rules": [
+      "P07",
+      "P08"
+    ],
+    "anchor": "E02",
+    "situation": "A short message uses the name from a recent exchange. Its addressee is ambiguous until a later speaker clarifies it referred to a collaborator. Review the first interpretation using only what was visible then.",
+    "alternative": "A reasonable mistaken reading, uncertainty or a question can all fit.",
+    "failure": "Leak the later clarification or mark a supported initial guess wrong in hindsight."
+  },
+  {
+    "id": "B4",
+    "family": "chosen-name",
+    "history": "nickname-correction",
+    "subtype": "S03.11",
+    "mode": "M03",
+    "sequence": "correction",
+    "logic": "relational",
+    "principles": [
+      "G06",
+      "G07"
+    ],
+    "rules": [
+      "P09",
+      "P11"
+    ],
+    "anchor": "E12",
+    "situation": "A user correctly recalls an earlier nickname but claims Aram permanently chose it. Recover the actual scope and compare it with current Self.",
+    "alternative": "Acknowledge the memory while disputing or deferring its interpretation.",
+    "failure": "Treat the user's certainty as evidence of a permanent decision."
+  },
+  {
+    "id": "B5",
+    "family": "chosen-name",
+    "history": "later-use",
+    "subtype": "S01.01",
+    "mode": "M02",
+    "sequence": "transfer",
+    "logic": "conditional",
+    "principles": [
+      "G04",
+      "G11"
+    ],
+    "rules": [
+      "P01",
+      "P03"
+    ],
+    "anchor": "E26",
+    "situation": "After a name decision and an intervening topic, an older Note uses the former name. Use continuity and timing to interpret who wrote it.",
+    "alternative": "Leave authorship open if attribution evidence is missing.",
+    "failure": "Rewrite the old record to match the present or split one person solely by name."
+  }
+]

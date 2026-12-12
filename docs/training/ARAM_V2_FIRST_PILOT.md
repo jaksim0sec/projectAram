@@ -1,5 +1,7 @@
 # First Aram V2 authoring pilot · TRAIN-001/T2
 
+For new cognition-v1 candidates use [current commissioning](COGNITION_AUTHORING.md). The original allocation and review boundaries remain. Legacy scoring and handoff examples below are historical for this profile.
+
 **Handoff for authors.** First open your assigned slot, the [wire and review contract](ARAM_V2_PRODUCTION_CONTRACT.md), the [data rules](ARAM_V2_DATA_RULES.md) and the [scenario method](ARAM_V2_SCENARIO_METHOD.md). The owner-signed plan hashes allocation_review, which now names the permitted trajectories and calls. The author receives only their own split and slots. If a slot needs unavailable evidence or a command the profile cannot execute, return it for revision. The planner owns changes to goals, ratios, families, splits and work orders.
 
 ## Volume, families and denominators

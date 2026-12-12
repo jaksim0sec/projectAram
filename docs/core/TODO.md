@@ -1,5 +1,8 @@
 # Aram 전역 TODO
 
+- [x] [TRAIN-001/T2 candidate writing preparation](../training/COGNITION_AUTHORING.md).
+- [ ] On production request, write and review the ten commissioning histories. Before release, bind cognition-v1 evidence to the signed approval pipeline. Keep existing author/reviewer separation.
+
 - [x] [Stage 0 runtime controls](../tasks/archive/CHAIN-004.md).
 - [ ] Establish whether Kanana can form and reuse personal judgments with the proposed curriculum before studying how long internalization or internal dynamics can maintain them. Preserve the [five-layer rules](../training/ARAM_V2_DATA_RULES.md), scenario lineage and owner voice. Historical relative q examples are uncalibrated. No automatic training.
 

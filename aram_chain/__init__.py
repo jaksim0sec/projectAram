@@ -420,6 +420,11 @@ def _prepare(actions, offered, grants, numbers, allowed):
                     require(len(parts)==2 and parts[1] in ("뜻","내게"),"concept field required")
                     a["field"] = parts[1]
                     a["body"] = valid_text("\n".join(body),MAX_RECORD)
+                elif (entry["kind"] == "registered_note" and "note" in allowed
+                      and not {"remember", "word"}.intersection(allowed)):
+                    require(len(parts) == 1, "invalid Note target")
+                    a["body"] = valid_text("\n".join(body), MAX_RECORD)
+                    a["title"] = a["body"][:80]
                 else:
                     require(len(parts)==1 and len(body)>=2,"title and revised content required")
                     a["title"] = valid_text(body[0],120)
