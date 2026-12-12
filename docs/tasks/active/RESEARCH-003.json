@@ -12,5 +12,5 @@
   ],
   "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
   "dependencies": ["CHAIN-004"],
-  "next": "T8 mixed reads can collapse across contexts. Hold for authorized visible role exchange and hidden access checks. No further random sweeps, corpus, learning or live writes."
+  "next": "T8 preserve baseline. Review crossed owner and rule coverage before commissioning. Visible reuse does not identify hidden access. No changes to training, production or model."
 }

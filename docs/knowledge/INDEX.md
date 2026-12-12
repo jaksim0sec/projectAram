@@ -1,5 +1,7 @@
 # Aram 지식 및 실패 기록
 
+- [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Equal visible reasoning can hide incompatible personal access. Test operand versus action transfer before changing supervision. Training unchanged and held.
+
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Token protection can leak through causal attention. Two guarded mixtures defeat a locally exact linear O solution in the numeric example. Semantic access remains open.
 
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Two exclusive values confound self with the complement of other. Three with one unused restore additive rank, but a positional pairing shortcut still passes one layout.

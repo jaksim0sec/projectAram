@@ -2,6 +2,42 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · Joint design without a joint training objective
+
+2026-12-13 at bf0b1fa. **Decision.** Keep the common cognition baseline unchanged. Co-design the coverage review and causal evaluation first. Visible reusable reasoning is useful downstream of a personal value, but even perfect visible decisions do not identify an editable representation. No evidence now justifies a new loss, training target, writer or larger budget.
+
+### A constructive witness and three failure cases
+
+Run `python -m experiments.local_heart.joint` and `python -m unittest discover -s tests -p test_local_heart.py`. [Numeric witness](../../../experiments/local_heart/joint.py) only. Given projected coordinates a and b, two [SwiGLU](https://arxiv.org/abs/2002.05202) units with opposite gates and a subtraction at down projection yield
+
+    SiLU(a)b − SiLU(−a)b = ab
+
+Thus multiplication is available locally without a new activation. Assume an internal self selector s ∈ {0,1}, rule c ∈ {−1,1}, independent own and other values v,u ∈ {−1,1}, and a constant coordinate. All are hypothetical, never runtime labels. Visible output c(sv+(1−s)u) matches selection followed by rule application on all 16 assignments. These are deterministic identities. The test covers scalar signed contrasts, not names, confidence, source parsing, residual transport, actual normalization between blocks or natural language.
+
+In the hidden test the desired **increment** is scp for personal parameter p ∈ {−1,1}. Other content is left to the base. Two feasible factorizations share one p across both rules. An early down-column difference can write sp before shared rule application. Alternatively a late change can scale a feature already carrying sc. Both had zero maximum absolute error in the witness. Their observable effects agree. This cannot identify which mechanism a real model uses.
+
+| Available to an additive linear writer | Minimum relative error under other-owner protection |
+| --- | ---: |
+| Only rule and constant after selecting the visible value | 1 |
+| Rule and a tag s times evidence presence, after removing evidence | 1 |
+| Only s at a late output with no later rule application | 1 |
+| Product sc at that output | 2.22e−16 |
+
+The presence-dependent tag equals s on every visible input and vanishes when the value is absent. No amount of visible-only accuracy separates these tags. The late owner-only shortcut is exact for c=+1 and wrong by 2 for c=−1. All impossibility claims concern the supplied features and site only. A residual bypass might still retain the owner. The toy calculation is separate from the previous positional and causal attention controls.
+
+**Implication.** Reuse helps if distinct owners can feed the same downstream operation. Efficient reuse may also discard the owner once the visible operand is selected. That is harmless for the immediate answer and fatal for a later owner-specific edit at that site. Conversely forcing all self-related activations to be invariant would erase necessary rule dependence in the late solution. Target stability of the installed parameter and correct conditional effects. Avoid whole-state alignment and direct reinforcement of a favorite action.
+
+### Minimum scope and falsification order
+
+The [current authoring guide](../../training/COGNITION_AUTHORING.md) already separates review metadata from tickets and supports linked reasoning, contrasting first moves, silence and later exceptions. [Batch checks](../../../training/aram_v2_author.py) mask prefix labels. The [trainer](../../../training/aram_v2_exp1.py) lists gate, up and down alongside attention projections. These permit adaptation, without guaranteeing that the relevant features form. Preserve release checks, separate families and the existing 15/5/5 design estimate. No changes to assignments, splits, signed export, labels, model or runtime. No claim that 25 histories suffice.
+
+1. **Review only, before commissioning.** T01 tests source quality, T17 causal isolation and T29 grounded interest. None by designation guarantees crossed owner and rule coverage. Record, outside model inputs, whether the same operation appears with different owners and whether the same binding supports different justified consequences. Check an ordinary exception without presupposing revision. Missing coverage means unknown. Do not force an owner contrast into an unrelated assignment.
+2. **After separate authorization.** On independent visible controls, vary owner with values held, then rule with binding held. Use single-step private choices, direct recall separately, other and irrelevant guards. Keep the earlier balanced controls and all unscoreable cases. Validate on support before touching sealed evaluation. If visible reuse fails, first address only the missing comparison within an appropriate family after approval. No personal write can diagnose this failure.
+3. **If visible reuse works**, test matched, reversible site interventions offline before and after rule composition. A transferred early operand should follow the recipient rule when the donor rule reverses. A transferred finished action follows the donor. Include no-op and opposite-owner controls. Then remove evidence, hold public IDs fixed across people, and measure whether the same access feature survives across contexts without any owner tag. A hidden role signal alone cannot establish a value. Require the same single-event change to drive both rule directions after clean restart, spare unrelated cases and permit revision. Preserve the earlier no-leakage requirements.
+4. **Only if the hidden path repeatedly fails despite visible competence**, distinguish missing role access from missing value conversion. For the former compare a shared role-sensitive intermediate objective against unchanged completion training at equal budget only with separate approval. Constrain the candidate channel before composition, preserve unknown-value abstention, and reject any gain bought with worse visible reuse or owner leakage. For the latter change the writer research only. Do not assume a universal vector or add a second personal model.
+
+On 4700U / 16 GiB use one model and sequential paired passes. Two FP32 projected vectors of width d cost 8d bytes per retained site per observation. Stream summary contrasts, release intermediate activations and stop on visible failure. The two-unit identity is an existence result, not a two-neuron deployment estimate. No device measurement, new histories, training or real model changes.
+
 ## T8 · Does a protected association survive attention?
 
 2026-12-13. [Numeric audit](../../../experiments/local_heart/access.py) at b3b6069. Run `python -m experiments.local_heart.access` and `python -m unittest discover -s tests -p test_local_heart.py`. No text, model parameters, training or inference. This is an exact small operator counterexample. The earlier random tiny model established local reconstruction separately. Neither demonstrates a semantic key.
