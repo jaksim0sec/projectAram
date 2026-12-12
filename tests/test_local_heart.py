@@ -171,6 +171,21 @@ class ContextTest(unittest.TestCase):
                 np.testing.assert_array_equal(u.residuals,v.residuals)
         self.assertTrue(screen(*(r for r,_ in neg[:3]),**LIMITS).admissible)
 
+    def test_choice_vs_symbol_and_order(self):
+        import numpy as np
+        from experiments.local_heart.choice import decompose
+        label = np.array([[1.,-1.]])
+        order = label.T
+        for artifact in (np.ones((2,2)),order*label,order+0*label):
+            self.assertEqual(decompose(artifact).choice,0)
+            self.assertFalse(decompose(artifact).consistent)
+        c = decompose(3 - 7*label + 2*label*order + order)
+        self.assertEqual((c.choice,c.symbol,c.position,c.interaction),(-7,3,2,1))
+        self.assertTrue(c.consistent)
+        self.assertFalse(decompose(10 - 7*label + 0*order).consistent)
+        with self.assertRaises(ValueError):
+            decompose([[1,1],[0,np.nan]])
+
     def test_evidence_reuse(self):
         from dataclasses import replace
         from experiments.local_heart.context import check_splits
@@ -296,6 +311,16 @@ class TinyTest(unittest.TestCase):
                 bank = prepare(torch.stack([s.key for s in clean]).numpy(),
                                before.numpy(),target.numpy(),guard_sample.key[None].numpy(),
                                ["A","B"],strength=.02,gain_limit=1e6)
+                # No training. Verify the four-way contrast against a real merge
+                # on additional prefixes that were not used by the T4 fit.
+                from experiments.local_heart.choice import audit,decompose
+                def options(order,label):
+                    items = [[40+label,50],[41-label,51]]
+                    first,second = items[::order]
+                    return [[*arm,*first,*second,7] for arm in ([2,3,4],[3,2,4],[4,2,3])]
+                ids = [[options(order,label) for label in (0,1)] for order in (1,-1)]
+                grid = [[[h.observe(p) for p in cell] for cell in row] for row in ids]
+                _,predicted = audit(h,bank.candidate({"A":1,"B":1}),grid,(40,41))
                 for level in (1,0):
                     candidate = bank.candidate({"A":1,"B":level})
                     forecast = h.preview(candidate,[h.observe(ids) for ids in keys])
@@ -304,6 +329,17 @@ class TinyTest(unittest.TestCase):
                     torch.testing.assert_close(actual,forecast,atol=3e-5,rtol=1e-4)
                     torch.testing.assert_close(h.observe(trial_ids[-1]).logits,
                                                guard_sample.logits,atol=3e-5,rtol=1e-4)
+                    if level:
+                        margins = []
+                        for row, samples in zip(ids,grid):
+                            observed = []
+                            for cell, (source,_,_) in zip(row,samples):
+                                vector = h.observe(cell[0]).logits - source.logits
+                                observed.append(float(vector[40]-vector[41]))
+                            margins.append(observed)
+                        measured = decompose(margins)
+                        for key,val in vars(predicted).items():
+                            self.assertAlmostEqual(val,getattr(measured,key),delta=3e-5)
                     h.undo()
                     if level:
                         both = actual

@@ -122,9 +122,12 @@ def estimate(rows, *, gain_limit, pooled=True, matched=True):
 def diagnostics(bank, rows, target=None):
     """Measure full effect, reference drift and all single-group removals."""
     active = dict.fromkeys(bank.names,1.)
+    check_splits(rows)
     if set(r.group for r in rows) != set(active):
         raise ValueError("group mismatch")
     target = contrasts(rows) if target is None else np.asarray(target)
+    if target.shape != (len(rows),rows[0].residuals.shape[-1]) or not np.isfinite(target).all():
+        raise ValueError("invalid diagnostic target")
     x, ref = np.stack([r.keys for r in rows]).astype(float).transpose(1,0,2)
     edit = bank.candidate(active)
     pred = edit.shift(x)
@@ -140,7 +143,10 @@ def diagnostics(bank, rows, target=None):
         for key, vals in (("error",pred-target),("neutral",neutral),
                           ("muted",off.shift(x) if off else np.zeros_like(x[:,:1])),
                           ("retained",only.shift(x)-target)):
-            scores[key] = max(scores[key],float(np.linalg.norm(vals[mask])/norm))
+            ratio = float(np.linalg.norm(vals[mask])/norm)
+            if not np.isfinite(ratio):
+                raise ValueError("nonfinite diagnostic")
+            scores[key] = max(scores[key],ratio)
     return scores
 
 
