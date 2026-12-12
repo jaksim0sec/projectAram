@@ -112,6 +112,21 @@ class TinyTest(unittest.TestCase):
                 forecast_error=(forecast-torch.stack([cold.logits,off])).abs().max().item()
                 self.assertLess(forecast_error,3e-5)
                 torch.testing.assert_close(c.logits,h.observe(guard).logits,atol=2e-5,rtol=1e-4)
+                compact=Path(td)/f"{packed}.change"
+                h.save_change(compact)
+                with self.assertRaises(FileExistsError):
+                    h.save_change(compact)
+                if packed:
+                    other=Heart.local(base,max_input_tokens=180,max_new_tokens=4)
+                    with self.assertRaisesRegex(ValueError,"base mismatch"):
+                        other.restore_change(Path(td)/"False.change")
+                    other.restore_change(compact)
+                    torch.testing.assert_close(other.observe(plain).logits,cold.logits)
+                    other.undo()
+                    compact.write_bytes(compact.read_bytes()[:-1])
+                    with self.assertRaisesRegex(ValueError,"checksum"):
+                        other.restore_change(compact)
+                    torch.testing.assert_close(other.observe(plain).logits,a.logits)
                 path=Path(td)/str(packed)
                 export_standalone(h,path)
                 with self.assertRaises(FileExistsError):

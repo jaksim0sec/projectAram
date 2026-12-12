@@ -1,3 +1,80 @@
-# Aram · CPU experiment
+# 아람의 로컬 추론과 경험 반영 실험
 
-[RESEARCH-003](../../docs/tasks/active/RESEARCH-003.md). Opt-in feasibility prototype for final MLP edits and exact-ID prefix reuse. No change to default Chain, model or training. A synthetic test establishes behavior of the implementation only. No evidence of learned identity.
+[RESEARCH-003](../../docs/tasks/active/RESEARCH-003.md) · Windows 11 / Ryzen 7 4700U / RAM 16 GiB를 목표로 한다. 기본 Chain과 학습 경로는 그대로 둔다. 이 실험은 입력이 같을 때 서로 다른 이력이 가중치에 남긴 효과를 분리해서 측정한다. 자아나 장기적 행동 전이가 입증된 단계는 아니다.
+
+## 무엇을 남길 것인가
+
+“예전엔 제목을 명확하게 풀어 쓰곤 했다. 최근엔 중의적인 제목을 여러 번 자발적으로 골랐다”는 기록이 있다고 하자. 그 문장을 계속 읽혀서 설명을 잘하는지와 그 문장이 사라진 뒤 처음 보는 작품에서 고르는 방식이 달라지는지를 따로 본다. 과거의 세부 사실과 출처는 여전히 Note로 확인한다. 쓰기 후보는 동일한 상황에서 검토된 경험 정보가 있을 때와 없을 때의 **선택 직전 내부 표현 차이**다. 모델이 스스로 쓴 문구나 큰 q를 곧바로 정답으로 삼지 않는다.
+
+이전 [carrier v3](../../docs/research/neural-self-state/CARRIER_V3_EVIDENCE.md)에서 중간층에 방향 벡터를 더해도 8개 조건의 생성 답변이 바뀌지 않았다. 이 실험은 마지막 MLP의 실제 가중치를 바꾸고, 점수 변화·독립 체크포인트·관계없는 입력 변화까지 측정한다. [ROME](https://arxiv.org/abs/2202.05262)과 [MEMIT](https://arxiv.org/abs/2210.07229)의 선형 가중치 편집과 관련된 소규모 설계다. 구현 범위나 실험 결과를 해당 논문의 재현으로 해석하지 않는다.
+
+## Windows에서 기존 카나나로 확인하기
+
+Python 3.11, 저장소 루트, 이미 보유한 [원본 HF 스냅샷](https://huggingface.co/kakaocorp/kanana-2-3b-instruct/tree/6a5d7889964c4c590299d16e309eabab1f73f8a9)이 필요하다. 아래 명령은 별도 환경에 패키지를 설치한다. 모델은 자동으로 받지 않는다. GGUF나 LoRA만 있는 폴더는 사용할 수 없다.
+
+~~~powershell
+py -3.11 -m venv .venv-heart
+$python = ".\.venv-heart\Scripts\python.exe"
+& $python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+& $python -m pip install transformers==4.57.6 numpy==2.3.5 jinja2==3.1.6 psutil
+& $python -m unittest discover -s tests -p test_local_heart.py -v
+$env:OPENBLAS_NUM_THREADS = "1"
+$checkpoint = "D:\models\kanana-2-3b-instruct"
+& $python -m experiments.local_heart.probe $checkpoint --threads 4
+~~~
+
+먼저 저장소의 기존 A1을 읽기 전용으로 측정한다. 원본 설정과 토크나이저 해시를 검사하며 가중치 출처 자체는 로컬 운영자가 확인한다. 부팅 직후 사용 가능한 메모리 9 GiB 미만에서는 보수적으로 로딩을 중단한다. 충분한 메모리를 보장하는 수치는 아니다. 모델 로드 중에는 원본과 압축 중간값이 공존한다. 디스크 스와핑이 발생하면 속도 실험을 중단한다.
+
+- load_s는 파일 읽기 및 8비트 변환, first_ms는 첫 입력, repeat_ms는 같은 입력 재사용 시간이다. 실사용 비교는 transitions의 마지막 ms와 last_cold_ms다. max_abs_logit_error도 함께 본다.
+- fixed_single_step_median_ms는 고정된 여덟 토큰을 하나씩 덧붙일 때의 중앙값이다. 관찰용 복사와 출력층이 포함된다. 자유 생성 속도는 아니다. windows_peak_working_set은 프로세스 전체의 최대 작업 집합이다. model_tensor_bytes는 모델 텐서만 센다.
+- 4스레드는 시작값이다. 같은 전원 상태에서 6, 8스레드로 비교한다. 긴 입력 재계산과 한 토큰 추론의 최적값이 같다는 전제는 없다. 측정 간에 모델 로드 시간을 섞지 않는다.
+
+~~~powershell
+& $python -m experiments.local_heart.probe $checkpoint --threads 4 --trial
+~~~
+
+선택 실험은 같은 선택을 묻는 I13/I14의 Self 차이를 사용한다. I01을 보호하고 I19를 별도 점검한다. 공통으로 @say 다음 한 위치를 관찰한다. 응답을 만들거나 전달하지 않는다. 이 대조는 이름과 성향이 함께 변하므로 특정 취향의 인과 검증에는 쓸 수 없다. 첫 토큰에만 맞춰진 효과가 문장 전체에 전달된다는 보장도 없다.
+
+rejected는 보호 방향과 충돌, 과도한 변화, 목표 미접근 또는 다른 입력에 대한 간섭을 뜻한다. temporary_edit는 임시로 병합해 과거 정보를 제거한 실제 입력에서 재측정한 뒤 복원했음을 뜻한다. 약한 관측을 억지로 통과시키려고 한계를 완화하지 않는다. 이 시험은 새 가중치를 저장하지 않는다.
+
+## 식과 병목
+
+[engine.py](engine.py)의 observe는 최종 블록 down_proj 직전의 x와 최종 RMSNorm 직전의 r만 복사한다. 전체 층의 활동 이력을 적재하지 않는다. 같은 토큰열에서 마지막 down_proj를 바꿔도 모든 층의 K,V와 x는 이미 계산된 값이다. 이때 새 잔차는 정확한 산술에서 r + ΔW x가 된다. 따라서 preview는 저장한 관측에 한해 본체를 재실행하지 않고 최종 정규화와 출력층만 실행한다. 출력 토큰이 갈라진 뒤의 궤적은 다시 실행해야 한다.
+
+[fit.py](fit.py)는 x를 행으로 쌓아 단위 길이 X로 바꾼다. 보호 입력이 만드는 행공간의 정규직교 기저 U를 구하고 F = X − (X Uᵀ) U로 투영한다. 목표 D는 경험을 제공한 r의 방향을 원래 크기에 맞추고, 차이에 강도와 상한을 적용한 뒤 각 행을 원래 x의 길이로 나눈 값이다.
+
+    ΔW = Dᵀ (F Fᵀ + λI)⁻¹ F
+
+실제로는 작은 선형계를 푼다. 최대 16개 관측과 32개 보호점만 사용한다. 역전파, 옵티마이저, 전체 공분산 역행렬이 없다. 보호한 x에서는 변화가 이론상 0이다. 처음 보는 입력은 보장이 없다. near-collinear 키, 과도한 연산자 크기, 변경되지 않는 대상은 거절한다. 수치 상한은 공학적 시작값이다.
+
+1. 경험이 없는 경우와 있는 경우를 따로 관측해야 한다. 기존 실행에서 얻은 관측은 재사용할 수 있지만 반사실 입력은 여전히 추가 계산이 필요하다. 모든 토큰마다 이중 추론을 하지 않는다.
+2. screened_apply는 사전에 지정한 별도 통제 입력의 최대 변화량을 대상의 최소 변화량과 비교한다. CLI의 10%는 잠정 기준이다. L2만으로 의미 보존을 보장하지 않는다. apply는 저수준 실험 함수로 이 검사를 생략하므로 자동 호출하지 않는다.
+3. 통과하면 해당 행렬 한 개에 한 번 더한다. 다음 토큰마다 부가 행렬곱이나 텍스트 삽입이 없다. 하나의 실험 묶음만 허용한다. undo는 원본을 복원한다. 표본은 모델에 귀속되며 병합·복원 뒤에는 재사용할 수 없다.
+4. [캐시](https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/cache_utils.py)는 변경된 첫 ID에서 자른 뒤 이어 쓴다. 공통 문구라도 앞부분이 다르면 재사용하지 않는다. 같은 입력에서도 마지막 위치는 재계산한다. full attention, batch 1, 고정 RoPE, greedy 계산만 대상으로 한다. 다른 계층을 수정하거나 가중치·사용자가 바뀌면 엔진을 새로 만든다. 한 엔진을 여러 체인이 동시에 공유하지 않는다.
+5. 기본 모델의 generate와 입력·출력 경계는 공유하되 별도 생성 설정이나 logits processor는 재현하지 않는다. 기존 V2가 학습되기 전에는 명령 문법 준수나 행동 능력을 기대하지 않는다.
+
+## 용량과 독립 실행
+
+[설정](https://huggingface.co/kakaocorp/kanana-2-3b-instruct/blob/6a5d7889964c4c590299d16e309eabab1f73f8a9/config.json)을 대입한 계산이다. 실제 작업 집합은 위의 시험에서 측정한다.
+
+| 항목 | 추정량 | 계산 조건 |
+| --- | ---: | --- |
+| 모델 주요 텐서 | 약 3.63 GiB | 32층, 대부분 W8, BF16 입력 임베딩, W8 출력, 마지막 down_proj FP32. 정규화와 스케일 등 제외 |
+| KV | 토큰당 256 KiB | 32층 × K/V × 8헤드 × 128 × FP32. 기본 4,608칸 예약 시 1.125 GiB |
+| 편집 인자 | rank 1당 42 KiB | (8,192 + 2,560) × 4바이트. 16개 672 KiB |
+| 복원 사본 | 80 MiB | 최종 down_proj 한 장. 병합 중 임시 행렬 별도 |
+| 독립 모델 내보내기 | 약 13.1 GiB 디스크 | FP32, 입력과 출력 가중치 분리. 원본과 별도 경로 |
+
+W8은 CPU의 버전 고정 [내부 연산](https://github.com/pytorch/pytorch/blob/v2.9.1/aten/src/ATen/native/LinearAlgebra.cpp)을 쓴다. 백엔드에 따라 속도와 반올림이 달라진다. 지원 여부는 시작 시 작은 내적으로 검사한다. 압축은 로딩할 때 한 번 수행한다. 장시간 실행할 때 프로세스를 매 턴 재시작하지 않는다.
+
+연구용 Python 인터페이스에서 Heart.local(path)로 연 뒤 Heart 인스턴스를 cognition-v1 Chain의 adapter로 전달할 수 있다. 기본 실행 경로는 변경하지 않았다. 별도 검토한 pairs와 guards로 propose, 독립 controls로 screened_apply를 거친 상태에서만 export_standalone(heart, 새 경로)을 사용한다. 임시 디렉터리에서 샤드를 완성한 뒤에만 게시한다. 결과는 일반 Transformers용 HF 체크포인트다. 이것을 다시 W8로 재양자화하면 수치가 바뀔 수 있다. FP32 전체 재로딩은 16 GiB 노트북에서 권하지 않는다. 원본, 독립본 모두 개인 정보를 포함할 수 있으므로 자동 배포하지 않는다.
+
+## 판정 경계
+
+성공을 주장하려면 한 입력의 점수 변화에 더해 보지 않은 표현에서의 행동 전이, 관련 없는 대화와 작업의 보존, 반대로 형성된 두 개체의 분화, 잘못된 경험의 정정, 원본 복원이 모두 필요하다. 마지막 층은 이전 층의 현재 인식까지 바꾸지 못한다. 달라진 출력이 다음 토큰과 다음 사고의 입력으로 들어갈 때 후속 효과가 생길 수 있다. 변화가 첫 어절이나 말투에만 머문다면 이 설계를 개인 성향 저장용으로 채택하지 않는다.
+
+## 16 GiB 환경에서 변경분만 보존하기
+
+독립본은 검증과 이관용이다. 노트북에서는 검토한 상태에서 `heart.save_change("trial-01.change")`로 인자만 저장한다. 동일한 로컬 스냅샷에서 새로 `heart = Heart.local(path)`를 만든 뒤 `heart.restore_change("trial-01.change")`를 한 번 호출한다. 해당 파일은 과거 텍스트가 아니라 가중치 차이 두 행렬과 무결성 정보다. 복원 후에는 파일을 다시 읽지 않는다. 추론 도중 새로운 이력을 쌓아도 자동 갱신하지 않는다.
+
+첫 저장 또는 복원 때만 원본 모델의 주요 설정과 실제 텐서를 순차 해시한다. 모델이나 양자화 결과가 다르면 거절한다. 토크나이저와 실행 환경은 별도로 일치시킨다. 이미 있는 파일에 덮어쓰지 않는다. 잘린 파일은 거부되며 마지막 성공본을 보존한다. 해시는 서명이 아니므로 직접 만든 신뢰 가능한 파일만 사용한다. 인자도 개인 상태로 취급한다. 되돌리려면 `heart.undo()`를 호출한다. 이미 생성되거나 기록된 내용까지 지우지는 않는다.

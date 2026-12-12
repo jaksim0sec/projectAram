@@ -102,7 +102,7 @@ class Heart(LocalTransformersAdapter):
         self.proj = model.model.layers[-1].mlp.down_proj
         if self.proj.weight.dtype != torch.float32 or self.proj.weight.device.type!="cpu":
             raise ValueError("expected CPU float32 final down projection")
-        self._original = None
+        self._original = self._base_id = self._change = None
         self._epoch = object()
         self.clear()
 
@@ -243,14 +243,69 @@ class Heart(LocalTransformersAdapter):
         if not torch.isfinite(changed).all():
             raise ValueError("non-finite edit")
         self._original = w.detach().clone()
+        self._change = (left.contiguous().clone(),right.contiguous().clone())
         w.copy_(changed)
         self._epoch = object()
+
+    def _base_hash(self):
+        """Once per immutable inference copy, stream packed bytes without serializing a second model."""
+        import hashlib
+        import json
+        if self._base_id is None:
+            h = hashlib.sha256(b"local-heart-v1")
+            cfg = self.model.config
+            keys = ("model_type","hidden_size","intermediate_size","num_hidden_layers",
+                    "num_attention_heads","num_key_value_heads","head_dim","rope_scaling",
+                    "rope_theta","max_position_embeddings","rms_norm_eps","hidden_act","vocab_size")
+            h.update(json.dumps({k:getattr(cfg,k,None) for k in keys},sort_keys=True).encode())
+            target = f"model.layers.{len(self.model.model.layers)-1}.mlp.down_proj.weight"
+            tensors = self.model.state_dict()
+            if self._original is not None:
+                tensors[target] = self._original
+            for key,tensor in sorted(tensors.items()):
+                h.update(str((key,tuple(tensor.shape),str(tensor.dtype))).encode())
+                h.update(memoryview(tensor.detach().contiguous().view(torch.uint8).numpy()).cast("B"))
+            self._base_id = h.hexdigest()
+        return self._base_id
+
+    def save_change(self, path):
+        """One reviewed, content-bound edit. No prompt/token trace or model copy on disk."""
+        from safetensors.torch import save
+        import hashlib
+        import os
+        if self._change is None:
+            raise ValueError("no active edit")
+        blob = save(dict(zip(("left","right"),self._change)),metadata={"base":self._base_hash()})
+        data = hashlib.sha256(blob).digest()+blob
+        with Path(path).open("xb") as out:
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+
+    def restore_change(self,path):
+        """Local trusted files only. Integrity checks are not signatures."""
+        from safetensors.torch import load
+        from .fit import Edit
+        import hashlib
+        import json
+        with Path(path).open("rb") as src:
+            data = src.read(1024*1024+1)
+        checksum,blob = data[:32],data[32:]
+        if len(data)>1024*1024 or not blob or hashlib.sha256(blob).digest()!=checksum:
+            raise ValueError("edit checksum or size")
+        size = int.from_bytes(blob[:8],"little")
+        if json.loads(blob[8:8+size])["__metadata__"]["base"] != self._base_hash():
+            raise ValueError("base mismatch")
+        pair = load(blob)
+        if set(pair)!={"left","right"} or any(v.dtype!=torch.float32 or v.ndim!=2 for v in pair.values()):
+            raise ValueError("invalid factors")
+        self.apply(Edit(pair["left"].numpy(),pair["right"].numpy()))
 
     @torch.no_grad()
     def undo(self):
         if self._original is not None:
             self.proj.weight.copy_(self._original)
-            self._original = None
+            self._original = self._change = None
             self._epoch = object()
 
 
