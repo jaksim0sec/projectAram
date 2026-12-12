@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 — TRAIN-001/T2 [seven retained Note slots](../architecture/ARAM_V2_SUCCESSOR_PROFILE.md) and [selective use](../training/COGNITION_AUTHORING.md). A1 updated. Earlier per-call disappearance assumptions superseded.
+
 2026-12-12 — TRAIN-001/T2 [A1](../../data/candidates/cognition-v1/A1.json) now starts mid-history. Supplied past is allowed. Unseen facts cannot enter a target. Empty starts are special controls.
 
 2026-12-12 — TRAIN-001/T2 [shortcut checks](../training/COGNITION_AUTHORING.md) extend identity to 20 openings and 15 comparisons. Review repetitions, author exposure and masked H/V decisions before expanding.

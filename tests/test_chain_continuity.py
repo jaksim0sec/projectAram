@@ -27,12 +27,33 @@ class Continuity(unittest.TestCase):
         relation = "계속하는 행동만 보고 동기를 단정하긴 어려워"
         self.step(c, f"내 가정이 뒤집혔네\n@note\n{relation}\n\n@carry\n다른 얘기도 들어볼까?")
         self.step(c, "@note\n연습 일정\n\n@note\n연습 시간\n\n@carry\n다음엔?")
-        self.assertNotIn(relation, c.preview()[1]["content"])
+        self.assertIn(relation, c.preview()[1]["content"])
         self.step(c, "@carry\n매일 **연습**하는 걸로 **동기**를 알 수 있을까?")
         self.assertIn(relation, self.memory(c))
         self.assertNotIn("내 가정이", str(c.preview()))
         self.assertIn("연습 시간", self.memory(c))
-        self.assertNotIn("연습 일정", self.memory(c))
+        self.assertIn("연습 일정", self.memory(c))
+
+    def test_slots_hold_rotate_and_deduplicate(self):
+        c = self.chain([f"여행 {i}" for i in range(8)],commands=("note","read","finish"))
+        self.step(c,"@note\n여행 계획\n\n@carry\n**여행**")
+        first = self.memory(c)
+        self.assertEqual(len(first.splitlines()[::2]),3)
+        self.assertIn("여행 계획",first.splitlines()[0])
+        self.step(c,"@carry\n조금 더 생각해 보자")
+        self.assertEqual(self.memory(c),first)
+        self.step(c,"@carry\n**전혀없는단어**")
+        self.assertEqual(self.memory(c),first)
+        for n in (5,7,7):
+            self.step(c,"@carry\n**여행**")
+            self.assertEqual(len(set(self.memory(c).split("\n\n"))),n)
+        self.assertIn("여행 계획",self.memory(c))
+        self.step(c,"@note\n새 메모\n\n@carry\n다음")
+        self.assertIn("새 메모",self.memory(c).splitlines()[0])
+        self.assertNotIn("여행 계획",self.memory(c))
+        self.assertEqual(len(self.memory(c).split("\n\n")),7)
+        self.step(c,"@carry\n여기까지\n\n@finish\n완료")
+        self.assertTrue(c.preview(new=True)[1]["content"].endswith("[Memory]\n"))
 
     def test_no_synthetic_match_across_title_body(self):
         c = self.chain(["동기와 행동"])
@@ -84,7 +105,7 @@ class Continuity(unittest.TestCase):
         for turn in fixture["turns"]:
             counts.append(len(list(filter(None, self.memory(c).splitlines()))))
             self.step(c, turn["output"])
-        self.assertEqual(counts, [0, 2, 2, 0, 1])
+        self.assertEqual(counts, [0, 2, 3, 3, 3])
         before = c.inspect()
         report = successor.shock_trace(before)
         self.assertEqual([r["q"] for r in report], [-.15,-.30,.15,.15,0,0])

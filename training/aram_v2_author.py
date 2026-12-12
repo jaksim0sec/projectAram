@@ -69,7 +69,8 @@ def brief(slot):
             rows[cells[0].split()[0]] = cells
     method = PLAN.with_name("ARAM_V2_SCENARIO_METHOD.md").read_text(encoding="utf-8")
     skills = {line.split("|")[1].strip():line for line in method.splitlines() if line.startswith("| K")}
-    return dict(order=slot, history_guide=HISTORY_GUIDE, preference_review=preference_review(slot), flow=FLOWS[slot["flow"]], skills=[skills[k] for k in slot.get("skills",[])],
+    return dict(order=slot, history_guide=HISTORY_GUIDE,
+                memory_review="7칸에 남은 기록마다 현재 관련성과 출처를 확인한다. 최신 기록도 무관할 수 있고 뒤쪽 기록이 결정적일 수 있다. 무관한 기록은 언급하지 않는다.", preference_review=preference_review(slot), flow=FLOWS[slot["flow"]], skills=[skills[k] for k in slot.get("skills",[])],
                 L1=[rows[k][1:] for k in slot["principles"]],
                 L2=[rows[k][1:] for k in slot["rules"]],
                 L3=rows[slot["subtype"][:3]][0], L4=slot["subtype_name"],

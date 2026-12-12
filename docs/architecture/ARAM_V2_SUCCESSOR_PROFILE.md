@@ -14,7 +14,12 @@ The parser consumes one completed string and stores it unchanged. A standalone `
 
 ## Note retrieval
 
-Only registered Notes qualify. Use valid inline emphasis in the previous generated natural text, skipping code spans, blockquotes and action payloads. Normalize text with the existing Unicode normalization. Require a normalized substring hit or at least 75% cue bigram overlap with at least two shared bigrams. Rank by relevance, fewer supplies of that record version within the last 12 committed invocations, then newest creation ID. The cap is the nearest integer to `3 - H` with ties toward the larger count. Fill up to that cap within the character and actual tokenizer budgets. Order selected Notes newest first after selection. Record selected IDs and versions for provenance. Supplied frequency does not measure semantic use. A Note written in one turn first becomes eligible on the next.
+Only registered Notes qualify. Use valid inline emphasis in the previous generated natural text, skipping code spans, blockquotes and action payloads. Normalize text with the existing Unicode normalization. Require a normalized substring hit or at least 75% cue bigram overlap with at least two shared bigrams. Rank by relevance, fewer supplies of that record version within the last 12 committed invocations, then newest creation ID. The active chain retains up to seven distinct Note IDs. Empty capacity needs no filler. A new chain starts empty. Resume and process restart retain the working set. A seed Note belongs to the archive until retrieved.
+
+1. Put Notes committed by @note on the preceding call first, last write first. These do not spend the search quota.
+2. Search on preceding emphasis, excluding resident and just-written IDs. Admit up to floor(3.5 − H) fresh matches (2–4). V shapes the trajectory of H. Display the selected fresh group newest first.
+3. Keep previous IDs in order after those groups and drop the tail beyond seven. A miss or absent cue with no write leaves the set unchanged. Revisions use the current live version. Deleted and inactive records are ineligible. Eviction leaves the archive intact.
+4. Store input slots (IDs and versions), committed writes and actual full-text exposure (memory) separately on each event. Earlier histories lacking slots inherit their last recorded memory. Render only records within the existing budget. Hidden records can fit later but grant no evidence or access now. Do not train the model to emit retrieval results.
 
 ## Replay, trainer and adapter compatibility
 
@@ -32,7 +37,7 @@ The owner used relative shock sizes without a calibrated graph scale. Preserve h
 
 Only the model decides which understanding to retain. Use the existing explicit Note for durable registration. A prior thought can also be found by keyword search, read and selectively registered later when authorized. Search is bounded and lexical. The runtime must not infer a general rule, copy arbitrary logs into Memory, or select a preferred conclusion.
 
-Match Note title and body separately. Within equal relevance, prefer coverage of more as-yet-unrepresented strongest cues, then use the existing exposure and recency tie-breakers. Recompute coverage only on successful inclusion. Full Notes remain newest-first. In spare slots after full selection, a budget-rejected Note may supply its alias and first title line in [Note 참조] before [Memory] when read is enabled. The shared character (700 optional), actual token, count and reference limits still apply. A handle enters input provenance but conveys neither full exposure nor a revision grant. When even a handle cannot fit, skip it. Replay inputs and runtime hashes must be regenerated for this manual and renderer. No training or semantic acceptance is implied.
+Match Note title and body separately. Within equal relevance, prefer coverage of more as-yet-unrepresented strongest cues, then use the existing exposure and recency tie-breakers. Coverage advances at slot admission. Within the seven logical slots, a budget-rejected Note may supply its alias and first title line in [Note 참조] before [Memory] when read is enabled. The shared character (700 optional), actual token, count and reference limits still apply. A handle enters input provenance but conveys neither full exposure nor a revision grant. When even a handle cannot fit, skip it. Replay inputs and runtime hashes must be regenerated for this manual and renderer. No training or semantic acceptance is implied.
 
 ## Candidate authoring interface (2026-12-12)
 

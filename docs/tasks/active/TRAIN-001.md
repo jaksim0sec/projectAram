@@ -269,3 +269,7 @@ Supersedes the seeded opening at 160baa1. Empty Self alone did not imply empty h
 ### T2 · A1 mid-history revision
 
 Owner clarification supersedes the cold-start correction at f3a4e40. [A1](../../../data/candidates/cognition-v1/A1.json) starts during an ongoing collaboration. The supplied frontier, Self and dynamics are scenario premises. The exact dialogue enters through an emphasis-triggered Note on call two, then through carry. Check visible evidence on every call. Prior cold-start candidate retired. Independent semantic review pending.
+
+### T2 · Seven retained Note slots
+
+Owner revision from 27b6213. [Runtime](../../architecture/ARAM_V2_SUCCESSOR_PROFILE.md) retains seven slots within the chain. Supervision remains completion-only. [A1](../../../data/candidates/cognition-v1/A1.json) now carries two retrieved records through calls 2–4, only the comic matters to the later interpretation. Supersedes previous disappearance expectations. Local unittest discovery 273 passed, one CPU dependency skip. Tests cover write priority, capped fresh retrieval, no-cue and miss, overflow, retention after restart, disclosure limits and chain reset. Require new tickets for changed fingerprints. Learned selectivity still untested.

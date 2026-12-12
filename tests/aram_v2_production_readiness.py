@@ -37,9 +37,8 @@ def owner_cognition_fixture_test(output, snapshot):
     expected_hv=[(0.5454063666969333,0.05946035575013604),(0.6,0.05),
                  (0.645908,0.0005),(0.646326,0.0212),(0.665771,0.0178)]
     expected_q=[[],[-0.15,-0.30,0.15],[0.15],[0.0],[0.0]]
-    expected_notes=[[],[source["seed"]["notes"][1],source["seed"]["notes"][0]],
-                    [source["seed"]["notes"][2],source["seed"]["notes"][1]],[],
-                    [source["seed"]["notes"][0]]]
+    notes = source["seed"]["notes"]
+    expected_notes=[[],[notes[1],notes[0]]] + [[notes[2],notes[1],notes[0]]]*3
     report=[]
     for i,entry in enumerate(entries):
         row=entry["row"]
@@ -116,7 +115,8 @@ def tokenizer_test(output):
         assert body.split("[Previous Thought]\n",1)[1].split("\n\n[Inception]",1)[0] == previous
         assert "[Inception]\n\n\n[Self]\n" + seed["self_text"] in body
         memory = body.split("[Memory]\n",1)[1]
-        assert (seed["notes"][0] in memory) == (i == 1)
+        assert all((note in memory) == (i >= 1) for note in seed["notes"])
+        assert "열두 글자" not in call["target"]
         if i == 0:
             assert "사과는 됐어" not in body + call["target"]
         else:

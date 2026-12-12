@@ -840,7 +840,7 @@ class Chain:
 
     def _snapshot(self, s, *, resume=False, new=False, renderer="natural",
                   experience_plan=(), exposure_rows=None, experience_visibility="excerpt",
-                  personal_sources=None, input_check=None):
+                  personal_sources=None, input_check=None, slots=None):
         require(renderer in ("natural","sectioned"),"unknown renderer")
         require(not (resume and new),"ambiguous lifecycle")
         require(s["lifecycle"]=="open" or (resume and s["lifecycle"]=="parked")
@@ -938,7 +938,7 @@ class Chain:
             sources = personal_sources if personal_sources is not None else []
             require(renderer == "natural", "cognition renderer is versioned by its profile")
             messages = successor.snapshot(s, self.policy, "\n\n".join(parts), offered, new=new,
-                                          input_check=input_check, sources=sources)
+                                          input_check=input_check, sources=sources, slots=slots)
             return messages, offered, grants, numbers
         if renderer=="sectioned":
             parts = [f"[외부 정보 {i+1}]\n{p}" for i,p in enumerate(parts)]
@@ -1283,9 +1283,10 @@ class Chain:
                     "counted experience ticket requires next input check")
         exposure_rows = [] if pilot else None
         personal_sources = []
+        slots = []
         messages,offered,grants,numbers = self._snapshot(state,resume=ticket.resume,new=new,renderer=renderer,
             experience_plan=ticket.experience_plan,exposure_rows=exposure_rows,
-            experience_visibility=ticket.experience_visibility,personal_sources=personal_sources,
+            experience_visibility=ticket.experience_visibility,personal_sources=personal_sources,slots=slots,
             input_check=input_check if self._cognition else None)
         p = dynamics.projection(state,new=new,clock_mode=self.policy.clock_mode,
                                 assessment_mode=self.policy.assessment_mode) if self.policy.context_mode!="off" else None
@@ -1354,12 +1355,13 @@ class Chain:
                                  feedback_context=self.policy.feedback_context,
                                  optional_context=[v["id"] for v in offered.values() if v.get("optional_context")])
             if self._cognition:
+                visible_notes = {v["id"] for v in offered.values() if v.get("optional_context")}
                 state["objects"][invocation]["cognition"] = {
                     "profile": self.policy.profile, "clock": state["dynamics_clock"] + 1,
                     "q_events": q_events, "order": order, "cues": successor.cues_from(notes),
                     "kappa_positive": self.policy.kappa_positive, "kappa_negative": self.policy.kappa_negative,
-                    "memory": sorted(([v["id"], v["version"]] for v in offered.values()
-                                      if v.get("optional_context")), key=lambda ref: int(ref[0]), reverse=True),
+                    "slots": slots, "writes": [],
+                    "memory": [pair for pair in slots if pair[0] in visible_notes],
                     "self": next(([key, state["objects"][key]["version"]] for key in personal_sources
                                   if state["objects"][key]["kind"] == "self_document"), None),
                 }
@@ -1516,6 +1518,8 @@ class Chain:
             data.append(_public(s["objects"][key],_alias(s,key)))
         elif self._cognition and name in ("self", "note"):
             key = successor.register(s, a, offered, invocation)
+            if name == "note":
+                s["objects"][invocation]["cognition"]["writes"].append(key)
             keys.append(key)
             data.append(_public(s["objects"][key], _alias(s, key)))
         elif name in ("remember","self","word","later"):

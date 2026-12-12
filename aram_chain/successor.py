@@ -284,7 +284,37 @@ def checked_tokens(messages, input_check):
     return tuple(ids)
 
 
-def snapshot(state, policy, inception, offered, *, new, input_check, sources):
+SLOT_COUNT = 7
+
+
+def note_slots(state, h, *, new=False):
+    """Resolve the next working set without changing history or granting access."""
+    if new or not state["history"]:
+        return []
+    last = state["objects"][state["history"][-1]]
+    if last["chain_number"] != state["chain"]:
+        return []
+    event = last["cognition"]
+    prior = event.get("slots", event["memory"])
+    def live(key):
+        obj = state["objects"].get(key)
+        return obj and obj["kind"] == "registered_note" and obj["active"]
+
+    writes = [k for k in reversed(event.get("writes", [])) if live(k)]
+    held = [k for k,_ in prior if live(k)]
+    existing = set(writes + held)
+    pending = [row for row in _note_candidates(state) if row[3] not in existing]
+    quota = min(SLOT_COUNT - len(writes), floor(3.5 - h))
+    fresh, covered = [], set()
+    while pending and len(fresh) < quota:
+        best = min(pending, key=lambda row: (row[0], -len(row[4] - covered), row[1], row[2]))
+        pending.remove(best)
+        fresh.append(best[3])
+        covered.update(best[4])
+    return list(dict.fromkeys(writes + sorted(fresh, key=int, reverse=True) + held))[:SLOT_COUNT]
+
+
+def snapshot(state, policy, inception, offered, *, new, input_check, sources, slots=None):
     p = projection(state, new=new)
     self_id, current = self_document(state)
     if self_id:
@@ -305,7 +335,7 @@ def snapshot(state, policy, inception, offered, *, new, input_check, sources):
     def messages(keys, refs=()):
         lines = [
             f"{_alias(state, key)}: {state['objects'][key]['body']}"
-            for key in sorted(keys, key=int, reverse=True)
+            for key in keys
         ]
         prefix = fixed
         if refs:
@@ -349,35 +379,24 @@ def snapshot(state, policy, inception, offered, *, new, input_check, sources):
                 raise
             return False
 
+    working = note_slots(state, p["H"], new=new)
+    if slots is not None:
+        slots.extend([k, state["objects"][k]["version"]] for k in working)
     if not policy.experience_tokens:
         return messages([])
-    cap = floor(3.5 - p["H"])
     chosen, refs, overflow = [], [], []
-    covered = set()
-    pending = _note_candidates(state, new=new)
-    # Reconsider coverage only after a successful inclusion. A skipped long
-    # record must not suppress another record matching the same cue.
-    while pending and len(chosen) < cap:
-        pending.sort(key=lambda row: (row[0], -len(row[4] - covered), row[1], row[2]))
-        for index, (_, _, _, key, hits) in enumerate(pending):
-            if len(offered) >= MAX_OFFERS and state["aliases"].get(key) not in offered:
-                continue
-            if not fits(messages([*chosen, key])):
-                overflow.append(key)
-                continue
-            chosen.append(key)
-            covered.update(hits)
-            ref = _offer(state, key, offered)
-            offered[ref].update(optional_context=True, context_visible=True)
-            pending = pending[index + 1:]
-            break
-        else:
-            break
+    for key in working:
+        if len(offered) >= MAX_OFFERS and state["aliases"].get(key) not in offered:
+            continue
+        if not fits(messages([*chosen, key])):
+            overflow.append(key)
+            continue
+        chosen.append(key)
+        ref = _offer(state, key, offered)
+        offered[ref].update(optional_context=True, context_visible=True)
     # A title can enable a later read, never a full-text citation or revision grant.
     if "read" in policy.commands:
         for key in overflow:
-            if len(chosen) + len(refs) >= cap:
-                break
             alias = state["aliases"][key]
             if alias in offered and offered[alias].get("context_visible"):
                 continue

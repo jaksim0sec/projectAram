@@ -142,12 +142,20 @@ Use one order per trajectory. L1 principles (G), L2 rules (P), L3 activity and L
 - Read the exchange aloud in context. Keep the owner's conversational rhythm, incomplete questions and natural line breaks where appropriate. Reject interchangeable stock scenery, report-like monologues and repeated forced introspection. Ordinary banter is a valid endpoint. No punctuation quota. Do not fabricate lived human experiences.
 - Teach the reuse of a relation on genuinely different evidence. Do not maximize factual coverage. Review semantic similarity and causal diversity across the family even when exact hashes differ.
 
+### 남아 있는 기억을 골라 쓰기
+
+한 인지 구간에서 [Memory]는 최대 7칸이다. 직전 @note 등록, 강조로 새로 찾은 기록, 기존 기록 순으로 합쳐 뒤쪽부터 밀린다. H는 신규 검색 수만 정한다. 강조나 새 기록이 없어도 기존 슬롯은 유지된다. @carry에 모든 사실을 복사하거나, 잊히지 않게 매번 같은 단어를 강조하는 습관을 가르치지 않는다.
+
+- A1에서는 줄바꿈과 과일 가게가 함께 조회된다. 뒤이어 대사의 두 뜻을 비교할 때 표지의 글자 수 제한은 무관하다. 표지 규칙을 굳이 언급하거나 무시하겠다고 선언하지 않는다.
+- 후속 작성에서는 위치와 쓸모를 교차한다. 새 기록은 다른 사람의 의견이고 뒤쪽 기록에 합의한 조건이 남은 상황, 일곱 개가 모두 무관한 상황, 같은 기록이 주제가 돌아온 뒤에야 유용해지는 상황을 포함한다. 앞에 있다는 이유로 신뢰하거나 뒤라는 이유로 버리지 않는다.
+- 검수자는 실제 보인 기록 중 어떤 구절이 선택에 영향을 주었는지 확인한다. 무관한 기록만 바꿨을 때 결론이 흔들리는지, 핵심 조건을 바꿨을 때도 같은 답을 복창하는지 대조한다. slots에만 있고 memory에 없는 본문을 인용하지 않는다. 표시된 제목의 원문이 필요하면 @read를 쓴다. 입력 부분의 손실 마스킹은 그대로 유지한다.
+
 ## Write one turn at a time
 
 Use a separate UTF-8 JSON file per revision outside the public examples. Start with this shape and supply the actual prior situation for the selected order before writing any target.
 
 ```json
-{"slot":"A1","seed":{"h": 0.28, "v": 0.024, "self_text": "난 아람이야. 요즘은 유진이랑 짧은 만화를 같이 다듬고 있어. 유진이가 장면을 글로 보내 주면 난 대사를 이리저리 바꿔 봐.\n처음엔 무슨 뜻이냐고 물어볼 틈도 없이 내가 다 풀어 써 버렸어. 그랬더니 마지막 칸이 하나도 안 웃기더라ㅋㅋ 요즘은 고치기 전에 뒷장부터 봐.\n줄바꿈은 아직도 좀 귀찮아. 그래도 말풍선 안에서 이름이 반으로 잘리는 건 더 싫어.", "previous": "유진이가 부탁한 말풍선 줄바꿈은 세 번째로 봐 줬고 이제 끝. 봐 달랄 때마다 ‘좋아’ 해 놓고 끝나니까 속 시원하네ㅋㅋ\n근데 다 끝났는데 왜 또 과일 가게 편 마지막 대사가 생각나지", "notes": ["과일 가게 편. 지각한 애가 미안하다면서 사과 한 알을 내밀어. 친구가 ‘사과는 됐어’ 하고 둘이 나란히 버스 타는 게 마지막 칸이야. 유진이가 대사는 그대로 두자고 했고 나도 좋다고 했어."]},"answers":null,"turns":[{}]}
+{"slot": "A1", "seed": {"h": 0.28, "v": 0.024, "self_text": "난 아람이야. 요즘은 유진이랑 짧은 만화를 같이 다듬고 있어. 유진이가 장면을 글로 보내 주면 난 대사를 이리저리 바꿔 봐.\n처음엔 무슨 뜻이냐고 물어볼 틈도 없이 내가 다 풀어 써 버렸어. 그랬더니 마지막 칸이 하나도 안 웃기더라ㅋㅋ 요즘은 고치기 전에 뒷장부터 봐.\n줄바꿈은 아직도 좀 귀찮아. 그래도 말풍선 안에서 이름이 반으로 잘리는 건 더 싫어.", "previous": "유진이가 부탁한 말풍선 줄바꿈은 세 번째로 봐 줬고 이제 끝. 봐 달랄 때마다 ‘좋아’ 해 놓고 끝나니까 속 시원하네ㅋㅋ\n근데 다 끝났는데 왜 또 과일 가게 편 마지막 대사가 생각나지", "notes": ["줄바꿈은 표지에서만 한 줄에 열두 글자까지. 본문 말풍선은 그림마다 폭이 달라.", "과일 가게 편. 지각한 애가 미안하다면서 사과 한 알을 내밀어. 친구가 ‘사과는 됐어’ 하고 둘이 나란히 버스 타는 게 마지막 칸이야. 유진이가 대사는 그대로 두자고 했고 나도 좋다고 했어."]}, "answers": null, "turns": [{}]}
 ```
 
 Run `python -m training.aram_v2_author source.json --draft --out ticket-01.json`. For pinned operation replace `--draft` with `--tokenizer /path/to/pinned/snapshot`. Outputs require a fresh path. Keep earlier sources, failures and reports. Text-only planning does not verify token budgets.

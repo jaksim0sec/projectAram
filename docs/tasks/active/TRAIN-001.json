@@ -37,7 +37,12 @@
     "docs/training/COGNITION_AUTHORING.md",
     "docs/training/cognition-commission.json",
     "training/aram_v2_curriculum.py",
-    "docs/training/cognition-families.json"
+    "docs/training/cognition-families.json",
+    "aram_chain/successor.py",
+    "tests/test_chain_continuity.py",
+    "tests/test_chain_successor.py",
+    "data/candidates/cognition-v1/A1.json",
+    "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",

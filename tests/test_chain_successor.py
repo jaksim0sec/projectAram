@@ -191,7 +191,8 @@ class ChainSuccessorTests(unittest.TestCase):
                            "`**코드**`\n**닫히지 않음\n\\**실행**\n\n@note\n**단서**")
         self.assertEqual(self.generation(chain)["cognition"]["cues"], ["좋아하는것"])
         self.assertIn("좋아하는 것은 소중해", self.memory(chain))
-        self.assertEqual(len(self.memory(chain).splitlines()), 1)
+        self.assertEqual(len(self.memory(chain).split("\n\n")), 2)
+        self.assertIn("**단서**", self.memory(chain))
 
     def test_note_count_budget_and_display_order(self):
         notes = tuple(f"환경보호정책 메모 {index}" for index in range(4))
@@ -212,6 +213,29 @@ class ChainSuccessorTests(unittest.TestCase):
         self.assertEqual(text.split("[Memory]\n", 1)[1], "")
         self.assertIn("**환경보호정책**", text)
 
+    def test_slots_persist_across_restart_and_budget_pressure(self):
+        with TemporaryDirectory() as d:
+            path = str(Path(d)/"slots.db")
+            policy = Policy(profile=COGNITION_PROFILE,commands=("note",),experience_tokens=1)
+            chain = Chain(path,policy=policy)
+            try:
+                chain.seed_cognition(0,0)
+                self.submit(chain,"@note\n어제 맡은 일\n\n@carry\n마무리하자")
+                encode = adapter_for_logic().encode
+                ticket = chain.prepare(input_check=encode)
+                self.assertNotIn("어제 맡은 일",ticket.model_input()[1]["content"])
+                chain.submit(ticket,Generation("@carry\n잠깐",True),input_check=encode)
+                event = self.generation(chain)["cognition"]
+                self.assertEqual(len(event["slots"]),1)
+                self.assertEqual(event["memory"],[])
+            finally:
+                chain.close()
+            chain = Chain(path,policy=policy)
+            try:
+                self.assertIn("어제 맡은 일",self.memory(chain))
+            finally:
+                chain.close()
+
     def test_note_exposure_does_not_lock_selection(self):
         chain = self.chain(h=1, notes=["개념 A", "개념 B", "개념 C", "개념 D", "무관"])
         self.submit(chain, "@carry\n**개념**")
@@ -220,7 +244,8 @@ class ChainSuccessorTests(unittest.TestCase):
         memory = self.memory(chain)
         self.assertIn("개념 A", memory)
         self.assertIn("개념 B", memory)
-        self.assertNotIn("개념 D", memory)
+        self.assertIn("개념 D", memory)
+        self.assertLess(memory.index("개념 B"), memory.index("개념 D"))
         self.assertNotIn("무관", memory)
 
     def test_locked_fixture_carry(self):
