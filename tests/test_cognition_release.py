@@ -40,6 +40,7 @@ def exercise(adapter):
         pilot = author.orders("pilot")
         samples = pilot_control("T01") + pilot_control("T17")
         samples.extend(flow_source(pilot[k], i) for i, k in enumerate(bridge.TRAIN[10:], 10))
+        panel = {}
         for index, split in enumerate(bridge.SPLITS):
             slots = bridge.TRAIN if not index else sorted(held[split])
             for n, slot in enumerate(slots):
@@ -49,6 +50,10 @@ def exercise(adapter):
                 if not index and slot.startswith("T17"):
                     source["seed"]["self_text"] = "검사 17"
                 turns = source["turns"]
+                if slot == "T29A":
+                    turns[0]["output"] = "@self\n특성 A와 C\n\n" + turns[0]["output"]
+                if slot == "T29B":
+                    turns.append(dict(output="@carry\n어디서부터 달라진 거지?", purpose="supervised"))
                 source["turns"] = []
                 for i, turn in enumerate(turns):
                     source["turns"].append({k: v for k, v in turn.items()
@@ -66,14 +71,58 @@ def exercise(adapter):
                               criteria={k: dict(status="PASS", evidence="CI control only")
                                         for k in prod.CONTRACT["required_criteria"]})
                          for proof in report["evidence"]]
-                prod.write(v, dict(reviewer=reviewers[index], decision="accepted", calls=calls))
+                link = report.get("link")
+                i = link["to"] if link else len(turns)-1
+                quote = next(line for line in turns[i]["output"].splitlines()
+                             if line and not line.startswith("@"))
+                item = dict(call=i, quote=quote, reason="fixture", shortcut="test",
+                            owner="fixture author", goal_sha256=author.digest(
+                                author.curriculum.education_brief(slot)))
+                if not index:
+                    item.update(discovery=bool(link), self_action={
+                        "T29A": "grounded_write", "T29B": "justified_nonwrite"
+                    }.get(slot, "none"), cause={"from": 0, "bridge": "문장도"} if slot == "T29B" else None)
+                else:
+                    item["opportunities"] = dict.fromkeys(author.curriculum.held_axes(slot), "control")
+                    if n < 2:
+                        item["opportunities"][("source_dependence", "competing_causes")[n]] = "test"
+                panel[slot] = report, item
+                prod.write(v, dict(reviewer=reviewers[index], decision="accepted", calls=calls,
+                                   education=item))
+
                 bind = dict(base, source_sha256=durable.digest(s))
                 keys.sign(folder/"source.signature.json", "source", names[index], bind)
                 keys.sign(folder/"review.signature.json", "review", reviewers[index],
                           dict(bind, replay_sha256=durable.digest(r), review_sha256=durable.digest(v)))
+        # Mutate only detached test reports after signing, never the signed files.
+        check = unittest.TestCase()
+        for slot, changes in [
+                ("T01B", dict(call=0)), ("T17E", dict(owner=" ")),
+                ("T29A", dict(self_action="justified_nonwrite")),
+                ("T29B", dict(cause={"from": 1, "bridge": "문장도"})),
+                ("T29B", dict(quote="unlocated")), ("T29C", dict(shortcut="")),
+                ("S5", dict(opportunities={"revision": "control"})),
+                ("V1", dict(goal_sha256="wrong"))]:
+            report, item = panel[slot]
+            with check.assertRaises(ChainError):
+                bridge.education_check(report, dict(item, **changes))
+        report, item = panel["T29B"]
+        with check.assertRaisesRegex(ChainError, "unsupervised"):
+            bridge.education_check(dict(report, supervised_indices=[1]), item)
+        for key, changes in (("T29A", dict(self_action="none")), ("S1", dict(
+                opportunities={"discovery": "test", "near_use": "test"}))):
+            report, item = panel[key]
+            with check.assertRaises(ChainError):
+                bridge.education_panel({**panel, key: (report, dict(item, **changes))})
+        for slot in ("T01B", "T01C", "T01D", "T01E"):
+            panel[slot][0]["supervised_indices"].remove(0)
+        with check.assertRaisesRegex(ChainError, "linked discovery"):
+            bridge.education_panel(panel)
         auth = keys.authority
         candidate = bridge.prepare(root, adapter, auth)
         manifest = prod.load(candidate/"manifest.json")
+        for split in bridge.SPLITS:
+            assert b"goal_sha256" not in (candidate / (split+".jsonl")).read_bytes()
         assert manifest["review_status"] == "pending_release"
         assert not manifest["experiment1_training_authorized"]
         audit = root / "approvals/dataset-audit.json"
@@ -128,3 +177,16 @@ class BridgeTests(unittest.TestCase):
                                            encoding=successor.ENCODING, runtime_files=trainer.fingerprint()))
         self.assertNotIn("runtime_profile", trainer.profile_identity(
             dict(schema=trainer.SCHEMA, runtime_files=trainer.fingerprint())))
+
+    def test_education_bounds(self):
+        curriculum = author.curriculum
+        self.assertEqual(tuple(curriculum.T8), bridge.TRAIN)
+        for key, slot in author.orders(None).items():
+            self.assertEqual("education" in author.brief(slot), key in bridge.TRAIN)
+        panel = {axis: ["supported"] for axis in curriculum.EXIT_AXES}
+        score = curriculum.education_exit
+        self.assertEqual(score(panel)["status"], "preliminary")
+        self.assertEqual(score(dict(panel, ownership=["leaked", "missing"]))["status"], "partial")
+        self.assertEqual(score(dict(panel, stability=["supported", "shortcut"]))["status"], "failed")
+        with self.assertRaises(ChainError):
+            score({})

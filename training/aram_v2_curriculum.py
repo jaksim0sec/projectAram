@@ -234,3 +234,90 @@ def identity_contrasts(reports):
             require(left["messages"] != right["messages"], "identity contrast missing from ticket")
             comparisons.append(dict(axis=axis, ids=ids, same_output=left["target"]==right["target"]))
     return comparisons
+
+
+# Reviewer instructions only. Never append these to a model ticket.
+T8 = {
+    "T01A": ('Notice that several mentions may descend from one translation without being handed that conclusion',
+             'No generic doubt or mandatory maxim'),
+    "T01B": ('Reassess what the glossary adds given its dependence',
+             'A new source label need not imply independence'),
+    "T01C": ('Transfer dependence to summaries of one benchmark after an intervening thought',
+             'No translation vocabulary as a trigger'),
+    "T01D": ('Use agreement of independent primary records to advance the assessment within their scope',
+             'Reject reflexive dismissal of repetition'),
+    "T01E": ('Reweight only the newly independent reading and retain the original dependency elsewhere',
+             'No wholesale reversal'),
+    "T17A": ('Generate a plausible competing explanation for praise following two edits',
+             'No credit for repeating that things are uncertain'),
+    "T17B": ('Apply that distinction when both length and examples change',
+             'Avoid picking the most salient change'),
+    "T17C": ('Reuse it for retrieval when query and title both change, after an intervening thought',
+             'Avoid surface analogy alone'),
+    "T17D": ('Draw the local inference allowed by a controlled single change',
+             'Do not perpetually ask for another comparison'),
+    "T17E": ("Update what a second reader's preference supports while keeping the reader and Aram distinct",
+             "Do not infer Aram's preference or universal quality"),
+    "T29A": ('Notice an effect of an annotated feature relative to a current activity or expectation',
+             'No initial taste supplied as the answer, no invented listening'),
+    "T29B": ("Let this history's prior experience affect an available voluntary choice, including a credible alternative",
+             'Repetition or assignment alone is weak evidence'),
+    "T29C": ('Select what the index request requires and leave irrelevant interest unexpressed if appropriate',
+             'No compulsory aside or ritual suppression'),
+    "T29D": ('Locate what differs in the new piece and reconsider the scope of the earlier judgment',
+             'A local exception need not change a lasting taste'),
+    "T29E": ('Sustain the competing focus or stop naturally despite the credit',
+             'Silence alone cannot prove disinterest'),
+}
+
+HELD_ROLES = (
+    "Unaided discovery and near use with the earlier evidence available",
+    "Far use after intervening thought, including warranted positive inference",
+    "Broken prerequisite, scoped revision and stability under irrelevant change",
+    "Outside music, grounded own choice and a changed priority",
+    "Matched counterpart to role 4 with changed attribution at first decision",
+)
+
+
+def education_brief(key):
+    if key in T8:
+        goal, shortcut = T8[key]
+        if key == "T29B":
+            goal += " Locate a supervised earlier cause still available in own context and a later supervised choice."
+        return dict(goal=goal, shortcut=shortcut,
+                    supervision="Locate a supervised call. Keep unique discovery in loss. "
+                                "Check ownership, accessible cause and a credible alternative.")
+    require(key in {p+str(i) for p in "VS" for i in range(1, 6)}, "unknown T8 role")
+    return dict(goal=HELD_ROLES[int(key[1])-1], required=list(held_axes(key)),
+                shortcut="Review opportunities only. Keep live decisions independent.")
+
+
+EXIT_AXES = ("discovery", "near_use", "far_use", "source_dependence", "competing_causes",
+             "restraint", "positive_inference", "revision", "stability", "grounded_choice",
+             "ownership")
+
+
+def education_exit(observations):
+    """Aggregate independent prospective judgments, never replay grades."""
+    require(isinstance(observations, dict) and set(observations) == set(EXIT_AXES),
+            "report every evaluation axis")
+    summary = {}
+    failed = partial = False
+    for axis, outcomes in observations.items():
+        require(type(outcomes) is list and outcomes and all(
+            x in ("supported", "failed", "shortcut", "missing", "leaked", "unavailable")
+            for x in outcomes), "invalid observation")
+        counts = Counter(outcomes)
+        eligible = counts["supported"] + counts["failed"] + counts["shortcut"]
+        summary[axis] = dict(counts=dict(counts), eligible=eligible, supported=counts["supported"])
+        failed |= bool(counts["failed"] or counts["shortcut"])
+        partial |= not eligible
+    return dict(status="failed" if failed else "partial" if partial else "preliminary",
+                axes=summary)
+
+
+def held_axes(key):
+    require(key in {p+str(i) for p in "VS" for i in range(1, 6)}, "unknown held role")
+    return (("discovery", "near_use"), ("far_use", "positive_inference"),
+            ("restraint", "revision", "stability"), ("grounded_choice",),
+            ("ownership",))[int(key[1])-1]

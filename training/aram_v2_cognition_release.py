@@ -69,8 +69,76 @@ def replay(plan, split, source, adapter):
     return report
 
 
+def education_check(report, item):
+    """Bind a human finding to actual supervised evidence, never to a model label."""
+    slot = report["order"]["id"]
+    train = slot in TRAIN
+    fields = {"call", "quote", "reason", "shortcut", "owner", "goal_sha256"}
+    if train:
+        fields.update(("discovery", "self_action", "cause"))
+    else:
+        fields.add("opportunities")
+    require(isinstance(item, dict) and set(item) == fields and
+            item["goal_sha256"] == author.digest(author.curriculum.education_brief(slot)),
+            "missing or stale education review")
+    for field in ("reason", "shortcut", "owner"):
+        require(isinstance(item[field], str) and item[field].strip(), "missing education evidence")
+    i = item["call"]
+    require(type(i) is int and i in report["supervised_indices"], "education requires supervision")
+    row = report["evidence"][i]
+    quote = item["quote"]
+    require(isinstance(quote, str) and len(quote.strip()) >= 2 and
+            author.curriculum.in_body(quote, row["target"]), "unlocated education quote")
+    if not train:
+        axes = item["opportunities"]
+        require(isinstance(axes, dict)
+                and set(author.curriculum.held_axes(slot)) <= set(axes) <= set(author.curriculum.EXIT_AXES)
+                and all(isinstance(v, str) and v.strip() for v in axes.values()),
+                "missing held opportunities")
+        return
+    link = report.get("link")
+    if link:
+        require(i == link["to"], "review the linked decision")
+    require(type(item["discovery"]) is bool and (not item["discovery"] or bool(link)),
+            "discovery flag is for linked sources only")
+    if slot == "T29B":
+        cause = item["cause"]
+        require(isinstance(cause, dict) and set(cause) == {"from", "bridge"},
+                "missing interest cause")
+        author.curriculum.check_link(dict(link_required=True, history="return"),
+                                     report["evidence"], dict(cause, to=i, decision=quote))
+        require(cause["from"] in report["supervised_indices"], "unsupervised interest formation")
+    else:
+        require(item["cause"] is None, "unexpected cause")
+    action = item["self_action"]
+    wrote = any(r["action"] == "self" for r in row["result"]["receipts"])
+    require(action == "none" or (action == "grounded_write" and wrote)
+            or (action == "justified_nonwrite" and not wrote), "Self review contradicts receipt")
+
+
+def education_panel(panel):
+    require(set(panel) == set(TRAIN) | {p+str(i) for p in "VS" for i in range(1, 6)},
+            "incomplete education panel")
+    actions = {panel[k][1]["self_action"] for k in TRAIN}
+    require({"grounded_write", "justified_nonwrite"} <= actions, "missing Self contrast")
+    def identity(row):
+        return author.digest([row["messages"], row["target"]])
+
+    for family in ("T01", "T17"):
+        members = [panel[k] for k in TRAIN if k.startswith(family)]
+        trained = {identity(r["evidence"][i]) for r, _ in members
+                   for i in r["supervised_indices"]}
+        discoveries = [identity(r["evidence"][r["link"]["from"]])
+                       for r, item in members if item["discovery"]]
+        require(discoveries and all(d in trained for d in discoveries),
+                family + " missing supervised linked discovery")
+    for prefix in "VS":
+        axes = set().union(*(panel[prefix+str(i)][1]["opportunities"] for i in range(1, 6)))
+        require(axes == set(author.curriculum.EXIT_AXES), "incomplete held opportunities " + prefix)
+
+
 def verify_review(review, report, reviewer):
-    require(set(review) == {"reviewer", "decision", "calls"} and review["reviewer"] == reviewer
+    require(set(review) == {"reviewer", "decision", "calls", "education"} and review["reviewer"] == reviewer
             and review["decision"] == "accepted" and type(review["calls"]) is list
             and len(review["calls"]) == len(report["evidence"]), "review coverage")
     for call, proof in zip(review["calls"], report["evidence"], strict=True):
@@ -82,6 +150,7 @@ def verify_review(review, report, reviewer):
             require(set(item) == {"status", "evidence"} and item["status"] == "PASS"
                     and isinstance(item["evidence"], str) and item["evidence"].strip(),
                     "missing affirmative review evidence")
+    education_check(report, review["education"])
 
 
 def checked(root, plan, split, key, adapter, authority):
@@ -103,7 +172,7 @@ def checked(root, plan, split, key, adapter, authority):
     verify_review(decision, report, plan["reviewer_ids"][SPLITS.index(split)])
     authority.review(root / "plan.json", source, replay_file, review, decision)
     require(refs == [prod.artifact(root, p) for p in files], "inputs changed")
-    return data, report, refs
+    return data, report, refs, decision["education"]
 
 
 def build(root, stage, adapter, authority):
@@ -122,6 +191,7 @@ def build(root, stage, adapter, authority):
                               (__file__, prod.__file__, prod.CONTRACT_PATH, approval.__file__,
                                author.__file__, author.curriculum.__file__, trainer.__file__)},
                     inputs={})
+    panel = {}
     prompts = {}
     train = []
     for split in SPLITS:
@@ -130,7 +200,8 @@ def build(root, stage, adapter, authority):
         keys = TRAIN if split == "train" else sorted(plan["held"][split])
         with path.open("xb") as stream:
             for key in keys:
-                data, report, refs = checked(root, plan, split, key, adapter, authority)
+                data, report, refs, education = checked(root, plan, split, key, adapter, authority)
+                panel[key] = (report, education)
                 identity["inputs"][key] = refs
                 if split == "train":
                     train.append(data)
@@ -147,6 +218,7 @@ def build(root, stage, adapter, authority):
                     stream.write(approval.canonical(row) + b"\n")
                     count += 1
         manifest["splits"][split] = [dict(path=path.name, rows=count, sha256=durable.digest(path))]
+    education_panel(panel)
     coverage = []
     for start in range(0, len(train), 5):
         batch = author.check_batch(train[start:start+5], adapter)
