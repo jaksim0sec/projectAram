@@ -799,3 +799,16 @@ class AccessTest(unittest.TestCase):
                                   full_prefix_O_floor=0, full_prefix_V_floor=1,
                                   local_down_floor=0, full_prefix_down_floor=1).items():
             self.assertAlmostEqual(result[key], expected)
+
+
+@unittest.skipUnless(np_ok, "numpy")
+class JointDesignTest(unittest.TestCase):
+    def test_reuse_does_not_identify_access(self):
+        from experiments.local_heart.joint import audit
+        result = audit()
+        self.assertEqual(result["visible_correct"], 16)
+        for key, expected in dict(personal_max_error=0, visible_tag_error=0,
+                                  hidden_tag_floor=1, owner_lost_floor=1,
+                                  owner_only_late_floor=1, owner_rule_late_floor=0,
+                                  constant_rule_shortcut_error=2).items():
+            self.assertAlmostEqual(result[key], expected)
