@@ -12,5 +12,5 @@
   ],
   "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
   "dependencies": ["CHAIN-004"],
-  "next": "T8 paired swaps confound owners. Triangular rank and conditional overwrite verified only in algebra. Await authorized visible-capability and causal reader checks before any personal write. No corpus or learning."
+  "next": "T8 mixed reads can collapse across contexts. Hold for authorized visible role exchange and hidden access checks. No further random sweeps, corpus, learning or live writes."
 }

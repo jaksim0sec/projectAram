@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Token protection can leak through causal attention. Two guarded mixtures defeat a locally exact linear O solution in the numeric example. Semantic access remains open.
+
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Three values separate relative owner effects in a balanced additive design. Causal access and use remain untested. No further single-context sweeps.
 
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Isolated public inputs and local grouped attention identity passed. Single-anchor transfer failed against no change. Score one-step use only where evidence-visible reasoning works.

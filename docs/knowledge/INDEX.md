@@ -1,5 +1,7 @@
 # Aram 지식 및 실패 기록
 
+- [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Token protection can leak through causal attention. Two guarded mixtures defeat a locally exact linear O solution in the numeric example. Semantic access remains open.
+
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Two exclusive values confound self with the complement of other. Three with one unused restore additive rank, but a positional pairing shortcut still passes one layout.
 
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) · At 51054fe, exact local head responses predicted movement worse than zero on a second context for all three random seeds. Do not infer semantic transfer. Reopen with independent binding contrasts, not a rank sweep.

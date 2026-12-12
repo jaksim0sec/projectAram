@@ -2,6 +2,48 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · Does a protected association survive attention?
+
+2026-12-13. [Numeric audit](../../../experiments/local_heart/access.py) at b3b6069. Run `python -m experiments.local_heart.access` and `python -m unittest discover -s tests -p test_local_heart.py`. No text, model parameters, training or inference. This is an exact small operator counterexample. The earlier random tiny model established local reconstruction separately. Neither demonstrates a semantic key.
+
+### Refutation and constructive alternative
+
+With row states X entering V after normalization, frozen causal attention A and a single V change d vᵀ, the head change is (AXd)vᵀ. The earlier algebra applies to **AX**, not generally the last row of X. Each query head sharing V has its own A. The existing geometry probe already uses mixed reads. This refutes extending the toy protection guarantee to raw token keys.
+
+Take X = √2 I and reverse its rows for the guard. Equal attention logits yield prefix rows (1,0) and (½,½). With d = (0,1)/√2 the final guard token has zero response before mixing and ½ afterward, identical to the target. No linear write on that head alone separates these final reads. Moreover a finite-logit causal A with positive diagonal is triangular and invertible. Exact protection AXd = 0 at **every** position is equivalent to Xd = 0. Full column span across protected inputs kills every nonzero such write. This is a sufficient protection demand before O. It is stronger than preserving behavior and does not exclude cancellation after O, nonlinear operations or approximate protection.
+
+The numerical floor is minimum relative error for unit movement under exact selected guards, using the existing truncated SVD. Zero is attainable in the stated finite panel.
+
+| Input to changed map | Final guard only | Both guard positions |
+| --- | ---: | ---: |
+| Uniform head V read | 1 | 1 |
+| O on two concatenated heads | 0 | 0 |
+| Token-local down after identity-map SwiGLU | 0 | 1 |
+
+The second head uses final probabilities (¾,¼), realizable by logit gap ln 3. Both heads share identity V. The SwiGLU example is a separate local input construction. No claim about the MLP after this particular attention block.
+
+**Break the successful O solution.** For second-head first-position mass p, define z(p) = √2(½,½,p,1−p). Target and guard are z(p), z(1−p). A unit-output column w = (−1,0,2,0)/√2 also annihilates the guard first position. Measured scalar products normalized to unit target are (1,0) at p=.75, (.75,.25) at .625, (.5,.5) at .5 and (.25,.75) at .375. Reproduced with NumPy dot products divided by the original target response. More strongly, z(.25) and z(.375) span the entire affine line's linear hull. Protect both and **every** linear O change vanishes on these targets. Running `bound([z(.75),z(.625)], [[1],[1]], [z(.25),z(.375)], [z(.75)])` gives rank 0 and floor 1. Increasing rank cannot help. Between .625 and .75 the two classes still separate by thresholding p at .5. At .5 identical observations defeat any reader of z alone. The threshold is an existence witness, never an external runtime rule.
+
+### Decision and extraction boundary
+
+Prefer a stable **effect** over an identical hidden vector. Freeze one person-specific change for all tests. Reject a proposed linear site if support and independent guards force zero useful movement. An exact-prefix failure alone cannot reject a weaker behavioral criterion. Do not loosen guards after seeing results. If varying mixtures destroy a linear read, test an already present nonlinear downstream feature before funding a new reader. A learned shared nonlinear reader would require separate approval and cannot recover information already lost. No automatic O adoption or further random-model sweeps.
+
+| Responsibility | Capability or evidence required |
+| --- | --- |
+| Common cognition | Interpret owner, relation, accepted value, uncertainty and revision in natural language. Use a visible premise for one local consequence under the current rule. Distinguish another speaker and a quotation. No compulsory multi-hop task. |
+| Research measurement | Estimate a role-relative component offline, check causal use and whether hidden calls access it. A diagnostic requiring paired histories cannot serve as the single-event writer. |
+| Personal internalization | Convert one accepted event to a scoped change. Require compatible hidden reads, correction, isolation and rollback. Never train a personal answer for every consequence. |
+| Runtime | Load one version once. No owner oracle, per-query key, activation injection or personal text at hidden evaluation. |
+
+[Binding IDs](https://arxiv.org/abs/2310.17191) and [order-sensitive binding](https://arxiv.org/abs/2409.05448) motivate the following future diagnostic. Neither establishes persistence in Kanana.
+
+1. After authorized common learning, gate each simple condition on visible competence. Use the balanced design below at aligned post-binding states before an answer, with the same suffix and tokenization controls. Estimate self and other components separately per layout on support only. Compare nuisance-only, other and unused-value explanations. Do not erase position blindly.
+2. In held visible contexts exchange only the candidate self component using donor minus recipient coefficients. Cross donor wording and ordering with an independently reversed recipient rule. Require the recipient's consequence, including a changed consequence for the same donor. Include sham, opposite-owner and same-value exchanges. A successful probe decoder alone earns no credit. An intervention can go off distribution. Check natural counterparts and reverse exchanges too.
+3. For a single event, a candidate extractor projects its centered state into the support-derived self subspace with a fixed common reference. Reject if crossed controls fail, roles overlap ambiguously or unseen values require a per-value table. The subtraction in step 2 is diagnostic only. A new value's encoding and transfer to hidden states are open problems.
+4. Only then examine hidden access without evidence. For each candidate stack actual mixed rows across support contexts and guard prefixes, project away guard span and check attainable residual, gain and held spill. Require fresh-process swapped-person, unchanged and restored controls with identical inputs and empty caches. Score first choices separately from recall. No usable visible condition means unscoreable. Hidden access failure after visible success leaves a missing bridge, never proof that the user must supply more reasoning data.
+
+4700U / 16 GiB budget. Stream guard rows into an orthogonal basis in blocks, keeping one site and model resident. A full square FP32 basis costs 25 MiB at width 2560 or 64 MiB at 4096 before workspace. Stop at saturation. Avoid storing dense attention histories. Packed-weight fidelity, process peak and latency remain unmeasured. No corpus, training, live edits or runtime changes authorized.
+
 ## T8 · Can we identify a self binding?
 
 2026-12-13. Decision after 35587f1. Stop fitting the visible-minus-hidden response of a single context. The earlier failed transfer rejects that prediction on its tested inputs. It does not identify the cause or settle whether a learned model can bind an owner to a value. The previous six-token difference also moved subsequent positions. Do not sweep more layers or seeds to settle a semantic question.
