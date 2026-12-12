@@ -12,5 +12,5 @@
   ],
   "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
   "dependencies": ["CHAIN-004"],
-  "next": "T8 isolated public controls verified. Single-anchor attention transfer failed. Next distinguish owner binding from token and position effects under visible-capability gates. No sweeps, corpus, learning or model writes."
+  "next": "T8 paired swaps confound owners. Triangular rank and conditional overwrite verified only in algebra. Await authorized visible-capability and causal reader checks before any personal write. No corpus or learning."
 }

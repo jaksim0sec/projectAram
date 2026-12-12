@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Three values separate relative owner effects in a balanced additive design. Causal access and use remain untested. No further single-context sweeps.
+
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Isolated public inputs and local grouped attention identity passed. Single-anchor transfer failed against no change. Score one-step use only where evidence-visible reasoning works.
 
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Separate linguistic self knowledge from learned dispositions. First heart requires premise use after restart, selective correction and device checks. Existing controls disclose the initial name.

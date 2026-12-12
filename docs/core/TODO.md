@@ -1,5 +1,7 @@
 # Aram 전역 TODO
 
+- [ ] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) On separate authorization, verify visible competence and owner-specific causal use before personal writes. Keep production and learning on hold.
+
 - [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Verify isolated first calls, guard interference and packed projection limits. Require a role-specific contrast before more transfer work.
 
 - [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Scope and budget first formation probe. Keep execution disabled pending signed successor release and verified reload.

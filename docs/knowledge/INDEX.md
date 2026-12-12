@@ -1,5 +1,7 @@
 # Aram 지식 및 실패 기록
 
+- [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Two exclusive values confound self with the complement of other. Three with one unused restore additive rank, but a positional pairing shortcut still passes one layout.
+
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) · At 51054fe, exact local head responses predicted movement worse than zero on a second context for all three random seeds. Do not infer semantic transfer. Reopen with independent binding contrasts, not a rank sweep.
 
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) · Observed at ce8c52d. All 20 identity manuals contain the initial name. I19/I20 retain the new name outside Self. Recheck prompts before attributing recall to weights. See the identity audit in the task record.
