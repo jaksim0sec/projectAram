@@ -107,6 +107,12 @@ def tokenizer_test(output):
     a1 = draft(production.load(ROOT/"data/candidates/cognition-v1/A1.json"), candidate_adapter)
     assert a1["status"] == "pending_review" and not a1["training_authorized"]
     assert a1["supervised_indices"] == [0,1,2,3] and a1["flow"]["longest_self_directed"] == 4
+    previous = ""
+    for call in a1["evidence"]:
+        body = call["messages"][1]["content"]
+        assert body.split("[Previous Thought]\n",1)[1].split("\n\n[Inception]",1)[0] == previous
+        assert body.endswith("[Inception]\n\n\n[Self]\n\n\n[Memory]\n")
+        previous = call["target"].split("@carry\n",1)[1]
     print("A1_REPLAY_PASS", [r["target_tokens"] for r in a1["evidence"]], flush=True)
     flow_checks = {"identity": identity_control(candidate_adapter)["identity_comparisons"]}
     for family in ("T01","T12"):

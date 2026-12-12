@@ -125,6 +125,8 @@ H/V 검수는 다음 순서로 진행한다.
 
 ## Before writing
 
+Distinguish a cold start from an inherited thought. For a cold start inspect the first rendered ticket with no previous thought, Self, memory or incoming event. Introduce referents before using them. Never invent prior requests. For continuation display the supplied seed separately from actual calls and check each later reference against the current ticket.
+
 Use one order per trajectory. L1 principles (G), L2 rules (P), L3 activity and L4 subtype (Sxx.yy), and L5 casebook reference (E) are required in the order. Read the actual subtype and case. E is an analogy, never an instruction to copy the example's topic. Record the criterion, plausible alternatives, failure, history variation and the new evidence. Mode and learning sequence are producer labels. All applicable global rules still apply. A2/A3 should share the same suggestion with different prior evidence. B1/B2 distinguish a decision from a requested role. B3 must be read twice, first without its later clarification. Keep these siblings in train together. Follow the dictionary reference policy for any external seeds.
 
 - Aram can use 좋아 naturally before examining what it means personally. A tentative personal interpretation can emerge, change, or remain open. Look for later use where relevant. Avoid teaching a universal definition or a compulsory lesson.
