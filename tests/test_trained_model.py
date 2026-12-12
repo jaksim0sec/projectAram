@@ -57,6 +57,38 @@ class TrainedAdapterTest(unittest.TestCase):
                 adapted = TrainedKananaAdapter.from_artifacts(base, tuned)
                 self.assertFalse(torch.allclose(expected, original.model(inp).logits))
                 torch.testing.assert_close(adapted.model(inp).logits, expected, atol=1e-5, rtol=1e-4)
+            from aram_chain import COGNITION_PROFILE, successor
+            from training import aram_v2_exp1 as trainer
+            manifest = dict(schema=trainer.SUCCESSOR_SCHEMA, profile=COGNITION_PROFILE,
+                            encoding=successor.ENCODING, runtime_files=trainer.fingerprint(COGNITION_PROFILE))
+            identity = trainer.profile_identity(manifest)
+            successor_dir = root / "successor"
+            successor_dir.mkdir()
+            trainer.seal_adapter(successor_dir, reference, tok, "a"*64, identity["runtime_profile"])
+            self.assertTrue(trainer.adapter_profile_matches(successor_dir, identity))
+            with self.assertRaisesRegex(ChainError, "profile incompatible"):
+                TrainedKananaAdapter.from_artifacts(base, successor_dir)
+            # Reopen from disk in a clean interpreter without the original PEFT object.
+            import subprocess
+            import sys
+            child = subprocess.run([sys.executable, "-c", """
+import json, sys, torch
+from aram_chain import COGNITION_PROFILE
+from aram_chain.trained_model import TrainedKananaAdapter
+torch.set_num_threads(1)
+loaded = TrainedKananaAdapter.from_artifacts(sys.argv[1], sys.argv[2], profile=COGNITION_PROFILE)
+assert loaded.runtime_profile == COGNITION_PROFILE
+assert loaded.adapter_identity["checkpoint_seal"] == "a"*64
+with torch.inference_mode():
+    print(json.dumps(loaded.model(torch.tensor([[6,2,3]])).logits.tolist()))
+""", str(base), str(successor_dir)], text=True, stdout=subprocess.PIPE, check=True, timeout=90)
+            torch.testing.assert_close(torch.tensor(json.loads(child.stdout.splitlines()[-1])),
+                                       expected, atol=1e-5, rtol=1e-4)
+            durable.atomic_json(successor_dir / "runtime-profile.json",
+                                {"profile": COGNITION_PROFILE, "encoding": "obsolete"})
+            durable.seal_files(successor_dir)
+            with self.assertRaisesRegex(ChainError, "profile incompatible"):
+                TrainedKananaAdapter.from_artifacts(base, successor_dir, profile=COGNITION_PROFILE)
             self.assertNotEqual(original.identify_appraisal(), adapted.identify_appraisal())
             messages = [{"role":"system","content":"input"},{"role":"user","content":"A"}]
             import time

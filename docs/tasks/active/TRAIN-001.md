@@ -277,3 +277,11 @@ Owner revision from 27b6213. [Runtime](../../architecture/ARAM_V2_SUCCESSOR_PROF
 ### T2 · Read-only portability correction at 48a66ea
 
 [RESEARCH-003/T7](RESEARCH-003.md) exposed an import-time POSIX lock dependency on Windows. Load fcntl only when entering the production writer and fail before filesystem changes when unavailable. Read-only diagnostics now pass the Windows CPU suite. Production locking remains POSIX-only. Linux production checks passed. No release, generation or training policy changed.
+
+### T2 · RESEARCH-003/T8 successor bridge at ce9bd4e
+
+No corpus, owner approvals or real training. Scope includes the shared trainer, signed release and offline CPU verification only.
+
+- P1 Run test_trained_model.py with a tiny random Qwen3 and nonzero PEFT. Require fresh-interpreter merged logits parity, wrong profile rejection and damaged seal rejection.
+- P2 Preserve the successor execution refusal. Run the existing CPU fault injection workflow for interruption, corruption and fresh resume at the changed trainer hash. No GPU receipt or execution follows from this check.
+- P3 Exercise signed plan, source, pinned replay, independent review, audit, release and preflight with ephemeral test principals. Reject stale evidence and never grant training permission. Run production readiness and the repository suite.

@@ -160,11 +160,14 @@ def flow_review(slot, evidence):
 
 
 def draft(source, adapter=None):
+    return _replay_order(source, adapter, orders(None), "train")
+
+
+def _replay_order(source, adapter, plan, split):
     require(set(source) - {"link","move","writer"} == {"slot", "seed", "answers", "turns"}, "unknown draft fields")
     if "writer" in source:
         require(isinstance(source["writer"],str) and 0 < len(source["writer"]) <= 64
                 and source["writer"].strip()==source["writer"], "invalid writer")
-    plan = orders(None)
     slot = plan.get(source["slot"])
     require(slot is not None, "unassigned slot")
     plan = {k:v for k,v in plan.items() if v["pack"] == slot["pack"]}
@@ -188,7 +191,7 @@ def draft(source, adapter=None):
     chain = Chain(":memory:", policy=policy, answers=answers)
     check = None if adapter is None else adapter.encode
     evidence, targets, issues = [], [], []
-    report = dict(preference_review=preference_review(slot), schema="cognition-commission-draft-v1", order=slot, split="train",
+    report = dict(preference_review=preference_review(slot), schema="cognition-commission-draft-v1", order=slot, split=split,
                   runtime=trainer.fingerprint(COGNITION_PROFILE), source_sha256=digest(source),
                   plan_sha256=digest(plan), token_check="not_run" if adapter is None else "adapter", evidence=evidence, supervised_indices=targets,
                   issues=issues, training_authorized=False, review="pending")

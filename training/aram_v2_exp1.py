@@ -131,17 +131,16 @@ def inspect_export(root, manifest, adapter, limit):
     import sqlite3
     import tempfile
     profile = manifest.get("profile", LEGACY_PROFILE)
+    profile_identity(manifest)
     if profile == COGNITION_PROFILE:
-        expected_schema, roles = SUCCESSOR_SCHEMA, ("cognition",)
+        roles = ("cognition",)
         require(manifest.get("encoding") == successor.ENCODING, "cognition encoding version mismatch")
         from training.aram_v2_production import check_adapter
         check_adapter({"dataset_id": "cognition-v1", "tokenizer_sha256": manifest.get("tokenizer_sha256")},
                       adapter)
     else:
         require(profile == LEGACY_PROFILE, "unknown runtime profile")
-        expected_schema, roles = SCHEMA, ROLES
-    require(manifest["schema"] == expected_schema and manifest["runtime_files"] == fingerprint(profile),
-            "export/runtime version mismatch")
+        roles = ROLES
     require(set(manifest["splits"]) == {"train","validation","sealed"}, "three disjoint splits required")
     require(manifest["review_status"] == "approved" and manifest["replay_status"] == "pass", "review/replay approval required")
     with tempfile.TemporaryDirectory(prefix="aram-exp1-index-") as temp:
@@ -194,6 +193,21 @@ def inspect_export(root, manifest, adapter, limit):
             return report
         finally:
             db.close()
+
+
+def profile_identity(manifest):
+    """Derive run and adapter identity from the same validated profile."""
+    profile = manifest.get("profile", LEGACY_PROFILE)
+    require(profile in (LEGACY_PROFILE, COGNITION_PROFILE), "unknown runtime profile")
+    schema = SUCCESSOR_SCHEMA if profile == COGNITION_PROFILE else SCHEMA
+    runtime = fingerprint(profile)
+    require(manifest["schema"] == schema and manifest["runtime_files"] == runtime,
+            "export/runtime version mismatch")
+    identity = dict(schema=schema, runtime=runtime)
+    if profile == COGNITION_PROFILE:
+        require(manifest.get("encoding") == successor.ENCODING, "cognition encoding version mismatch")
+        identity["runtime_profile"] = dict(profile=profile, encoding=successor.ENCODING)
+    return identity
 
 
 def run(args):
@@ -251,8 +265,8 @@ def run(args):
         if p.requires_grad:
             require(p.dtype == torch.float32,"trainable adapter must be FP32")
     model.print_trainable_parameters()
-    identity = {"schema":SCHEMA,"model":BASE,"revision":REVISION,"manifest":durable.digest(root/"manifest.json"),
-                "runtime":fingerprint(),"trainer":durable.digest(Path(__file__)),
+    identity = {**profile_identity(manifest), "model":BASE,"revision":REVISION,
+                "manifest":durable.digest(root/"manifest.json"), "trainer":durable.digest(Path(__file__)),
                 "persistence":durable.digest(Path(durable.__file__)),
                 "versions":{k:version(k) for k in ("torch","transformers","peft","accelerate","datasets")},
                 "bitsandbytes":version("bitsandbytes") if args.precision=="qlora" else None,
