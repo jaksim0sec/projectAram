@@ -1,12 +1,12 @@
-# ARAM Colab × Hugging Face 학습 환경
+# Aram learning data and experiments
 
-## V2 data authoring entrypoint (2026-12-10)
+## Current writing route
 
-[Aram V2 training data rules and scenario catalog](ARAM_V2_DATA_RULES.md) governs future V2 data design and review. Use the final Chain runtime interface, not the legacy chat/protocol formats below. Existing V1 artifacts and holds remain unchanged; registration does not authorize generation or training.
+Start at [Cognition-v1 authoring](COGNITION_AUTHORING.md) for the five-layer catalog, assigned histories, solo calls, interest contrasts, current command map, replay and review. The [task record](../tasks/active/TRAIN-001.md) holds evidence. Candidate preparation does not authorize release or training.
 
-## V2 training experiment 1 (separate from legacy)
+## Signed publishing and earlier experiments
 
-[Production contract v1](ARAM_V2_PRODUCTION_CONTRACT.md) and [machine-readable schema and coverage registry](ARAM_V2_PRODUCTION_CONTRACT.json) govern scenario drafting, local replay, independent review and conversion to the existing trainer format. Design frozen; local fixture-only replay/review/export pipeline implemented, real production approval, actual tokenizer and pilot pending; no generation or training authorization.
+[Production v1](ARAM_V2_PRODUCTION_CONTRACT.md) and [its schema](ARAM_V2_PRODUCTION_CONTRACT.json) describe earlier runtime exports and the independent approval boundary. Do not submit cognition drafts to that exporter. The signed successor bridge remains open.
 
 [Experiment 1 intake and Colab contract](ARAM_V2_EXPERIMENT_1.md) · [TRACE TRAIN-001](../tasks/active/TRAIN-001.md) · [Open dedicated notebook](https://colab.research.google.com/github/jaksim0sec/projectAram/blob/main/notebooks/aram_v2_experiment_1.ipynb). New trainer candidate, preflight only by default. Actual new-trainer CPU fault injection 8/8 PASS; raw report available, independent receipt approval, approved corpus and GPU training pending. The following instructions are legacy V1; do not use them for V2.
 

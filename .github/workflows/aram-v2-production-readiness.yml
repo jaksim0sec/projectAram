@@ -7,6 +7,7 @@ on:
       - 'training/aram_v2_author.py'
       - 'tests/test_cognition_author.py'
       - 'docs/training/cognition-commission.json'
+      - 'docs/training/ARAM_V2_DATA_RULES.md'
       - 'tests/test_aram_v2_approval.py'
       - 'training/aram_v2_production.py'
       - 'training/aram_v2_commission.py'

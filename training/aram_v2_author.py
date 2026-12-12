@@ -1,6 +1,6 @@
 """Bounded cognition-v1 commissioning drafts. No approval, delivery or weight access."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ from training.aram_v2_production import CONTRACT, load, load_production_adapter,
 
 PLAN = Path(__file__).resolve().parents[1] / "docs/training/cognition-commission.json"
 COMMANDS = successor.note_commands(Policy().commands + ("note",))
-SLOT_FIELDS = "id family history subtype mode sequence logic principles rules anchor situation alternative failure".split()
+SLOT_FIELDS = "pack flow review_probe id family history subtype mode sequence logic principles rules anchor situation alternative failure".split()
 
 
 def digest(obj):
@@ -29,15 +29,39 @@ def subtypes():
     return families
 
 
-def orders():
+FLOWS = {
+    "solo": "No user or external question. At least two consecutive supervised calls, silent or thinking aloud.",
+    "interlude": "After a user event, allow two consecutive self-directed supervised calls. No reply required.",
+    "exchange": "Include a user event and addressed speech in either order. Aram can initiate.",
+    "free": "Follow the situation. No required pattern of conversation.",
+}
+
+
+def brief(slot):
+    """Resolve actual catalog descriptions for producers only."""
+    catalog = PLAN.with_name("ARAM_V2_DATA_RULES.md").read_text(encoding="utf-8")
+    rows = {}
+    for line in catalog.splitlines():
+        if line.startswith("| "):
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            rows[cells[0].split()[0]] = cells
+    return dict(order=slot, flow=FLOWS[slot["flow"]],
+                L1=[rows[k][1:] for k in slot["principles"]],
+                L2=[rows[k][1:] for k in slot["rules"]],
+                L3=rows[slot["subtype"][:3]][0], L4=slot["subtype_name"],
+                L5=rows[slot["anchor"]][1:])
+
+
+def orders(pack="core"):
     from training.aram_v2_pilot import TARGETS
-    families = defaultdict(set)
+    families = defaultdict(lambda: defaultdict(set))
     slots = {}
     catalog = subtypes()
     for row in load(PLAN):
         require(set(row) == set(SLOT_FIELDS), "invalid order fields")
         require(all(isinstance(row[k], str) and row[k].strip() for k in SLOT_FIELDS
                     if k not in ("principles", "rules")), "empty order")
+        require(row["pack"] in ("core", "interest") and row["flow"] in FLOWS, "unknown pack or flow")
         require(row["subtype"] in catalog, "invalid scenario subtype")
         row["subtype_name"] = catalog[row["subtype"]]
         require(row["sequence"] in TARGETS["chain"] and row["mode"] in TARGETS["activity_mode"]
@@ -46,11 +70,15 @@ def orders():
             require(isinstance(row[key], list) and row[key] and set(row[key]) <= set(CONTRACT["registry"][registry]),
                     "unregistered coverage")
         require(row["anchor"] in CONTRACT["registry"]["E"], "invalid casebook anchor")
-        require(row["id"] not in slots and row["history"] not in families[row["family"]], "duplicate assignment")
-        families[row["family"]].add(row["history"])
+        group = families[row["pack"]]
+        require(row["id"] not in slots and row["history"] not in group[row["family"]], "duplicate assignment")
+        group[row["family"]].add(row["history"])
         slots[row["id"]] = row
-    require(sorted(map(len, families.values())) == [5, 5], "commissioning requires two five-history families")
-    return slots
+    for name in ("core", "interest"):
+        require(sorted(map(len, families[name].values())) == [5, 5], "expected two five-history families per pack")
+    require(not families["core"].keys() & families["interest"].keys(), "mixed family")
+    require(pack is None or pack in families, "unknown pack")
+    return {k:v for k,v in slots.items() if pack is None or v["pack"] == pack}
 
 
 def impact(rows, intentions):
@@ -72,11 +100,40 @@ def impact(rows, intentions):
     return rows
 
 
+def flow_review(slot, evidence):
+    """Use actual events, pending input and receipts. Never infer interest from keyword frequency."""
+    streak = longest = after_input = 0
+    user_seen = False
+    voices = Counter()
+    for call in evidence:
+        voices.update(call["speech"])
+        user_seen |= call["user_arrived"]
+        if call["new_chain"]:
+            streak = 0
+        if call["self_directed"] and call["purpose"] == "supervised":
+            streak += 1
+            longest = max(streak, longest)
+            if user_seen:
+                after_input = max(after_input, streak)
+        else:
+            streak = 0
+    flow = slot["flow"]
+    met = {"solo": longest >= 2 and all(r["self_directed"] for r in evidence),
+           "exchange": user_seen and voices["dialogue"] > 0,
+           "interlude": after_input >= 2, "free": True}
+    return dict(plan=flow, met=met[flow], calls=len(evidence),
+                user_events=sum(r["user_arrived"] for r in evidence),
+                calls_without_say=sum(not r["speech"] for r in evidence),
+                speech_actions=dict(voices), longest_self_directed=longest,
+                self_directed_after_input=after_input)
+
+
 def draft(source, adapter=None):
     require(set(source) == {"slot", "seed", "answers", "turns"}, "unknown draft fields")
-    plan = orders()
+    plan = orders(None)
     slot = plan.get(source["slot"])
     require(slot is not None, "unassigned slot")
+    plan = {k:v for k,v in plan.items() if v["pack"] == slot["pack"]}
     answers, turns = source["answers"], source["turns"]
     require(answers is None or isinstance(answers, dict), "invalid local answer source")
     commands = COMMANDS + (("ask",) if answers is not None else ())
@@ -95,7 +152,7 @@ def draft(source, adapter=None):
         chain.seed_cognition(**source["seed"])
         for i, turn in enumerate(turns):
             require(isinstance(turn, dict) and set(turn) <= {
-                "user","purpose","output","impact","ack_users","ack_speech","resume","new","ticket_sha256"
+                "user","purpose","output","impact","speech","ack_users","ack_speech","resume","new","ticket_sha256"
             }, "unknown turn fields")
             for k in ("new","resume"):
                 require(type(turn.get(k, False)) is bool, "invalid lifecycle")
@@ -130,7 +187,18 @@ def draft(source, adapter=None):
                            turn.get("impact", []))
             if any(r["needs_revision"] for r in local):
                 issues.append(dict(call=i, reason="salient q muted: revisit magnitude or saturation"))
-            proof = dict(messages=messages, input_tokens=prefix, target=target, purpose=purpose,
+            actions = [r["action"] for r in result["receipts"]]
+            speech = turn.get("speech", ["unspecified"] * actions.count("say"))
+            require(isinstance(speech, list) and len(speech) == actions.count("say")
+                    and all(v in ("self_talk", "dialogue", "unspecified") for v in speech),
+                    "one speech intent per @say")
+            # An audible aside remains an outward action. It need not interrupt an independent thought.
+            independent = (not before["pending"] and "ask" not in actions
+                           and all(v == "self_talk" for v in speech)
+                           and not any(r["public"]["action"] == "ask" for r in before["receipts"]))
+            proof = dict(new_chain=turn.get("new", False), self_directed=independent,
+                         speech=speech, user_arrived="user" in turn, messages=messages,
+                         input_tokens=prefix, target=target, purpose=purpose,
                          result=result, event=event, shocks=local, after=chain.tendency(),
                          pending=state["pending"], outbox=chain.take_outbox())
             evidence.append(proof)
@@ -147,6 +215,9 @@ def draft(source, adapter=None):
                         and batch["labels"][-1] == adapter.tokenizer.eos_token_id, "prefix/mask/EOS mismatch")
                 proof["target_tokens"] = len(batch["labels"]) - len(prefix)
         require(targets, "missing supervised target")
+        report["flow"] = flow_review(slot, evidence)
+        if not report["flow"]["met"]:
+            issues.append(dict(reason=FLOWS[slot["flow"]]))
         report.update(status="revise" if issues else "needs_tokenizer" if adapter is None else "pending_review")
         return report
     finally:
@@ -155,33 +226,51 @@ def draft(source, adapter=None):
 
 def check_batch(sources, adapter):
     """Recompute all candidates. No trust in user-supplied report flags."""
-    slots = orders()
+    require(isinstance(sources, list) and sources and adapter is not None, "batch requires token replay")
+    first = orders(None).get(sources[0]["slot"])
+    require(first is not None, "unassigned slot")
+    slots = orders(first["pack"])
     require(len(sources) == len(slots) and {s["slot"] for s in sources} == slots.keys(),
             "one candidate per assigned history required")
     seen = set()
     results = []
     for source in sources:
         result = draft(source, adapter)
-        require(result["status"] == "pending_review", "unfinished draft or q revision")
+        require(result["status"] == "pending_review", f'{source["slot"]}: unfinished draft, flow or q revision')
         for i in result["supervised_indices"]:
             row = result["evidence"][i]
             key = digest([row["messages"], row["target"]])
             require(key not in seen, "duplicate supervision: mark shared setup context_only")
             seen.add(key)
         results.append(result)
-    return dict(status="pending_review", training_authorized=False, split="train",
+    exposure = Counter()
+    for result in results:
+        for i in result["supervised_indices"]:
+            call = result["evidence"][i]
+            exposure["with_say" if call["speech"] else "without_say"] += call["target_tokens"]
+    return dict(status="pending_review", training_authorized=False, split="train", pack=first["pack"],
+                target_tokens=dict(exposure), flows=dict(Counter(r["flow"]["plan"] for r in results)),
                 supervised_calls=len(seen), reports=results)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path)
+    parser.add_argument("source", nargs="?", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--brief", metavar="SLOT", help="Resolve one producer assignment and all five layers")
     mode.add_argument("--tokenizer", type=Path)
     mode.add_argument("--draft", action="store_true", help="Text only. Requires later pinned replay.")
     parser.add_argument("--batch", action="store_true", help="Replay a JSON array of all ten drafts")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.brief is not None:
+        slot = orders(None).get(args.brief)
+        if not slot or args.batch or args.source or args.out:
+            parser.error("use --brief SLOT alone with a known slot")
+        print(json.dumps(brief(slot), ensure_ascii=False, indent=2))
+        return
+    if not args.source or not args.out:
+        parser.error("source and --out are required for replay")
     if args.batch and not args.tokenizer:
         parser.error("batch requires the pinned tokenizer")
     run = check_batch if args.batch else draft

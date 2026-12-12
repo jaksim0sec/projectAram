@@ -48,5 +48,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: On authorization, use cognition-v1 commissioning orders A1–B5 to write train-side candidates from actual tickets. Review independently before signed successor release work. No automatic training."
+  "next": "TRAIN-001/T2: On production request, resolve the current five-layer brief and write actual-ticket candidates. Keep the A/B core batch and optional C/D selective-interest batch separate. Independent semantic review and signed successor release remain pending."
 }

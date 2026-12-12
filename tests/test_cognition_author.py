@@ -38,6 +38,30 @@ def pinned_control(adapter):
     return result
 
 
+def flow_source(assignment, index):
+    """Mechanical coverage probe, not a semantic example or dataset."""
+    s = blank()
+    s["slot"] = assignment["id"]
+    s["seed"]["previous"] = f"검사용 이전 입력 {index}"
+    flow = assignment["flow"]
+    if flow in ("exchange","interlude"):
+        s["turns"][0].update(user="앞에 붙인 이름은 빼 줄래?",speech=["dialogue"])
+        result = complete(s,None,f"@say\n응, 뺐어\n\n@carry\n{index}번째 줄을 다시 보자")
+        if flow == "exchange":
+            return s
+        row = result["evidence"][0]
+        s["turns"].append(dict(ack_users=row["pending"], ack_speech=[row["outbox"][0]["id"]]))
+    if assignment["id"] in ("A1","D1"):
+        s["turns"][-1]["speech"] = ["self_talk"]
+        complete(s,None,f"@say\n아 이거였구나!\n\n@carry\n{index}번째 문장도 볼까?")
+    else:
+        complete(s,None,f"@carry\n{index}번째 문장도 볼까?")
+    if flow in ("solo","interlude"):
+        s["turns"].append({})
+        complete(s,None,"@carry\n어디서부터 달라진 거지?")
+    return s
+
+
 class Authoring(unittest.TestCase):
     def setUp(self):
         from test_chain_successor import adapter_for_logic
@@ -125,21 +149,85 @@ class Authoring(unittest.TestCase):
 
     def test_batch_replays_and_rejects_duplicates(self):
         from training.aram_v2_author import check_batch
-        sources = []
-        for i, slot in enumerate(orders()):
-            s = blank()
-            s["slot"] = slot
-            s["seed"]["previous"] = f"검사용 이전 입력 {i}"
-            complete(s, None, "@carry\n생각해 볼까?")
-            sources.append(s)
+        sources = [flow_source(slot,i) for i,slot in enumerate(orders().values())]
         result = check_batch(sources, self.adapter)
-        self.assertEqual(result["supervised_calls"], 10)
+        self.assertEqual(result["supervised_calls"], 15)
         self.assertFalse(result["training_authorized"])
         with self.assertRaisesRegex(ChainError, "assigned history"):
             check_batch(sources[1:], self.adapter)
-        last = blank()
-        last["slot"] = sources[-1]["slot"]
-        last["seed"] = sources[0]["seed"]
-        complete(last,None,"@carry\n생각해 볼까?")
+        last = flow_source(orders()["B5"],3)
         with self.assertRaisesRegex(ChainError, "duplicate supervision"):
             check_batch(sources[:-1]+[last], self.adapter)
+
+    def test_companion_pack_and_producer_isolation(self):
+        from training.aram_v2_author import check_batch, brief
+        companion = orders("interest")
+        self.assertEqual(len(companion),10)
+        for slot in orders(None).values():
+            packet = brief(slot)
+            self.assertTrue(all(packet[f"L{i}"] for i in range(1,6)))
+        sources = [flow_source(slot,i) for i,slot in enumerate(companion.values())]
+        result = check_batch(sources,self.adapter)
+        self.assertEqual(result["flows"],dict(solo=7,interlude=2,exchange=1))
+        self.assertEqual(set(result["target_tokens"]),{"without_say","with_say"})
+        for report in result["reports"]:
+            for row in report["evidence"]:
+                self.assertNotIn(report["order"]["review_probe"],str(row["messages"]))
+        sources[-1] = flow_source(orders()["B5"], 18)
+        with self.assertRaisesRegex(ChainError, "assigned history"):
+            check_batch(sources,self.adapter)
+
+    def test_solo_rejects_fake_user_and_external_ask(self):
+        for initial, answers, output in [
+            ({"user":"계속"},None,"@carry\n음"),
+            ({},{"이게 뭐야?":"대답"},"@ask\n이게 뭐야?\n\n@carry\n음"),
+            ({},None,"@say\n저기\n\n@carry\n음"),
+        ]:
+            s = blank()
+            s.update(slot="D1",answers=answers,turns=[initial])
+            complete(s,None,output)
+            for _ in range(2):
+                s["turns"].append({})
+                result=complete(s,None,"@carry\n계속")
+            self.assertEqual(result["status"],"revise")
+            self.assertFalse(result["flow"]["met"])
+        s = blank()
+        s["slot"]="D1"
+        complete(s,None,"@carry\n처음","context_only")
+        s["turns"].append({})
+        self.assertEqual(complete(s,None,"@carry\n다음")["status"],"revise")
+
+    def test_interlude_does_not_require_a_reply(self):
+        s = blank()
+        s["slot"]="A3"
+        s["turns"][0]["user"]="그거 그냥 궁금해서 그런 거 아냐?"
+        row=complete(s,None,"@carry\n궁금해서라…")["evidence"][0]
+        s["turns"].append(dict(ack_users=row["pending"], speech=["self_talk"]))
+        complete(s,None,"@say\n잠깐만…\n\n@carry\n그때는 이미 결말을 알았는데?")
+        s["turns"].append({})
+        result=complete(s,None,"@carry\n그 뒤에도 다시 읽었잖아")
+        self.assertEqual(result["flow"]["self_directed_after_input"],2)
+        self.assertEqual(result["status"], "needs_tokenizer")
+        self.assertEqual(result["evidence"][-1]["outbox"][0]["status"], "queued")
+        s["turns"].pop()
+        self.assertEqual(draft(s)["status"],"revise")
+
+    def test_audible_aside_keeps_solo_and_does_not_imply_dialogue(self):
+        s=flow_source(orders()["A1"],0)
+        r=draft(s,self.adapter)
+        self.assertTrue(r["flow"]["met"])
+        self.assertEqual(r["flow"]["user_events"],0)
+        self.assertEqual(r["flow"]["speech_actions"],{"self_talk":1})
+        self.assertEqual(r["flow"]["calls_without_say"],1)
+        self.assertNotIn("self_talk",str(r["evidence"][1]["messages"]))
+        s=blank()
+        s.update(slot="A5",turns=[{"speech":["self_talk"]}])
+        complete(s,None,"@say\n아 맞다\n\n@carry\n그거였네")
+        s["turns"].append({"user":"뭐가?"})
+        self.assertEqual(complete(s,None,"@carry\n어떻게 말하지?")["status"],"revise")
+        s["turns"][0]["speech"]=["dialogue"]
+        s["turns"][1]={"user":"뭐가?"}
+        self.assertEqual(complete(s,None,"@carry\n어떻게 말하지?")["status"],"needs_tokenizer")
+        s["turns"][1]["speech"]=["self_talk"]
+        with self.assertRaisesRegex(ChainError,"one speech intent"):
+            draft(s)

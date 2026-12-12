@@ -98,8 +98,22 @@ def tokenizer_test(output):
     print("TOKENIZER_IDENTITY",json.dumps({"revision":snapshot.name,"files":hashes,
           "transformers":transformers.__version__,"eos":adapter.eos,"tokenizer_eos":tokenizer.eos_token_id}),flush=True)
     owner_cognition_fixture_test(output, snapshot)
-    from test_cognition_author import pinned_control
-    author_report = pinned_control(production.load_production_adapter(snapshot))
+    from test_cognition_author import pinned_control, flow_source
+    from training.aram_v2_author import check_batch, orders
+    candidate_adapter = production.load_production_adapter(snapshot)
+    author_report = pinned_control(candidate_adapter)
+    flow_checks = {}
+    for pack in ("core", "interest"):
+        probes = [flow_source(slot, i) for i,slot in enumerate(orders(pack).values())]
+        checked = check_batch(probes, candidate_adapter)
+        assert checked["pack"] == pack and not checked["training_authorized"]
+        assert all(report["flow"]["met"] for report in checked["reports"])
+        assert all(checked["target_tokens"].get(k,0) > 0 for k in ("without_say", "with_say"))
+        assert any(r["flow"]["plan"] == "solo" and r["flow"]["speech_actions"].get("self_talk")
+                   for r in checked["reports"])
+        flow_checks[pack] = {k: checked[k] for k in ("flows", "target_tokens", "supervised_calls")}
+    production.write(output/"flow-controls.json", flow_checks)
+    print("FLOW_CONTROLS_PASS", json.dumps(flow_checks), flush=True)
     production.write(output/"commission-control.json",author_report)
     print("COGNITION_AUTHOR_PASS",author_report["supervised_indices"],flush=True)
     with tempfile.TemporaryDirectory() as tmp:

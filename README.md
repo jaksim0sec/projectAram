@@ -2,6 +2,8 @@
 
 아람은 대화 중심의 자체 AI 아키텍처를 연구·개발하기 위한 프로젝트다.
 
+[Cognition-v1 data authoring and review](docs/training/COGNITION_AUTHORING.md)
+
 ## 비전
 
 아람은 단순히 입력에 응답하거나 감정을 흉내 내는 언어 모델을 넘어, 자신에 대한 이해와 기억, 선호, 내부 상태를 지속적으로 형성하고 발전시키는 인공지능을 지향한다.

@@ -1,5 +1,7 @@
 # Aram V2 — command/action authoring casebook
 
+For cognition-v1 start with [the active command map](COGNITION_AUTHORING.md#command-map). Use this earlier profile for intention, alternate outcomes and error cases. Its numbered Self, terminal conclude and separate dictionary grammar do not apply to the current Note-only set.
+
 2026-12-10 · Owner-approved elaboration of the command matrix and cognitive handoff rules. Read [global rules](ARAM_V2_DATA_RULES.md), [methodology §§5, 10, 12](ARAM_V2_SCENARIO_METHOD.md), and the [final runtime contract](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure) first. This is a producer-facing design and review contract, not a generated/accepted corpus or authorization to train. IDs below are coverage labels, not model inputs, personality labels or TRACE task addresses.
 
 Source audited: [parser/manual/validation](https://github.com/jaksim0sec/projectAram/blob/5b521e1e7738d41bf5e91d3164e9df37a07ec9ce/aram_chain/__init__.py#L18-L425), [snapshot](https://github.com/jaksim0sec/projectAram/blob/5b521e1e7738d41bf5e91d3164e9df37a07ec9ce/aram_chain/__init__.py#L771-L957), [commit and dispatch](https://github.com/jaksim0sec/projectAram/blob/5b521e1e7738d41bf5e91d3164e9df37a07ec9ce/aram_chain/__init__.py#L1200-L1500). Existing runtime commands are unchanged. Do not teach syntax from outdated diagrams.

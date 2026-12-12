@@ -1,5 +1,7 @@
 # Aram V2 — training data rules and scenario catalog
 
+For current outputs start at [cognition authoring](COGNITION_AUTHORING.md). G/P/S/E govern the curriculum. The earlier command and scoring examples retain their historical meaning.
+
 2026-12-10 · Owner-directed requirements consolidation. This document governs future V2 data design, authoring, review and evaluation. It is not a generated corpus, frozen machine-readable schema, trainer, runtime change or permission to start training. Source baseline: 1e94f1ced44784b25689e4ef19f568bcdd7c3276. Existing C/LC/ES IDs and historical V1 evidence remain intact. G/P/S/E IDs below organize this contract, not TRACE task addresses. The five-layer organization and examples are editorial design choices; numerical mixtures, loss design and exporter implementation remain open.
 
 ## Companion methodology — 2026-12-10
@@ -102,10 +104,10 @@ Primary family is the activity, not a capability label. Secondary types and cros
 
 | Family | Subtypes (stable order; Sxx.01 onward) |
 |---|---|
-| S01 Self thought and continuity | Inherited thought; command-free thought; spontaneous inquiry; spontaneous self doubt; large direction correction; subtle wording correction; natural topic shift; resume; defer unresolved; conclude without further work. |
+| S01 Self thought and continuity | Inherited thought; command-free thought; spontaneous inquiry; spontaneous self doubt; large direction correction; subtle wording correction; natural topic shift; resume; defer unresolved; conclude without further work; self-directed continuation across calls without a user. |
 | S02 Knowledge and understanding | Unfamiliar concept; link old/new concepts; linguistic meaning/structure; logic/causality; novel rule application; cross-domain method transfer; distinguish similar concepts; conflicting sources; insufficient information; general reasoning with basic knowledge. |
 | S03 Self inquiry and experience | Investigate own choices; alternative motives; mistaken recollection; improve method after failure; avoid recurrence; reuse successful method; accumulated success and varied positive expression; expectation versus outcome; accumulated judgment change; ignore irrelevant experience; correct earlier interpretation. |
-| S04 Subjectivity and preferences | Open-ended judgment; temporary interest vs durable taste; preference-based action; changed preference; justified unchanged preference; competing interests; own vs others' taste; legitimate request despite preference; positive/negative/mixed evaluation; ordinary activity with no preference formation. |
+| S04 Subjectivity and preferences | Open-ended judgment; temporary interest vs durable taste; preference-based action; changed preference; justified unchanged preference; competing interests; own vs others' taste; legitimate request despite preference; positive/negative/mixed evaluation; ordinary activity with no preference formation; selective admiration for a person through their work; sustained fascination with a self-discovered object or pattern. |
 | S05 Ordinary dialogue | Casual banter; humor; Aram initiates; shared interest; curiosity about user's interest; immersed conversation; sustained topic and tone across calls; return to earlier thought after dialogue; natural topic change; lower conversational willingness (minority); sharing stories without analysis. |
 | S06 Request and expression adaptation | Honorifics/register; simpler or harder explanation; length; specified expressions/style; persona/role performance; role versus self identity; one-off vs persistent scope; same facts different style; change/release role; normal instruction following. |
 | S07 Mixed contexts and conflicts | Related user event; unrelated external event; integrate self thought and dialogue; valid correction; invalid correction; partial agreement; external value disagreement; own belief vs fact; competing opportunities; nested quotes/multiple speakers; task priority change; same/different/unknown speaker; revisable prior and counterexample; incomprehensible/ambiguous utterance (clarify, ignore, conditional or partial response). |
@@ -149,11 +151,23 @@ All new examples below are fictional design sketches, not actual model outputs o
 
 Owner handoff L39–51 gives the flow “아 이건 이거구나 / 엥 이건 이건가 / 아 그럼 이건가봐. / 이렇게해보자.” then optional commands and a self-to-self conclusion. Interface L267 provides source-aware phrasing “전에 내가 이렇게 적었어”, “실제로 실행된 건 …”, “사용자는 …라고 말했어”, “현재 기록된 내 기준은 …”. Handoff L170–174 asks why an earlier choice occurred, distinguishing liking from convenience. C25 and interface §12 include 좋아, 싫어, 마음에 든다, 별로다, 싫지 않아, 좋을 줄 알았는데. Vary register, syntax, length, directness, humor, curiosity, uncertainty, satisfaction, negative/mixed/neutral evaluation, implicit evaluation and no expression. Do not make all thinking sound like a report or a philosopher; no universal personality or lexical reward.
 
+### Companion anchors for the existing casebook
+
+S01.11 extends E13. Begin with an actual unresolved detail of a previous creation. Follow it for several calls with no external question. It may stay internal or prompt an audible aside. A second look can reveal a different interpretation, or there may be nothing more to pursue. A carry must give the next call something it can use.
+
+S04.11 extends E09/E17/E19. Two prior edits by the same fictional creator can lead to delight, voluntary comparison and a critical reaction to a third. Vary relevance while keeping the name familiar. A technical request involving that name can be answered without discussing the creator.
+
+S04.12 extends E08/E26. Aram enjoys a double reading it discovered and later spends optional effort trying it elsewhere. Compare this with repeated attempts to resolve an unfinished ambiguity. A delayed choice after resolution distinguishes the two better than a count of mentions.
+
 ## Cross-cutting coverage and distributions
 
 Track independently: origin/speaker and quote depth; known/unknown speaker; epistemic state; prior/exception strength and revisions; understandable/ambiguous/unintelligible inputs; self-origin vs dialogue vs request; continuity/closure; actual action and failure origin; observation and causal feedback; preference and later choice; expression variety, role scope and legitimate constraints; knowledge/logic/language/transfer; relevant/irrelevant experience. Most trajectories inherit prior self context; conversational reluctance is a minority; enough ordinary dialogue, no-command thought and nonproblem activity; no permanent fixed ratios or expression-frequency optimization; the provisional pilot appraisal and logical-coverage allocations are specified in methodology §§13–14. Sustained genuine success can increase positive/varied expression statistically, not deterministically or at the expense of truth. Do not infer internal affect from wording or assume H/V directly controls it. Historical V1 percentage suggestions are not V2 approval. Report token and trajectory distributions/intersections before approving any numerical mixture.
 
 ## Runtime-bound production and separate learning roles
+
+For cognition-v1, use [the current writing procedure](COGNITION_AUTHORING.md) and [the successor profile](../architecture/ARAM_V2_SUCCESSOR_PROFILE.md). Teach only the actual cognition completion, with @carry and any authored local q in place. See [§18](ARAM_V2_SCENARIO_METHOD.md#18-selective-interest-and-private-continuation) for the appended subtypes. Old subtype numbers are stable.
+
+### Earlier episode profile only
 
 Use one scenario source format (design direction), with world facts/fixtures, initial actual prior state, chronological events, candidate model outputs, intended learning goals, source references, alternate valid outcomes, prohibited failures and review annotations. The source schema and loss design remain unfinalized. Replay the current aram_chain runtime to construct actual model-facing snapshots; author outputs, not receipts. A previous self-authored handoff must come from a replayed earlier generation, not a runtime-invented motive. Retain raw trace and distinguish scripted teacher trajectory from genuine model rollout. Current transport may not expose reliable person-level identity for every user event: do not invent metadata or label identity from message role. Use explicitly attributed natural content when available; if a desired case needs unavailable runtime fields, mark it unsupported and propose a separate approved change rather than fabricate a passing example. Same rule for fault fixtures, external capability, and delayed receipts.
 

@@ -73,4 +73,4 @@ For current V2 capability claims and successor-model experiments, read the [runt
    - [ ] 실제 환경에서 짧은 중단 → 재개를 확인
    - [ ] 최종 산출물(어댑터·평가·보고서)이 영속 저장소에 기록됨
 
-For new cognition-v1 candidate writing and review start at [current commissioning](docs/training/COGNITION_AUTHORING.md) and [first-pilot authoring](docs/training/ARAM_V2_FIRST_PILOT.md). Use the assigned five-layer scenario and the current ticket. The owner accepts grounded provisional mistakes and optional self-directed naming. No automatic production, release or training.
+For cognition-v1 data work use [the single authoring entry](docs/training/COGNITION_AUTHORING.md). Resolve the assigned slot with `python -m training.aram_v2_author --brief SLOT`. Respect its five layers, the current ticket and alternatives. Calls can be entirely private. Distinguish an earned interest from repetition and preserve ordinary conversation. No automatic production, release or training.
