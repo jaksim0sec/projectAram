@@ -27,6 +27,24 @@ def compare(rho, sign, budget):
             bank.admissible)
 
 
+def neighborhood(cosine):
+    """A constructed neighbor of muted B tilted toward A. Unit keys only."""
+    if not 0 <= cosine <= 1:
+        raise ValueError("positive cosine required")
+    args = geometry(.8,1)
+    a, b = args[0]
+    bank = prepare(*args,["A","B"],gain_limit=.1)
+    edit = bank.candidate({"A":1,"B":0})
+    tangent = a - b * (a @ b)
+    sine = np.sqrt(1-cosine**2)
+    neighbor = cosine*b + sine*tangent/np.linalg.norm(tangent)
+    anchor = np.linalg.norm(edit.shift(a))
+    muted = np.linalg.norm(edit.shift(b))
+    # Triangle inequality for every unit key at least this close to B.
+    bound = muted + sine*(bank.worst_gain + bank.rounding_margin)
+    return muted/anchor, np.linalg.norm(edit.shift(neighbor))/anchor, bound/anchor
+
+
 def bench():
     rng = np.random.default_rng(4700)
     x = rng.normal(size=(16,8192))
@@ -59,4 +77,7 @@ if __name__ == "__main__":
         for sign in (1,-1):
             *values, ok = compare(rho,sign,.1)
             print(rho, sign, *(f"{v:.6f}" for v in values), ok)
+    print("cos_to_B muted_B/A neighbor/A upper/A")
+    for similarity in (.995,.98,.95):
+        print(similarity, *(f"{v:.8f}" for v in neighborhood(similarity)))
     bench()

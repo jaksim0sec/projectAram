@@ -64,6 +64,14 @@ class RevisionTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bank.candidate(bad)
 
+    def test_nearby_key_can_still_move(self):
+        from experiments.local_heart.revision_probe import neighborhood
+        muted, nearby, upper = neighborhood(.98)
+        self.assertLess(muted,1e-6)
+        self.assertGreater(nearby,.33)
+        self.assertLessEqual(nearby,upper)
+        self.assertLess(upper,.34)
+
     def test_cancellation_trap_and_collisions(self):
         from experiments.local_heart.revision import prepare
         from experiments.local_heart.revision_probe import geometry
