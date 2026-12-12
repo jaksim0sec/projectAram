@@ -1,0 +1,16 @@
+{
+  "id": "RESEARCH-003",
+  "status": "in_progress",
+  "baseline": "486bbb267fc6e2c84c5e5693554ec82cf71a5428",
+  "detail": "docs/tasks/active/RESEARCH-003.md",
+  "scope": [
+    "docs/tasks/active/RESEARCH-003.md",
+    "docs/tasks/active/RESEARCH-003.json",
+    "experiments/local_heart",
+    "tests/test_local_heart.py",
+    ".github/workflows/aram-local-heart.yml"
+  ],
+  "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
+  "dependencies": ["CHAIN-004"],
+  "next": "RESEARCH-003/T2: measure Kanana and the Yoga separately before any adoption."
+}

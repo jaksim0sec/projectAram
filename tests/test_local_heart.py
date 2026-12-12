@@ -1,0 +1,110 @@
+"""Offline transport checks only. No training, real model download or corpus."""
+import importlib.util
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+np_ok = importlib.util.find_spec("numpy") is not None
+ml = all(importlib.util.find_spec(k) for k in ("torch","transformers","safetensors","tokenizers"))
+
+
+@unittest.skipUnless(np_ok,"numpy")
+class FitTest(unittest.TestCase):
+    def test_guard_transfer_and_collision(self):
+        import numpy as np
+        from experiments.local_heart.fit import fit
+        rng = np.random.default_rng(4700)
+        q = rng.normal(size=(6,256))
+        a = rng.normal(size=(2,64))
+        b = a + rng.normal(size=a.shape)*.07
+        guards = np.vstack([q[2:],q[3]])
+        delta = fit(q[:2],a,b,guards,strength=1)
+        self.assertLess(np.linalg.norm(delta.shift(guards)),1e-5)
+        self.assertLess(np.linalg.norm(delta.shift(q[:2])+a-b),.4*np.linalg.norm(a-b))
+        # Linear transfer test. Not a language generalization test.
+        np.testing.assert_allclose(delta.shift(q[0]+q[1]),delta.shift(q[:2]).sum(0),atol=1e-6)
+        for keys in (q[:2],q[[0,0]]):
+            with self.assertRaises(ValueError):
+                fit(keys,a,b,q[[0]] if keys[0,0]!=keys[1,0] else guards)
+        with self.assertRaises(ValueError):
+            fit(q[:2],a,a,guards)
+        with self.assertRaises(ValueError):
+            fit(q[:2],a,b*np.nan,guards)
+
+    def test_gain(self):
+        import numpy as np
+        from experiments.local_heart.fit import fit
+        with self.assertRaisesRegex(ValueError,"gain"):
+            fit([[1.,.02]],[[1.,0.]],[[0.,1.]],[[1.,0.]])
+
+
+@unittest.skipUnless(ml,"pinned CPU dependencies required")
+class TinyTest(unittest.TestCase):
+    def test_cpu(self):
+        import torch
+        from transformers import AutoModelForCausalLM, Qwen3Config, Qwen3ForCausalLM, PreTrainedTokenizerFast
+        from tokenizers import Tokenizer,models
+        from experiments.local_heart.engine import Heart,export_standalone
+        from aram_chain.model import LocalTransformersAdapter
+        torch.manual_seed(33)
+        torch.set_num_threads(1)
+        cfg=Qwen3Config(vocab_size=128,hidden_size=64,intermediate_size=192,
+                        num_hidden_layers=3,num_attention_heads=4,num_key_value_heads=2,
+                        head_dim=16,max_position_embeddings=256,eos_token_id=1,pad_token_id=0,
+                        tie_word_embeddings=True)
+        tok=PreTrainedTokenizerFast(tokenizer_object=Tokenizer(models.WordLevel(
+            {str(i):i for i in range(128)},unk_token="0")),unk_token="0",eos_token="1")
+        tok.chat_template="{% for m in messages %}{{ m.content }} {% endfor %}"
+        plain=[2,3,4,5,6,7]
+        guided=[2,3,4,12,10,7]
+        guard=[9,10,11,12,19,20]
+        messages=[dict(role="system",content="2"),dict(role="user",content="3")]
+        with TemporaryDirectory() as td:
+            base=Path(td)/"base"
+            model=Qwen3ForCausalLM(cfg).eval()
+            model.save_pretrained(base)
+            tok.save_pretrained(base)
+            for packed in (False,True):
+                h = Heart.local(base,max_input_tokens=180,max_new_tokens=4) if packed else Heart(
+                    model,tok,max_input_tokens=180,max_new_tokens=4)
+                if not packed:
+                    ref=LocalTransformersAdapter(model,tok,max_input_tokens=180,max_new_tokens=4)
+                    self.assertEqual(h.generate(messages),ref.generate(messages))
+                h.clear()
+                a=h.observe(plain)
+                b=h.observe(guided)
+                self.assertEqual((a.reused,b.reused),(0,3))
+                h.clear()
+                torch.testing.assert_close(b.logits,h.observe(guided).logits,atol=2e-5,rtol=1e-4)
+                c=h.observe(guard)
+                # A held-out suffix drift measurement is not a protected anchor.
+                unseen = h.observe([*plain[:-1],29])
+                h.observe(plain)
+                edit=h.propose([(a,b)],[c],strength=.3)
+                h.apply(edit)
+                z=h.observe(plain)
+                self.assertEqual(z.evaluated,1)
+                h.clear()
+                cold=h.observe(plain)
+                torch.testing.assert_close(z.logits,cold.logits,atol=2e-5,rtol=1e-4)
+                self.assertGreater((cold.logits-a.logits).norm().item(),1e-5)
+                self.assertLess((cold.logits-b.logits).norm(),(a.logits-b.logits).norm())
+                drift=(h.observe([*plain[:-1],29]).logits-unseen.logits).norm().item()
+                torch.testing.assert_close(c.logits,h.observe(guard).logits,atol=2e-5,rtol=1e-4)
+                path=Path(td)/str(packed)
+                export_standalone(h,path)
+                with self.assertRaises(FileExistsError):
+                    export_standalone(h,path)
+                # No Heart object, hooks, sidecar or cache in this inference.
+                native=AutoModelForCausalLM.from_pretrained(path,local_files_only=True).eval()
+                with torch.no_grad():
+                    y=native(torch.tensor([plain]),use_cache=False).logits[0,-1]
+                torch.testing.assert_close(cold.logits,y,atol=3e-5,rtol=1e-4)
+                h.undo()
+                torch.testing.assert_close(a.logits,h.observe(plain).logits,atol=2e-5,rtol=1e-4)
+                with self.assertRaises(ValueError):
+                    h.propose([(a,b)],[c])
+                print("HEART_CPU",json.dumps(dict(packed=packed,change_l2=(cold.logits-a.logits).norm().item(),
+                    warm_max=(z.logits-cold.logits).abs().max().item(),drift_l2=drift,
+                    exported_max=(y-cold.logits).abs().max().item())),flush=True)
