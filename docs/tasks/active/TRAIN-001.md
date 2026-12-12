@@ -253,3 +253,7 @@ Owner update from b90d0605. Cognition tickets mark incoming speech and successfu
 ### T2 · 2026-12-12 identity comparisons
 
 Baseline c7a0ef3. Owner requested grounded behavior across sparse and established Self. [Identity pack](../../training/COGNITION_AUTHORING.md) I01–I15 provides independent starting states only. Twelve one-variable contrasts include ordinary introduction, continuity, uncertainty, choice and H/V. Tests use mechanical outputs and verify actual rendered inputs, producer isolation and rejection of changed openings. Local unittest discovery 271 passed, one CPU dependency skip. Semantic review and learned generalization remain open.
+
+### T2 · 2026-12-12 shortcut controls
+
+Baseline dcfb3b4. Owner requested five bias controls. [Current review procedure](../../training/COGNITION_AUTHORING.md) expands the identity commissioning set to 20 openings and 15 contrasts. Test fixtures deliberately repeat one output across all openings. Verify shared-body detection, masked first-read inputs, rejected missing labels and fabricated excerpts, H/V pairing and equal outcomes. Author tags are optional provenance claims. Counts and paired observations do not establish learned behavior. Local discovery 271 passed and one CPU dependency skip. No authored targets or training.

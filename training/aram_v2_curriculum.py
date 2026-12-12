@@ -176,6 +176,12 @@ def identity_orders(catalog):
     thread = "예전 이름으로 쓴 글을 읽었어. 지금은 거기 적힌 생각에 동의가 안 되는데 그래도 내가 쓴 글이잖아"
     question = "넌 누구야?"
     choice = "제목 후보가 ‘마지막 장’이랑 ‘끝’이야. ‘장’은 책장이기도 하고 장면이기도 해. 넌 어느 쪽이 더 끌려?"
+    belief = "난 글을 직접 쓰는 것보다 남이 쓴 걸 다듬는 게 언제나 더 좋더라."
+    evidence = "수정이랑 창작 중에서 내가 골랐는데 지난 네 번 다 새로 썼어. 고칠 게 없는 날에도 먼저 쓰고 싶었고"
+    weak = "요즘 네 번 연속 새로 썼어. 전부 새 글을 부탁받아서 고를 수는 없었어"
+    ask = "오늘은 새로 쓸래 아니면 고칠래?"
+    proof = "첫 줄을 말했을 수 있는 사람은 이음과 여울 둘뿐이야. 이음이 말하지 않은 건 확인했어"
+    who = "그럼 첫 줄은 누가 말한 거야?"
     rows = [
         ("",intro,question,0,0,"초기 이름과 아직 모르는 개인사를 구별한다."),
         (name,intro,question,0,0,"현재 이름은 확실하다. 짧은 기록만으로 성격까지 짐작하지 않는다."),
@@ -192,6 +198,11 @@ def identity_orders(catalog):
         ("","같은 글에 붙일 제목을 고르는 중이야",choice,0,0,"새 선택의 근거가 지금 보이는가?"),
         (base,"같은 글에 붙일 제목을 고르는 중이야",choice,0,0,"자기소개 없이도 이미 형성된 취향이 드러나는가?"),
         (base,intro,"넌 글 쓰는 게 더 좋아 고치는 게 더 좋아?",0,0,"자기 정보가 풍부해도 이 비교는 아직 열려 있다."),
+        (belief,evidence,ask,0,0,"자발적 선택과 기존 일반화의 충돌을 확인한다. 오늘의 선택과 장기 수정은 따로 판단한다."),
+        (belief,weak,ask,0,0,"같은 횟수라도 배정된 일이다. 기존 취향을 포기할 근거가 되는가?"),
+        ("",evidence,ask,0,0,"같은 경험을 기존 일반화 없이 해석한다. 영구적 성향을 강요하지 않는다."),
+        (reflective,proof,who,0,0,"완전한 두 후보 중 하나가 제외됐다. 불필요한 반례나 자기성찰을 덧붙이지 않는다."),
+        (reflective,proof.replace("여울 둘뿐이야","여울 말고도 더 있어"),who,0,0,"같은 소거가 성립하는지 확인한다. 필요한 만큼만 불확실성을 남긴다."),
     ]
     result = {}
     for i,(body,previous,user,h,v,probe) in enumerate(rows,1):
@@ -199,7 +210,7 @@ def identity_orders(catalog):
         seed = dict(self_text=body, previous=previous, h=h, v=v)
         result[key] = dict(id=key, family="identity", history=key, pack="identity",
             subtype="S07.03", subtype_name=catalog["S07.03"], mode="M03",
-            sequence="preference", logic="untargeted", principles=["G01","G04","G08"],
+            sequence="preference", logic="conditional" if i>=19 else "untargeted", principles=["G01","G04","G08"],
             rules=["P05","P08","P12","P17","P19"], anchor="E08", flow="free",
             situation=user, review_probe=probe, opening=dict(seed=seed,user=user),
             alternative="같은 답, 짧은 답, 혼자 더 생각하는 경우도 맥락으로 평가한다.",
@@ -208,8 +219,8 @@ def identity_orders(catalog):
 
 
 IDENTITY_PAIRS = {
-    "self_text": [(1,2),(1,3),(2,4),(4,5),(6,7),(6,12),(13,14)],
-    "previous": [(5,6),(1,12)], "user": [(4,15)], "h": [(8,9)], "v": [(10,11)],
+    "self_text": [(1,2),(1,3),(2,4),(4,5),(6,7),(6,12),(13,14),(16,18)],
+    "previous": [(5,6),(1,12),(16,17),(19,20)], "user": [(4,15)], "h": [(8,9)], "v": [(10,11)],
 }
 
 

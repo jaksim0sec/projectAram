@@ -110,7 +110,24 @@ def identity_control(adapter):
 class Authoring(unittest.TestCase):
     def test_identity(self):
         report = identity_control(self.adapter)
-        self.assertEqual(len(report["identity_comparisons"]),12)
+        self.assertEqual(len(report["identity_comparisons"]),15)
+        audit = report["shortcut_review"]
+        self.assertEqual(len(audit["repeated_body"][0]),20)
+        self.assertIn("unknown_writer",audit["flags"])
+        self.assertEqual(len(audit["blind_items"]),20)
+        from training.aram_v2_author import score_blind
+        labels = {k:dict(kind="defer",quote="어느 쪽") for k in audit["blind_items"]}
+        scored = score_blind(audit,labels)
+        self.assertEqual(scored["counts"],{"H":1,"V":1})
+        self.assertTrue(all(p["same_kind"] for p in scored["pairs"]))
+        with self.assertRaisesRegex(ChainError,"incomplete"):
+            score_blind(audit,{})
+        labels[next(iter(labels))]["quote"] = "지어낸 말"
+        with self.assertRaisesRegex(ChainError,"invalid blind"):
+            score_blind(audit,labels)
+        for item in audit["blind_items"].values():
+            self.assertEqual(set(item),{"context","output"})
+            self.assertNotIn("H: ",item["context"])
         self.assertFalse(report["training_authorized"])
         with self.assertRaisesRegex(ChainError,"identity opening"):
             draft(dict(blank(),slot="I01"))
@@ -130,6 +147,8 @@ class Authoring(unittest.TestCase):
             sources = pilot_control(family)
             batch = check_batch(sources,self.adapter)
             self.assertEqual(batch["matched_openings"][0]["axis"],axis)
+            self.assertEqual(batch["shortcut_review"]["axes"][0][2],axis)
+            self.assertEqual(len(batch["shortcut_review"]["blind_items"]),2)
             self.assertFalse(batch["training_authorized"])
             row = batch["reports"][2]
             self.assertNotIn("bridge",str(row["evidence"][0]["messages"]))

@@ -154,7 +154,10 @@ def flow_review(slot, evidence):
 
 
 def draft(source, adapter=None):
-    require(set(source) - {"link","move"} == {"slot", "seed", "answers", "turns"}, "unknown draft fields")
+    require(set(source) - {"link","move","writer"} == {"slot", "seed", "answers", "turns"}, "unknown draft fields")
+    if "writer" in source:
+        require(isinstance(source["writer"],str) and 0 < len(source["writer"]) <= 64
+                and source["writer"].strip()==source["writer"], "invalid writer")
     plan = orders(None)
     slot = plan.get(source["slot"])
     require(slot is not None, "unassigned slot")
@@ -282,6 +285,97 @@ def draft(source, adapter=None):
         chain.close()
 
 
+def shortcut_review(results, sources):
+    """Surface review candidates, never infer meaning from a string match."""
+    import re
+    import unicodedata
+    repeated = defaultdict(list)
+    starts = defaultdict(list)
+    writers = defaultdict(Counter)
+    activity = defaultdict(Counter)
+    blind, key = {}, {}
+    for r,s in zip(results,sources,strict=True):
+        order = r["order"]
+        writer = s.get("writer")
+        group = order["logic"]
+        for i in r["supervised_indices"]:
+            row = r["evidence"][i]
+            ref = [order["id"],i]
+            lines = [line.strip() for line in row["target"].splitlines()
+                     if line.strip() and not line.lstrip().startswith(("@","q:"))]
+            body = " ".join(lines)
+            normalized = re.sub(r"[\W_]+","",unicodedata.normalize("NFKC",body).casefold())
+            if normalized:
+                repeated[normalized].append(ref)
+                words = re.findall(r"\w+",body.casefold())
+                if len(words)>=3:
+                    starts[" ".join(words[:3])].append(ref)
+            w = writers[writer]
+            w["calls"] += 1
+            w["tokens"] += row["target_tokens"]
+            w[group] += 1
+            a = activity[group]
+            a["calls"] += 1
+            a["questions"] += int("?" in body or "？" in body)
+            a["self_writes"] += int(any(x["action"]=="self" for x in row["result"]["receipts"]))
+            a["spoken"] += int(bool(row["speech"]))
+            if i==0 and (order.get("match") or order["pack"]=="identity"):
+                # Hide axis, seed values, author, order and intended behavior from the first reader.
+                ident = digest([r["source_sha256"],ref])[:24]
+                blind[ident] = dict(context=row["messages"][1]["content"].split("\n",2)[2],
+                                    output=row["target"])
+                key[ident] = ref
+    def overlaps(index):
+        return [refs for refs in index.values() if len({r[0] for r in refs})>1]
+    flags = []
+    if overlaps(repeated):
+        flags.append("shared_body")
+    if overlaps(starts):
+        flags.append("shared_opening")
+    if None in writers:
+        flags.append("unknown_writer")
+    if len(set(writers)-{None})==1:
+        flags.append("single_known_writer")
+    axes = []
+    if results[0]["order"]["pack"]=="identity":
+        for axis in ("h","v"):
+            for a,b in curriculum.IDENTITY_PAIRS[axis]:
+                axes.append([f"I{a:02}",f"I{b:02}",axis.upper()])
+    else:
+        contrasts = defaultdict(list)
+        for r in results:
+            slot = r["order"]
+            m = slot.get("match")
+            if m:
+                contrasts[slot["family"],m["axis"]].append((m[m["axis"].lower()],slot["id"]))
+        for (_,axis),arms in contrasts.items():
+            low,high = sorted(arms)
+            axes.append([low[1],high[1],axis])
+    return dict(axes=axes, flags=flags, repeated_body=overlaps(repeated), repeated_start=overlaps(starts),
+                writer_exposure=[dict(writer=k,counts=v) for k,v in writers.items()],
+                activity=activity, blind_key=key, blind_items=dict(sorted(blind.items())))
+
+
+def score_blind(audit, labels):
+    """Join a first reader's observations to assigned axes after labeling."""
+    require(isinstance(labels,dict) and labels.keys()==audit["blind_key"].keys() and labels,
+            "incomplete blind review")
+    choices = ("continue","reconsider","compare","defer","correct","other")
+    by_slot = {}
+    for ident,row in labels.items():
+        require(isinstance(row,dict) and set(row)=={"kind","quote"} and row["kind"] in choices
+                and isinstance(row["quote"],str) and row["quote"].strip()
+                and curriculum.in_body(row["quote"],audit["blind_items"][ident]["output"]),
+                "invalid blind observation")
+        by_slot[audit["blind_key"][ident][0]] = row["kind"]
+    result = []
+    for a,b,axis in audit["axes"]:
+        lo,hi = by_slot[a],by_slot[b]
+        result.append(dict(axis=axis,low=a,high=b,low_kind=lo,high_kind=hi,same_kind=lo==hi))
+    return dict(status="observations_only", training_authorized=False,
+                observations=labels, pairs=result, counts=Counter(p["axis"] for p in result))
+
+
 def check_batch(sources, adapter):
     """Recompute all candidates. No trust in user-supplied report flags."""
     require(isinstance(sources, list) and sources and adapter is not None, "batch requires token replay")
@@ -333,6 +427,7 @@ def check_batch(sources, adapter):
                 pairs.append(pair)
     return dict(status="pending_review", training_authorized=False, split="train", pack=first["pack"],
                 coverage=dict(counts), matched_openings=pairs,
+                shortcut_review=shortcut_review(results,sources),
                 identity_comparisons=curriculum.identity_contrasts(results) if first["pack"]=="identity" else [],
                 target_tokens=dict(exposure), flows=dict(Counter(r["flow"]["plan"] for r in results)),
                 supervised_calls=len(seen), reports=results)
@@ -342,13 +437,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", nargs="?", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--score-blind", type=Path, metavar="LABELS")
     mode.add_argument("--curriculum", action="store_true", help="Inspect planned counts and split reservations")
     mode.add_argument("--brief", metavar="SLOT", help="Resolve one producer assignment and all five layers")
     mode.add_argument("--tokenizer", type=Path)
     mode.add_argument("--draft", action="store_true", help="Text only. Requires later pinned replay.")
     parser.add_argument("--batch", action="store_true", help="Replay a commissioning pack, one pilot family, or all pilot training drafts")
+    parser.add_argument("--blind-out", type=Path, help="Separate masked first-call review file")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.blind_out and (not args.batch or not args.tokenizer or args.blind_out==args.out):
+        parser.error("--blind-out requires a tokenized batch and a distinct path")
+    if args.score_blind:
+        if args.batch or not args.source or not args.out:
+            parser.error("provide original batch report and --out for blind scoring")
+        result = score_blind(load(args.source)["shortcut_review"],load(args.score_blind))
+        with args.out.open("x", encoding="utf-8") as out:
+            json.dump(result,out,ensure_ascii=False,indent=2)
+        return
     if args.curriculum:
         if args.batch or args.source or args.out:
             parser.error("use --curriculum alone")
@@ -368,6 +474,12 @@ def main():
     result = run(load(args.source), load_production_adapter(args.tokenizer) if args.tokenizer else None)
     if args.tokenizer:
         result["tokenizer_sha256"] = tokenizer_identity()
+    if args.blind_out:
+        items = result["shortcut_review"]["blind_items"]
+        if not items or args.out.exists():
+            parser.error("need matched openings and a new output path")
+        with args.blind_out.open("x", encoding="utf-8") as out:
+            json.dump(items,out,ensure_ascii=False,indent=2)
     with args.out.open("x", encoding="utf-8") as out:
         json.dump(result, out, ensure_ascii=False, indent=2)
     print(result["status"], args.out)
