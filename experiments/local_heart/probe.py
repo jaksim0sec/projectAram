@@ -60,7 +60,7 @@ def trial(heart,prompts,limit=.1):
     """Measure imitating the effect of supplied Self, then restore. No persistent output."""
     heart.clear()
     plain,guided,guard,held = [heart.observe(ids) for ids in prompts]
-    result = dict(spill_limit=limit,teacher_gap_l2=(guided.logits-plain.logits).norm().item())
+    result = dict(scope="forced @say boundary only, no formation or retention verdict", fit_ids=["I13","I14"], guard_id="I01", screen_id="I19", spill_limit=limit,teacher_gap_l2=(guided.logits-plain.logits).norm().item())
     try:
         pairs = [(plain,guided)]
         edit = heart.propose(pairs,[guard],strength=.3)

@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 · [RESEARCH-003/T3](../tasks/active/RESEARCH-003.md) 연구 재결정. 합성 편집 간섭 확인. 학습 후 형성·지속 판정은 미실행.
+
 2026-12-12 — [RESEARCH-003/T1](../tasks/active/RESEARCH-003.md) isolated CPU weight-edit and KV prototype. [Local instructions](../../experiments/local_heart/README.md). Not the default adapter. No Kanana weight run, device measurement or behavior claim.
 
 2026-12-12 — TRAIN-001/T2 [seven retained Note slots](../architecture/ARAM_V2_SUCCESSOR_PROFILE.md) and [selective use](../training/COGNITION_AUTHORING.md). A1 updated. Earlier per-call disappearance assumptions superseded.

@@ -1,5 +1,7 @@
 # Aram V2 research handoff
 
+2026-12-12 · [RESEARCH-003/T3 연구 순서](../tasks/active/RESEARCH-003.md#t3--연구-재결정과-실행-순서) · 학습 전 장치 검증 → 학습 후 자발적 형성 → 선택적 내재화와 수정. 아래 동일 가중치 검사는 형성 단계에 적용한다.
+
 Read this before describing a cognitive capability, authoring an example or changing the runtime. The research question is whether a model with the same weights can use different personal histories to form, retain, transfer and revise judgments. The unit of evidence is a change in the model's own behavior on a new input with matched controls. Subjective consciousness is outside this operational question.
 
 | Component | Runtime responsibility and structural evidence | Question the model must answer through behavior |
