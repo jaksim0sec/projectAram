@@ -2,6 +2,49 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · What one event actually supplies
+
+2026-12-13. [Read-only audit](../../../experiments/local_heart/event_read.py) at f1a3e20. No training, model edit, authoring, new history, release or runtime change. One event means one observed transition. Two deterministic views of that transition are allowed for this diagnostic. They are not independent experiences. The explicit replacement route is provisional. Keep spontaneous private thought as a separate unresolved source.
+
+### Trace evidence before choosing a converter
+
+Run `python -m experiments.local_heart.event_read` and `python -m unittest discover -s tests -p test_local_heart.py`. Existing A1 replay has four turns and zero Self receipts despite expressing interest. The 20 identity openings supply starting conditions, not witnessed changes. Do not pair unrelated openings as before and after. No authentic learned transition was established in this material.
+
+[Registration](../../../aram_chain/successor.py) records authorship, generation basis and previous_self on replacement. From a trusted, immediate replay snapshot, revision() checks the active document against the last generation and predecessor. It ignores an operator seed, a first document without a predecessor, stale writes and identical bodies. Invalid version linkage raises. This is provenance, never a truth or commitment classifier. A whole document may simultaneously preserve old preferences, quote another person, express uncertainty and revise a name. Neither a character diff nor authorship implies which of these became a premise.
+
+The existing [replacement fixture](../../../tests/test_chain_successor.py) changes B to C. The [CPU regression](../../../tests/test_local_heart.py) follows that real runtime path with scripted content. It compares whole versions at the same terminal marker and length. A two-layer random Qwen3 with byte IDs and a shared boundary ID supplies the inputs to down_proj after gated MLP computation. No role, value coordinates, decision rules or desired output deltas are passed. Check shape 2 × 64, finite nonzero movement, sign reversal on reversing versions, hook cleanup and rejection of mismatched endpoints. This verifies plumbing only. Reversing subtraction is a wiring check. Byte IDs are not the Kanana tokenizer. Equal lengths and the same final token cannot eliminate lexical effects. Unequal lengths, first formation and implicit thought are untested. No resulting features persist.
+
+### Why stop before a personal write?
+
+At layer l the observation is Δh = h(new) − h(old) on the **write** side. Multiplying by the existing down projection gives local movement on that document. It does not give the **read** side feature x of a later evidence-free thought. Even perfect recovery of the changed tokens cannot tell whether x should activate a change. Using Δh as its own key silently assumes that authoring and later access use the same geometry. A correction from old to new also conflates removal and installation. Never count the old document as an independent counterfactual owner or treat a freshly authored hypothesis as accepted.
+
+| Prior result | Reuse now | What was externally supplied |
+| --- | --- | --- |
+| Balanced ownership panel | Reject aliases when evaluating | Assignments and wiring |
+| Protected inverse and prefix tests | Reject collisions after measuring real reads | Site, desired movement and guards |
+| SwiGLU witness | Identifies a measurable feature boundary | Separable coordinates and a rule |
+| Single-context transfer failure | Disqualifies copying that response without controls | Visible reference and a chosen layer |
+| Current extraction | Locates a revision and records raw nonlinear movement | Version provenance and matched endpoint |
+
+These tools eliminate shortcuts. None converts a single unstructured experience to a validated self update. Stop further synthetic existence proofs.
+
+### Is separate converter training necessary?
+
+- [Exact context conversion](https://arxiv.org/abs/2406.02847) shows a restricted linearized-attention case. It cannot be imported as an exact softmax Kanana solution.
+- [ROME](https://rome.baulab.info/) illustrates targeted factual editing without a dedicated learned document converter. Supplying an edit target and finding where to apply it leaves the event interpretation problem open. No per-event optimization here.
+- [Doc-to-LoRA](https://arxiv.org/abs/2602.15902) amortizes conversion by meta-learning. One inference-time document still depends on prior converter training. No verified compatible writer or 4700U budget. Defer.
+- **First candidate after authorization** is frozen common-model interpretation plus a fixed numerical writer. This needs a reusable access path in common weights. It makes no assumption that the path already exists. A per-event gradient method would also avoid a separate converter but incurs actual optimization and is outside this hold.
+
+### Decisive next comparison, conditional on a learned common checkpoint
+
+Separate extraction from access on independent support before spending a sealed trial. Freeze sites, neutral references, guards and acceptance criteria. On one confirmed replacement, evaluate the common model with the full predecessor and successor in otherwise identical visible settings. Require simple recipient-specific consequences under both rule directions and no switch for another owner. If absent, do not score internalization. Use teacher observations only as diagnostic upper bounds, never as the event writer's answers.
+
+1. Exchange the candidate gated change at the recipient boundary offline. Compare unrelated, wording-only and matched same-value controls. If it transports the donor action instead of the recipient's use of the operand, reject it. Changing multiple facts in one document stays out of scope until isolation works.
+2. Separately ask if the diagnostic target can be reached from hidden reads under protected guards. A failure here blocks this site even with an ideal extractor. Do not buy a converter to repair lost access.
+3. Only if both succeed, test a fixed event-only rule with no test prompts, labels or per-call context. Require one installed change and clean restarts, other-owner preservation, revision and rollback. If diagnostic access succeeds and automatic extraction repeatedly fails on independent support, compare a learned converter against shared cognition improvements. That evidence could justify investigating extra training, not prove its necessity.
+
+For 4700U / 16 GiB, read old and new sequentially with one resident model, no cache, no gradients and no vocabulary logits. Two FP32 endpoint arrays need 8 × layers × intermediate width bytes before temporaries. Keep only selected sites on a real device. Prefill, backend access to intermediate tensors, quantization and peak RSS remain unmeasured. Nothing here relaxes the production or training holds.
+
 ## T8 · Joint design without a joint training objective
 
 2026-12-13 at bf0b1fa. **Decision.** Keep the common cognition baseline unchanged. Co-design the coverage review and causal evaluation first. Visible reusable reasoning is useful downstream of a personal value, but even perfect visible decisions do not identify an editable representation. No evidence now justifies a new loss, training target, writer or larger budget.
