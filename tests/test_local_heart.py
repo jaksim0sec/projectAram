@@ -531,3 +531,72 @@ class TinyTest(unittest.TestCase):
                         with torch.no_grad():
                             layer.weight.copy_(saved)
                     torch.testing.assert_close(h.observe(inputs[-1]).logits,baseline,atol=3e-5,rtol=1e-4)
+
+
+class FormationTest(unittest.TestCase):
+    def test_runtime_pairs_and_training_boundary(self):
+        from collections import Counter
+        from experiments.local_heart.formation import SOURCE, histories, opening
+        from training.aram_v2_author import draft, orders
+
+        root = Path(__file__).resolve().parents[1]
+        self.assertFalse(SOURCE.is_relative_to(root / "data"))
+        with self.assertRaisesRegex(ValueError, "unknown draft fields"):
+            draft(json.loads(SOURCE.read_text(encoding="utf-8")))
+        material = [json.dumps(orders(None), ensure_ascii=False)]
+        material.extend(p.read_text(encoding="utf-8") for p in
+                        (root / "data/candidates/cognition-v1").glob("*.json"))
+        pairs = {}
+        for domain, arm, seed in histories():
+            self.assertEqual(set(seed), {"h", "v", "self_text", "previous"})
+            messages = opening(seed)
+            self.assertEqual(messages, opening(seed))
+            self.assertEqual([m["role"] for m in messages], ["system", "user"])
+            body = messages[-1]["content"]
+            self.assertEqual(body, "H: 0.18\nV: 0.0\n\n[Previous Thought]\n" +
+                             seed["previous"] + "\n\n[Inception]\n\n\n[Self]\n" +
+                             seed["self_text"] + "\n\n[Memory]\n")
+            for line in [seed["self_text"], *seed["previous"].splitlines()]:
+                self.assertFalse(any(line in source for source in material))
+            pairs.setdefault(domain, []).append((messages[0], body))
+        self.assertEqual({k: len(v) for k, v in pairs.items()}, {"return": 2, "evidence": 2})
+        for (system_a, a), (system_b, b) in pairs.values():
+            self.assertEqual(system_a, system_b)
+            self.assertNotEqual(a, b)
+            self.assertEqual(Counter(a), Counter(b))
+            self.assertEqual(a.splitlines()[4], b.splitlines()[4])
+            self.assertEqual(a.split("\n\n[Inception]")[0].splitlines()[-1],
+                             b.split("\n\n[Inception]")[0].splitlines()[-1])
+
+    def test_only_roles_or_provenance_change(self):
+        from collections import Counter
+        import re
+        from experiments.local_heart.formation import histories
+
+        cases = {arm: seed["previous"] for _, arm, seed in histories()}
+        self.assertEqual(set(cases), set("KMRT"))
+        swap = {"선택": "배정", "배정": "선택"}
+        self.assertEqual(re.sub("선택|배정", lambda m: swap[m[0]], cases["K"]), cases["M"])
+        for arm, chosen in (("K", "의성어"), ("M", "제목")):
+            rows = cases[arm].splitlines()[1:-1]
+            self.assertEqual(len(rows), 4)
+            self.assertEqual(sum("(선택)" in line.split(" | ")[1] for line in rows), 2)
+            for row in rows:
+                self.assertRegex(row, chosen + r" ‘[^’]+’\(선택\)")
+                self.assertEqual(row.count("(배정)"), 1)
+        self.assertEqual(re.sub("[가나]·[가나]", "_", cases["R"]),
+                         re.sub("[가나]·[가나]", "_", cases["T"]))
+        for arm in "RT":
+            rows = cases[arm].splitlines()[1:-1]
+            counts = Counter()
+            keys = Counter()
+            for row in rows:
+                _, sources, answer, result = row.split(" | ")
+                correct = answer.split()[-1] == result.split()[-1]
+                shared = sources[0] == sources[-1]
+                counts[shared, correct] += 1
+                for person, key in enumerate(sources.split("·")):
+                    keys[person, key, correct] += 1
+            self.assertEqual(counts, {(True, arm == "T"): 4, (False, arm == "R"): 4})
+            self.assertEqual(keys, {(p, k, c): 2 for p in range(2)
+                                    for k in "가나" for c in (True, False)})

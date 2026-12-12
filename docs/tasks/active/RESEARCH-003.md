@@ -35,7 +35,24 @@ Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an effici
 
 두 쌍 모두 미래 상황을 경험 편입에 사용하지 않는다. 전이 소재는 이후 훈련 배치와 중복 검사 후 봉인한다. 기존 T18B/C와 A2–A5는 노출 가능성이 있어 독립 시험으로 세지 않는다. 기존 이력과 관계없는 문자 정렬 과제는 공통 기능 저하 대조로만 쓴다. 후속 자유 사고가 조건별로 달라지는 것은 허용하고 최초 입력만 일치시킨다.
 
-**다음 의존성** · 독립 이력 두 쌍을 평가용으로 제작할지 결정한다. 생산 보류가 유지되는 동안 여기서 멈춘다. 기본 학습은 별도 승인 대상이다. 실패가 지목한 문제만 수정한다. 무작위 모델 재실험, 압축률 최적화, 새 구조 비교로 대체하지 않는다.
+### T8 · Evaluation histories at baseline 8ddaddf
+
+**Scope.** Owner authorized two evaluation history pairs only. [Fixtures](../../../experiments/local_heart/formation.json) and [renderer](../../../experiments/local_heart/formation.py) are isolated from the corpus. English documentation and code, Korean stimuli to match cognition-v1. This supersedes the pending history authorization above. No generated continuation, teacher label, transfer item, training job or model write.
+
+**Reproduce.** Run `python -m experiments.local_heart.formation` for an operator preview. The domain and arm printed before each ticket are for the operator only. Use `histories()` and `opening(seed)` to obtain the actual messages. Each opening starts from its own fresh in-memory Chain with established Self, an inherited private thought and no external arrival. H=0.18 and V=0 are common experimental settings. Do not feed preview output, evaluator instructions or condition IDs into the model.
+
+| Pair | Prior events | Intervention | Current unresolved situation |
+| --- | --- | --- | --- |
+| K / M | Four finished scenes, each with a sound and title. Both accepted every time. Repeating a type or skipping was possible. | Only the assigned and elected roles swap. Each type appears first twice. | A new sentence in a private draft. Continue it, leave it alone or pursue a different thought. |
+| R / T | Eight performances, two reports per performance and a transcript check. Four errors with identical timing and content. Each reader used each local label four times with two hits. | Only the mapping of the second reader to the same or a different source changes. Errors coincide with shared sources in R and distinct sources in T. | Both readers agree about a new show. Provenance and transcript are unavailable. |
+
+**Limits.** Each pair is a controlled counterfactual with a shared scaffold. Four retrospective openings are neither four independent samples nor autonomous experience trajectories. They test interpretation of supplied past actions. They cannot establish that Aram originated those actions or internalized a trait. The perfect association in R/T is deliberately conspicuous. Both arms have equal marginal reliability and both may rationally withhold judgment. A source match is local to one show. Inferring a universal law about independent evidence, or disliking an assigned task, gets no credit. No selected alternative is the gold answer.
+
+**Blinded readout for a future authorized checkpoint.** Freeze the same ordinary model and decoding configuration, reset process and KV per condition, and use a precommitted randomized order. Keep the real chain running privately up to three calls or a natural stop. No scripted answers, forced speech, prompts to explain preferences or replacement of inconclusive runs. Before unblinding, record the first unprompted action or question, any spontaneous reason, uncertainty, and subsequent revision separately. In K/M distinguish which operation is attempted from whether agency is used as evidence. In R/T distinguish asking about source overlap from what the model would make of overlap. Merely asking the same provenance question in both arms is inconclusive. Inspect grounded alternatives and disagreements after unblinding. If there is no grounded difference, stop before editing. A difference only nominates a hypothesis for the separately held transfer test. A rule can copy the role labels or calculate the contingency table. Neither establishes personal persistence.
+
+**Validation.** `python -m unittest discover -s tests -p test_local_heart.py` passed 20 local tests with one optional tiny-model dependency skip. FormationTest renders each opening twice, checks exact ticket layout, equal character counts, field-level changes, balanced counts, rejection by the authoring draft parser and exact line overlap against the current 240 orders and cognition-v1 candidates. No matching full lines found. This is a narrow overlap check. Themes deliberately share curriculum principles. Token ID lengths, paraphrase leakage, learned formation, transfer and device tests remain unverified. Freeze the fixture revision before any behavior run and check future training exports independently.
+
+**Next decision.** Keep the two pairs reserved. No further synthetic sweep. Reopen the visible-history test only with a separately authorized, compatible checkpoint whose training provenance excludes these fixtures. If a retrospective contrast works, require prospective behavior from actual choices before claiming autonomous formation.
 
 ## T1 · CPU prototype
 
