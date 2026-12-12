@@ -257,3 +257,7 @@ Baseline c7a0ef3. Owner requested grounded behavior across sparse and establishe
 ### T2 · 2026-12-12 shortcut controls
 
 Baseline dcfb3b4. Owner requested five bias controls. [Current review procedure](../../training/COGNITION_AUTHORING.md) expands the identity commissioning set to 20 openings and 15 contrasts. Test fixtures deliberately repeat one output across all openings. Verify shared-body detection, masked first-read inputs, rejected missing labels and fabricated excerpts, H/V pairing and equal outcomes. Author tags are optional provenance claims. Counts and paired observations do not establish learned behavior. Local discovery 271 passed and one CPU dependency skip. No authored targets or training.
+
+### T2 · 2026-12-12 first candidate
+
+Owner narrowed production to [A1](../../../data/candidates/cognition-v1/A1.json) only. Four supervised private calls with empty Self. Contrast assent, unresolved ambiguity and freely returning to two readings. No persistent trait inferred. Text replay passes. Pinned replay in readiness CI. Independent semantic review pending. No batch, export or training.

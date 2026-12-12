@@ -103,6 +103,11 @@ def tokenizer_test(output):
     from training.aram_v2_author import check_batch, orders
     candidate_adapter = production.load_production_adapter(snapshot)
     author_report = pinned_control(candidate_adapter)
+    from training.aram_v2_author import draft
+    a1 = draft(production.load(ROOT/"data/candidates/cognition-v1/A1.json"), candidate_adapter)
+    assert a1["status"] == "pending_review" and not a1["training_authorized"]
+    assert a1["supervised_indices"] == [0,1,2,3] and a1["flow"]["longest_self_directed"] == 4
+    print("A1_REPLAY_PASS", [r["target_tokens"] for r in a1["evidence"]], flush=True)
     flow_checks = {"identity": identity_control(candidate_adapter)["identity_comparisons"]}
     for family in ("T01","T12"):
         pilot = check_batch(pilot_control(family), candidate_adapter)
