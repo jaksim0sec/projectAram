@@ -736,3 +736,54 @@ class ReadGeometryTest(unittest.TestCase):
             self.assertAlmostEqual(case["cost"], 1/epsilon)
             self.assertAlmostEqual(case["spill"], 1/epsilon)
         self.assertEqual(quantized_loss([[1, 0]], [[0, .001]]), 1)
+
+
+@unittest.skipUnless(np_ok, "numpy")
+class BindingDesignTest(unittest.TestCase):
+    def test_alias_and_held_edge(self):
+        import numpy as np
+        from experiments.local_heart.binding_design import audit, panel
+        _, s, o = panel(2)
+        np.testing.assert_allclose(s, -o)
+        for n, rank in ((2, 1), (3, 4)):
+            result = audit(n)
+            self.assertEqual(result["rank"], rank)
+            self.assertLess(result["nuisance_overlap"], 1e-12)
+            self.assertEqual(result["same_slot_hits"], 0)
+            x, s, _ = panel(n)
+            held, rotated, _ = panel(n, 1)
+            np.testing.assert_array_equal(x, held)
+            self.assertFalse(np.allclose(s, rotated))
+
+    def test_relative_effects_and_misspecification(self):
+        import numpy as np
+        from experiments.local_heart.binding_design import panel, separate
+        for shift in (0, 1):
+            x, s, o = panel(3, shift)
+            noise = x @ np.arange(x.shape[1])
+            for i, j in ((0, 0), (0, 1), (1, 1)):
+                y = i*s[:, 0] + j*o[:, 1] + noise
+                a, b, _ = separate(y, s, o)
+                np.testing.assert_allclose(a, [i, 0], atol=1e-12)
+                np.testing.assert_allclose(b, [0, j], atol=1e-12)
+            interaction = s[:, 0]*o[:, 1] - s[:, 1]*o[:, 0]
+            _, _, residual = separate(interaction, s, o)
+            np.testing.assert_allclose(residual, interaction)
+
+    def test_conditional_overwrite_limits(self):
+        import numpy as np
+        from experiments.local_heart.binding_design import replace
+        keys = np.array([[1., 1, 0], [0, 1, 0], [0, 0, 1]])
+        base = np.arange(6.).reshape(3, 2)
+        a = replace(base, keys, [1, 0], 2)
+        b = replace(a, keys, [0, 1], 2)
+        for m, value in ((a, [1, 0]), (b, [0, 1])):
+            np.testing.assert_allclose(keys[0] @ m, value, atol=1e-12)
+            np.testing.assert_allclose(keys[1:] @ m, keys[1:] @ base)
+        # A decoder ignoring the value can retain perfect recall yet fail use.
+        for read, expected in (([1, -1], 2), ([-1, 1], -2), ([1, 1], 0)):
+            self.assertAlmostEqual(keys[0] @ (a-b) @ read, expected)
+        for gap in (0, 1e-6):
+            keys[0, 0] = gap
+            with self.assertRaises(ValueError):
+                replace(base, keys, [1, 0], 2)
