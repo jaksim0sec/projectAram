@@ -12,11 +12,11 @@ def reads(weights, hidden):
     return a @ x
 
 
-def bound(inputs, desired, guards, probe, *, tol=1e-6):
-    """Exact achievable floor and minimum Frobenius cost after guard projection.
+def measure(inputs, desired, guards, probe, *, tol=1e-6):
+    """Attainable floor with truncated SVD and minimum cost in the retained space.
 
     Rows correspond to query heads sharing one V block, or queries for O.
-    Only scalar diagnostics leave this function. No edited layer is assembled.
+    Return a predicted read difference, never an edited layer.
     """
     x, y, g, z = [np.asarray(t, dtype=np.float64) for t in (inputs, desired, guards, probe)]
     if (not all(t.ndim == 2 and t.size and np.isfinite(t).all() for t in (x, y, g, z))
@@ -31,13 +31,26 @@ def bound(inputs, desired, guards, probe, *, tol=1e-6):
     u, s, v = u[:, keep], s[keep], v[keep]
     coefficients = (u.T @ y) / s[:, None]
     target = np.linalg.norm(y)
-    return dict(rank=len(s), floor=float(np.linalg.norm(y-u@(u.T@y))/target),
+    prediction = (z@v.T)@coefficients
+    return prediction, dict(rank=len(s), floor=float(np.linalg.norm(y-u@(u.T@y))/target),
                 cost=float(np.linalg.norm(coefficients)),
                 guard=float(np.linalg.norm((g@v.T)@coefficients)/target),
-                spill=float(np.linalg.norm((z@v.T)@coefficients)/target))
+                spill=float(np.linalg.norm(prediction)/target))
 
 
-def quantized_loss(weight, change):
+def bound(*args, **kwargs):
+    return measure(*args, **kwargs)[1]
+
+
+def relative_errors(target, predictions):
+    size = np.linalg.norm(target)
+    if not np.isfinite(size) or size < 1e-8:
+        raise ValueError("no measurable held contrast")
+    return {key: float(np.linalg.norm(target-value)/size)
+            for key, value in predictions.items()}
+
+
+def quantized_loss(weight, change, *, from_packed=False):
     """Rowwise W8 thought experiment, no edits to a model."""
     def quantize(w):
         scale = np.maximum(np.abs(w).max(1, keepdims=True), 1e-12)/127
@@ -45,5 +58,25 @@ def quantized_loss(weight, change):
     w, d = [np.asarray(t, dtype=np.float32) for t in (weight, change)]
     if w.shape != d.shape or w.ndim != 2 or not np.linalg.norm(d):
         raise ValueError("expected nonzero matrix change")
+    if from_packed:
+        w = quantize(w)
     observed = quantize(w+d)-quantize(w)
     return float(np.linalg.norm(observed-d)/np.linalg.norm(d))
+
+
+def w8_control():
+    """Full shape synthetic matrices. Relative incremental error, not model accuracy."""
+    rng = np.random.default_rng(4700)
+    for site, rows, cols in (("V", 1024, 2560), ("O", 2560, 4096)):
+        w = rng.standard_normal((rows, cols), dtype=np.float32)
+        direction = rng.standard_normal((rows, 1), dtype=np.float32) * rng.standard_normal(
+            (1, cols), dtype=np.float32)
+        direction *= np.linalg.norm(w)/np.linalg.norm(direction)
+        for fraction in (.001, .01, .05):
+            yield site, fraction, tuple(round(quantized_loss(w, direction*fraction, from_packed=b), 5)
+                                        for b in (False, True))
+
+
+if __name__ == "__main__":
+    for site, fraction, error in w8_control():
+        print(site, fraction, error)

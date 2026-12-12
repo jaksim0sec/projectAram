@@ -3,7 +3,7 @@ import json
 import numpy as np
 
 from .premise import checked_ids, fingerprint
-from .value_geometry import bound, reads
+from .value_geometry import measure, reads, relative_errors
 
 
 def probe(adapter):
@@ -11,8 +11,8 @@ def probe(adapter):
     from transformers import Qwen3Config, Qwen3ForCausalLM
     torch.set_num_threads(1)
     tickets = [checked_ids(adapter, mode, visible=visible) for mode, visible in (
-        ("direct", False), ("direct", True), ("quiet", False))]
-    if len(set(tickets)) != 3:
+        ("direct", False), ("direct", True), ("quiet", False), ("quiet", True))]
+    if len(set(tickets)) != 4:
         raise ValueError("collapsed tokenizer controls")
     print("T8_INPUT", [(len(ids), fingerprint(ids)) for ids in tickets], flush=True)
 
@@ -42,22 +42,28 @@ def probe(adapter):
         hooks = [m.register_forward_pre_hook(record) for m in (layer.v_proj, layer.o_proj)]
         try:
             with torch.inference_mode():
-                (r, a), (_, b), (quiet, c) = map(observe, tickets)
+                (r, a), (_, b), (quiet, c), (_, d) = map(observe, tickets)
         finally:
             for hook in hooks:
                 hook.remove()
         np.testing.assert_allclose(a[0], b[0], atol=2e-6)
         # Only a local response difference. No claims about meaning or behavior.
         delta = (b[1]-a[1]).reshape(8, 16)
-        report = {}
+        report, predicted = {}, []
         for start in (0, 4):
             group = slice(start, start+4)
-            report["V"+str(start//4)] = bound(r[1, group], delta[group],
-                                               r[0, group], quiet[1, group])
+            value, metrics = measure(r[1, group], delta[group], r[0, group], quiet[1, group])
+            predicted.append(value)
+            report["V"+str(start//4)] = metrics
         o = layer.o_proj.weight.detach().numpy().astype(np.float64)
-        report["O"] = bound(a[1:], (b[1:]-a[1:])@o.T, a[:1], c[1:])
+        direct = (b[1:]-a[1:])@o.T
+        out, report["O"] = measure(a[1:], direct, a[:1], c[1:])
         if any(v["guard"] > 1e-5 for v in report.values()):
             raise ValueError("guard leakage")
+        # Common post-O units. Held visible response enters only here.
+        effects = dict(V=np.vstack(predicted).reshape(1, -1)@o.T, O=out,
+                       constant=direct, zero=np.zeros_like(direct))
+        report["held_error"] = relative_errors((d[1:]-c[1:])@o.T, effects)
         print("T8_GEOMETRY", seed, json.dumps(report, allow_nan=False), flush=True)
         del model, layer
 
