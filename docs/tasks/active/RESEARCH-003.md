@@ -13,6 +13,70 @@ The owner's limited-reasoning correction takes precedence over earlier demands f
 
 **Follow-up after 596c422.** Quiet-input movement alone cannot establish direction or selectivity. Compare predicted V and O movement to the withheld quiet visible-minus-hidden contrast in common post-O units, with unchanged and constant direct-change baselines. Require improvement over both baselines on every seed before considering this geometry evidence beyond a constant shift. This additional check is exploratory. A positive result would still say nothing about comprehension.
 
+### Decision for a model with limited reasoning practice
+
+The stage-one question is whether a capability already demonstrated with explicit evidence survives removal of that evidence. This rule supersedes the earlier multi-hop requirements for first-heart scoring. Freeze the full task list, decoding and conditions before seeing edit outcomes. Report all trials including unscoreable cases.
+
+1. **Recall** restates a binding. **One-step use** requires a different consequent when only that binding changes. Repeating a name or paraphrasing the premise earns no application credit. Score the first relevant choice before generated carry supplies a clue. Keep two contexts per claim, including private thought without a request for self-description. Use simple other-person and irrelevant controls. Nested attribution and multi-hop inference are optional challenges.
+2. Require the common model to handle both assignments with visible evidence first. If it cannot, report outside visible capability. If only recall is scoreable, premise use remains untested. Never promote a recall-only pass.
+3. Compare hidden common weights, own, swapped and restored parameters on identical input IDs in fresh processes with empty KV and no tools. Own and swapped must follow the loaded binding, hidden and restored must not reproduce that paired distinction. [Classifier](../../../experiments/local_heart/premise.py) accepts externally judged paired effects. Do not score by keyword. A candidate still needs unrelated-task, revision, restoration and Yoga checks. For a preference, require a grounded criterion and an exception where another action is reasonable. Never force a difference when no contrast is justified. Habit changes remain separate.
+
+### Isolation and verification
+
+[CPU CI at 51054fe](https://github.com/jaksim0sec/projectAram/actions/runs/48992742737) passed 31 tests on each OS. Linux ran the additional pinned controls. Local 30 passed, one optional dependency skip. No training, decoding, corpus, personal writes or learned Kanana inference in this probe.
+
+The diagnostic rebuilds the existing I01 greeting and I02 name line from whitelisted fields in a fresh in-memory Chain per observation. It closes the chain before returning messages. No historical database, receipts, tools, live ticket or writeback. It checks the exact body, removes the initial-name header from the diagnostic copy only, rejects unexpected name cues after token decoding and verifies repeated token IDs. Direct hidden/visible had 471/477 tokens. Quiet hidden/visible had 460/466. Quiet removes the incoming question, retaining the greeting context. These are public controls. No claim of semantic isolation for arbitrary histories. The six extra tokens include position changes, so the measured contrast cannot be identified with the name alone. Never submit the modified template to the signed trainer.
+
+### Technical comparison
+
+| Candidate | Information carrier | Decision |
+| --- | --- | --- |
+| Self or reused KV | External context | Positive reference only |
+| T1/T6 last down edit | Merged terminal residual update | Keep transport and rollback. No later block at this step. T6 failed later transfer |
+| [ROME](https://arxiv.org/abs/2202.05262) | Localized MLP change | Needs localization and target estimation. A pronoun can refer to someone else in quoted text |
+| [Context distillation](https://arxiv.org/abs/2209.15189) with [LoRA](https://arxiv.org/abs/2106.09685) | Event-specific merged delta | Future comparator with separate approval. Requires gradients, varied support and checks against memorizing an answer |
+| [Doc-to-LoRA](https://arxiv.org/abs/2602.15902) | Trained converter emits a delta | No compatible verified converter available here. Defer |
+| Middle attention value V or output O | One candidate matrix change | No optimizer required to evaluate geometry. Reject single-anchor transfer under this test |
+
+[Linearized attention conversion](https://arxiv.org/abs/2406.02847) and [RippleEdits](https://arxiv.org/abs/2307.12976) motivate distinguishing local fit from downstream consequences. No priority claim or whole-model equivalence.
+
+### From natural language to a local change
+
+For a frozen layer let X be normalized hidden rows and A actual softmax attention. For query head h in shared value group g at position t, r = A[h,t,:] X. With layer input and Q/K unchanged, the exact head response to a value change is r ΔV[g]ᵀ before the output projection. This accounts for every attended position. Later layers can transform the result. The O control uses concatenated head outputs. Changing earlier parameters invalidates the observation.
+
+Use the difference between visible and hidden responses at the same logical decision boundary as the tentative target Y. Estimate at the hidden reads R. Project away the row space of fixed guards G, yielding F. The attainable targets lie in the column space of F. The truncated pseudoinverse predicts the minimum-norm movement Z F⁺ Y on new reads Z within the retained space. [Code](../../../experiments/local_heart/value_geometry.py) returns numerical diagnostics without assembling an edited layer. Equal reads requesting opposite changes give unit relative residual. For a guard (1,0), target read (1,ε) and unit target, minimum cost is 1/ε. At ε=.001 a probe (0,1) moves by 1000. Exact local fit can be unusable.
+
+[Probe](../../../experiments/local_heart/premise_probe.py) uses the middle of three random Qwen3 blocks, eight query heads, two value groups. The first position serves as a causal guard, not a semantic control. Measured reads reproduced actual pre-O activations to the specified tolerance. Direct retained ranks were 4/4/1 for V0/V1/O. All relative guard errors below 4e-15, fit floors below 2e-15. Each cost is a Frobenius norm in its own coordinates. Movement is quiet predicted norm divided by direct target norm.
+
+| Seed | Cost V0 / V1 / O | Movement V0 / V1 / O | Quiet relative error V / O / constant / unchanged |
+| --- | --- | --- | --- |
+| 17 | .0874 / .0719 / .0345 | .910 / .780 / .975 | 1.665 / 1.745 / 1.766 / 1 |
+| 33 | .0518 / .0605 / .0268 | .866 / .813 / .998 | 1.425 / 1.514 / 1.515 / 1 |
+| 71 | .1126 / .0931 / .0511 | .758 / .669 / .978 | 1.440 / 1.849 / 1.874 / 1 |
+
+**B3 local algebra PASS, exploratory transfer FAIL.** Compare predictions with the withheld quiet visible-minus-hidden difference in common post-O coordinates. Both beat blindly copying the direct difference but neither beat zero. Stop the single-anchor approach. This tests no meanings or learned behavior. Large quiet movement alone would have been misleading.
+
+### Laptop cost and update integrity
+
+Pinned shapes give V 1024 × 2560 or 10 MiB FP32 and O 2560 × 4096 or 40 MiB. Versus W8, retaining one in FP32 plus a dense rollback copy adds about 17.5 or 70 MiB before temporaries. One rank per V group across eight groups uses 84 KiB FP32 in factors, four ranks per group 336 KiB, one O rank 26 KiB. A single rank-four V LoRA has 14,336 parameters, 56 KiB FP32 and about 224 KiB including gradients and Adam moments. Backpropagation and activations are extra. The shared seven-projection baseline adapter is 103 MiB. These are payloads, not sufficient ranks or measured laptop costs.
+
+Run OPENBLAS_NUM_THREADS=1 python -m experiments.local_heart.value_geometry. NumPy 2.3.5, EPYC 9V74, seed 4700, synthetic normal matrices plus one rank-one direction per site at actual shapes. Incremental error is ‖Q(W+D)−Q(W)−D‖/‖D‖ with rowwise dequantized W8 Q. Packed starts from Q(W).
+
+| Relative change norm | V original / packed | O original / packed |
+| --- | --- | --- |
+| .001 | 4.238 / 1.043 | 4.325 / 1.036 |
+| .01 | .993 / .623 | 1.017 / .638 |
+| .05 | .231 / .161 | .237 / .165 |
+
+These are matrix errors, not memory loss rates. Do not inflate edits to survive rounding. The current packer quantizes both sites. For any later authorized trial retain one high-precision matrix across all arms. Reconstruct revised versions from the immutable base. Invalidate caches. At 4096 tokens a full FP32 attention map for 32 heads costs 2 GiB per layer. A single query row costs 512 KiB and the FP32 X buffer 40 MiB. Use selected rows with actual RoPE, masks and scaling, check parity and measure end-to-end. Eager attention here is limited to tiny CPU tests.
+
+### Next decision
+
+No new rank or seed sweep. The remaining uncertainty is what to preserve. A future support-only test should contrast token-balanced self/other reversals at equal length with the same names in both arms. Estimate the role-sensitive difference across contexts and reject a word-presence shortcut. Two opposite half-contrasts identify a direction, not the absolute center. Check midpoint drift against the hidden baseline and require stable effects on held one-step consequences. Guard quoted speakers, stale names, unrelated prior facts and off-topic tasks. No future evaluation answers enter estimation. If contrasts disagree across contexts, abstain. A learned low-rank comparator would need separate permission. No available result yet establishes a writer for Kanana.
+
+
+---
+
 ## T8 · First heart decision, 2026-12-13
 
 This decision supersedes earlier T8 sequencing and success criteria only. All previous findings, negative controls, prototype limits and the wider formation and revision goal remain in force. The [owner handoff](../../architecture/ARAM_V2_OWNER_HANDOFF.md), especially sections 20–27, and the later owner distinction between self knowledge and habits govern interpretation. No corpus, release, training, model writes or runtime changes are authorized here.

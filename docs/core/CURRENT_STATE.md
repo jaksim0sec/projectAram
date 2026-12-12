@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Isolated public inputs and local grouped attention identity passed. Single-anchor transfer failed against no change. Score one-step use only where evidence-visible reasoning works.
+
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Separate linguistic self knowledge from learned dispositions. First heart requires premise use after restart, selective correction and device checks. Existing controls disclose the initial name.
 
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Temporary signed release, tiny adapter reload and fault recovery passed separately. Real production and training remain on hold.

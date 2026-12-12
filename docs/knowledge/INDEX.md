@@ -1,5 +1,7 @@
 # Aram 지식 및 실패 기록
 
+- [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) · At 51054fe, exact local head responses predicted movement worse than zero on a second context for all three random seeds. Do not infer semantic transfer. Reopen with independent binding contrasts, not a rank sweep.
+
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) · Observed at ce8c52d. All 20 identity manuals contain the initial name. I19/I20 retain the new name outside Self. Recheck prompts before attributing recall to weights. See the identity audit in the task record.
 
 기록 상태: **관찰됨** / **가설** / **확인됨** / **승인됨** / **폐기됨**. 모든 항목은 조건, 증거(명령·입력·커밋), 영향 범위, 다시 검토할 조건을 남긴다. 추측을 재현된 원인이라고 적지 않는다.
