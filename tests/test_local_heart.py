@@ -787,3 +787,15 @@ class BindingDesignTest(unittest.TestCase):
             keys[0, 0] = gap
             with self.assertRaises(ValueError):
                 replace(base, keys, [1, 0], 2)
+
+
+@unittest.skipUnless(np_ok, "numpy")
+class AccessTest(unittest.TestCase):
+    def test_prefix_and_head_collisions(self):
+        from experiments.local_heart.access import audit
+        result = audit()
+        for key, expected in dict(last_token_guard=0, mixed_guard=.5,
+                                  final_read_floor=1, final_O_floor=0,
+                                  full_prefix_O_floor=0, full_prefix_V_floor=1,
+                                  local_down_floor=0, full_prefix_down_floor=1).items():
+            self.assertAlmostEqual(result[key], expected)
