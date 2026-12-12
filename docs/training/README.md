@@ -6,7 +6,7 @@ Start at [Cognition-v1 authoring](COGNITION_AUTHORING.md) for the five-layer cat
 
 ## Signed publishing and earlier experiments
 
-[Production v1](ARAM_V2_PRODUCTION_CONTRACT.md) and [its schema](ARAM_V2_PRODUCTION_CONTRACT.json) describe earlier runtime exports and the independent approval boundary. Do not submit cognition drafts to that exporter. The signed successor bridge remains open.
+[Production v1](ARAM_V2_PRODUCTION_CONTRACT.md) and [its schema](ARAM_V2_PRODUCTION_CONTRACT.json) describe earlier runtime exports and the independent approval boundary. Do not submit cognition drafts to that exporter. The current T8 signed successor bridge is implemented in [aram_v2_cognition_release.py](../../training/aram_v2_cognition_release.py); preparation/release under signed authority are distinct from learned-model validation and actual training. Read the [current source routing and unresolved decisions](COGNITION_AUTHORING.md) before using older specifications. Current three drafts await owner review; expansion and training remain held.
 
 [Experiment 1 intake and Colab contract](ARAM_V2_EXPERIMENT_1.md) · [TRACE TRAIN-001](../tasks/active/TRAIN-001.md) · [Open dedicated notebook](https://colab.research.google.com/github/jaksim0sec/projectAram/blob/main/notebooks/aram_v2_experiment_1.ipynb). New trainer candidate, preflight only by default. Actual new-trainer CPU fault injection 8/8 PASS; raw report available, independent receipt approval, approved corpus and GPU training pending. The following instructions are legacy V1; do not use them for V2.
 
