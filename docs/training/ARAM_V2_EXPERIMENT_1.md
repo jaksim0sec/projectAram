@@ -1,5 +1,7 @@
 # Aram V2 — training experiment 1 intake and Colab contract (draft 1)
 
+**Current profile boundary (2026-12-13):** the intake details below are the historical production-v1 consumer. For cognition-v1 use the [successor profile](../architecture/ARAM_V2_SUCCESSOR_PROFILE.md), [current authoring](COGNITION_AUTHORING.md) and [signed bridge](../../training/aram_v2_cognition_release.py); actual native continuation IDs, exact target/EOS, cognition-only bridge and current runtime/profile identity govern. Do not submit a legacy three-role manifest as current cognition data. Existing recovery, independent review, data approval and actual GPU gates remain in force. No new training permission.
+
 This is the unchanged training consumer interface for the [v1 production contract](ARAM_V2_PRODUCTION_CONTRACT.md) and [machine contract](ARAM_V2_PRODUCTION_CONTRACT.json). The source/replay/review design is now frozen for Experiment 1; production exporter and reviewed data are pending. This does not certify the dataset, authorize training, or modify runtime. See [TRACE TRAIN-001](../tasks/active/TRAIN-001.md), [V2 rules](ARAM_V2_DATA_RULES.md), [final runtime](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure).
 
 ## Input directory
