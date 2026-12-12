@@ -19,9 +19,10 @@ def command(*args):
 
 class TestKeys:
     """Ephemeral CI-only principals, not an owner approval or real reviewer."""
-    def __init__(self,root,trust):
+    def __init__(self,root,trust,extra_roles=None):
         self.root=root;self.trust=trust;trust.mkdir()
         self.roles={"fixture-author":"author","fixture-reviewer":"reviewer","test-owner":"owner","test-auditor":"auditor"}
+        self.roles.update(extra_roles or {})
         policy={"schema":approval.DOMAIN,"principals":{}}
         for actor,role in self.roles.items():
             private=trust/(actor+".key"); public=trust/(actor+".pem")

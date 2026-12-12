@@ -101,6 +101,8 @@ def tokenizer_test(output):
     from test_cognition_author import pinned_control, flow_source, pilot_control, identity_control
     from training.aram_v2_author import check_batch, orders
     candidate_adapter = production.load_production_adapter(snapshot)
+    from test_cognition_release import exercise
+    print("SIGNED_T8_TEMPORARY", exercise(candidate_adapter), flush=True)
     author_report = pinned_control(candidate_adapter)
     from training.aram_v2_author import draft
     source_a1 = production.load(ROOT/"data/candidates/cognition-v1/A1.json")

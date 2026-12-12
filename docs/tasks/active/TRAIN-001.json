@@ -33,6 +33,8 @@
     "tests/test_aram_v2_psm_study.py",
     "docs/training/ARAM_V2_PSM_STUDY.md",
     "training/aram_v2_author.py",
+    "training/aram_v2_cognition_release.py",
+    "tests/test_cognition_release.py",
     "tests/test_cognition_author.py",
     "docs/training/COGNITION_AUTHORING.md",
     "docs/training/cognition-commission.json",

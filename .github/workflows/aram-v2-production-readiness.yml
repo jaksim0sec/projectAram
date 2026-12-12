@@ -5,6 +5,8 @@ on:
     paths:
       - 'tests/aram_v2_production_readiness.py'
       - 'training/aram_v2_author.py'
+      - 'training/aram_v2_cognition_release.py'
+      - 'tests/test_cognition_release.py'
       - 'training/aram_v2_curriculum.py'
       - 'docs/training/cognition-families.json'
       - 'tests/test_cognition_author.py'
