@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 
-from .transport import capture, compare, direct_score, preview
+from .transport import capture, compare, direct_score, preview, localization
 
 
 def trace(adapter):
@@ -38,7 +38,7 @@ def trace(adapter):
     return calls,checks
 
 
-def run(heart,adapter):
+def run(heart,adapter,*,diagnose=False):
     calls,checks = trace(adapter)
     heart.clear()
     observations = []
@@ -55,8 +55,9 @@ def run(heart,adapter):
             scrambled = preview(heart,s)
             result["closer_to_source"] = bool(((p-ref)**2).sum()<((p-scrambled)**2).sum())
             result["permutation_rms"] = direct_score(ref,scrambled,p,floor=1e-6)["signal_rms"]
+    oracle = localization(heart,pairs,methods) if diagnose else None
     heart.clear()
-    return dict(methods=report,forwards=len(observations)*3+2,
+    return dict(methods=report,oracle=oracle,forwards=len(observations)*3+2,
                 evaluated=sum(o.evaluated for row in observations for o in row)
                           +guard.evaluated+control.evaluated)
 
@@ -74,5 +75,8 @@ def tiny(adapter):
                           head_dim=16,max_position_embeddings=2048,eos_token_id=adapter.eos[0],
                           tie_word_embeddings=True)
         h = Heart(Qwen3ForCausalLM(cfg).eval(),adapter.tokenizer,max_input_tokens=1536)
-        result = run(h,adapter)
+        result = run(h,adapter,diagnose=True)
+        for turn,score in zip(result["oracle"],result["methods"]["down"]["turns"][2:]):
+            if turn["down_check"] > 1e-3 or turn["down_logit"] > score["relative"]+1e-4:
+                raise ValueError("oracle span violated")
         print("T6_TRANSPORT",seed,json.dumps(result,allow_nan=False),flush=True)

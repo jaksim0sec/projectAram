@@ -130,3 +130,57 @@ def compare(heart, pairs, guard, control, *, floor=1e-6):
             for row,baseline in zip(info["turns"][2:],report["mean"]["turns"][2:]))
             and info["control"]["drift_rms"] < report["mean"]["control"]["drift_rms"])
     return report,methods
+
+
+def span_floor(change, directions, extra=None):
+    """Minimum relative error allowing answer-dependent mixtures for each row.
+
+    Uses a thin basis, with a separate optional direction for each row.
+    The oracle may only be used after fit. It has no deployable coefficients.
+    """
+    y,d = (np.asarray(t,dtype=float) for t in (change,directions))
+    if (y.ndim!=2 or d.ndim!=2 or y.shape[1]!=d.shape[1] or not y.size or not d.size
+            or not np.isfinite(y).all() or not np.isfinite(d).all()):
+        raise ValueError("invalid oracle inputs")
+    if extra is not None and (extra.shape!=y.shape or not np.isfinite(extra).all()):
+        raise ValueError("row mismatch")
+    total = np.linalg.norm(y)
+    if total < 1e-10:
+        return None
+    # Thin SVD handles dependent/duplicated directions without a hidden-size inverse.
+    _,values,v = np.linalg.svd(d,full_matrices=False)
+    basis = v[values>values[0]*1e-12]
+    def residual(m):
+        return m - (m @ basis.T) @ basis
+    leftover = residual(y)
+    if extra is not None:
+        u = residual(np.asarray(extra,dtype=float))
+        mag = np.linalg.norm(u,axis=1,keepdims=True)
+        u = np.divide(u,mag,out=np.zeros_like(u),where=mag>1e-12)
+        leftover -= (leftover*u).sum(axis=1,keepdims=True)*u
+    return float(np.linalg.norm(leftover)/total)
+
+
+def localization(heart, pairs, methods):
+    """Frozen floating-point model only. No new forward of the transformer."""
+    import torch
+    head = heart.model.lm_head
+    if not isinstance(head,torch.nn.Linear) or head.bias is not None:
+        raise ValueError("requires floating-point linear head without bias")
+    def center(m):
+        m = m.astype(float)
+        return m-m.mean(axis=1,keepdims=True)
+    down = methods["down"]["edit"].left.T
+    attn = methods["attn"]["edit"].left.T
+    with torch.inference_mode():
+        # RMSNorm rescales each direction by a nonzero scalar, preserving its span.
+        projected = center(head(heart.model.model.norm(torch.from_numpy(down))).float().numpy())
+    out = []
+    for a,b in pairs[2:]:
+        clean = center(preview(heart,a))
+        goal = center(preview(heart,b))-clean
+        actual = center(preview(heart,a,**methods["down"]))-clean
+        out.append(dict(down_logit=span_floor(goal,projected,clean),
+                        down_check=span_floor(actual,projected,clean),
+                        attn_mid=span_floor(b.mid-a.mid,attn)))
+    return out

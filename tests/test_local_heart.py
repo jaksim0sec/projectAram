@@ -220,6 +220,15 @@ class DirectTest(unittest.TestCase):
         self.assertEqual((scores["reversed"],scores["false_moves"]),(1,1))
         self.assertIsNone(scores["rows"][1])
 
+    def test_answer_dependent_span_is_only_a_floor(self):
+        import numpy as np
+        from experiments.local_heart.transport import span_floor
+        a,b,c = np.eye(3)
+        self.assertAlmostEqual(span_floor([a+b,c],[a,a]),(2/3)**.5)
+        self.assertAlmostEqual(span_floor([a+b,c],[a,a],np.stack([b,c])),0)
+        self.assertAlmostEqual(span_floor([a+b,c],[a,a],np.stack([c,b])),(2/3)**.5)
+        self.assertIsNone(span_floor([0*a],[a]))
+
     def test_direct_guard_and_null(self):
         import numpy as np
         from experiments.local_heart.transport import solve,direct_score
