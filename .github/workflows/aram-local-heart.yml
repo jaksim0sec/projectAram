@@ -11,12 +11,17 @@ permissions:
   contents: read
 jobs:
   cpu:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.host }}
     timeout-minutes: 10
     env:
       HF_HUB_DISABLE_TELEMETRY: '1'
       CUDA_VISIBLE_DEVICES: ''
       OPENBLAS_NUM_THREADS: '1'
+      ATEN_CPU_CAPABILITY: avx2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,4 +34,5 @@ jobs:
           python -c 'import torch, transformers, safetensors, tokenizers'
           python -m unittest discover -s tests -p test_local_heart.py -v
       - name: Count pinned tokenizer prefix on existing A1
+        if: runner.os == 'Linux'
         run: python -m experiments.local_heart.prefix

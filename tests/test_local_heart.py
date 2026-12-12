@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import unittest.mock
 
 np_ok = importlib.util.find_spec("numpy") is not None
 ml = all(importlib.util.find_spec(k) for k in ("torch","transformers","safetensors","tokenizers"))
@@ -71,6 +72,9 @@ class TinyTest(unittest.TestCase):
                 if not packed:
                     ref=LocalTransformersAdapter(model,tok,max_input_tokens=180,max_new_tokens=4)
                     self.assertEqual(h.generate(messages),ref.generate(messages))
+                from experiments.local_heart.probe import run
+                measured=run(h,[list(range(2,16)),list(range(2,15))+[31]])
+                self.assertEqual(measured["transitions"][0]["reused"],13)
                 h.clear()
                 a=h.observe(plain)
                 b=h.observe(guided)
@@ -82,7 +86,13 @@ class TinyTest(unittest.TestCase):
                 unseen = h.observe([*plain[:-1],29])
                 h.observe(plain)
                 edit=h.propose([(a,b)],[c],strength=.3)
-                h.apply(edit)
+                # Before writing, predict both the desired effect and unseen spill.
+                with unittest.mock.patch.object(h.model.model,"forward",side_effect=AssertionError):
+                    forecast = h.preview(edit,[a,unseen])
+                    with self.assertRaisesRegex(ValueError,"off-target"):
+                        h.screened_apply(edit,[(a,b)],[unseen],max_spill=0)
+                self.assertIsNone(h._original)
+                h.screened_apply(edit,[(a,b)],[unseen],max_spill=.8)
                 z=h.observe(plain)
                 self.assertEqual(z.evaluated,1)
                 h.clear()
@@ -90,7 +100,10 @@ class TinyTest(unittest.TestCase):
                 torch.testing.assert_close(z.logits,cold.logits,atol=2e-5,rtol=1e-4)
                 self.assertGreater((cold.logits-a.logits).norm().item(),1e-5)
                 self.assertLess((cold.logits-b.logits).norm(),(a.logits-b.logits).norm())
-                drift=(h.observe([*plain[:-1],29]).logits-unseen.logits).norm().item()
+                off=h.observe([*plain[:-1],29]).logits
+                drift=(off-unseen.logits).norm().item()
+                forecast_error=(forecast-torch.stack([cold.logits,off])).abs().max().item()
+                self.assertLess(forecast_error,3e-5)
                 torch.testing.assert_close(c.logits,h.observe(guard).logits,atol=2e-5,rtol=1e-4)
                 path=Path(td)/str(packed)
                 export_standalone(h,path)
@@ -105,6 +118,6 @@ class TinyTest(unittest.TestCase):
                 torch.testing.assert_close(a.logits,h.observe(plain).logits,atol=2e-5,rtol=1e-4)
                 with self.assertRaises(ValueError):
                     h.propose([(a,b)],[c])
-                print("HEART_CPU",json.dumps(dict(packed=packed,change_l2=(cold.logits-a.logits).norm().item(),
+                print("HEART_CPU",json.dumps(dict(packed=packed,forecast_max=forecast_error,change_l2=(cold.logits-a.logits).norm().item(),
                     warm_max=(z.logits-cold.logits).abs().max().item(),drift_l2=drift,
                     exported_max=(y-cold.logits).abs().max().item())),flush=True)

@@ -172,6 +172,40 @@ class Heart(LocalTransformersAdapter):
         return fit(matrix(plain,"key"),matrix(plain,"residual"),
                    matrix(guided,"residual"),matrix(guards,"key"),**opts)
 
+    @torch.inference_mode()
+    def preview(self, edit, samples):
+        """Counterfactual next-token logits, without a transformer pass or KV mutation."""
+        if not samples or len(samples)>64 or self._original is not None:
+            raise ValueError("preview 1..64 samples against the clean base")
+        if any(s.owner is not self._epoch for s in samples):
+            raise ValueError("foreign or stale sample")
+        keys = torch.stack([s.key for s in samples])
+        residuals = torch.stack([s.residual for s in samples])
+        shift = (keys @ torch.from_numpy(edit.right).T) @ torch.from_numpy(edit.left).T
+        return self.model.lm_head(self.model.model.norm(residuals + shift)).float()
+
+    def screened_apply(self, edit, pairs, controls, *, max_spill):
+        """An explicit experimental gate. Never called from generate or a model action."""
+        if not (pairs and controls and 0 <= max_spill <= 1):
+            raise ValueError("provide anchors, independent controls and a spill limit")
+        if any(b.owner is not self._epoch for _,b in pairs):
+            raise ValueError("foreign or stale target")
+        plain = [a for a,_ in pairs]
+        samples = plain + list(controls)
+        if len({id(s) for s in samples}) != len(samples):
+            raise ValueError("duplicate samples")
+        predicted = self.preview(edit,samples)
+        movement = (predicted-torch.stack([s.logits for s in samples])).norm(dim=1)
+        main = movement[:len(plain)].min().item()
+        spill = movement[len(plain):].max().item()
+        if not (main > 1e-6 and spill <= max_spill * main):
+            raise ValueError(f"off-target change {spill} vs minimum intended change {main}")
+        for y,(a,b) in zip(predicted,pairs):
+            if not (y-b.logits).norm() < (a.logits-b.logits).norm():
+                raise ValueError("anchor did not move closer")
+        self.apply(edit)
+        return {"min_target_l2":main,"max_control_l2":spill}
+
     @torch.no_grad()
     def apply(self, edit):
         """Fold once. Only this final matrix is downstream of every cached K/V."""
