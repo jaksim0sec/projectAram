@@ -1,5 +1,7 @@
 # Aram 지식 및 실패 기록
 
+- [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Both existing crossed panels compare empty versus bundled Self. No witnessed revision. Authoring features do not identify hidden read keys.
+
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Authored document changes supply write-side features only. A1 has no Self receipt. Hidden access and one-event conversion remain open.
 
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Equal visible reasoning can hide incompatible personal access. Test operand versus action transfer before changing supervision. Training unchanged and held.

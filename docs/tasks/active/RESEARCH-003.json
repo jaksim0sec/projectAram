@@ -12,5 +12,5 @@
   ],
   "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
   "dependencies": ["CHAIN-004"],
-  "next": "T8 event provenance and gated readout only. Hold for learned causal extraction versus hidden access checks. No converter selection, dataset production, training or model writes."
+  "next": "T8 pre-training inquiry stopped. Await separate authorization, verified common checkpoint and independent visible controls. No production, learning or personal writes."
 }
