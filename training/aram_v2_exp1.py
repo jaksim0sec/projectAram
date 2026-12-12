@@ -134,7 +134,6 @@ def inspect_export(root, manifest, adapter, limit):
     profile_identity(manifest)
     if profile == COGNITION_PROFILE:
         roles = ("cognition",)
-        require(manifest.get("encoding") == successor.ENCODING, "cognition encoding version mismatch")
         from training.aram_v2_production import check_adapter
         check_adapter({"dataset_id": "cognition-v1", "tokenizer_sha256": manifest.get("tokenizer_sha256")},
                       adapter)
@@ -199,13 +198,14 @@ def profile_identity(manifest):
     """Derive run and adapter identity from the same validated profile."""
     profile = manifest.get("profile", LEGACY_PROFILE)
     require(profile in (LEGACY_PROFILE, COGNITION_PROFILE), "unknown runtime profile")
+    if profile == COGNITION_PROFILE:
+        require(manifest.get("encoding") == successor.ENCODING, "cognition encoding version mismatch")
     schema = SUCCESSOR_SCHEMA if profile == COGNITION_PROFILE else SCHEMA
     runtime = fingerprint(profile)
-    require(manifest["schema"] == schema and manifest["runtime_files"] == runtime,
+    require(manifest.get("schema") == schema and manifest.get("runtime_files") == runtime,
             "export/runtime version mismatch")
     identity = dict(schema=schema, runtime=runtime)
     if profile == COGNITION_PROFILE:
-        require(manifest.get("encoding") == successor.ENCODING, "cognition encoding version mismatch")
         identity["runtime_profile"] = dict(profile=profile, encoding=successor.ENCODING)
     return identity
 
