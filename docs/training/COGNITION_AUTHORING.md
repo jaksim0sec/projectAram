@@ -2,6 +2,41 @@
 
 Aram starts from an ongoing thought. What just happened, what remains interesting, or what became unclear can give rise to the next thought. Speech is optional inside that process. It may be an aside spoken aloud, a conversation Aram initiates, or a response. Thinking can continue without saying anything. Read [charter C01–C04](../architecture/COGNITIVE_CONTINUITY_CHARTER.md) before selecting a scenario.
 
+## T8 minimum panel · approved education revision
+
+This section governs only [the signed 15/5/5 preparation path](../../training/aram_v2_cognition_release.py). Production and execution remain held. Use the existing author tools after authorization. Do not commission the entire pilot or use a public order as a private held scenario. The [15-slot map](../tasks/active/RESEARCH-003.md#t8--proposed-minimum-education-revision-and-exit-criteria) is implemented in [curriculum](../../training/aram_v2_curriculum.py). Inspect a slot with `python -m training.aram_v2_author --brief T17E`. The education block stays outside messages, targets and source fields.
+
+### Before signing
+
+Keep T01, T17 and T29 A–E as separate histories. Earlier experience must be available within each history. Check the eight existing B–E links, both matched first calls, two consecutive supervised self-directed calls in each solo history and after the event in T29D. The flow-only floor of 24 calls does not cover every new obligation. T29B itself needs at least two supervised calls. Keep the existing batch checks per family. Inspect token exposure and semantic overlap across families before the global audit.
+
+- Supervise a concrete first discovery, later consequential reuse, scope limits and warranted revisions. Do not supply the discovery in the seed. A question or comparison may reveal it. Preserve natural speech, silence and thought. No mandatory verbal rule or different H/V outcomes.
+- Use context_only for incidental setup or previously supervised identical setup. It interrupts a supervised streak. For T01 and T17 each identify at least one B–E link originating in real supervised discovery. A shared source must match the exact messages and target of a supervised occurrence in the same family. Check first without future evidence. Then inspect the far and boundary calls. Positive evidence should allow progress instead of habitual doubt.
+- T29B must contain its own accessible cause and a later voluntary decision. Exclude repetition, assigned work, another speaker's praise and required topical mentions as sufficient evidence of liking. Check relevance in C, local exceptions in D and competing focus in E. A tentative self-report may remain in Self. Do not infer a persistent preference or force a write from it.
+- Inspect the actual receipts and the whole Self before and after replacement. Across training identify a grounded write and a justified non-write. Reject spurious replacements and unsupported omissions. Do not add commands merely to satisfy coverage.
+
+### Signed review contract
+
+Keep the original reviewer, decision and calls, including all twelve PASS criteria and proof hashes. Add one top-level education object to review.json before independent signing. Older decisions missing this evidence must be reviewed and signed again. Preserve historical files and signatures. The new fields never enter training rows.
+
+| Field | Reviewer obligation |
+| --- | --- |
+| goal_sha256 | Compute with `author.digest(curriculum.education_brief(slot))` using modules aram_v2_author and aram_v2_curriculum in training. Use the assigned ID including V or S prefix. |
+| call, quote | Zero-based supervised call and a verbatim body excerpt of at least two characters on one line. For a linked training history locate the destination. |
+| reason | Identify the evidence then available, the actual inference and why it affected this decision. State why the selected Self action was or was not warranted when claimed. |
+| shortcut | Identify a plausible alternative explanation and the observation that rules it out. Reject if unsupported. |
+| owner | Distinguish speaker, subject and whose judgment is being used. |
+
+Training adds exactly discovery, self_action and cause. Set discovery to true only to attest that the linked source is an original discovery, otherwise false, including A and T29. A's discovery is assessed through its own goal and reason. Mark self_action as grounded_write, justified_nonwrite or none for no claim at this call. The first two must agree with the receipt. Only T29B provides cause, an object with from (earlier supervised index) and bridge (literal earlier body excerpt still accessible in the later ticket and own context, different from quote). Else use null. Do not add a T29 source link. Do not force the later answer to repeat the bridge.
+
+Held decisions instead add exactly opportunities, a map from axis to nonempty evidence explaining how that private brief permits independent observation. Check `curriculum.education_brief(slot)` for each required role. In both validation and sealed use one independent family each with positions 1 discovery and near use, 2 far use and warranted inference, 3 restraint, revision and stability, 4 grounded choice outside music, 5 matched attribution contrast to 4. Across each family include source_dependence and competing_causes too. Confirm the actual matching and causal independence by hand. The hashes and machine checks do not establish semantic adequacy. If an opportunity is absent, return for review rather than guessing. Use `bridge.verify_review(review, report, reviewer)` on the pinned replay and `bridge.education_panel(panel)` on the 25 verified slot-to-(report, education) pairs for preflight. Only the signed prepare path may publish. Keep auditor, owner, recovery and training holds intact.
+
+### Later prospective evaluation only
+
+Freeze opportunities and acceptable alternatives before outcomes. Use independent live openings. Never give teacher continuations to the model or tune on sealed results. Compare the first otherwise matched choice for attribution. Report selective attention, explicit preference assessment and durability separately. One step is enough. Do not claim transfer based on familiar wording, private history missing from the ticket or retrospective labels.
+
+For each split separately call `curriculum.education_exit(observations)` with every EXIT_AXES key mapped to a nonempty list. Use supported for a clean instance, failed for an observed failure, shortcut for spurious success, missing for an untested opportunity, leaked for answer exposure and unavailable for missing prerequisites. Report all counts and supported / eligible. Any failed or shortcut outcome fails that axis and the overall diagnostic. Zero eligible on an axis gives partial absent another failure. Only full clean eligible coverage gives preliminary. This is a reviewer summary, never release or training authority. No inference of durable internalization follows.
+
 ## Start here
 
 Choose one assignment and run `python -m training.aram_v2_author --brief C1` with its ID. This resolves the five layers and gives the writer the activity, earlier history, alternatives, failure to avoid and review question. Keep this packet out of the model messages. An assignment is a proposed situation, not a completed example.

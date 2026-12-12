@@ -31,7 +31,7 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
-- [RESEARCH-003](active/RESEARCH-003.md) · isolated CPU prototype for prefix reuse and reversible final-layer edits. T6 random tiny transfer failed. T8 pre-training internalization inquiry closed. Foundational readiness partial. Reopening requires visible capability for one-step premise use. Isolated controls passed, single-anchor attention transfer failed. Relative attribution is identifiable only under tested design assumptions. Disposition change is tracked separately. Successor execution remains blocked. Co-design held.
+- [RESEARCH-003](active/RESEARCH-003.md) · isolated CPU prototype for prefix reuse and reversible final-layer edits. T6 random tiny transfer failed. T8 pre-training internalization inquiry closed. Signed education checks implemented under TRAIN-001/T2. Production held. Reopening requires visible capability for one-step premise use. Isolated controls passed, single-anchor attention transfer failed. Relative attribution is identifiable only under tested design assumptions. Disposition change is tracked separately. Successor execution remains blocked. Model changes held.
 
 
 - [RESEARCH-002](active/RESEARCH-002.md): Colab reference screen preparation; actual model and independent review not run.

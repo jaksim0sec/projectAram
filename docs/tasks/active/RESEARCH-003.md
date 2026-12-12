@@ -2,6 +2,14 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · Education revision adopted
+
+2026-12-13. Owner approved implementation of 89f1157. This supersedes the proposal's pending status. [Author and review guide](../../training/COGNITION_AUTHORING.md) and [signed gate](../../../training/aram_v2_cognition_release.py) implemented under TRAIN-001/T2 at fec5b95. No changes to runtime, model, assignment IDs, split sizes, trainer or execution permissions. Preparation tooling ready for separately authorized authoring. No production data approved.
+
+All fifteen briefs expose reviewer goals and shortcuts. Reviews now bind a supervised quote, owner, cause and alternative to the goal digest. Require supervised discovery behind a link in each reasoning family and both grounded Self action types across training. T29B additionally requires a supervised cause before a supervised return. This raises the 24-call flow-only floor to at least 25 training calls. Neither number measures semantic sufficiency. Held review verifies opportunity coverage per split. Prospective evaluation uses separate judgments, never teacher replay. Inspect meaning, attribution, matching and provenance independently. Pre-revision reviews need fresh signatures, never silent migration.
+
+PASS at fec5b95 · 33 local cognition tests, [CPU readiness with pinned tokenizer and temporary signed fixtures](https://github.com/jaksim0sec/projectAram/actions/runs/49001573998), [TRACE](https://github.com/jaksim0sec/projectAram/actions/runs/49001573960). Negative controls cover missing supervision, invalid chronology, stale goals, contradictory receipts and incomplete private roles. NOT RUN · production, actual content approval, learned behavior, first-heart or device evaluation. No training, personal writes or further geometry work authorized.
+
 ## T8 · Proposed minimum education revision and exit criteria
 
 2026-12-13 at e31b55d. Proposal only. **Design complete, adoption pending. No commissioning or implementation.** Pre-training internalization research stays closed. The deliverable is a bounded review plan covering the actual fifteen assignments, loss selection, independent checks and explicit stop decisions. It does not certify an unwritten corpus or learned ability.

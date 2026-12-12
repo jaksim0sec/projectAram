@@ -1,5 +1,13 @@
 # TRAIN-001 — Aram V2 training experiment 1
 
+## T8 · Education revision adopted
+
+2026-12-13. Owner approved implementation of 89f1157. This supersedes the proposal's pending status. [Author and review guide](../../training/COGNITION_AUTHORING.md) and [signed gate](../../../training/aram_v2_cognition_release.py) implemented under TRAIN-001/T2 at fec5b95. No changes to runtime, model, assignment IDs, split sizes, trainer or execution permissions. Preparation tooling ready for separately authorized authoring. No production data approved.
+
+All fifteen briefs expose reviewer goals and shortcuts. Reviews now bind a supervised quote, owner, cause and alternative to the goal digest. Require supervised discovery behind a link in each reasoning family and both grounded Self action types across training. T29B additionally requires a supervised cause before a supervised return. This raises the 24-call flow-only floor to at least 25 training calls. Neither number measures semantic sufficiency. Held review verifies opportunity coverage per split. Prospective evaluation uses separate judgments, never teacher replay. Inspect meaning, attribution, matching and provenance independently. Pre-revision reviews need fresh signatures, never silent migration.
+
+PASS at fec5b95 · 33 local cognition tests, [CPU readiness with pinned tokenizer and temporary signed fixtures](https://github.com/jaksim0sec/projectAram/actions/runs/49001573998), [TRACE](https://github.com/jaksim0sec/projectAram/actions/runs/49001573960). Negative controls cover missing supervision, invalid chronology, stale goals, contradictory receipts and incomplete private roles. NOT RUN · production, actual content approval, learned behavior, first-heart or device evaluation. No training, personal writes or further geometry work authorized.
+
 - Owner request 2026-12-10: register experiment 1 and build its own Colab trainer for the actual V2 runtime, applying prior checkpoint lessons. Preparation authorized; no corpus production or GPU execution authorized by this registration.
 - Baseline: main `74aa82590f2a5889d9b5fe7b09838c3d98d37731`. CHAIN-002 structural closure retained; V1/RUNTIME-001/ICD-001 holds retained.
 - Status: PROTOTYPED; validation PARTIAL overall (structural and actual CPU fault injection PASS; actual tokenizer/export/GPU NOT RUN). New experiment-only trainer and notebook committed; schema is a provisional **trainer intake** contract, not final scenario source schema or production approval.

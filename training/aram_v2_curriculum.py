@@ -283,7 +283,7 @@ def education_brief(key):
     if key in T8:
         goal, shortcut = T8[key]
         if key == "T29B":
-            goal += " Locate a supervised earlier cause still available in own context and a later supervised choice."
+            goal += ". Locate a supervised earlier cause still available in own context and a later supervised choice."
         return dict(goal=goal, shortcut=shortcut,
                     supervision="Locate a supervised call. Keep unique discovery in loss. "
                                 "Check ownership, accessible cause and a credible alternative.")
