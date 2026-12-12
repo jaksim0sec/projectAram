@@ -627,3 +627,24 @@ class FormationBudgetTest(unittest.TestCase):
                 self.assertEqual(plan["saves"]*5, plan["steps"])
                 self.assertGreaterEqual(plan["steps"], 10)
                 self.assertLessEqual(plan["accum"], 8)
+
+
+@unittest.skipUnless(np_ok, "numpy")
+class IdentityAuditTest(unittest.TestCase):
+    def test_existing_controls_are_not_a_sealed_name_test(self):
+        from experiments.local_heart.identity_audit import audit
+        result = audit()
+        self.assertEqual(len(result["initial_name_in_system"]), 20)
+        self.assertEqual(len(result["current_name_in_self"]), 13)
+        self.assertEqual(result["distinct_lines_with_current_name"], 1)
+        self.assertEqual(result["current_name_after_mask"], ["I19", "I20"])
+        self.assertIn(["I01", "I02", "I03", "I04", "I05"], result["different_self_same_messages"])
+        self.assertEqual(result["masked_context_count"], 12)
+
+    def test_storage_accounts_for_untied_head_and_undo(self):
+        from experiments.local_heart.identity_audit import storage
+        numbers = storage()
+        self.assertEqual(numbers["untied_fp32_export_bytes"], 4*(3180636672+128256*2560))
+        self.assertEqual(numbers["last_down_backup_bytes"], 80*1024**2)
+        self.assertEqual(numbers["one_rank_fp32_bytes"], 42*1024)
+        self.assertEqual(numbers["fp32_kv_bytes_per_token"]*4096, 1024**3)
