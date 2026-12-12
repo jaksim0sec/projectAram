@@ -243,6 +243,55 @@ class DirectTest(unittest.TestCase):
         self.assertEqual(nothing["false_moves"],0)
 
 
+@unittest.skipUnless(np_ok,"numpy")
+class CapacityTest(unittest.TestCase):
+    def test_geometry_and_maximum(self):
+        import numpy as np
+        from experiments.local_heart.capacity import capacity, protected_spaces
+        x,y,z = np.eye(3)
+        a = np.stack([x,y])
+        g = np.stack([x+z,y+z])
+        result = capacity(a,g,[x,y,z])
+        self.assertEqual((result["late"]["rank"],result["early"]["rank"]),(0,1))
+        np.testing.assert_allclose(result["early"]["reach"],np.ones(3)/np.sqrt(3))
+        # The upper bound is attained by a one-row unit operator.
+        _,_,early = protected_spaces(a,g)
+        np.testing.assert_allclose(early @ g.T,0,atol=1e-12)
+        self.assertAlmostEqual(np.linalg.norm(early @ z),1/np.sqrt(3))
+        full = capacity(a,a,[z])
+        self.assertEqual(full["early"]["rank"],0)
+        self.assertEqual(full["late"]["rank"],0)
+        repeated = capacity(a,[x,x,-x],[x,y])
+        self.assertEqual(repeated["early"]["rank"],1)
+        self.assertEqual(repeated["late"]["rank"],1)
+        with self.assertRaises(ValueError):
+            capacity(a,[0*x],[y])
+
+    def test_no_dense_projector_required(self):
+        import numpy as np
+        from experiments.local_heart.capacity import protected_spaces
+        rng = np.random.default_rng(803)
+        a = rng.normal(size=(16,64))
+        for n in (1,4,8,16,23):
+            g = rng.normal(size=(n,64))
+            _,late,early = protected_spaces(a,g)
+            self.assertEqual(len(late),max(16-n,0))
+            np.testing.assert_allclose(late @ early.T @ early,late,atol=1e-11)
+            np.testing.assert_allclose(early @ g.T,0,atol=1e-11)
+            expected = a @ (np.eye(64)-np.linalg.pinv(g) @ g)
+            np.testing.assert_allclose(early.T @ early,np.linalg.pinv(expected) @ expected,atol=1e-11)
+            np.testing.assert_allclose(early @ early.T,np.eye(len(early)),atol=1e-11)
+
+    def test_visible_opening_masks(self):
+        from experiments.local_heart.capacity import openings,without_self
+        tickets = dict(openings())
+        self.assertNotEqual(tickets["I01"],tickets["I04"])
+        self.assertEqual(without_self(tickets["I04"])[1],tickets["I01"])
+        self.assertEqual(without_self(tickets["I14"])[1],tickets["I13"])
+        self.assertEqual(without_self(tickets["I16"])[1],tickets["I18"])
+        self.assertNotEqual(without_self(tickets["I16"])[1],without_self(tickets["I17"])[1])
+
+
 @unittest.skipUnless(ml,"pinned CPU dependencies required")
 class TinyTest(unittest.TestCase):
     def test_cpu(self):
