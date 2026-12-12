@@ -1,5 +1,7 @@
 # Aram V2 — scenario authoring and learning methodology
 
+[Current pilot allocation](ARAM_V2_FIRST_PILOT.md) supersedes earlier percentages. Keep K and LG as review vocabulary.
+
 [Current authoring entry](COGNITION_AUTHORING.md) · [Selective interest and private continuation](#18-selective-interest-and-private-continuation). Earlier command examples and allocation experiments are profile-specific.
 
 2026-12-10 · Owner-directed extension of [data rules](ARAM_V2_DATA_RULES.md). Baseline 199b9bc60835c8d6d62b9a258ab6e4373c076d6e. TRACE compatible; documentation-only scope. This records the preceding methodology discussion and the subsequent six owner refinements. No new corpus, runtime features, schema freeze, training, calibrated effects or model run. The actual [final runtime](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure) and governing charter take precedence over illustrative examples. V1 is historical evidence for replay, provenance, review, dedup and retention, not a template for V2 cognition.
@@ -562,3 +564,19 @@ A writer may specify a contrast, never a mandatory verdict. Before reading later
 - Inspect positive and quiet examples together. A topic that always earns a mention teaches a shortcut. Check that the same expression can occur without a favorite and that an interest can affect a choice without the stock expression.
 - Count target tokens as well as trajectories. Long introspective writing can dominate completion loss even when few histories use it. Inspect repetition of openings, carry phrasing, emphases, q and writes before increasing volume. Do not solve an imbalance by forcing more commands or deleting meaningful paired contrasts.
 - Hold related histories and paraphrases in the same split. Keep causal siblings together across both packs. Check cross-pack duplication manually before any merge. New evaluation families must be independently constructed, never recycled from these train-side sketches. Scripted replay verifies transport. Free held-out behavior remains a later test.
+
+## 19. Reuse review
+
+T12의 예를 보자. 아람이 맡아서 여러 번 제목을 고쳤다. “나 제목 짓는 거 좋아하나 봐”는 그때 가능한 해석이다. 나중에 “근데 그땐 내가 맡았잖아”가 떠올라도 좋아할 가능성까지 사라지진 않는다. 다음은 각자 처음부터 자기 경험을 가진 별도 이력에서 확인할 지점이다. 문구를 정답으로 쓰지 않는다.
+
+| 이력 | 새로 구분할 것 |
+| --- | --- |
+| A 발견 | 선택한 이유가 둘 이상일 수 있음을 알아차리는가 |
+| B 가까운 전이 | 반복해서 소제목을 고친 기록을 보고, 배정된 부분과 자발적으로 건드린 부분을 가르는가 |
+| C 먼 전이 | 다른 생각을 거친 뒤 익숙한 말버릇으로 글쓴이를 짐작한다. “걔가 저 말 자주 쓰긴 하는데 나도 어제 따라 썼잖아ㅋㅋ”처럼 같은 결과를 낼 다른 경로를 찾는가 |
+| D 적용 경계 | 한 사람에게만 대응하는 표식임이 확인된 경우에도 무작정 같은 의심을 반복하는가 |
+| E 수정 | 일이 끝나고도 두 뜻으로 읽히는 제목만 다시 찾았다. “제목 짓는 건 귀찮은데 이거 두 개로 읽히는 거 왤케 재밌지”처럼 해석의 일부만 바꿀 수 있는가 |
+
+검수자는 먼저 나중 정보를 가리고 앞 판단에 당시 근거가 있었는지 읽는다. 그다음 대상·관계·성립 조건이 새 사례의 무엇에 대응하는지 직접 적는다. 앞 경험을 빼거나 조건을 뒤집어도 똑같은 상투어만 나오는지 본다. 연결 구절만 남고 선택에 영향이 보이지 않으면 전이 증거로 세지 않는다. 반대로 같은 결론이라도 검토한 대안이나 근거가 달라졌다면 그 차이를 남긴다.
+
+독립 검증에서는 처음 보는 소재에 같은 관계를 넣은 사례와, 익숙한 소재에서 조건만 깨진 사례를 함께 읽는다. 가까운 전이, 먼 전이, 과잉 적용, 필요한 수정과 불필요한 번복을 각각 분모와 함께 보고한다. 사용자 암시, 같은 표현, 정답 유출에 기대는 성공을 제외한다. 앞 경험이 티켓에서 사라졌다면 런타임 누락으로 별도 집계한다. 학습 후 무힌트 재사용과 장기 지속성은 따로 검증한다.

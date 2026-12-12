@@ -62,10 +62,70 @@ def flow_source(assignment, index):
     return s
 
 
+def pilot_control(family="T12"):
+    """Artificial ticket fixtures for structural checks only."""
+    sources = []
+    for letter in "ABCDE":
+        key = family + letter
+        slot = orders("pilot")[key]
+        m = slot["match"] or {}
+        s = dict(slot=key, seed=dict(h=m.get("h",0), v=m.get("v",0),
+                 previous="같은 시작" if m else f"{key} 첫 입력"), answers=None, turns=[{}])
+        if m:
+            s["move"] = dict(kind="compare",quote="다른 이유")
+        complete(s,None,f"@carry\n다른 이유도 있을까? {letter}")
+        if letter=="C":
+            s["turns"].append({})
+            complete(s,None,"@carry\n다른 이유가 있었는지 앞뒤를 좀 더 볼까")
+        s["turns"].append({})
+        decision = f"검사 결과 {letter}"
+        if slot["link_required"]:
+            s["link"] = {"from":0,"to":len(s["turns"])-1,"bridge":"다른 이유","decision":decision}
+        complete(s,None,"@carry\n"+decision)
+        sources.append(s)
+    return sources
+
+
 class Authoring(unittest.TestCase):
     def setUp(self):
         from test_chain_successor import adapter_for_logic
         self.adapter = adapter_for_logic()
+
+    def test_pilot(self):
+        from training.aram_v2_author import check_batch, curriculum
+        plan = curriculum.allocation()
+        self.assertEqual(plan["totals"]["trajectories"],250)
+        self.assertEqual(plan["totals"]["matched_pairs"],dict(H=10,V=10))
+        self.assertEqual(plan["train_interest"],20)
+        self.assertEqual(len(orders("pilot")),200)
+        for family,axis in (("T01","H"),("T12","V")):
+            sources = pilot_control(family)
+            batch = check_batch(sources,self.adapter)
+            self.assertEqual(batch["matched_openings"][0]["axis"],axis)
+            self.assertFalse(batch["training_authorized"])
+            row = batch["reports"][2]
+            self.assertNotIn("bridge",str(row["evidence"][0]["messages"]))
+            self.assertEqual(len(row["review_required"]),12)
+            row["evidence"][0]["messages"][1]["content"] += "다른 정보"
+            with self.assertRaisesRegex(ChainError,"changed other"):
+                curriculum.compare_pair(batch["reports"])
+            sources[1]["seed"][axis.lower()] = 0
+            with self.assertRaisesRegex(ChainError,"paired seed"):
+                draft(sources[1])
+
+    def test_reuse_requires_access(self):
+        from training.aram_v2_curriculum import check_link
+        s = pilot_control()[2]
+        report = draft(s)
+        data = report["evidence"]
+        with self.assertRaisesRegex(ChainError,"timing"):
+            check_link(report["order"],data,dict(s["link"],to=1))
+        with self.assertRaisesRegex(ChainError,"unlocated"):
+            check_link(report["order"],data,dict(s["link"],decision="@carry"))
+        data[-1]["own_context"] = []
+        data[-1]["messages"][1]["content"] += "다른 이유"
+        with self.assertRaisesRegex(ChainError,"absent"):
+            check_link(report["order"],data,s["link"])
 
     def test_replay_and_orders(self):
         self.assertEqual(len(orders()), 10)

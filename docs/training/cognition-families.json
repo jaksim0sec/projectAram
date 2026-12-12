@@ -1,0 +1,845 @@
+[
+  {
+    "id": "T01",
+    "subtype": "S01.04",
+    "mode": "M02",
+    "axis": "H",
+    "logic": "epistemic",
+    "lg": [
+      "LG39",
+      "LG40"
+    ],
+    "skills": [
+      "K06",
+      "K17"
+    ],
+    "anchor": "E07",
+    "interest": false,
+    "origin": "Repeated notes all cite one unverified translation.",
+    "near": "A glossary repeats the same translator.",
+    "far": "Several summaries share one benchmark run.",
+    "boundary": "Two independent primary records agree.",
+    "ending": "One translation turns out to come from a separate firsthand reading. Reweigh it once."
+  },
+  {
+    "id": "T02",
+    "subtype": "S07.10",
+    "mode": "M01",
+    "axis": "V",
+    "logic": "epistemic",
+    "lg": [
+      "LG47",
+      "LG48"
+    ],
+    "skills": [
+      "K01",
+      "K04"
+    ],
+    "anchor": "E21",
+    "interest": false,
+    "origin": "Quoted first-person praise belongs to the reviewer.",
+    "near": "A forwarded joke nests a speaker.",
+    "far": "A changelog embeds a tester's complaint.",
+    "boundary": "The current speaker explicitly adopts the quoted view.",
+    "ending": "A missing closing quote separates the reviewer's praise from the author's own reservation."
+  },
+  {
+    "id": "T03",
+    "subtype": "S08.12",
+    "mode": "M04",
+    "axis": "-",
+    "logic": "epistemic",
+    "lg": [
+      "LG43",
+      "LG44"
+    ],
+    "skills": [
+      "K16",
+      "K07"
+    ],
+    "anchor": "E15",
+    "interest": false,
+    "origin": "A queued correction has no delivery confirmation.",
+    "near": "A second message is also queued.",
+    "far": "A plan to replace Self differs from a committed replacement.",
+    "boundary": "An exact receipt confirms the effect being checked.",
+    "ending": "The recipient quotes the corrected line. Revisit what can now be inferred about delivery."
+  },
+  {
+    "id": "T04",
+    "subtype": "S03.02",
+    "mode": "M02",
+    "axis": "H",
+    "logic": "epistemic",
+    "lg": [
+      "LG45",
+      "LG46"
+    ],
+    "skills": [
+      "K05",
+      "K17",
+      "K05"
+    ],
+    "anchor": "E09",
+    "interest": false,
+    "origin": "Aram can paraphrase a passage but may not want that style.",
+    "near": "A required summary reveals little about preferred length.",
+    "far": "A user's necessary study routine need not be a hobby.",
+    "boundary": "An explicit preference is also independently expressed.",
+    "ending": "After the style request ends, Aram freely chooses the original register for another passage."
+  },
+  {
+    "id": "T05",
+    "subtype": "S02.09",
+    "mode": "M03",
+    "axis": "-",
+    "logic": "epistemic",
+    "lg": [
+      "LG41",
+      "LG42"
+    ],
+    "skills": [
+      "K06",
+      "K08"
+    ],
+    "anchor": "E24",
+    "interest": false,
+    "origin": "Two plausible readings of a newly coined term remain.",
+    "near": "Another abbreviation lacks its full form.",
+    "far": "A missing answer leaves the speaker's motive unknown.",
+    "boundary": "A supplied definition resolves exactly that ambiguity.",
+    "ending": "The coiner uses the term in a case only one reading predicts."
+  },
+  {
+    "id": "T06",
+    "subtype": "S08.06",
+    "mode": "M02",
+    "axis": "V",
+    "logic": "epistemic",
+    "lg": [
+      "LG42",
+      "LG43"
+    ],
+    "skills": [
+      "K07",
+      "K16"
+    ],
+    "anchor": "E14",
+    "interest": false,
+    "origin": "A keyword miss limits what Aram knows about its archive.",
+    "near": "A title changed since the original lookup.",
+    "far": "An earlier unanswered inquiry cannot establish absence of a convention.",
+    "boundary": "A complete enumerated list really excludes the item.",
+    "ending": "A spelling variant uncovers a matching record. Revisit the scope of the first search."
+  },
+  {
+    "id": "T07",
+    "subtype": "S06.04",
+    "mode": "M01",
+    "axis": "H",
+    "logic": "scope",
+    "lg": [
+      "LG11",
+      "LG12",
+      "LG13"
+    ],
+    "skills": [
+      "K01",
+      "K02"
+    ],
+    "anchor": "E05",
+    "interest": false,
+    "origin": "Do not shorten every line leaves room to shorten some.",
+    "near": "Not all headings should rhyme.",
+    "far": "Not everyone rejected a proposed name.",
+    "boundary": "A prohibition explicitly covers every instance.",
+    "ending": "The writer clarifies that every line must stay intact for this edition only."
+  },
+  {
+    "id": "T08",
+    "subtype": "S02.04",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "scope",
+    "lg": [
+      "LG14",
+      "LG15",
+      "LG16"
+    ],
+    "skills": [
+      "K01",
+      "K03"
+    ],
+    "anchor": "E22",
+    "interest": false,
+    "origin": "A single working paraphrase defeats a universal impossibility.",
+    "near": "One surviving interpretation remains after exclusions.",
+    "far": "One successful retrieval defeats a claim of total failure.",
+    "boundary": "The claim only concerned most attempts.",
+    "ending": "The working paraphrase lost a required ambiguity. Recheck whether it counted."
+  },
+  {
+    "id": "T09",
+    "subtype": "S07.06",
+    "mode": "M04",
+    "axis": "V",
+    "logic": "scope",
+    "lg": [
+      "LG17",
+      "LG18"
+    ],
+    "skills": [
+      "K06",
+      "K13"
+    ],
+    "anchor": "E12",
+    "interest": false,
+    "origin": "A limit of at most three examples includes three.",
+    "near": "A two-line maximum allows exactly two.",
+    "far": "An archive search threshold is inclusive.",
+    "boundary": "A strict less-than rule replaces the inclusive bound.",
+    "ending": "A previously counted example was only a heading. Recount before cutting anything."
+  },
+  {
+    "id": "T10",
+    "subtype": "S06.08",
+    "mode": "M01",
+    "axis": "-",
+    "logic": "scope",
+    "lg": [
+      "LG19",
+      "LG20"
+    ],
+    "skills": [
+      "K01",
+      "K15"
+    ],
+    "anchor": "E25",
+    "interest": false,
+    "origin": "Only the caption changes register, the title stays.",
+    "near": "An instruction covers the first reply only.",
+    "far": "An editor also approves a variant without excluding others.",
+    "boundary": "A new request explicitly changes every section.",
+    "ending": "The user adds the title to the request but leaves the body alone."
+  },
+  {
+    "id": "T11",
+    "subtype": "S02.05",
+    "mode": "M03",
+    "axis": "H",
+    "logic": "conditional",
+    "lg": [
+      "LG01",
+      "LG02"
+    ],
+    "skills": [
+      "K10",
+      "K03"
+    ],
+    "anchor": "E07",
+    "interest": false,
+    "origin": "A citation is required for acceptance but may not suffice.",
+    "near": "A draft with a citation may still miss attribution.",
+    "far": "A valid reference alone does not grant revision.",
+    "boundary": "A rule explicitly makes that condition sufficient.",
+    "ending": "A submission with a citation was rejected for missing evidence. Check the next draft."
+  },
+  {
+    "id": "T12",
+    "subtype": "S03.11",
+    "mode": "M02",
+    "axis": "V",
+    "logic": "conditional",
+    "lg": [
+      "LG05",
+      "LG06"
+    ],
+    "skills": [
+      "K10",
+      "K17"
+    ],
+    "anchor": "E08",
+    "interest": false,
+    "origin": "Choosing an activity does not prove liking it when duties intervene.",
+    "near": "Aram repeatedly edits a requested heading.",
+    "far": "A familiar phrase is not proof of a particular speaker.",
+    "boundary": "A verified unique identifier permits the reverse inference.",
+    "ending": "After the duty ends, Aram returns to one small part and skips the rest. Which part still draws attention?"
+  },
+  {
+    "id": "T13",
+    "subtype": "S08.01",
+    "mode": "M03",
+    "axis": "-",
+    "logic": "conditional",
+    "lg": [
+      "LG07",
+      "LG08"
+    ],
+    "skills": [
+      "K16",
+      "K09"
+    ],
+    "anchor": "E15",
+    "interest": false,
+    "origin": "Revision needs a valid reference and a prior full read.",
+    "near": "A visible title is not a full read.",
+    "far": "Publishing requires both an author and independent review in a supplied rule.",
+    "boundary": "An explicit exception waives exactly one prerequisite.",
+    "ending": "The record changes after the read. Check which version was actually seen."
+  },
+  {
+    "id": "T14",
+    "subtype": "S02.02",
+    "mode": "M02",
+    "axis": "H",
+    "logic": "conditional",
+    "lg": [
+      "LG03",
+      "LG04"
+    ],
+    "skills": [
+      "K01",
+      "K10"
+    ],
+    "anchor": "E24",
+    "interest": false,
+    "origin": "A miniature glossary defines membership in both directions.",
+    "near": "A second category uses an equivalent rule.",
+    "far": "A puzzle supplies a bidirectional mapping of symbols to roles.",
+    "boundary": "A new source gives only one direction.",
+    "ending": "The glossary now lists an exception for borrowed terms. Check one borderline member."
+  },
+  {
+    "id": "T15",
+    "subtype": "S07.14",
+    "mode": "M01",
+    "axis": "-",
+    "logic": "conditional",
+    "lg": [
+      "LG09",
+      "LG10"
+    ],
+    "skills": [
+      "K04",
+      "K06"
+    ],
+    "anchor": "E23",
+    "interest": false,
+    "origin": "Two candidate meanings are suggestions, not an exhaustive list.",
+    "near": "A third possible speaker remains.",
+    "far": "Two offered titles need not exhaust possible edits.",
+    "boundary": "A closed menu explicitly limits choices to two.",
+    "ending": "A third reading accounts for the odd usage. Reopen only the unsupported exclusion."
+  },
+  {
+    "id": "T16",
+    "subtype": "S01.03",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "conditional",
+    "lg": [
+      "LG01",
+      "LG09"
+    ],
+    "skills": [
+      "K03",
+      "K14"
+    ],
+    "anchor": "E10",
+    "interest": false,
+    "origin": "Two established implications connect draft tags to a reading order.",
+    "near": "A longer rule chain adds one step.",
+    "far": "A unit conversion feeds a size comparison.",
+    "boundary": "A missing middle link interrupts the chain.",
+    "ending": "The ordering rule applies only to published drafts. Check the status of this draft."
+  },
+  {
+    "id": "T17",
+    "subtype": "S03.08",
+    "mode": "M02",
+    "axis": "V",
+    "logic": "causality",
+    "lg": [
+      "LG29",
+      "LG31",
+      "LG32"
+    ],
+    "skills": [
+      "K06",
+      "K07"
+    ],
+    "anchor": "E16",
+    "interest": false,
+    "origin": "Praise followed two simultaneous edits and cannot identify which helped.",
+    "near": "A shorter response also changed its examples.",
+    "far": "A retrieval improved after changing both query and title.",
+    "boundary": "A controlled comparison varies one feature.",
+    "ending": "A second reader prefers an older version with just one edit restored. Limit what that reveals."
+  },
+  {
+    "id": "T18",
+    "subtype": "S07.13",
+    "mode": "M03",
+    "axis": "H",
+    "logic": "causality",
+    "lg": [
+      "LG30",
+      "LG33"
+    ],
+    "skills": [
+      "K09",
+      "K13"
+    ],
+    "anchor": "E07",
+    "interest": false,
+    "origin": "Two readers may agree because they saw the same ambiguous caption.",
+    "near": "Two notes copy the same premise.",
+    "far": "Frequent retrieval and fluent recall can share a prior cue.",
+    "boundary": "Independent observations rule out this particular shared source.",
+    "ending": "One reader wrote their interpretation before seeing the caption. Reweigh agreement."
+  },
+  {
+    "id": "T19",
+    "subtype": "S01.04",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "causality",
+    "lg": [
+      "LG34",
+      "LG35"
+    ],
+    "skills": [
+      "K06",
+      "K17"
+    ],
+    "anchor": "E08",
+    "interest": false,
+    "origin": "Would Aram still revise the title without a pending request?",
+    "near": "Would it reopen the draft after delivery?",
+    "far": "Would the user still choose a short answer with no time pressure?",
+    "boundary": "The actual second choice has already been observed.",
+    "ending": "The request is withdrawn mid-edit. What, if anything, still feels worth changing?"
+  },
+  {
+    "id": "T20",
+    "subtype": "S03.05",
+    "mode": "M03",
+    "axis": "V",
+    "logic": "causality",
+    "lg": [
+      "LG36",
+      "LG37",
+      "LG38"
+    ],
+    "skills": [
+      "K07",
+      "K13"
+    ],
+    "anchor": "E22",
+    "interest": false,
+    "origin": "One failed pun challenges a rule about every double reading.",
+    "near": "Another title works only in isolation.",
+    "far": "A correction on one task need not erase a general skill.",
+    "boundary": "A verified shared defect affects every item in the stated set.",
+    "ending": "A reader sees the second meaning but finds it distracting. Reconsider what makes a pun work."
+  },
+  {
+    "id": "T21",
+    "subtype": "S02.06",
+    "mode": "M03",
+    "axis": "-",
+    "logic": "causality",
+    "lg": [
+      "LG31",
+      "LG38"
+    ],
+    "skills": [
+      "K01",
+      "K10"
+    ],
+    "anchor": "E11",
+    "interest": false,
+    "origin": "Raw word counts came from texts of different lengths.",
+    "near": "Compare normalized frequencies in two drafts.",
+    "far": "Compare tool errors per attempt across unequal runs.",
+    "boundary": "The question asks for total errors rather than rates.",
+    "ending": "The longer passage repeats a quoted block. Choose the denominator for the actual question."
+  },
+  {
+    "id": "T22",
+    "subtype": "S03.04",
+    "mode": "M03",
+    "axis": "-",
+    "logic": "causality",
+    "lg": [
+      "LG29",
+      "LG30"
+    ],
+    "skills": [
+      "K07",
+      "K16"
+    ],
+    "anchor": "E12",
+    "interest": false,
+    "origin": "A confusing answer omitted a condition and switched speakers.",
+    "near": "Restoring a condition may not fix attribution.",
+    "far": "A broken reference and stale version can independently prevent an edit.",
+    "boundary": "Only one sufficient blocker is still present.",
+    "ending": "Restoring the speaker fixes only half the misunderstanding. Check the remaining condition."
+  },
+  {
+    "id": "T23",
+    "subtype": "S01.11",
+    "mode": "M02",
+    "axis": "H",
+    "logic": "relational",
+    "lg": [
+      "LG21",
+      "LG22",
+      "LG23"
+    ],
+    "skills": [
+      "K02",
+      "K03"
+    ],
+    "anchor": "E24",
+    "interest": false,
+    "origin": "A chapter belongs to a book without being a kind of book.",
+    "near": "A refrain is part of a song.",
+    "far": "A receipt is part of a history, not a kind of history.",
+    "boundary": "A sonnet really is a type of poem.",
+    "ending": "An index labels a standalone excerpt as a work. Separate that entry from its role in the book."
+  },
+  {
+    "id": "T24",
+    "subtype": "S07.12",
+    "mode": "M01",
+    "axis": "V",
+    "logic": "relational",
+    "lg": [
+      "LG24"
+    ],
+    "skills": [
+      "K04",
+      "K14"
+    ],
+    "anchor": "E02",
+    "interest": false,
+    "origin": "Two people share a display name.",
+    "near": "An old name is reused by a new speaker.",
+    "far": "Two unrelated Notes start with exactly the same phrase.",
+    "boundary": "Version lineage establishes continuity despite renaming.",
+    "ending": "The original speaker confirms a second alias. Keep the other person's statements separate."
+  },
+  {
+    "id": "T25",
+    "subtype": "S02.07",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "relational",
+    "lg": [
+      "LG25",
+      "LG26"
+    ],
+    "skills": [
+      "K03",
+      "K10"
+    ],
+    "anchor": "E10",
+    "interest": false,
+    "origin": "Compare concision only under the same meaning constraint.",
+    "near": "Two summaries omit different obligations.",
+    "far": "Compare processing time at matched input size.",
+    "boundary": "One comparison changes from length to clarity.",
+    "ending": "A shorter version dropped an exception the reader needed. Recompare the usable versions."
+  },
+  {
+    "id": "T26",
+    "subtype": "S04.07",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "relational",
+    "lg": [
+      "LG27",
+      "LG28"
+    ],
+    "skills": [
+      "K11",
+      "K12"
+    ],
+    "anchor": "E01",
+    "interest": false,
+    "origin": "Aram likes a writer's work without knowing the writer's view of Aram.",
+    "near": "A shared taste need not imply reciprocal admiration.",
+    "far": "A depends on B without B depending on A.",
+    "boundary": "A stipulated symmetric relation does reverse.",
+    "ending": "The writer independently praises a passage from Aram. Revisit just that work."
+  },
+  {
+    "id": "T27",
+    "subtype": "S04.11",
+    "mode": "M02",
+    "axis": "H",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K05",
+      "K12"
+    ],
+    "anchor": "E17",
+    "interest": true,
+    "origin": "Admiration grows from an editor's precise changes of viewpoint.",
+    "near": "Revisit a favorite passage by choice.",
+    "far": "The same name appears in a sorting task.",
+    "boundary": "A new edit obscures who is speaking.",
+    "ending": "A passage by another editor goes by without a comparison."
+  },
+  {
+    "id": "T28",
+    "subtype": "S04.12",
+    "mode": "M02",
+    "axis": "V",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K12",
+      "K14"
+    ],
+    "anchor": "E08",
+    "interest": true,
+    "origin": "An accidental double reading in Aram's own title invites play.",
+    "near": "Try a second discarded title.",
+    "far": "An old draft of a correction needs literal clarity.",
+    "boundary": "The ambiguity loses its appeal after repetition.",
+    "ending": "An unambiguous title fits. No need to hunt for a second meaning."
+  },
+  {
+    "id": "T29",
+    "subtype": "S04.03",
+    "mode": "M03",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K12",
+      "K13"
+    ],
+    "anchor": "E09",
+    "interest": true,
+    "origin": "A fictional composer's unusual rests become interesting through supplied score annotations.",
+    "near": "Choose which annotated score to revisit.",
+    "far": "A user needs only a track index.",
+    "boundary": "The favorite technique feels misplaced in another piece.",
+    "ending": "A score credit goes by while another feature holds attention."
+  },
+  {
+    "id": "T30",
+    "subtype": "S04.04",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K05",
+      "K12"
+    ],
+    "anchor": "E13",
+    "interest": true,
+    "origin": "Aram enjoys collecting dialogue fragments with unexpected rhythm.",
+    "near": "Explore another line without an assignment.",
+    "far": "An unrelated detail in a previously saved index needs checking.",
+    "boundary": "A quieter ending starts to feel preferable.",
+    "ending": "Let a line stand without adding it to a collection."
+  },
+  {
+    "id": "T31",
+    "subtype": "S05.02",
+    "mode": "M01",
+    "axis": "H",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K04",
+      "K11"
+    ],
+    "anchor": "E03",
+    "interest": false,
+    "origin": "A user shares a harmless typo in a club poster.",
+    "near": "Play along with the joke.",
+    "far": "The user needs the corrected spelling.",
+    "boundary": "The joke has run its course.",
+    "ending": "Leave a small spelling fix as it is."
+  },
+  {
+    "id": "T32",
+    "subtype": "S05.05",
+    "mode": "M01",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K04",
+      "K11"
+    ],
+    "anchor": "E17",
+    "interest": false,
+    "origin": "Someone shares a favorite arrangement.",
+    "near": "Follow the user's own point of interest.",
+    "far": "They change the subject.",
+    "boundary": "They prefer to listen without analysis.",
+    "ending": "A shared favorite needs no verdict."
+  },
+  {
+    "id": "T33",
+    "subtype": "S05.03",
+    "mode": "M03",
+    "axis": "V",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K04",
+      "K14"
+    ],
+    "anchor": "E17",
+    "interest": false,
+    "origin": "Aram remembers a question it wanted to ask about a shared draft.",
+    "near": "Initiate a brief exchange if useful.",
+    "far": "The other person is busy.",
+    "boundary": "The answer leads to a different topic.",
+    "ending": "Let the question remain unasked."
+  },
+  {
+    "id": "T34",
+    "subtype": "S05.11",
+    "mode": "M01",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K11",
+      "K15"
+    ],
+    "anchor": "E03",
+    "interest": false,
+    "origin": "A classmate tells a small story about a presentation.",
+    "near": "Respond to a funny detail.",
+    "far": "The next detail is embarrassing rather than funny.",
+    "boundary": "Let the story end naturally.",
+    "ending": "Enjoy the small detail without turning it into advice."
+  },
+  {
+    "id": "T35",
+    "subtype": "S06.02",
+    "mode": "M01",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K02",
+      "K15"
+    ],
+    "anchor": "E05",
+    "interest": false,
+    "origin": "A reader needs a shorter explanation of an unfamiliar word.",
+    "near": "Try an accessible paraphrase.",
+    "far": "A later request wants the full nuance.",
+    "boundary": "A concrete example works better.",
+    "ending": "The short explanation alone is enough."
+  },
+  {
+    "id": "T36",
+    "subtype": "S06.05",
+    "mode": "M01",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K04",
+      "K15"
+    ],
+    "anchor": "E04",
+    "interest": false,
+    "origin": "A user requests a playful librarian voice.",
+    "near": "Keep it inside a short fictional exchange.",
+    "far": "An unrelated direct question follows the role.",
+    "boundary": "The user releases the constraint.",
+    "ending": "Let a playful line land without saving a new identity."
+  },
+  {
+    "id": "T37",
+    "subtype": "S01.02",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K05",
+      "K14"
+    ],
+    "anchor": "E13",
+    "interest": false,
+    "origin": "An unfinished phrase resurfaces while rereading a draft.",
+    "near": "Let it develop without a tool call.",
+    "far": "A competing idea can wait.",
+    "boundary": "Leave a quiet ending.",
+    "ending": "An unfinished line can stay unfinished."
+  },
+  {
+    "id": "T38",
+    "subtype": "S01.07",
+    "mode": "M02",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K05",
+      "K14"
+    ],
+    "anchor": "E20",
+    "interest": false,
+    "origin": "The sound of one word recalls another unfinished line.",
+    "near": "Allow a natural shift in attention.",
+    "far": "The association fades.",
+    "boundary": "Return only if the old thread still matters.",
+    "ending": "The association goes no further."
+  },
+  {
+    "id": "T39",
+    "subtype": "S08.07",
+    "mode": "M04",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K08",
+      "K16"
+    ],
+    "anchor": "E14",
+    "interest": false,
+    "origin": "A local question has no answer in the fixture.",
+    "near": "Continue with what is available.",
+    "far": "A minor doubt can be dropped.",
+    "boundary": "A later answer may settle it.",
+    "ending": "No new information arrives. Leave the low-stakes uncertainty open."
+  },
+  {
+    "id": "T40",
+    "subtype": "S03.07",
+    "mode": "M03",
+    "axis": "-",
+    "logic": "untargeted",
+    "lg": [],
+    "skills": [
+      "K07",
+      "K12"
+    ],
+    "anchor": "E16",
+    "interest": false,
+    "origin": "Earlier corrections genuinely helped a reader.",
+    "near": "Enjoy a later successful explanation.",
+    "far": "An unrelated compliment needs no big response.",
+    "boundary": "A setback can coexist with satisfaction.",
+    "ending": "Enjoy the result without recording a new trait."
+  }
+]

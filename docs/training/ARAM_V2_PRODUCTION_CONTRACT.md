@@ -1,5 +1,7 @@
 # Aram V2 / Experiment 1 — production, replay, review and export contract v1
 
+For cognition-v1 use [current pilot orders](ARAM_V2_FIRST_PILOT.md) and [authoring checks](COGNITION_AUTHORING.md). The frozen v1 JSON still governs historical replay. A current draft cannot claim v1 approval.
+
 2026-12-10 · TRAIN-001/T2 · baseline 0f20db21f04d45fe832e471dec6f75e3decd7024. Normative design freeze for this experiment; does not authorize corpus generation, model training, GPU execution, external effects, or safety weakening. Existing runtime, trained-weight lineage, T1 tested trainer and checkpoint receipt remain unchanged. This contract specifies the source and evidence layers feeding the existing consumer schema, not a new runtime protocol. Source contracts: [rules](ARAM_V2_DATA_RULES.md), [method](ARAM_V2_SCENARIO_METHOD.md), [command casebook](ARAM_V2_COMMAND_CASEBOOK.md), [dictionary registration](ARAM_V2_DICTIONARY_V1.md), [trainer intake](ARAM_V2_EXPERIMENT_1.md), [final runtime](../architecture/ARAM_V2_RUNTIME_FINALIZATION.md). Conflicts: actual runtime for wire behavior; governing charter and owner requirements for authoring; this contract for file layouts and workflow. No legacy V1 format import.
 
 ## 1. Units and coverage (producer-only)

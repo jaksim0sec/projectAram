@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from aram_chain import Chain, Generation, Policy, COGNITION_PROFILE, require, successor
-from training import aram_v2_exp1 as trainer
+from training import aram_v2_exp1 as trainer, aram_v2_curriculum as curriculum
 from training.aram_v2_production import CONTRACT, load, load_production_adapter, tokenizer_identity
 
 PLAN = Path(__file__).resolve().parents[1] / "docs/training/cognition-commission.json"
@@ -45,7 +45,9 @@ def brief(slot):
         if line.startswith("| "):
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             rows[cells[0].split()[0]] = cells
-    return dict(order=slot, flow=FLOWS[slot["flow"]],
+    method = PLAN.with_name("ARAM_V2_SCENARIO_METHOD.md").read_text(encoding="utf-8")
+    skills = {line.split("|")[1].strip():line for line in method.splitlines() if line.startswith("| K")}
+    return dict(order=slot, flow=FLOWS[slot["flow"]], skills=[skills[k] for k in slot.get("skills",[])],
                 L1=[rows[k][1:] for k in slot["principles"]],
                 L2=[rows[k][1:] for k in slot["rules"]],
                 L3=rows[slot["subtype"][:3]][0], L4=slot["subtype_name"],
@@ -77,7 +79,11 @@ def orders(pack="core"):
     for name in ("core", "interest"):
         require(sorted(map(len, families[name].values())) == [5, 5], "expected two five-history families per pack")
     require(not families["core"].keys() & families["interest"].keys(), "mixed family")
-    require(pack is None or pack in families, "unknown pack")
+    if pack in (None, "pilot"):
+        pilot = curriculum.pilot_orders(catalog)
+        require(not slots.keys() & pilot.keys(), "overlapping order IDs")
+        slots.update(pilot)
+    require(pack in (None, "pilot") or pack in families, "unknown pack")
     return {k:v for k,v in slots.items() if pack is None or v["pack"] == pack}
 
 
@@ -129,7 +135,7 @@ def flow_review(slot, evidence):
 
 
 def draft(source, adapter=None):
-    require(set(source) == {"slot", "seed", "answers", "turns"}, "unknown draft fields")
+    require(set(source) - {"link","move"} == {"slot", "seed", "answers", "turns"}, "unknown draft fields")
     plan = orders(None)
     slot = plan.get(source["slot"])
     require(slot is not None, "unassigned slot")
@@ -140,6 +146,11 @@ def draft(source, adapter=None):
     require(isinstance(turns, list) and 1 <= len(turns) <= 16, "draft call bound")
     require(isinstance(source["seed"], dict) and {"h","v"} <= set(source["seed"])
             <= {"h","v","previous","self_text","notes"}, "invalid seed")
+    require(slot.get("link_required") or "link" not in source, "unassigned link")
+    require(slot.get("match") or "move" not in source, "unassigned move")
+    if slot.get("match"):
+        m = slot["match"]
+        require(all(source["seed"][k] == m[k] for k in ("h","v")), "wrong paired seed")
     policy = Policy(profile=COGNITION_PROFILE, commands=commands)
     chain = Chain(":memory:", policy=policy, answers=answers)
     check = None if adapter is None else adapter.encode
@@ -201,6 +212,13 @@ def draft(source, adapter=None):
                          input_tokens=prefix, target=target, purpose=purpose,
                          result=result, event=event, shocks=local, after=chain.tendency(),
                          pending=state["pending"], outbox=chain.take_outbox())
+            if slot["pack"] == "pilot":
+                # Use actual supplied versions, not text delimiters that a user could imitate.
+                records = event["memory"] + ([event["self"]] if event["self"] else [])
+                proof["own_context"] = [before["objects"][ref]["body"] for ref,version in records
+                                        if before["objects"][ref]["version"] == version]
+                if not ticket.new:
+                    proof["own_context"].append(before["frontier"])
             evidence.append(proof)
             if purpose == "supervised":
                 targets.append(i)
@@ -215,6 +233,22 @@ def draft(source, adapter=None):
                         and batch["labels"][-1] == adapter.tokenizer.eos_token_id, "prefix/mask/EOS mismatch")
                 proof["target_tokens"] = len(batch["labels"]) - len(prefix)
         require(targets, "missing supervised target")
+        if slot["pack"] == "pilot":
+            if slot["link_required"] and "link" not in source:
+                issues.append(dict(reason="locate the earlier bridge and later decision"))
+            else:
+                curriculum.check_link(slot, evidence, source.get("link"))
+            report["link"] = source.get("link")
+            if slot.get("match") and evidence[0]["purpose"] != "supervised":
+                issues.append(dict(reason="pair requires a supervised opening"))
+            if slot.get("match"):
+                if "move" not in source:
+                    issues.append(dict(reason="record opening behavior with its actual quote"))
+                else:
+                    curriculum.check_move(source["move"], evidence[0])
+                    report["move"] = source["move"]
+            report["review_required"] = CONTRACT["required_criteria"]
+            report["critical"] = CONTRACT["critical_criteria"]
         report["flow"] = flow_review(slot, evidence)
         if not report["flow"]["met"]:
             issues.append(dict(reason=FLOWS[slot["flow"]]))
@@ -230,6 +264,8 @@ def check_batch(sources, adapter):
     first = orders(None).get(sources[0]["slot"])
     require(first is not None, "unassigned slot")
     slots = orders(first["pack"])
+    if first["pack"] == "pilot" and len(sources) == 5:
+        slots = {k:v for k,v in slots.items() if v["family"] == first["family"]}
     require(len(sources) == len(slots) and {s["slot"] for s in sources} == slots.keys(),
             "one candidate per assigned history required")
     seen = set()
@@ -248,7 +284,31 @@ def check_batch(sources, adapter):
         for i in result["supervised_indices"]:
             call = result["evidence"][i]
             exposure["with_say" if call["speech"] else "without_say"] += call["target_tokens"]
+    groups = defaultdict(list)
+    counts = defaultdict(Counter)
+    for r in results:
+        order = r["order"]
+        groups[order["family"]].append(r)
+        size = len(r["evidence"])
+        length = next(k for k,(lo,hi) in CONTRACT["allocation"]["length_bins"].items() if lo<=size<=hi)
+        for axis, label in (("length",length), ("logic",order["logic"]), ("mode",order["mode"]),
+                            ("scenario",order["subtype"][:3]), ("history",order["history"])):
+            counts[axis][label] += 1
+        counts["planned_skills"].update(order.get("skills", []))
+        counts["planned_lg"].update(order.get("lg", []))
+        for i in r["supervised_indices"]:
+            row = r["evidence"][i]
+            counts["logic_tokens"][order["logic"]] += row["target_tokens"]
+            counts["commands"].update(x["action"] for x in row["result"]["receipts"])
+            counts["q_events"].update(x["intent"] for x in row["shocks"])
+    pairs = []
+    if first["pack"] == "pilot":
+        for group in groups.values():
+            pair = curriculum.compare_pair(group)
+            if pair:
+                pairs.append(pair)
     return dict(status="pending_review", training_authorized=False, split="train", pack=first["pack"],
+                coverage=dict(counts), matched_openings=pairs,
                 target_tokens=dict(exposure), flows=dict(Counter(r["flow"]["plan"] for r in results)),
                 supervised_calls=len(seen), reports=results)
 
@@ -257,12 +317,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", nargs="?", type=Path)
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--curriculum", action="store_true", help="Inspect planned counts and split reservations")
     mode.add_argument("--brief", metavar="SLOT", help="Resolve one producer assignment and all five layers")
     mode.add_argument("--tokenizer", type=Path)
     mode.add_argument("--draft", action="store_true", help="Text only. Requires later pinned replay.")
-    parser.add_argument("--batch", action="store_true", help="Replay a JSON array of all ten drafts")
+    parser.add_argument("--batch", action="store_true", help="Replay a commissioning pack, one pilot family, or all pilot training drafts")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.curriculum:
+        if args.batch or args.source or args.out:
+            parser.error("use --curriculum alone")
+        print(json.dumps(curriculum.allocation(), indent=2))
+        return
     if args.brief is not None:
         slot = orders(None).get(args.brief)
         if not slot or args.batch or args.source or args.out:

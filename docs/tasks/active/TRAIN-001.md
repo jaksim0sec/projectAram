@@ -239,3 +239,9 @@ Baseline main 639e97d72763a4b6217bb5e6753ed6f4d11501d7. All source blobs matched
 The first draft incorrectly equated all @say actions with interaction. The owner clarified that Aram thinks continuously, may speak to itself, or start a conversation. Revised the checker to separate actual input from producer annotations for each optional speech action. No model input label, speech routing change, runtime scheduler, forced response or reward for mentions. Review actual relevance and delivery separately.
 
 Local CPU Python 3.12.16: 11 authoring tests pass including an entirely user-free chain with a spoken aside, no-reply continuation, initiated speech, wrong receipt labels, quiet controls, both packs and duplicate rejection. Full discovery ran 269 tests, 268 passed, one trained-adapter ML dependency skip. TRACE checker and four Node checks passed. Readiness includes both packs as synthetic transport probes only. No actual dataset production, signed release, training or behavioral acceptance.
+
+### T2 · 2026-12-12 cognition-pilot-v2
+
+Baseline main f6a14c7244d3bb19bbdeeedef2d49c9e4a7d6c97. Owner requested the former five-layer method with transfer, interest and H/V behavior. [Allocation and split reservations](../../training/ARAM_V2_FIRST_PILOT.md) and [authoring](../../training/COGNITION_AUTHORING.md) govern current orders. Frozen legacy JSON retained for replay. Ratios and paired seed values are design choices. No corpus, GPU work, release or claim of learned transfer.
+
+Local controls on structural fixtures cover 200 orders, both axes, single-family batch, invalid seed, changed comparison evidence, missing own context, command-only quote and short far-transfer gap. Run python -m unittest discover -s tests and node tools/check-infra.mjs. Pinned CI replays T01 and T12. Human review still needed for actual meaning, mode, denoising and causal diversity. Independent evaluation content and signed successor integration remain open.

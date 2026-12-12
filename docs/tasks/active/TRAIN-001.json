@@ -35,7 +35,9 @@
     "training/aram_v2_author.py",
     "tests/test_cognition_author.py",
     "docs/training/COGNITION_AUTHORING.md",
-    "docs/training/cognition-commission.json"
+    "docs/training/cognition-commission.json",
+    "training/aram_v2_curriculum.py",
+    "docs/training/cognition-families.json"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -48,5 +50,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "TRAIN-001/T2: On production request, resolve the current five-layer brief and write actual-ticket candidates. Keep the A/B core batch and optional C/D selective-interest batch separate. Independent semantic review and signed successor release remain pending."
+  "next": "TRAIN-001/T2: On production request commission core/interest separately, then use cognition-pilot-v2 orders. Independently author reserved splits. Review semantic transfer, token exposure and provenance before signed successor release."
 }

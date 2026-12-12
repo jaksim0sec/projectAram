@@ -1,6 +1,39 @@
 # First Aram V2 authoring pilot · TRAIN-001/T2
 
-For new cognition-v1 candidates use [current commissioning](COGNITION_AUTHORING.md). The original allocation and review boundaries remain. Legacy scoring and handoff examples below are historical for this profile.
+## cognition-pilot-v2 · 현재 배정
+
+[작성 진입점](COGNITION_AUTHORING.md)에서 시작한다. [40개 훈련 계열](cognition-families.json)과 [배정 코드](../../training/aram_v2_curriculum.py)가 현행 작업표다. `python -m training.aram_v2_author --curriculum`으로 재계산한다. 아래 수치는 대표 파일럿의 **독립 이력 수**다. 발화 횟수, 토큰 비율, 검증된 최적값과 구분한다.
+
+| 주 논리 | 이전 | 현행 | 이력 |
+| --- | ---: | ---: | ---: |
+| 지식·출처·불확실성 | 16% | 16% | 40 |
+| 범위·수량·부정 | 14% | 10% | 25 |
+| 조건·방향·예외 | 12% | 14% | 35 |
+| 인과·대안·비교 | 10% | 14% | 35 |
+| 관계·동일성·구조 | 8% | 10% | 25 |
+| 특정 논리 목표 없음 | 40% | 36% | 90 |
+
+조건이 바뀌면 멈추는 능력, 다른 원인을 찾는 능력, 표면이 달라도 같은 관계를 찾는 능력에 자리를 더 준다. 범위와 출처는 다른 계열에서도 부차적으로 검토한다. 논리 목표가 없는 90개도 자연스럽게 추론할 수 있다. 거기에 정답 과제를 얹지 않는다.
+
+| 활동 모드 | 이전 | 현행 | 이력 |
+| --- | ---: | ---: | ---: |
+| M01 대화 중심 | 30% | 24% | 60 |
+| M02 독립 사고 중심 | 32% | 42% | 105 |
+| M03 대화와 독립 사고 혼합 | 30% | 26% | 65 |
+| M04 예외 | 8% | 8% | 20 |
+
+상황 S01–08은 각각 40·40·35·35·30·20·30·20개다. S05에서 5개씩 S03 자기 탐구와 S04 주관·취향으로 옮겨 이전 행동을 다시 해석할 기회를 늘렸다. 활동과 상황, 논리, H/V는 같은 이력에 겹치는 축이다. M02에도 혼잣말이 가능하고 M01에도 발화 없는 생각이 이어질 수 있다.
+
+- 50계열 × 5개. 훈련 40계열 200개만 작성자에게 연다. 검증 5계열 25개와 봉인 5계열 25개는 수량만 예약한다. 별도 작성자가 소재와 인과 구조, 출처까지 분리한다. 먼저 쓰는 A1–D5 준비 묶음은 여기 합산하지 않는다.
+- T01–26은 계열마다 발견, 가까운 전이, 먼 전이, 적용 경계, 판단 수정 순으로 배정한다. T27–40은 첫 경험, 재접촉, 우선순위 변화, 변화 또는 예외, 조용한 마무리다. 다섯 이력은 서로의 내용을 모른다. [작성 예시와 판정](ARAM_V2_SCENARIO_METHOD.md#19-reuse-review)을 따른다.
+- T27–30은 훈련 200개 중 20개다. 특정 편집자와 작곡가, 스스로 발견한 중의성과 대사 리듬을 다룬다. 20회 언급을 요구하지 않는다. 반례와 무관한 상황도 이 수에 포함한다.
+- 훈련에서 60개는 전 구간 혼자, 20개는 대화 발생, 10개는 사용자 사건 뒤 연속 독립 사고를 직접 검사한다. 나머지 110개는 흐름을 열어 두고 모드 적합성을 사람이 읽는다. 모든 이력의 길이를 통일하지 않는다.
+- H 10쌍, V 10쌍 중 훈련은 각 9쌍이다. 첫 판단만 비교한다. 학습 뒤에는 독립 평가에서 같은 입력의 축을 바꿔 재실행하고 진행·재검토·보류 분포와 강한 반증 수용률을 함께 본다. 소수 쌍으로 인과나 보편적 효과를 확정하지 않는다.
+- 확대 전 계열별 실제 감독 토큰, 길이, 명령, 충격과 발화 편중을 확인한다. 같은 단어만 바꾼 변형은 교체한다. 차이가 크면 과대표집된 긴 이력을 먼저 읽고 재작성한다. 검증·봉인으로 옮겨 비율을 맞추지 않는다.
+
+## Historical pilot v1
+
+The following tables, quotas, packet formats and signed plan describe the earlier profile only. Retain split isolation and independent review. Do not apply the old scorer or allocation to cognition-v1.
 
 **Handoff for authors.** First open your assigned slot, the [wire and review contract](ARAM_V2_PRODUCTION_CONTRACT.md), the [data rules](ARAM_V2_DATA_RULES.md) and the [scenario method](ARAM_V2_SCENARIO_METHOD.md). The owner-signed plan hashes allocation_review, which now names the permitted trajectories and calls. The author receives only their own split and slots. If a slot needs unavailable evidence or a command the profile cannot execute, return it for revision. The planner owns changes to goals, ratios, families, splits and work orders.
 

@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 — TRAIN-001/T2 [current pilot](../training/ARAM_V2_FIRST_PILOT.md) replaces old population ratios for cognition-v1. 200 training assignments and 50 independent evaluation reservations. No corpus or learned results.
+
 2026-12-12 — [TRAIN-001/T2 commissioning](../training/COGNITION_AUTHORING.md). Ten core assignments and ten separate optional selective-interest assignments in the [authoring plan](../training/cognition-commission.json). Per-slot five-layer briefs and verified call-flow checks separate user input, self-directed continuation, audible self-talk and addressed speech. Body-only Note workflow, Self-based chosen name, per-event impact review and live ticket binding. No authored corpus, signed successor release or training.
 
 2026-12-12 — [CHAIN-004/T1](../tasks/archive/CHAIN-004.md) corrects cue competition and title/body boundary matches, preserves read access to oversized Notes within budget and exposes a fixed-history local q sensitivity trace. No selected shock calibration or learned-model result.

@@ -1,5 +1,8 @@
 # Aram 전역 TODO
 
+- [x] TRAIN-001/T2 [pilot curriculum and replay checks](../training/ARAM_V2_FIRST_PILOT.md).
+- [ ] On production request, independently review transfer and matched openings, commission reserved evaluation families separately and inspect realized token balance.
+
 - [x] [TRAIN-001/T2 candidate writing preparation](../training/COGNITION_AUTHORING.md).
 - [ ] On production request, write and review the core histories. Keep the optional selective-interest comparison separate, evaluate quiet controls, token balance and cross-pack duplication. Before release, bind cognition-v1 evidence to the signed approval pipeline. Keep existing author/reviewer separation.
 
