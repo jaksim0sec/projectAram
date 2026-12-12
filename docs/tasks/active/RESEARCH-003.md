@@ -2,6 +2,39 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · Foundational cognition readiness
+
+2026-12-13 at 83d6522. Pre-training internalization research is closed. **PARTIAL for curriculum coverage, NOT READY for execution.** Preserve the 15/5/5 diagnostic and existing safeguards. This review changes no assignment, contract, weights, training code or release permission. No new material commissioned.
+
+**Owner clarification.** Uncertainty about liking something is a self-assessment produced by the current state. It may be recorded in Self. Do not turn that report into a persistent preference, a personal uncertainty weight or an instruction to remain uncertain. This supersedes the pending question below. Learning to express justified uncertainty remains useful. A later decision may change with evidence. Neither a Self receipt nor silence establishes a change of internal state.
+
+### What the actual path covers
+
+Read the [pilot](../../training/ARAM_V2_FIRST_PILOT.md), [authoring guide](../../training/COGNITION_AUTHORING.md), [assignments](../../training/cognition-families.json), [curriculum](../../../training/aram_v2_curriculum.py), [author replay](../../../training/aram_v2_author.py), [signed release](../../../training/aram_v2_cognition_release.py) and [consumer](../../../training/aram_v2_exp1.py). The full pilot's distribution does not transfer to this three-family subset. Resolving TRAIN against orders(None) yielded 15 slots, eight solo, six free and one interlude. Eight required reuse links and one matched opening pair per H and V. Only call zero is matched. Later evidence diverges. Equal moves are legal. Do not infer a learned HV response from two pairs.
+
+| Actual assignment | Useful practice | Remaining ambiguity |
+| --- | --- | --- |
+| T01 A–E | Shared translation source, glossary, benchmark, independent records, revision | Reciting a skepticism rule versus recognizing independent evidence |
+| T17 A–E | Praise after two edits, changes to examples or retrieval, controlled comparison and limited revision | Inferring what helped someone else versus adopting their judgment as one's own |
+| T29 A–E | Score annotations, voluntary return, index request, misplaced technique, quiet credit | All five assignments start from the same interest. None requires a reuse link. A topic shortcut can mimic interest. |
+
+A–E are separate histories. A discovery in A cannot silently become B's past. The existing source, attribution, uncertainty and later-application review criteria can cover these distinctions. They do not guarantee that the selected supervised calls exercise them.
+
+### Minimum review changes proposed, no implementation
+
+1. **Trace what actually reaches loss.** check_link requires a supervised destination and a locatable earlier cue in own context. The source may be context_only. Author replay masks the prefix and export skips context-only targets. Thus eight valid links guarantee neither eight trained discoveries nor spontaneous transfer. For T01 and T17 each locate at least one unique supervised discovery and one supervised later use linked to that discovery, plus inspect the far and boundary decisions. Prefer an existing linked history with both ends supervised. Where a setup is shared, count its identical supervised occurrence once and verify the reference. Never duplicate supervision or force all links into loss. If missing, record a gap before commissioning further work. A copied bridge is insufficient evidence of reasoning.
+2. **Separate formation from a report.** In T29 inspect a supervised observation-to-judgment transition and a later context where the criterion can be applied or set aside. Require an accessible cause and a meaningful alternative. Keep the earlier grounded Self change and justified non-write coverage across the set. Check that a tentative assessment can remain tentative without compulsory writing. A change of action alone cannot establish a reversal. Score selective use independently from the number of mentions.
+3. **Check attribution and reuse independently.** Use existing review evidence to distinguish the speaker, subject, judgment and consequence. On later authorized validation, contrast own versus other with evidence held, then hold ownership fixed and change the local rule. Require only one justified step per call. Include an unrelated control, allow a justified tie and avoid requiring speech. Compare with a different topic to challenge the T29 shortcut. Visible failure makes hidden access unscoreable. Even a pass supplies no evidence that personal weights are editable.
+
+The first two checks can be recorded using existing per-call evidence and a reviewer cross-check of supervised indices. The third is an evaluation design constraint. None requires new fields, runtime hints, a loss change, auxiliary labels or additional histories today. If naturally absent, mark that axis untested rather than quietly filling it with a public or sealed example.
+
+### Evaluation and release boundary
+
+plan_for fixes V1–V5 and S1–S5, one distinct private family each, different from public families. It checks IDs, flows and brief hashes. verify_review binds 12 affirmative criteria to call proofs. Only pilot assignments invoke the pilot link check. Hash separation cannot establish semantic independence or crossed-owner coverage. Verify these by independent review before sealing. Use validation for diagnosis and keep the sealed family untouched for one prospective evaluation. Do not treat sealed teacher replay as free behavior. Maintain the separation between live openings and supervised targets. Five histories are not five independent families or a reliability estimate.
+
+**PASS structural.** At baseline, 32 cognition tests and 17 successor tests passed. Inventory reproduced from existing orders. **NOT RUN** actual 25-history content review, signed production export, learned behavior, hidden access or device performance. A1 is outside TRAIN. The export keeps authorization false and the trainer explicitly refuses successor execution. Reopening execution is a separate future decision. Preserve the one-model 4700U / 16 GiB deployment constraint. No converter, model or inference pass is added by this review.
+
+**Next decision.** Keep pre-training geometry closed. Before any separately authorized commissioning, review the three coverage questions above against briefs. After authorized authoring, audit actual supervised indices, receipts, alternatives, per-family target-token exposure and split overlap before considering release. A missing owner contrast limits the attribution claim, without invalidating a narrower formation diagnostic.
 ## T8 · Stop before foundational training
 
 2026-12-13, reviewed at c41ebca. **Pre-training inquiry closed for this branch. First heart remains open.** No training, new examples, edits, model execution, profile or runtime changes. This decision supersedes earlier open invitations to continue geometry probes. Keep the existing 15/5/5 estimate and all release holds. No commissioning is implied.

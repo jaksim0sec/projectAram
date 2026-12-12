@@ -1,5 +1,7 @@
 # Aram 전역 TODO
 
+- [ ] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) At future readiness review check discovery supervision, grounded interest and attribution contrasts. No authoring or training authorization.
+
 - [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Close pre-training feasibility review. Wait for learned evidence before further access research.
 
 - [ ] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) On separate authorization, verify visible competence and owner-specific causal use before personal writes. Keep production and learning on hold.
