@@ -282,6 +282,23 @@ class CapacityTest(unittest.TestCase):
             np.testing.assert_allclose(early.T @ early,np.linalg.pinv(expected) @ expected,atol=1e-11)
             np.testing.assert_allclose(early @ early.T,np.eye(len(early)),atol=1e-11)
 
+    def test_read_only_probe_does_not_weaken_writer_lock(self):
+        import sys
+        from experiments.local_heart import prefix
+        from training.aram_v2_production import locked
+        with TemporaryDirectory() as td:
+            target = Path(td)/"unavailable"
+            with unittest.mock.patch.dict(sys.modules,{"fcntl":None}):
+                with self.assertRaises(ModuleNotFoundError):
+                    with locked(target):
+                        self.fail("writer entered without a lock")
+            self.assertFalse(target.exists())
+            if sys.platform.startswith("linux"):
+                with locked(target):
+                    with self.assertRaises(BlockingIOError):
+                        with locked(target):
+                            self.fail("second writer entered")
+
     def test_visible_opening_masks(self):
         from experiments.local_heart.capacity import openings,without_self
         tickets = dict(openings())

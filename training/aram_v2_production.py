@@ -3,7 +3,6 @@
 No generator, network provider, external delivery or model-weight access.
 Production publication remains gated pending real tokenizer and independent review.
 """
-import fcntl
 from copy import deepcopy
 import json
 import os
@@ -120,6 +119,9 @@ def fsync_dir(path):
 
 @contextmanager
 def locked(root):
+    # Read-only ticket/tokenizer probes also import this module on Windows.
+    # A writer still requires flock before creating anything.
+    import fcntl
     root.mkdir(parents=True,exist_ok=True)
     with (root/".writer.lock").open("a") as f:
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)

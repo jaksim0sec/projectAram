@@ -93,6 +93,13 @@ def inventory():
     for key,messages in openings():
         state,masked = without_self(messages)
         groups[json.dumps(masked,sort_keys=True)][state].append(key)
+    # A mask can supply a mechanical comparator, never another lived history.
+    repeated = defaultdict(list)
+    for group in groups.values():
+        for state,ids in group.items():
+            if state:
+                repeated[state].append(ids)
+    masked_sets = [contexts for contexts in repeated.values() if len(contexts)>1]
     crossed = []
     for first,second in combinations(groups.values(),2):
         shared = sorted(first.keys() & second.keys())
@@ -106,7 +113,9 @@ def inventory():
         files.append(dict(slot=src["slot"],calls=len(evidence),targets=sum(
             bool(r["target"]) for r in evidence)))
     return dict(briefs=len(orders(None)),openings=sum(len(v) for d in groups.values()
-                 for v in d.values()),contexts=len(groups),crossed=crossed,candidates=files)
+                 for v in d.values()),contexts=len(groups),crossed=crossed,candidates=files,
+                repeated_self=masked_sets,
+                possible_masked_pairs=sum(len(v)*(len(v)-1)//2 for v in masked_sets))
 
 
 if __name__ == "__main__":
