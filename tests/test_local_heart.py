@@ -812,3 +812,48 @@ class JointDesignTest(unittest.TestCase):
                                   owner_only_late_floor=1, owner_rule_late_floor=0,
                                   constant_rule_shortcut_error=2).items():
             self.assertAlmostEqual(result[key], expected)
+
+
+class EventReadTest(unittest.TestCase):
+    def replacement(self):
+        from aram_chain import Chain, COGNITION_PROFILE, Generation, Policy
+        from training.aram_v2_author import COMMANDS
+        from experiments.local_heart.event_read import revision
+        # Existing test_chain_successor replacement, no new history material.
+        chain = Chain(":memory:", policy=Policy(profile=COGNITION_PROFILE, commands=COMMANDS))
+        self.addCleanup(chain.close)
+        chain.seed_cognition(h=0, v=0, self_text="특성 A와 B")
+        self.assertIsNone(revision(chain.inspect()))
+        chain.submit(chain.prepare(), Generation("@self\n특성 A와 C\n\n@carry\n고친 생각", True))
+        return chain.inspect()
+
+    def test_writer_and_predecessor(self):
+        from experiments.local_heart.event_read import revision
+        state = self.replacement()
+        self.assertEqual(revision(state), ("특성 A와 B", "특성 A와 C"))
+        old = next(o for o in state["objects"].values()
+                   if o["kind"] == "self_document" and not o["active"])
+        old["version"] += 1
+        with self.assertRaises(ValueError):
+            revision(state)
+
+    @unittest.skipUnless(ml, "CPU dependencies required")
+    def test_existing_event_read(self):
+        import torch
+        from transformers import Qwen3Config, Qwen3ForCausalLM
+        from experiments.local_heart.event_read import revision, read_change
+        pair = revision(self.replacement())
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(4700)
+            model = Qwen3ForCausalLM(Qwen3Config(vocab_size=257, hidden_size=32,
+                intermediate_size=64, num_hidden_layers=2, num_attention_heads=2,
+                num_key_value_heads=1, head_dim=16)).eval()
+        def encode(body):
+            return [*body.encode(), 256]
+        delta = read_change(model, encode, pair)
+        self.assertEqual(tuple(delta.shape), (2, 64))
+        self.assertTrue(torch.isfinite(delta).all() and delta.norm() > 0)
+        torch.testing.assert_close(delta, -read_change(model, encode, pair[::-1]))
+        self.assertFalse(any(m._forward_pre_hooks for m in model.modules()))
+        with self.assertRaises(ValueError):
+            read_change(model, lambda s: s.encode(), pair)
