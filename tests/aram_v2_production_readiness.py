@@ -125,6 +125,21 @@ def tokenizer_test(output):
             assert "사과는 됐어" in body
         previous = call["target"].split("@carry\n",1)[1]
     print("A1_REPLAY_PASS", [r["target_tokens"] for r in a1["evidence"]], flush=True)
+    for slot, count in (("T01A", 3), ("T17A", 3), ("T29A", 4)):
+        source = production.load(ROOT / f"data/candidates/cognition-v1/{slot}.json")
+        assert source["slot"] == slot
+        candidate = draft(source, candidate_adapter)
+        assert candidate["status"] == "pending_review" and not candidate["training_authorized"]
+        assert candidate["supervised_indices"] == list(range(count))
+        assert candidate["flow"]["met"] and not candidate["issues"]
+        calls = candidate["evidence"]
+        if slot == "T01A":
+            assert [len(p["event"]["memory"]) for p in calls] == [0, 3, 3]
+            assert calls[-1]["result"]["receipts"][0]["action"] == "note"
+        if slot == "T29A":
+            assert calls[2]["self_directed"] and not calls[2]["pending"]
+            assert calls[-1]["result"]["receipts"][0]["status"] == "queued_not_delivered"
+        print("T8_OWNER_PREVIEW", slot, [p["target_tokens"] for p in calls], flush=True)
     flow_checks = {"identity": identity_control(candidate_adapter)["identity_comparisons"]}
     for family in ("T01","T12"):
         pilot = check_batch(pilot_control(family), candidate_adapter)
