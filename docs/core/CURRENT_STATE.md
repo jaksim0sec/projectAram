@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 · [RESEARCH-003/T4](../tasks/active/RESEARCH-003.md) 부분 약화의 최대 증폭을 미리 검사한다. 고정 관측점 밖의 간섭은 남는다. 실험 경로에만 적용했다.
+
 2026-12-12 · [RESEARCH-003/T3](../tasks/active/RESEARCH-003.md) 연구 재결정. 합성 편집 간섭 확인. 학습 후 형성·지속 판정은 미실행.
 
 2026-12-12 — [RESEARCH-003/T1](../tasks/active/RESEARCH-003.md) isolated CPU weight-edit and KV prototype. [Local instructions](../../experiments/local_heart/README.md). Not the default adapter. No Kanana weight run, device measurement or behavior claim.

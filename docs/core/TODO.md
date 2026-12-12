@@ -1,5 +1,6 @@
 # Aram 전역 TODO
 
+- [ ] [RESEARCH-003/T5](../tasks/active/RESEARCH-003.md) · 단일 관측과 여러 관측에서 부분 약화 후 인접 입력의 간섭과 보류율을 비교한다.
 - [ ] [RESEARCH-003/T2](../tasks/active/RESEARCH-003.md) · Separate Yoga latency/peak RAM, Kanana off-target drift and transfer before deciding on adoption. Existing training and data holds unchanged.
 
 - [x] TRAIN-001/T2 [pilot curriculum and replay checks](../training/ARAM_V2_FIRST_PILOT.md).
