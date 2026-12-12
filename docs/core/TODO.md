@@ -1,5 +1,7 @@
 # Aram 전역 TODO
 
+- [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) 기호와 비기호 판단의 대조 조건과 독립 전이 소재 분리 완료. 문항은 미작성. 생산과 학습 보류 유지.
+
 - [x] [RESEARCH-003/T7](../tasks/active/RESEARCH-003.md) · 기존 이력과 연산량 점검 완료. 독립 이력이 부족해 공동 학습 실험은 보류한다. 이후 별도 승인된 기본 학습에서 근거가 보일 때 주관이 형성되는지 먼저 확인한다.
 - [x] [RESEARCH-003/T5](../tasks/active/RESEARCH-003.md) · 단일 관측과 여러 관측에서 부분 약화 후 인접 입력의 간섭과 보류율을 비교한다.
 - [ ] [RESEARCH-003/T2](../tasks/active/RESEARCH-003.md) · Separate Yoga latency/peak RAM, Kanana off-target drift and transfer before deciding on adoption. Existing training and data holds unchanged.
