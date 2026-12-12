@@ -104,14 +104,23 @@ def tokenizer_test(output):
     candidate_adapter = production.load_production_adapter(snapshot)
     author_report = pinned_control(candidate_adapter)
     from training.aram_v2_author import draft
-    a1 = draft(production.load(ROOT/"data/candidates/cognition-v1/A1.json"), candidate_adapter)
+    source_a1 = production.load(ROOT/"data/candidates/cognition-v1/A1.json")
+    a1 = draft(source_a1, candidate_adapter)
     assert a1["status"] == "pending_review" and not a1["training_authorized"]
     assert a1["supervised_indices"] == [0,1,2,3] and a1["flow"]["longest_self_directed"] == 4
-    previous = ""
-    for call in a1["evidence"]:
+    seed = source_a1["seed"]
+    previous = seed["previous"]
+    assert "과일 가게" in previous and "유진" in seed["self_text"]
+    for i,call in enumerate(a1["evidence"]):
         body = call["messages"][1]["content"]
         assert body.split("[Previous Thought]\n",1)[1].split("\n\n[Inception]",1)[0] == previous
-        assert body.endswith("[Inception]\n\n\n[Self]\n\n\n[Memory]\n")
+        assert "[Inception]\n\n\n[Self]\n" + seed["self_text"] in body
+        memory = body.split("[Memory]\n",1)[1]
+        assert (seed["notes"][0] in memory) == (i == 1)
+        if i == 0:
+            assert "사과는 됐어" not in body + call["target"]
+        else:
+            assert "사과는 됐어" in body
         previous = call["target"].split("@carry\n",1)[1]
     print("A1_REPLAY_PASS", [r["target_tokens"] for r in a1["evidence"]], flush=True)
     flow_checks = {"identity": identity_control(candidate_adapter)["identity_comparisons"]}

@@ -265,3 +265,7 @@ Owner narrowed production to [A1](../../../data/candidates/cognition-v1/A1.json)
 ### T2 · A1 cold start correction
 
 Supersedes the seeded opening at 160baa1. Empty Self alone did not imply empty history. A1 now starts with neutral H/V and empty previous thought, Self, memory and external input. The first call constructs the title. Repeated proofreading is explicitly hypothetical. Pinned checks compare every next Previous Thought with the actual preceding carry. Independent semantic review remains pending.
+
+### T2 · A1 mid-history revision
+
+Owner clarification supersedes the cold-start correction at f3a4e40. [A1](../../../data/candidates/cognition-v1/A1.json) starts during an ongoing collaboration. The supplied frontier, Self and dynamics are scenario premises. The exact dialogue enters through an emphasis-triggered Note on call two, then through carry. Check visible evidence on every call. Prior cold-start candidate retired. Independent semantic review pending.

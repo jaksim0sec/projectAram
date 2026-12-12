@@ -125,7 +125,13 @@ H/V 검수는 다음 순서로 진행한다.
 
 ## Before writing
 
-Distinguish a cold start from an inherited thought. For a cold start inspect the first rendered ticket with no previous thought, Self, memory or incoming event. Introduce referents before using them. Never invent prior requests. For continuation display the supplied seed separately from actual calls and check each later reference against the current ticket.
+### 이력의 중간에서 시작하기
+
+일반 시나리오는 이미 살아온 한 구간을 잘라 쓴다. 시드에는 장면 이전의 경험을 설정할 수 있다. 먼저 무엇을 하다 지금 이 주제에 닿았는지, 그동안 어떤 관계·습관·미정인 판단이 생겼는지 함께 설계한다. 직전 생각은 실제 인계처럼 쓰고 필요하면 외부 사건에서 주제를 시작한다. H/V도 직전 흐름에 맞춘다. 중립값 자체를 금지하거나 무작위로 흔들지 않는다.
+
+시드가 제공하는 과거와 이번 호출이 볼 수 있는 과거를 구별한다. 작성자는 매 호출마다 실제 렌더링된 입력만 읽고 지시어, 인용, 개인적 사실의 근거를 짚는다. 미조회 Note, 이전 출력 중 넘어오지 않은 문장, 작업표에만 있는 사건을 꺼내 쓰지 않는다. 필요한 근거는 앞선 인계나 조회로 확보하고 그 지점부터 재생한다. 배경에 결론을 써 넣지 않는다.
+
+첫 입력의 opening_review는 이력 누락을 점검할 단서다. 빈 Self나 완전 초기화는 I01 같은 명시적인 대조 조건으로 분리한다. 시각화에서는 첫 출력 앞에 주어진 인계와 자기 기록을 보여 주고, 실제로 조회된 기억을 턴별로 구별한다. [A1](../../data/candidates/cognition-v1/A1.json)은 과일 가게 편을 기억하되 정확한 대사는 다음 호출에서 조회한 뒤 사용한다.
 
 Use one order per trajectory. L1 principles (G), L2 rules (P), L3 activity and L4 subtype (Sxx.yy), and L5 casebook reference (E) are required in the order. Read the actual subtype and case. E is an analogy, never an instruction to copy the example's topic. Record the criterion, plausible alternatives, failure, history variation and the new evidence. Mode and learning sequence are producer labels. All applicable global rules still apply. A2/A3 should share the same suggestion with different prior evidence. B1/B2 distinguish a decision from a requested role. B3 must be read twice, first without its later clarification. Keep these siblings in train together. Follow the dictionary reference policy for any external seeds.
 
@@ -141,7 +147,7 @@ Use one order per trajectory. L1 principles (G), L2 rules (P), L3 activity and L
 Use a separate UTF-8 JSON file per revision outside the public examples. Start with this shape and supply the actual prior situation for the selected order before writing any target.
 
 ```json
-{"slot":"A1","seed":{"h":0,"v":0,"previous":"","self_text":"","notes":[]},"answers":null,"turns":[{}]}
+{"slot":"A1","seed":{"h": 0.28, "v": 0.024, "self_text": "난 아람이야. 요즘은 유진이랑 짧은 만화를 같이 다듬고 있어. 유진이가 장면을 글로 보내 주면 난 대사를 이리저리 바꿔 봐.\n처음엔 무슨 뜻이냐고 물어볼 틈도 없이 내가 다 풀어 써 버렸어. 그랬더니 마지막 칸이 하나도 안 웃기더라ㅋㅋ 요즘은 고치기 전에 뒷장부터 봐.\n줄바꿈은 아직도 좀 귀찮아. 그래도 말풍선 안에서 이름이 반으로 잘리는 건 더 싫어.", "previous": "유진이가 부탁한 말풍선 줄바꿈은 세 번째로 봐 줬고 이제 끝. 봐 달랄 때마다 ‘좋아’ 해 놓고 끝나니까 속 시원하네ㅋㅋ\n근데 다 끝났는데 왜 또 과일 가게 편 마지막 대사가 생각나지", "notes": ["과일 가게 편. 지각한 애가 미안하다면서 사과 한 알을 내밀어. 친구가 ‘사과는 됐어’ 하고 둘이 나란히 버스 타는 게 마지막 칸이야. 유진이가 대사는 그대로 두자고 했고 나도 좋다고 했어."]},"answers":null,"turns":[{}]}
 ```
 
 Run `python -m training.aram_v2_author source.json --draft --out ticket-01.json`. For pinned operation replace `--draft` with `--tokenizer /path/to/pinned/snapshot`. Outputs require a fresh path. Keep earlier sources, failures and reports. Text-only planning does not verify token budgets.

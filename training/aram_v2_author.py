@@ -54,6 +54,11 @@ def preference_review(slot):
                 intensity="좀 괜찮다부터 너무 좋다까지 대상과 강도에 맞춘다. 순간의 세기와 지속성은 별개다. q나 H/V로 등급을 정하지 않는다.")
 
 
+HISTORY_GUIDE = ("보통은 살아온 이력의 중간에서 시작한다. 관심의 출처와 그동안 형성된 Self를 함께 설계한다. "
+                 "각 호출은 실제 입력에 노출된 정보로만 쓴다. 미조회 Note와 지난 출력의 누락된 부분은 근거가 아니다. "
+                 "빈 상태는 명시적인 초기 조건 실험에만 쓴다.")
+
+
 def brief(slot):
     """Resolve actual catalog descriptions for producers only."""
     catalog = PLAN.with_name("ARAM_V2_DATA_RULES.md").read_text(encoding="utf-8")
@@ -64,7 +69,7 @@ def brief(slot):
             rows[cells[0].split()[0]] = cells
     method = PLAN.with_name("ARAM_V2_SCENARIO_METHOD.md").read_text(encoding="utf-8")
     skills = {line.split("|")[1].strip():line for line in method.splitlines() if line.startswith("| K")}
-    return dict(order=slot, preference_review=preference_review(slot), flow=FLOWS[slot["flow"]], skills=[skills[k] for k in slot.get("skills",[])],
+    return dict(order=slot, history_guide=HISTORY_GUIDE, preference_review=preference_review(slot), flow=FLOWS[slot["flow"]], skills=[skills[k] for k in slot.get("skills",[])],
                 L1=[rows[k][1:] for k in slot["principles"]],
                 L2=[rows[k][1:] for k in slot["rules"]],
                 L3=rows[slot["subtype"][:3]][0], L4=slot["subtype_name"],
@@ -204,6 +209,13 @@ def draft(source, adapter=None):
                                    resume=turn.get("resume", False))
             messages = ticket.model_input()
             prefix = list(ticket.cognition_tokens) if adapter is not None else None
+            if i == 0:
+                report["opening_review"] = dict(
+                    guide=HISTORY_GUIDE,
+                    inherited=bool(source["seed"].get("previous") and not turn.get("new")),
+                    established_self=bool(source["seed"].get("self_text")),
+                    incoming="user" in turn,
+                    check_sparse_history=not source["seed"].get("self_text") and slot["pack"]!="identity")
             before = chain.inspect()
             binding = digest([slot, i, source["seed"], source["turns"][:i], messages,
                               report["runtime"], before["pending"], chain.take_outbox()])

@@ -1,5 +1,7 @@
 # Aram V2 — training data rules and scenario catalog
 
+Current production defaults to a segment of an existing life. Follow the [history and per-call evidence rule](COGNITION_AUTHORING.md#이력의-중간에서-시작하기). Empty-state controls are exceptional.
+
 For current outputs start at [cognition authoring](COGNITION_AUTHORING.md). G/P/S/E govern the curriculum. The earlier command and scoring examples retain their historical meaning.
 
 2026-12-10 · Owner-directed requirements consolidation. This document governs future V2 data design, authoring, review and evaluation. It is not a generated corpus, frozen machine-readable schema, trainer, runtime change or permission to start training. Source baseline: 1e94f1ced44784b25689e4ef19f568bcdd7c3276. Existing C/LC/ES IDs and historical V1 evidence remain intact. G/P/S/E IDs below organize this contract, not TRACE task addresses. The five-layer organization and examples are editorial design choices; numerical mixtures, loss design and exporter implementation remain open.

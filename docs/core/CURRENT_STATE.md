@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 — TRAIN-001/T2 [A1](../../data/candidates/cognition-v1/A1.json) now starts mid-history. Supplied past is allowed. Unseen facts cannot enter a target. Empty starts are special controls.
+
 2026-12-12 — TRAIN-001/T2 [shortcut checks](../training/COGNITION_AUTHORING.md) extend identity to 20 openings and 15 comparisons. Review repetitions, author exposure and masked H/V decisions before expanding.
 
 2026-12-12 — TRAIN-001/T2 [identity comparisons](../training/COGNITION_AUTHORING.md) add 15 independent training-side openings and 12 matched comparisons outside the pilot count. No authored targets or learned results.

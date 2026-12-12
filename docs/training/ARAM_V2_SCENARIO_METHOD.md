@@ -1,5 +1,7 @@
 # Aram V2 — scenario authoring and learning methodology
 
+Current production defaults to a segment of an existing life. Follow the [history and per-call evidence rule](COGNITION_AUTHORING.md#이력의-중간에서-시작하기). Empty-state controls are exceptional.
+
 [Current pilot allocation](ARAM_V2_FIRST_PILOT.md) supersedes earlier percentages. Keep K and LG as review vocabulary.
 
 [Current authoring entry](COGNITION_AUTHORING.md) · [Selective interest and private continuation](#18-selective-interest-and-private-continuation). Earlier command examples and allocation experiments are profile-specific.
