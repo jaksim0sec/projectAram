@@ -10,7 +10,7 @@
 
 ## 2026-12-10 — successor runtime finalization
 
-[CHAIN-002](docs/tasks/archive/CHAIN-002.md) completed the owner-approved executable runtime scope. The [final runtime contract](docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure) is the training interface; subsequent V2 data design/generation/training require separate authorization, with actual learned-model capability and calibration verified after V2 exists. CHAIN-001 remains PARTIAL historical evidence, not a parallel implementation route. Existing holds and training authorization boundaries remain unchanged.
+[CHAIN-002](docs/tasks/archive/CHAIN-002.md) completed the owner-approved executable runtime scope. The [final runtime contract](docs/architecture/ARAM_V2_RUNTIME_FINALIZATION.md#11-final-episode-hv-profile-and-owner-revised-runtime-closure) is the historical CHAIN-002 training interface (current cognition-v1 uses the [successor profile](docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md)); subsequent V2 data design/generation/training require separate authorization, with actual learned-model capability and calibration verified after V2 exists. CHAIN-001 remains PARTIAL historical evidence, not a parallel implementation route. Existing holds and training authorization boundaries remain unchanged.
 
 ## 2026-12-10 — V2 training data rules
 
@@ -73,4 +73,4 @@ For current V2 capability claims and successor-model experiments, read the [runt
    - [ ] 실제 환경에서 짧은 중단 → 재개를 확인
    - [ ] 최종 산출물(어댑터·평가·보고서)이 영속 저장소에 기록됨
 
-For cognition-v1 data work use [the single authoring entry](docs/training/COGNITION_AUTHORING.md). Resolve the assigned slot with `python -m training.aram_v2_author --brief SLOT`. Respect its five layers, the current ticket and alternatives. Calls can be entirely private. Distinguish an earned interest from repetition and preserve ordinary conversation. No automatic production, release or training.
+For cognition-v1 data work use [the single authoring entry and current source routing](docs/training/COGNITION_AUTHORING.md). The successor profile and actual ticket/policy govern the current wire; earlier finalization, casebook grammar and scoring/export interfaces remain historical where incompatible. Read the assigned L1–L5 descriptions, actual relevant owner examples and existing allocation before drafting; log unavailable references and unresolved educational conflicts. No silent change of ratios, educational direction or model architecture. Resolve the assigned slot with `python -m training.aram_v2_author --brief SLOT`. Respect its five layers, the current ticket and alternatives. Calls can be entirely private. Distinguish an earned interest from repetition and preserve ordinary conversation. No automatic production, release or training.
