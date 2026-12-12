@@ -4,10 +4,33 @@ from pathlib import Path
 
 import torch
 from torch import nn
-from transformers import DynamicCache
+from transformers.cache_utils import Cache, DynamicLayer
 from aram_chain import COGNITION_PROFILE
 from aram_chain.model import LocalTransformersAdapter
 from .fit import fit
+
+
+class _Buffer(DynamicLayer):
+    """Batch one, full attention. Crop changes the live view; append overwrites only the suffix."""
+    def __init__(self, capacity):
+        super().__init__()
+        self.capacity = capacity
+
+    def update(self, key_states, value_states, cache_kwargs=None):
+        n = self.get_seq_length()
+        end = n + key_states.shape[-2]
+        if end>self.capacity or key_states.shape!=value_states.shape or key_states.size(0)!=1:
+            raise ValueError("KV capacity or layout")
+        if not self.is_initialized:
+            self.lazy_initialization(key_states)
+            shape = (*key_states.shape[:2],self.capacity,key_states.size(-1))
+            self._k = key_states.new_empty(shape)
+            self._v = value_states.new_empty(shape)
+        self._k[...,n:end,:].copy_(key_states)
+        self._v[...,n:end,:].copy_(value_states)
+        self.keys = self._k[...,:end,:]
+        self.values = self._v[...,:end,:]
+        return self.keys,self.values
 
 
 class W8(nn.Module):
@@ -96,7 +119,8 @@ class Heart(LocalTransformersAdapter):
         return cls(pack_cpu(model.eval()),tok,**limits)
 
     def clear(self):
-        self.cache = DynamicCache(config=self.model.config)
+        capacity = self.max_input_tokens+self.max_new_tokens
+        self.cache = Cache(layers=[_Buffer(capacity) for _ in self.model.model.layers])
         self.prefix = []
 
     @torch.inference_mode()

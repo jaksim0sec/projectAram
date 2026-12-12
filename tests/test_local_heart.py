@@ -72,12 +72,19 @@ class TinyTest(unittest.TestCase):
                 if not packed:
                     ref=LocalTransformersAdapter(model,tok,max_input_tokens=180,max_new_tokens=4)
                     self.assertEqual(h.generate(messages),ref.generate(messages))
-                from experiments.local_heart.probe import run
+                from experiments.local_heart.probe import run,trial
                 measured=run(h,[list(range(2,16)),list(range(2,15))+[31]])
                 self.assertEqual(measured["transitions"][0]["reused"],13)
+                trial_ids = [plain,guided,guard,[*plain[:-1],29]]
+                self.assertEqual(trial(h,trial_ids,0)["status"],"rejected")
+                self.assertEqual(trial(h,trial_ids,.8)["status"],"temporary_edit")
+                self.assertIsNone(h._original)
                 h.clear()
                 a=h.observe(plain)
+                storage=h.cache.layers[0].keys.data_ptr()
                 b=h.observe(guided)
+                self.assertEqual(storage,h.cache.layers[0].keys.data_ptr())
+                self.assertEqual(h.cache.layers[0].keys.size(-2),len(guided))
                 self.assertEqual((a.reused,b.reused),(0,3))
                 h.clear()
                 torch.testing.assert_close(b.logits,h.observe(guided).logits,atol=2e-5,rtol=1e-4)

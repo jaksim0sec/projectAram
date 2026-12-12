@@ -30,6 +30,10 @@ if __name__=="__main__":
     from training.aram_v2_production import TOKENIZER_FILES
     path = snapshot_download(KANANA_REPOSITORY,revision=KANANA_REFERENCE_REVISION,
                              allow_patterns=list(TOKENIZER_FILES))
-    rows = count(inputs(load_production_adapter(path)))
+    adapter = load_production_adapter(path)
+    from .probe import contrast_inputs
+    contrasts = contrast_inputs(adapter)
+    assert len(set(tuple(x) for x in contrasts))==4
+    rows = count(inputs(adapter))
     assert len(rows)==4 and all(0<n<length for length,n in rows[1:])
     print("A1_PREFIX_IDS",rows)
