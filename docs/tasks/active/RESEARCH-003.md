@@ -35,6 +35,10 @@ Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an effici
 
 두 쌍 모두 미래 상황을 경험 편입에 사용하지 않는다. 전이 소재는 이후 훈련 배치와 중복 검사 후 봉인한다. 기존 T18B/C와 A2–A5는 노출 가능성이 있어 독립 시험으로 세지 않는다. 기존 이력과 관계없는 문자 정렬 과제는 공통 기능 저하 대조로만 쓴다. 후속 자유 사고가 조건별로 달라지는 것은 허용하고 최초 입력만 일치시킨다.
 
+### T8 · Structural handoff after 645a5bb
+
+[TRAIN-001/T2](TRAIN-001.md) now implements signed T8 preparation and profile-aware identity. The blocker list below describes the earlier baseline. Temporary signed export, fresh-process nonzero adapter reload and recovery passed separately. No production or model execution authorization. Paused for owner review.
+
 ### T8 · Minimum base adaptation decision
 
 Baseline 6d49b4d. **Plan only.** No corpus, release, checkpoint or learning authorized. The current 200/25/25 representative pilot and independent review requirements stand. This smaller research run would require a separately reviewed scope. It cannot qualify the representative pilot.
