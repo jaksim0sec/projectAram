@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-12 — [CHAIN-004/T1](../tasks/archive/CHAIN-004.md) corrects cue competition and title/body boundary matches, preserves read access to oversized Notes within budget and exposes a fixed-history local q sensitivity trace. No selected shock calibration or learned-model result.
+
 ## Opt-in Aram V2 successor cognition profile
 
 The local `Chain` and CLI support `cognition-v1` with a profile-specific database, numeric H/V input, ordered local q events, whole Self replacement, persistent Notes, emphasis recall and authored carry. The fixture replay feeds the versioned completion-only trainer with the exact inference input IDs. Structural verification includes the pinned Kanana tokenizer and tiny CPU Qwen3 model controls. Learned behavior with Kanana weights is pending Gate C. [Profile contract](../architecture/ARAM_V2_SUCCESSOR_PROFILE.md) · [T1 verification](../tasks/archive/CHAIN-003.md).

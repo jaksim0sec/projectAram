@@ -39,3 +39,5 @@ TRACE 초기화는 개발 운영 기반만 준비한 상태다. 위 합성 소�
 - **확인됨 (2026-12-06, RUNTIME-001/T7)**: private repo라도 CI 로그에 소스 번들을 출력하지 않는다. GitHub 로그 삭제는 run 단위라 같은 run의 다른 job 로그(검증 근거)까지 함께 사라진다. 봉인 테스트는 수치 기록에서도 원문을 인용하지 않는다(짧은 상투 발화 포함).
 
 - **승인됨 (2026-12-11, 개념 연구 범위)**: [Aram V2 인지 교육 개정 보고서](../research/ARAM_V2_COGNITIVE_EDUCATION.md). 사용자 승인에 따라 재활용 가능한 논리를 자기 이해의 형성·축적·발전이라는 상위 교육 목적에 위치시키고, 잠정적 인지 변화 분류와 탐구 경향성을 구분했다. 사용자 원문 좋은/나쁜 사례 및 분기·후속 사고를 §7.1에 등록했다. 정보 출처를 특정하지 않으며 실제 모델 출력으로 간주하지 않는다. 기존 보고서 및 HANDOFF의 역사적 참조를 보존한다. 분류 완전성·학습 효과·내재화 실증 NOT RUN; 기존 TRAIN-001/PSM-001/RESEARCH-002 계약과 승인 게이트 변경 없음. 기술 구현·본생산·학습 승인 아님.
+
+- **Confirmed, 2026-12-12** — [CHAIN-004/T1](../tasks/archive/CHAIN-004.md). A valid registered relation can be displaced by equal matches for another cue. A storable Note may also exceed automatic supply limits. Check candidate coverage, handle vs full visibility and read receipts before attributing a miss to learning. A shared V endpoint does not imply identical local responses. Recheck when ranking, budgets or dynamics change.

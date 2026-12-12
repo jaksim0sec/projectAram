@@ -1,5 +1,8 @@
 # Aram 전역 TODO
 
+- [x] [Stage 0 runtime controls](../tasks/archive/CHAIN-004.md).
+- [ ] Establish whether Kanana can form and reuse personal judgments with the proposed curriculum before studying how long internalization or internal dynamics can maintain them. Preserve the [five-layer rules](../training/ARAM_V2_DATA_RULES.md), scenario lineage and owner voice. Historical relative q examples are uncalibrated. No automatic training.
+
 사용자의 요청이 우선이다. 아래 항목은 자동 착수 지시가 아니라 다음 작업 후보이며, 실제 진행은 [작업 색인](../tasks/INDEX.md)과 최신 main에서 확인한다. 미완료는 체크 해제 상태로 둔다.
 
 ## P0 · Current route — 2026-12-10

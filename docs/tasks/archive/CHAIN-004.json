@@ -1,0 +1,26 @@
+{
+  "id": "CHAIN-004",
+  "status": "done",
+  "baseline": "06a684616ed3a27c8e7e4084761eaa33b09338f0",
+  "detail": "docs/tasks/archive/CHAIN-004.md",
+  "scope": [
+    "aram_chain/successor.py",
+    "tests/test_chain_continuity.py",
+    "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md",
+    "docs/architecture/INDEX.md",
+    "docs/core/CURRENT_STATE.md",
+    "docs/core/TODO.md",
+    "docs/knowledge/INDEX.md",
+    "docs/tasks/INDEX.md",
+    "docs/tasks/archive/CHAIN-004.md",
+    "docs/tasks/archive/CHAIN-004.json"
+  ],
+  "contracts": [
+    "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md",
+    "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md"
+  ],
+  "dependencies": [
+    "CHAIN-003"
+  ],
+  "next": "No automatic training. Evaluate learned judgment formation before internalization."
+}

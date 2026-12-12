@@ -1,6 +1,6 @@
 # Aram 모델 아키텍처 색인
 
-**설계 상태: 미확정.** 이 문서는 아람의 모델 및 대화 시스템에 대한 단일 진입점이지만, 현재 확정된 기술 계약이나 실제 구현 모듈은 없다.
+2026-12-12 — [Current opt-in cognition profile](ARAM_V2_SUCCESSOR_PROFILE.md) implemented in [CHAIN-003](../tasks/archive/CHAIN-003.md) and refined in [CHAIN-004](../tasks/archive/CHAIN-004.md). Earlier design-time implementation status below is historical. Learned capability remains open.
 
 ## 2026-12-11 사용자 확정 1차 방향
 

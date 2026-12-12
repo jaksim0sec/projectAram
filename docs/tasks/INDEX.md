@@ -20,6 +20,8 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## 보관된 작업
 
+- [CHAIN-004/T1](archive/CHAIN-004.md) Stage 0 delayed Note continuity, bounded read handles and relative q diagnostics.
+
 - [CHAIN-003/T1](archive/CHAIN-003.md): opt-in cognition-v1 runtime and trainer compatibility, structural Gate B complete; learned-model Gate C deferred.
 
 - [INFRA-001: TRACE 기본 틀 적용](archive/INFRA-001.md) (초기 스캐폴드, 추가 실전 검증은 TODO)
