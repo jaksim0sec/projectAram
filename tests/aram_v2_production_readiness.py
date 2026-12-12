@@ -68,6 +68,7 @@ def owner_cognition_fixture_test(output, snapshot):
             if authored["input"]["inception"] is not None:
                 question,answer=authored["input"]["inception"].split("\n")
                 assert question.removeprefix("[나] ") in inception
+                assert "[상대] " in inception
                 assert answer.removeprefix("[유저] ") in inception
             else:
                 assert not inception.strip(), (i,inception)

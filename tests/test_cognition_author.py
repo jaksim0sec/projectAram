@@ -32,6 +32,7 @@ def pinned_control(adapter):
     assert not result["training_authorized"] and result["evidence"][2]["target_tokens"] > 1
     system, user = result["evidence"][2]["messages"]
     assert "나는 아람이다." not in system["content"] and "@word" not in system["content"]
+    assert "[상대] " in user["content"]
     assert "이제 난 이음이야\n말의 어원이 궁금해" in user["content"]
     assert result["order"]["failure"] not in str(result["evidence"])
     assert result["evidence"][2]["outbox"][0]["status"] == "queued"
@@ -225,6 +226,7 @@ class Authoring(unittest.TestCase):
         self.assertEqual(len(companion),10)
         for slot in orders(None).values():
             packet = brief(slot)
+            self.assertIn("intensity",packet["preference_review"])
             self.assertTrue(all(packet[f"L{i}"] for i in range(1,6)))
         sources = [flow_source(slot,i) for i,slot in enumerate(companion.values())]
         result = check_batch(sources,self.adapter)
@@ -232,6 +234,7 @@ class Authoring(unittest.TestCase):
         self.assertEqual(set(result["target_tokens"]),{"without_say","with_say"})
         for report in result["reports"]:
             for row in report["evidence"]:
+                self.assertNotIn(report["preference_review"]["focus"],str(row["messages"]))
                 self.assertNotIn(report["order"]["review_probe"],str(row["messages"]))
         sources[-1] = flow_source(orders()["B5"], 18)
         with self.assertRaisesRegex(ChainError, "assigned history"):

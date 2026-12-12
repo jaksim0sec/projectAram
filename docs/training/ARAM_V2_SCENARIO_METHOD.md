@@ -519,6 +519,8 @@ No new data, schema fields, allocation, evaluator role, runtime policy or traini
 
 ## 18. Selective interest and private continuation
 
+Apply the [current preference and intensity criteria](COGNITION_AUTHORING.md) to every history. Review formation against available evidence, established preference against Self, and exceptional revision against the changed premise.
+
 Use [the commissioning plan](cognition-commission.json) for concrete variations. This section describes how to write and judge them. The unit is an experience with consequences, which may include no outward conversation. Do not impose a fixed sequence on every trajectory.
 
 ### A detail worth returning to

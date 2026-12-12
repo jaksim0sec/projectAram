@@ -24,6 +24,8 @@ JSON is the storage format. Grouped natural content uses Kanana's native outer t
 
 The production release and GPU execution of this profile require a separate authorization. The structural preflight validates the profile, pinned tokenizer, runtime hashes, review/replay state and split boundaries. The comparison with real learned Kanana weights remains Gate C.
 
+External speech in cognition-v1 Inception uses [상대] for queued human input and actual @ask replies. [나] marks the request. Preserve references, quoted text and technical user roles. Historical fixtures keep their source labels. Re-render new training tickets through the runtime.
+
 ## Stage 0 continuity checks (2026-12-12, CHAIN-004)
 
 The owner used relative shock sizes without a calibrated graph scale. Preserve historical q literals solely for compatibility replay. Neither those values nor a single next V are normative training labels. The manual removes its numeric anchor. Use `successor.shock_trace(chain.inspect(), scale=1.0)` to inspect each current-chain event's invocation, raw Unicode span, original and scaled q, H, goal and V before/after, and clipping. Scale is a nonnegative diagnostic multiplier on fixed authored events. Out-of-range q fails. Zero events are retained. No change to the live curve, weights, elapsed time, prompts from the diagnostic, or stored events. A shared endpoint can hide different local paths.

@@ -311,7 +311,7 @@ def _describe(item, *, full=False):
     return line
 
 
-def _describe_receipt(receipt):
+def _describe_receipt(receipt, *, cognition=False):
     quote = lambda v: json.dumps(v, ensure_ascii=False)
     labels = {"ok":"실행됐어", "no_match":"일치하는 기록을 찾지 못했어",
               "no_answer":"답을 받지 못했어", "unchanged":"기존 개인 상태와 같아 변경하지 않았어", "exists":"이미 있는 개념이다. 본문을 읽고 수정할 수 있다", "stale":"이미 수정되어 요청한 버전이 달라졌어",
@@ -320,7 +320,8 @@ def _describe_receipt(receipt):
     if "preceding_own_note" in receipt:
         result += "\n요청 전에 내가 쓴 생각: " + quote(receipt["preceding_own_note"])
     for item in receipt["results"]:
-        result += "\n" + _describe(item, full=True)
+        speaker = "[상대] " if cognition and receipt["action"] == "ask" and item.get("kind") == "answer" else ""
+        result += "\n" + speaker + _describe(item, full=True)
     if receipt.get("later_list"):
         total = receipt.get("later_total",len(receipt["results"]))
         if total > len(receipt["results"]):
@@ -903,7 +904,7 @@ class Chain:
             if self._cognition and public["action"] in ("self", "note"):
                 parts.append(f'[나] @{public["action"]}\n[런타임] {public["status"]}')
             else:
-                section = _describe_receipt(public)
+                section = _describe_receipt(public, cognition=self._cognition)
                 parts.append("[나] " + section if self._cognition else section)
             for item in receipt["public"]["results"]:
                 mark_current(item,receipt.get("experience_results",()))
@@ -929,7 +930,7 @@ class Chain:
         for key in s["pending"]:
             # JSON quotation is reversible; the original is not paraphrased.
             ref = _alias(s,key)
-            speaker = "[유저] " if self._cognition else "사용자 발화 "
+            speaker = "[상대] " if self._cognition else "사용자 발화 "
             line = speaker+ref+": "+quote(s["objects"][key]["body"])
             parts.append(line)
             record(key,"full",line,ref,"mandatory")
@@ -1646,7 +1647,7 @@ class Chain:
             extra["observation_v1"] = {"direct":[list(loc) for loc in direct],
                 "receipt":deepcopy(public),"digest":experience.digest(public),
                 "target":deepcopy(s["objects"][invocation]["snapshot_v1"]["frontier"])}
-        _object(s,"action_result","실행 기록 @"+name, _describe_receipt(summary),
+        _object(s,"action_result","실행 기록 @"+name, _describe_receipt(summary, cognition=self._cognition),
                 "runtime","aram","observed",[invocation]+keys,action=name,action_status=status,
                 invocation=invocation,order=index+1,**extra)
 

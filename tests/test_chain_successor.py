@@ -274,13 +274,14 @@ class ChainSuccessorTests(unittest.TestCase):
         chain.material("문서", "이것은 실제 자료 본문이다")
         chain.user_event("너가 멈추는 거야.")
         p = chain.preview()[1]["content"]
-        self.assertIn('[유저] r2: "너가 멈추는 거야."', p)
+        self.assertIn('[상대] r2: "너가 멈추는 거야."', p)
         self.assertNotIn("그 표현은 아직도 모호해", p)
         self.assertNotIn("실제 자료 본문", p)
         result = self.submit(chain, "@carry\n무슨 뜻일까\n\n@read\nr1\n\n@ask\n질문?")
         self.assertEqual([r["status"] for r in result["receipts"]], ["ok", "ok"])
         following = chain.preview()[1]["content"]
         self.assertIn('[나] 내 요청 @ask "질문?"', following)
+        self.assertIn("[상대] ", following)
         self.assertIn("그 표현은 아직도 모호해", following)
         self.assertIn("실제 자료 본문", following)
         self.assertEqual(self.submit(chain, "@carry\n더 이해해 보자\n\n@ask\n미응답?")["receipts"][0]["status"],

@@ -245,3 +245,7 @@ Local CPU Python 3.12.16: 11 authoring tests pass including an entirely user-fre
 Baseline main f6a14c7244d3bb19bbdeeedef2d49c9e4a7d6c97. Owner requested the former five-layer method with transfer, interest and H/V behavior. [Allocation and split reservations](../../training/ARAM_V2_FIRST_PILOT.md) and [authoring](../../training/COGNITION_AUTHORING.md) govern current orders. Frozen legacy JSON retained for replay. Ratios and paired seed values are design choices. No corpus, GPU work, release or claim of learned transfer.
 
 Local controls on structural fixtures cover 200 orders, both axes, single-family batch, invalid seed, changed comparison evidence, missing own context, command-only quote and short far-transfer gap. Run python -m unittest discover -s tests and node tools/check-infra.mjs. Pinned CI replays T01 and T12. Human review still needed for actual meaning, mode, denoising and causal diversity. Independent evaluation content and signed successor integration remain open.
+
+### T2 · 2026-12-12 speaker and preference refinement
+
+Owner update from b90d0605. Cognition tickets mark incoming speech and successful local @ask replies [상대]. Preserve original fixture quotes and legacy profile. Rebuild affected tickets. [Authoring](../../training/COGNITION_AUTHORING.md) and producer-only briefs distinguish grounded formation, graded reactions, direct use of existing Self and rare narrowing (T30D). Meaning remains an independent review decision. Local unittest discovery passed 270 with one CPU ML dependency skip. No weights changed.

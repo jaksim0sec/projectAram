@@ -37,6 +37,23 @@ FLOWS = {
 }
 
 
+def preference_review(slot):
+    key = slot["id"]
+    focus = "취향이 등장할 때만 검토한다. 관련 없는 장면에 억지로 넣지 않는다."
+    if key in ("C1","D1","A1") or slot.get("interest") and key.endswith("A"):
+        focus = "Self에 없는 관심이 생기는 장면. 어떤 차이가 왜 끌렸는지 앞선 경험에서 찾을 수 있어야 한다."
+    elif key in ("C2","D2","A2") or key=="T29B":
+        focus = "배정·미해결·타인의 평가만으로 좋아한다고 단정하지 않는다."
+    elif key in ("C3","C4","C5","D4","T27B","T27C","T28B","T28C","T30B","T30C"):
+        focus = "이미 Self에 있는 구체적 취향을 그대로 쓴다. 형성 이유를 반복하지 않는다. 무관하면 언급하지 않는다."
+    elif key=="T30D":
+        focus = "드문 Self 수정. 여러 번 자유롭게 고른 결과가 기존 믿음과 어긋난다. 달라진 범위만 고치고 나머지는 보존한다."
+    elif key in ("D5","T27D","T28D","T29D"):
+        focus = "이미 좋아하는 대상도 이번에는 별로일 수 있다. 한 번의 예외로 Self 전체를 뒤집지 않는다."
+    return dict(focus=focus, basis="Self에 없으면 현재 보이는 구체적 경험과 해석을 확인한다. 외부 평이나 반복 횟수만으로 대체하지 않는다.",
+                intensity="좀 괜찮다부터 너무 좋다까지 대상과 강도에 맞춘다. 순간의 세기와 지속성은 별개다. q나 H/V로 등급을 정하지 않는다.")
+
+
 def brief(slot):
     """Resolve actual catalog descriptions for producers only."""
     catalog = PLAN.with_name("ARAM_V2_DATA_RULES.md").read_text(encoding="utf-8")
@@ -47,7 +64,7 @@ def brief(slot):
             rows[cells[0].split()[0]] = cells
     method = PLAN.with_name("ARAM_V2_SCENARIO_METHOD.md").read_text(encoding="utf-8")
     skills = {line.split("|")[1].strip():line for line in method.splitlines() if line.startswith("| K")}
-    return dict(order=slot, flow=FLOWS[slot["flow"]], skills=[skills[k] for k in slot.get("skills",[])],
+    return dict(order=slot, preference_review=preference_review(slot), flow=FLOWS[slot["flow"]], skills=[skills[k] for k in slot.get("skills",[])],
                 L1=[rows[k][1:] for k in slot["principles"]],
                 L2=[rows[k][1:] for k in slot["rules"]],
                 L3=rows[slot["subtype"][:3]][0], L4=slot["subtype_name"],
@@ -155,7 +172,7 @@ def draft(source, adapter=None):
     chain = Chain(":memory:", policy=policy, answers=answers)
     check = None if adapter is None else adapter.encode
     evidence, targets, issues = [], [], []
-    report = dict(schema="cognition-commission-draft-v1", order=slot, split="train",
+    report = dict(preference_review=preference_review(slot), schema="cognition-commission-draft-v1", order=slot, split="train",
                   runtime=trainer.fingerprint(COGNITION_PROFILE), source_sha256=digest(source),
                   plan_sha256=digest(plan), token_check="not_run" if adapter is None else "adapter", evidence=evidence, supervised_indices=targets,
                   issues=issues, training_authorized=False, review="pending")
