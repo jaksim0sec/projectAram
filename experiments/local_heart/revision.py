@@ -47,6 +47,10 @@ def prepare(x, before, with_experience, protect, groups, *, gain_limit,
     """
     left, free, gram, ceiling = _prepare(x, before, with_experience, protect,
                                          strength, max_fraction)
+    return _assemble(x, protect, groups, gain_limit, left, free, gram, ceiling)
+
+
+def _assemble(x, protect, groups, gain_limit, left, free, gram, ceiling):
     groups = tuple(groups)
     if len(groups) != len(free) or not all(isinstance(g,str) and g.strip() for g in groups):
         raise ValueError("one named group per key")

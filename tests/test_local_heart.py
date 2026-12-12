@@ -116,6 +116,72 @@ class RevisionTest(unittest.TestCase):
             prepare(x,a,b,guards,list(map(str,range(16))),gain_limit=.2)
 
 
+@unittest.skipUnless(np_ok,"numpy")
+class ContextTest(unittest.TestCase):
+    def test_signed_pool_and_attenuation(self):
+        import numpy as np
+        from experiments.local_heart.context import screen, diagnostics, estimate
+        from experiments.local_heart.context_probe import panels, LIMITS
+        (fit,_),(valid,_),(challenge,_),(test,y) = panels(19)
+        bank = screen(fit,valid,challenge,**LIMITS)
+        edit = bank.candidate({"0":1,"1":1})
+        self.assertEqual(edit.left.shape[1],2)
+        metrics = diagnostics(bank,test,y)
+        self.assertLess(metrics["muted"],.15)
+        self.assertLess(metrics["error"],.25)
+        # Sign with respect to the planted vector, never a polarity label at fit.
+        x = np.stack([r.keys[0] for r in test])
+        self.assertTrue(np.all((edit.shift(x)*y).sum(axis=1) > 0))
+        single = estimate([fit[0],fit[8]],gain_limit=.15,pooled=False)
+        self.assertGreater(diagnostics(single,test,y)["error"],metrics["error"])
+        half = bank.candidate({"0":.5,"1":1})
+        off = bank.candidate({"0":0,"1":1})
+        np.testing.assert_allclose(half.shift(x),.5*(edit.shift(x)+off.shift(x)),atol=1e-7)
+
+    def test_shared_offset_and_one_sided_response(self):
+        from dataclasses import replace
+        import numpy as np
+        from experiments.local_heart.context import contrasts, screen
+        from experiments.local_heart.context_probe import panels, LIMITS
+        (fit,_),(valid,_),(challenge,_),(test,y) = panels(4,"one-sided")
+        r = fit[0].residuals.copy()
+        r[:,1] += .015
+        np.testing.assert_allclose(contrasts([replace(fit[0],residuals=r)]),
+                                   contrasts(fit[:1]),atol=1e-12)
+        bank = screen(fit,valid,challenge,**LIMITS)
+        pred = bank.candidate({"0":1,"1":1}).shift(np.stack([r.keys[0] for r in test]))
+        zero = np.linalg.norm(y,axis=1) == 0
+        self.assertLess(np.linalg.norm(pred[zero]),.2*np.linalg.norm(pred[~zero]))
+
+    def test_nonidentifiability_and_rejections(self):
+        import numpy as np
+        from experiments.local_heart.context import screen
+        from experiments.local_heart.context_probe import panels, LIMITS
+        for case in ("null","alias","shortcut","confounded"):
+            rows = [r for r,_ in panels(3,case)]
+            with self.assertRaises(ValueError):
+                screen(*rows[:3],**LIMITS)
+        # Negative result: different causes can produce exactly the same data.
+        pos = panels(3)
+        neg = panels(3,"persistent")
+        for (a,y),(b,z) in zip(pos,neg):
+            self.assertGreater(np.linalg.norm(y-z),0)
+            for u,v in zip(a,b):
+                np.testing.assert_array_equal(u.keys,v.keys)
+                np.testing.assert_array_equal(u.residuals,v.residuals)
+        self.assertTrue(screen(*(r for r,_ in neg[:3]),**LIMITS).admissible)
+
+    def test_evidence_reuse(self):
+        from dataclasses import replace
+        from experiments.local_heart.context import check_splits
+        from experiments.local_heart.context_probe import panels
+        (fit,_),(valid,_),_,_ = panels(3)
+        for attrs in (dict(origin=fit[0].origin),dict(surface=fit[0].surface),
+                      dict(keys=fit[0].keys),dict(owner=object())):
+            with self.assertRaises(ValueError):
+                check_splits(fit,[replace(valid[0],**attrs)])
+
+
 @unittest.skipUnless(ml,"pinned CPU dependencies required")
 class TinyTest(unittest.TestCase):
     def test_cpu(self):
@@ -246,3 +312,37 @@ class TinyTest(unittest.TestCase):
                     else:
                         torch.testing.assert_close(actual[0],both[0],atol=3e-5,rtol=1e-4)
                         torch.testing.assert_close(actual[1],clean[1].logits,atol=3e-5,rtol=1e-4)
+
+                # Genuine residuals on an untrained transformer. Same token multiset
+                # in every arm, no planted direction or target, no semantic verdict.
+                from experiments.local_heart.context import observe, contrasts, screen
+                from experiments.local_heart.context_probe import LIMITS
+                import numpy as np
+                h.clear()
+                epoch = h._epoch
+                splits = []
+                for split in range(3):
+                    rows = []
+                    for j in range(4):
+                        k = 25 + split*4+j
+                        arms = [[3,4,5],[4,3,5],[5,4,3]]
+                        if split == 2:
+                            arms = [[3,4,5],[5,3,4],[4,5,3]]
+                        prompts = [[[*arm,k,*cue,7] for arm in arms]
+                                   for cue in ([9,11],[11,9])]
+                        self.assertEqual(len({tuple(sorted(p)) for row in prompts for p in row}),1)
+                        rows.append(observe(h,"order",str(k),str(k),prompts))
+                    splits.append(rows)
+                delta = np.linalg.norm(contrasts(splits[0]))
+                self.assertTrue(np.isfinite(delta) and delta > 0)
+                try:
+                    screen(*splits,**LIMITS)
+                except ValueError as exc:
+                    decision = str(exc)
+                else:
+                    decision = "passed numeric screen only"
+                print("HEART_CONTEXT",packed,delta,decision,flush=True)
+                self.assertIs(h._epoch,epoch)
+                self.assertIsNone(h._original)
+                h.clear()
+                torch.testing.assert_close(h.observe(plain).logits,a.logits,atol=2e-5,rtol=1e-4)

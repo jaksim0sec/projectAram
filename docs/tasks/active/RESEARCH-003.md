@@ -81,3 +81,12 @@ main a84ed43. 대상은 동일 원본의 마지막 MLP에 주어진 수치 목�
 - 비용 · AMD EPYC 9V74, NumPy 2.3.5, OpenBLAS 1스레드, seed 4700, 8192→2560, 관측 16·그룹 8·보호 16. 각 1회 준비 후 중앙값은 준비와 전체 경우 검사 11.38 ms(21회), 이후 후보 인자 구성 0.050 ms(201회). 인자 한 벌 672 KiB. 모델 실행·원본 병합·재검증·저장 비용 제외.
 - 다음 판정 · T5에서는 같은 관측점에 맞춘 효과와 새 입력에서의 선택성을 분리한다. 단일 키 보호와 여러 독립 관측을 묶은 보호를 비교하고, 분리 불가능하면 해당 층 편집 보류를 허용한다. 의미가 가까운 입력이 실제로 같은 방향에 놓이는지는 가정하지 않는다. 학습 후에는 같은 자극에 상반된 이력과 현재 목적을 교차해 감정어 없이도 판단이 달라지는지 먼저 확인한다.
 - R4 PASS · [3772a90 Windows·Linux CPU](https://github.com/jaksim0sec/projectAram/actions/runs/48959971730)에서 임의 초기화 소형 Qwen3 FP32·W8의 실제 마지막 층에 두 합성 목표를 적용하고 원본 복구 후 한쪽만 적용했다. 유지 목표와 중립화 목표 및 보호점의 로짓, 미리보기와 실제 실행을 atol=3e-5, rtol=1e-4로 비교했다. [TRACE](https://github.com/jaksim0sec/projectAram/actions/runs/48959971763) 및 로컬 문서 검사 PASS. 카나나·Yoga·자발적 형성·의미 보존·장기 누적은 NOT RUN.
+
+## T5 · Estimating context-dependent changes before editing
+
+Base f20405f. Opt-in offline experiment only. Preserve T4, the training hold, existing data, real weights and Chain. Same history intervention crossed with relevant and matched reference contexts. A change in a word count, q, or a self-description alone is insufficient.
+
+- C1. Estimate signed residual effects without polarity labels. Remove shared offsets. Reject indistinguishable effects, aliased keys, duplicate provenance and repeated measurements masquerading as fresh evidence.
+- C2. Compare one vs multiple anchors, raw vs matched targets and pooled directions on untouched synthetic neighborhoods. Report target error, neutral drift, leakage after selective attenuation and screening refusals independently. Include contexts with the same token and opposite or absent effects.
+- C3. Hold out surface and origin groups. Verify negative controls including reversed shortcuts, contaminated effects and a non-identifiable case. Explicitly distinguish measurement from causation.
+- C4. Exercise read-only observation on random tiny CPU Qwen3 with no teacher labels. Check baseline invariance and existing T4 tests. Run python -m unittest discover -s tests -p test_local_heart.py -v, python -m experiments.local_heart.context_probe and node tools/check-infra.mjs. No inference about learned Aram.

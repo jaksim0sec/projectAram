@@ -47,17 +47,22 @@ def _prepare(x, before, with_experience, protect, strength, max_fraction):
         return n
 
     scale = lengths(x)
-    unit = x / scale
-    # Project away protected *directions*, including duplicate or collinear guards.
-    _,s,v = np.linalg.svd(guards / lengths(guards),full_matrices=False)
-    basis = v[s > s[0]*1e-7]
-    free = unit - (unit @ basis.T) @ basis
-    gram = free @ free.T
-    if np.linalg.eigvalsh(gram)[0] < 1e-5:
-        raise ValueError("conflicting or unidentifiable keys")
+    free, gram = _project(x, scale, guards / lengths(guards))
     # Radial changes disappear under RMSNorm. Match direction at original scale.
     size = lengths(a)
     change = (b / lengths(b) * size - a) * strength
     norms = lengths(change)
     change *= np.minimum(1.,max_fraction*size/norms)
     return (change/scale).T, free, gram, .5 * np.median(size/scale)
+
+
+def _project(x, scale, unit_guards):
+    unit = x / scale
+    # Project away protected *directions*, including duplicate or collinear guards.
+    _,s,v = np.linalg.svd(unit_guards,full_matrices=False)
+    basis = v[s > s[0]*1e-7]
+    free = unit - (unit @ basis.T) @ basis
+    gram = free @ free.T
+    if np.linalg.eigvalsh(gram)[0] < 1e-5:
+        raise ValueError("conflicting or unidentifiable keys")
+    return free, gram
