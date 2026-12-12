@@ -31,14 +31,14 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
-- [RESEARCH-003](active/RESEARCH-003.md) · isolated CPU prototype for prefix reuse and reversible final-layer edits. T6 random tiny transfer failed. T8 pre-training internalization inquiry closed. Signed education checks implemented under TRAIN-001/T2. Production held. Reopening requires visible capability for one-step premise use. Isolated controls passed, single-anchor attention transfer failed. Relative attribution is identifiable only under tested design assumptions. Disposition change is tracked separately. Successor execution remains blocked. Model changes held.
+- [RESEARCH-003](active/RESEARCH-003.md) · isolated CPU prototype for prefix reuse and reversible final-layer edits. T6 random tiny transfer failed. T8 pre-training internalization inquiry closed. Signed education checks implemented under TRAIN-001/T2. Three discovery drafts pending owner review. Expansion held. Reopening requires visible capability for one-step premise use. Isolated controls passed, single-anchor attention transfer failed. Relative attribution is identifiable only under tested design assumptions. Disposition change is tracked separately. Successor execution remains blocked. Model changes held.
 
 
 - [RESEARCH-002](active/RESEARCH-002.md): Colab reference screen preparation; actual model and independent review not run.
 
 - [Aram V2 인지 교육 및 재활용 가능한 논리 형성 연구 보고서 (2026-12-11)](../research/ARAM_V2_COGNITIVE_EDUCATION.md): owner-discussed conceptual research, REGISTERED / empirical validation NOT RUN. Read alongside existing training rules before subsequent curriculum discussion; the [application handoff](../research/ARAM_V2_COGNITIVE_EDUCATION_HANDOFF.md) maps proposed work to existing owners. Contract adoption remains separate. No runtime change, corpus generation or training authorized.
 
-- [TRAIN-001](active/TRAIN-001.md): Aram V2 training experiment 1; dedicated trainer/Colab candidate, T1 verification pending; no GPU training or corpus production.
+- [TRAIN-001](active/TRAIN-001.md): Aram V2 training experiment 1; dedicated trainer/Colab candidate, T1 verification pending; three T8 drafts only. No GPU training or expansion.
 
 - [CHAIN-001](active/CHAIN-001.md): bounded V2 runtime, experience and temperament structural evidence; T1 PARTIAL, actual model unverified. Historical evidence preserved, runtime/test ownership transferred to CHAIN-002; no concurrent implementation. RUNTIME-001 and ICD-001 remain owner-held.
 

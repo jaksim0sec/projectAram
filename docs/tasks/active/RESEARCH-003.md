@@ -2,6 +2,18 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · Owner review of three discovery drafts
+
+2026-12-13. Only T01A, T17A and T29A authorized. [Offline HTML reader](../../training/pilot-preview/T8-review.html). All calls supervised candidates. No answers, future turns or review prose in the model input. [Pinned CPU replay](https://github.com/jaksim0sec/projectAram/actions/runs/49003340559) at b5f83f7 PASS. Fresh cognition-v1 tickets, flow, impact and tokenizer checks passed on all ten calls. These are authored trajectories, not model generations. No independent acceptance, production signature, training, external delivery or parameter changes. Further work waits for owner feedback.
+
+| Source | Reviewer evidence, one-based | Limits |
+| --- | --- | --- |
+| [T01A](../../../data/candidates/cognition-v1/T01A.json) | Three solo calls. Initial interpretation meets a conflicting clue. Only after retrieval in call 2 do the three records converge on the same tentative translation. Call 3 avoids adding a fourth independent vote and stores a qualified Note. | Does not establish the actual translation or transfer. |
+| [T17A](../../../data/candidates/cognition-v1/T17A.json) | Three solo calls. Shortening creates ambiguity. Calls 1–2 hold length constant while changing the ending. Call 3 distinguishes Aram's response from the reader's unknown reason. | A proposed comparison is not the reader's reply. |
+| [T29A](../../../data/candidates/cognition-v1/T29A.json) | Four calls, one incoming message. Call 2 compares matched beat counts. Call 3 uses the carried observation after acknowledgement to avoid spoiling the effect. One outgoing proposal queued, never delivered. | Initial curiosity only. No permanent taste or Self change inferred. |
+
+No Self replacement imposed. Grounded write coverage remains open at panel level. Remaining twelve train slots and ten held histories untouched. Local HTML structure and all 20 raw input-body/output blocks checked against fresh replay. Browser rendering not verified locally.
+
 ## T8 · Education revision adopted
 
 2026-12-13. Owner approved implementation of 89f1157. This supersedes the proposal's pending status. [Author and review guide](../../training/COGNITION_AUTHORING.md) and [signed gate](../../../training/aram_v2_cognition_release.py) implemented under TRAIN-001/T2 at fec5b95. No changes to runtime, model, assignment IDs, split sizes, trainer or execution permissions. Preparation tooling ready for separately authorized authoring. No production data approved.

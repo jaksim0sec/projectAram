@@ -44,6 +44,10 @@
     "tests/test_chain_continuity.py",
     "tests/test_chain_successor.py",
     "data/candidates/cognition-v1/A1.json",
+    "data/candidates/cognition-v1/T01A.json",
+    "data/candidates/cognition-v1/T17A.json",
+    "data/candidates/cognition-v1/T29A.json",
+
     "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md"
   ],
   "contracts": [
@@ -57,5 +61,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "T8 education tooling implemented under TRAIN-001/T2. Await separate production authorization before commissioning 15/5/5. Signed review, audit and training holds remain."
+  "next": "T01A, T17A, T29A pending owner review. Do not expand production, train or change personal weights."
 }

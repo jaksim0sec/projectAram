@@ -1,5 +1,7 @@
 # Aram 지식 및 실패 기록
 
+- [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) T17A must carry the actual comparison and praise into call 2. T29A uses the prior count after the external message clears.
+
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) T29B requires an earlier supervised cause and later choice, raising the flow-only floor of 24 to at least 25. Signed role evidence cannot replace semantic review.
 
 - [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) T01 and T17 share a hesitation shortcut. Check positive limited inference, restraint and justified stability separately. The flow floor is 24 supervised calls, not evidence of coverage.

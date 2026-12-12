@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) T01A, T17A and T29A only. Ten authored calls passed pinned replay. Await owner review before expansion.
+
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Approved minimum revision implemented. T8 authoring and signed review tooling verified. No corpus or training permission.
 
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Minimum education revision proposed for all 15 train slots. Design complete, adoption pending. No implementation or production.
