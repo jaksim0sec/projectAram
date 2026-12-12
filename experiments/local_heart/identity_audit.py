@@ -29,6 +29,34 @@ def audit():
                 distinct_lines_with_current_name=len(name_lines), masked_context_count=len(groups))
 
 
+def restart():
+    """Reuse I02 and the existing finish control from test_chain_successor."""
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from aram_chain import Chain, Generation, Policy, COGNITION_PROFILE
+    from training.aram_v2_author import COMMANDS, orders
+    policy = Policy(profile=COGNITION_PROFILE, commands=COMMANDS)
+    seed = orders("identity")["I02"]["opening"]["seed"]
+    with TemporaryDirectory() as directory:
+        path = Path(directory) / "control.db"
+        chain = Chain(path, policy=policy)
+        try:
+            chain.seed_cognition(**seed)
+            chain.submit(chain.prepare(), Generation("@carry\n재개\n\n@finish\n완료", True))
+        finally:
+            chain.close()
+        chain = Chain(path, policy=policy)
+        try:
+            messages = chain.prepare(new=True).model_input()
+        finally:
+            chain.close()
+    state, masked = without_self(messages)
+    body = masked[-1]["content"]
+    return dict(self_retained=state == seed["self_text"],
+                previous_empty="[Previous Thought]\n\n\n[Inception]" in body,
+                thought_in_receipt="재개" in body.split("[Inception]\n", 1)[1].split("[Self]")[0])
+
+
 def storage():
     if KANANA_REFERENCE_REVISION != "6a5d7889964c4c590299d16e309eabab1f73f8a9":
         raise ValueError("recheck model dimensions")
@@ -45,4 +73,4 @@ def storage():
 
 
 if __name__ == "__main__":
-    print(json.dumps(dict(identity=audit(), payload=storage()), indent=2))
+    print(json.dumps(dict(identity=audit(), restart=restart(), payload=storage()), indent=2))

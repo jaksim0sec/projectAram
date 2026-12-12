@@ -641,6 +641,11 @@ class IdentityAuditTest(unittest.TestCase):
         self.assertIn(["I01", "I02", "I03", "I04", "I05"], result["different_self_same_messages"])
         self.assertEqual(result["masked_context_count"], 12)
 
+    def test_new_chain_does_not_isolate_history(self):
+        from experiments.local_heart.identity_audit import restart
+        self.assertEqual(restart(), dict(self_retained=True, previous_empty=True,
+                                         thought_in_receipt=True))
+
     def test_storage_accounts_for_untied_head_and_undo(self):
         from experiments.local_heart.identity_audit import storage
         numbers = storage()

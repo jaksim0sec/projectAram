@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Separate linguistic self knowledge from learned dispositions. First heart requires premise use after restart, selective correction and device checks. Existing controls disclose the initial name.
+
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Temporary signed release, tiny adapter reload and fault recovery passed separately. Real production and training remain on hold.
 
 2026-12-12 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Proposed separate 15/5/5 diagnostic. Successor signing and trainer identity remain unresolved. No corpus or learning.

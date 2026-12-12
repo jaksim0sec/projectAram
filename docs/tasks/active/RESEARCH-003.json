@@ -12,5 +12,5 @@
   ],
   "contracts": ["docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md", "docs/architecture/V2_RESEARCH_BOUNDARY.md"],
   "dependencies": ["CHAIN-004"],
-  "next": "T8 structural release and profile controls passed separately. Paused for owner review. No real production, training or personal edits."
+  "next": "T8 first heart prioritizes uncued use of personal knowledge. Audit isolated read-only inputs before any semantic trial. Observe disposition separately. No data production, training or model writes."
 }
