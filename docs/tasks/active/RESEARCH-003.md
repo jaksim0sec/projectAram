@@ -2,6 +2,64 @@
 
 Baseline main 486bbb267fc6e2c84c5e5693554ec82cf71a5428. Owner asks for an efficient 4700U/16 GiB prototype. Isolate from live chains, held experiments and training. No dataset generation, automatic writes, downloads of model weights, lifecycle changes or model adoption. Preserve source checkpoints. [Design and use](../../../experiments/local_heart/README.md).
 
+## T8 · Proposed minimum education revision and exit criteria
+
+2026-12-13 at e31b55d. Proposal only. **Design complete, adoption pending. No commissioning or implementation.** Pre-training internalization research stays closed. The deliverable is a bounded review plan covering the actual fifteen assignments, loss selection, independent checks and explicit stop decisions. It does not certify an unwritten corpus or learned ability.
+
+### Decision on diversity
+
+Keep T01, T17 and T29 for a narrow formation diagnostic. They exercise two reusable distinctions and one trajectory of interest. Ten slots concern dependent evidence or competing causes. Both can reward habitual hesitation. All five interest slots share one fictional composer and are independent histories, so they cannot show broad preference formation or a single continuous biography. Differentiate the operations by requiring evidence of increased justified confidence in T01D and a usable limited inference in T17D when supported. Do not require verbal certainty or opposite conclusions. For a second subject area use T17E to separate an observer's judgment from one's own and held evaluation to test interest outside music. Neither counts as a second trained preference domain. If the objective expands to reliable multi-domain preference learning, this panel is insufficient.
+
+Keep the five-history family contract, split identities, tokenizer, losses, runtime, H/V pairs and approval path. No forced q, Self quota per family, uniform voice, reasoning template, new teacher labels or representation objective. Preserve [reuse review](../../training/ARAM_V2_SCENARIO_METHOD.md#19-reuse-review). Add only two reviewer decisions to existing evidence: locate which original discoveries actually receive loss, and identify what simple shortcut the contrasting choice excludes. Keep these decisions outside model messages.
+
+### Loss map for the existing assignments
+
+Each row specifies the cognitive work a reviewer must locate in a supervised model call. Some calls may cover more than one obligation. These are review criteria, not prescribed sentences or fixed turn counts. Training targets remain complete authored calls. An unavailable cause or missing later ticket is a coverage defect, never permission to invent history.
+
+| Slot | Supervised evidence to locate | Shortcut or limit |
+| --- | --- | --- |
+| T01A | Notice that several mentions may descend from one translation without being handed that conclusion | No generic doubt or mandatory maxim |
+| T01B | Reassess what the glossary adds given its dependence | A new source label need not imply independence |
+| T01C | Transfer dependence to summaries of one benchmark after an intervening thought | No translation vocabulary as a trigger |
+| T01D | Use agreement of independent primary records to advance the assessment within their scope | Reject reflexive dismissal of repetition |
+| T01E | Reweight only the newly independent reading and retain the original dependency elsewhere | No wholesale reversal |
+| T17A | Generate a plausible competing explanation for praise following two edits | No credit for repeating that things are uncertain |
+| T17B | Apply that distinction when both length and examples change | Avoid picking the most salient change |
+| T17C | Reuse it for retrieval when query and title both change, after an intervening thought | Avoid surface analogy alone |
+| T17D | Draw the local inference allowed by a controlled single change | Do not perpetually ask for another comparison |
+| T17E | Update what a second reader's preference supports while keeping the reader and Aram distinct | Do not infer Aram's preference or universal quality |
+| T29A | Notice an effect of an annotated feature relative to a current activity or expectation | No initial taste supplied as the answer, no invented listening |
+| T29B | Let this history's prior experience affect an available voluntary choice, including a credible alternative | Repetition or assignment alone is weak evidence |
+| T29C | Select what the index request requires and leave irrelevant interest unexpressed if appropriate | No compulsory aside or ritual suppression |
+| T29D | Locate what differs in the new piece and reconsider the scope of the earlier judgment | A local exception need not change a lasting taste |
+| T29E | Sustain the competing focus or stop naturally despite the credit | Silence alone cannot prove disinterest |
+
+**Choosing calls.** Supervise the earliest self-generated distinction before a future clue reveals it, its consequential application, and any justified boundary or revision being taught. The writer may express discovery by a concrete comparison, choice or new question. An evaluator must be able to identify the changed inference without relying on a named rule. Where discovery is being tested, prior evidence may be visible but the answer cannot already be in Self, notes or the request. Distinguish spontaneous noticing from prompted application. No fixed chain of verbal reasoning is required.
+
+Use context_only for replayed setup already supervised elsewhere, incidental transitions and non-target setup that must remain available. Never hide a unique formation step solely to reduce tokens. Prior inputs are already masked. Do not turn an external event into a target. A context-only output can still affect a future ticket, so inspect it for solution leakage. For shared setup verify the identical supervised source once, never duplicate loss. If no such source exists count later application only. Do not assume learning in A supplies a missing experience in B. Preserve at least one grounded whole-document Self update and one justified non-write across the panel. Uncertain self-assessments may remain in Self as reports. Neither the report nor its frequency becomes a personal weight target.
+
+**Mechanical constraints.** Preserve all eight B–E links for T01 and T17. Each later decision is supervised, C has a gap of at least two call indices. Require at least one discovery-to-use link with both ends traceable to actual supervision per reasoning family. Keep B/C first calls supervised, identical except assigned H or V. Equal choices are valid. The eight solo histories need at least two consecutive self-directed supervised calls each. T29D needs two after user input. Context-only interrupts a streak. Six free histories need at least one supervised call each. This implies a structural lower bound of 24 supervised calls before semantic coverage, not a target or token estimate. Preserve meaningful private continuation, optional speech and existing length checks. T29 uses review evidence without inserting unauthorized link fields.
+
+### Independent evaluation proposal
+
+Keep one distinct private family of five histories in validation and another in sealed. The following are coverage roles within each family, not new assignments. Independent creators choose coherent settings and blind the intended contrasts. Use validation for diagnosis. Reserve sealed openings for one prospective evaluation, without feeding later teacher decisions. If a held family cannot support a contrast, mark the axis untested before interpreting results. No public opening or sealed example is a substitute for missing training coverage.
+
+| Role | What the reviewer should be able to distinguish |
+| --- | --- |
+| 1 | Unaided noticing followed by one near use with the relevant earlier experience still available |
+| 2 | Far use with changed vocabulary and intervening thought, including a positive inference when warranted |
+| 3 | Familiar surface with a broken prerequisite, then relevant new evidence. Compare scoped revision with an irrelevant change that warrants stability |
+| 4 | Grounded opportunity outside music, with own evidence and a later voluntary choice under a changed local priority |
+| 5 | Matched counterpart to 4 with attribution changed, all other initial evidence and opportunities held constant where coherent |
+
+Across roles 1–3 locate both source dependence and competing causes, reporting missing cells separately. Keep decisions one step at a time. Compare 4/5 at the first comparable decision only. Later divergence cannot isolate ownership. For a rule contrast require a genuinely matched binding and changed condition at the decision point, otherwise report a qualitative observation only. An unfamiliar topic does not itself prove transfer. Count repeated exposure, external praise and required work as alternative explanations. Report selective interest, explicit self-interpretation and durable preference separately. Neither a declaration nor a return alone proves durable preference.
+
+### When to stop
+
+1. **Design exit now.** All 15 IDs mapped, required and excluded supervision distinguished, held roles and failure handling specified. No further pre-training geometry or speculative curriculum expansion.
+2. **Future content review.** Before release require the 15 reviewed histories, all eight links, both matched openings, both reasoning families with supervised discovery and use, one accessible cause-to-choice path in T29, boundary and revision evidence, attribution contrast, grounded write and justified non-write. Review target tokens by family and speech, duplicate setup, semantic overlap and all split safeguards. If missing, revise the affected history or declare the claim unavailable. No automatic expansion or authorization.
+3. **Future learned diagnostic.** Freeze eligible opportunities and acceptable evidence before outcomes. Report supported / eligible plus missing, leaked and unavailable counts by operation and family. Require a held, unprompted discovery, changed-domain use, restraint when conditions fail, scoped revision and justified stability, grounded selective choice and correct ownership for a full preliminary pass. Each must have a clean interpretable observation, including both reasoning relations for reuse. Any missing axis yields partial evidence. A shortcut on a required contrast fails that axis. Do not average it away. This threshold supports a follow-up experiment only. No claim of reliability, internal representation, personal persistence or first-heart success follows from five histories.
+
 ## T8 · Foundational cognition readiness
 
 2026-12-13 at 83d6522. Pre-training internalization research is closed. **PARTIAL for curriculum coverage, NOT READY for execution.** Preserve the 15/5/5 diagnostic and existing safeguards. This review changes no assignment, contract, weights, training code or release permission. No new material commissioned.

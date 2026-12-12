@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Minimum education revision proposed for all 15 train slots. Design complete, adoption pending. No implementation or production.
+
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Foundational readiness partial. Keep 15/5/5. Uncertain self-reports may remain in Self without personal weight changes. All production and execution holds remain.
 
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Pre-training inquiry stopped. Self is provisional write-side evidence. First heart remains unverified. Production and training held.

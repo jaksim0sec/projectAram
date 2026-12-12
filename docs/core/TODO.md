@@ -1,5 +1,7 @@
 # Aram 전역 TODO
 
+- [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Map the proposed supervision and held assessment roles for 15/5/5. Adoption and execution remain separate.
+
 - [ ] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) At future readiness review check discovery supervision, grounded interest and attribution contrasts. No authoring or training authorization.
 
 - [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Close pre-training feasibility review. Wait for learned evidence before further access research.
