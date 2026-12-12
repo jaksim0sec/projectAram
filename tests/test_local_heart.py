@@ -40,6 +40,74 @@ class FitTest(unittest.TestCase):
             fit([[1.,.02]],[[1.,0.]],[[0.,1.]],[[1.,0.]])
 
 
+@unittest.skipUnless(np_ok,"numpy")
+class RevisionTest(unittest.TestCase):
+    def test_release_is_not_neutralization(self):
+        import numpy as np
+        from experiments.local_heart.revision import prepare
+        from experiments.local_heart.revision_probe import geometry, compare
+        args = geometry(.8,1)
+        x = args[0]
+        bank = prepare(*args,["A","B"],gain_limit=.1)
+        self.assertTrue(bank.admissible)
+        full = bank.candidate({"A":1,"B":1})
+        baseline = full.shift(x)
+        self.assertGreater(compare(.8,1,.1)[2],.039)
+        for level in [.5,0,.25,1,1]:
+            edit = bank.candidate({"B":level,"A":1})
+            np.testing.assert_allclose(edit.shift(x),baseline * [[1],[level]],atol=1e-7)
+            np.testing.assert_allclose(edit.shift(args[-1]),0,atol=1e-7)
+        np.testing.assert_array_equal(full.left,edit.left)
+        self.assertIsNone(bank.candidate({"A":0,"B":0}))
+        for bad in ({"A":1},{"A":1,"C":0},{"A":-1,"B":1},{"A":np.nan,"B":0},
+                    {"A":1,"B":1.01}):
+            with self.assertRaises(ValueError):
+                bank.candidate(bad)
+
+    def test_cancellation_trap_and_collisions(self):
+        from experiments.local_heart.revision import prepare
+        from experiments.local_heart.revision_probe import geometry
+        bank = prepare(*geometry(.98,1),["A","B"],gain_limit=.1)
+        self.assertLess(bank.full_gain,.051)
+        self.assertGreater(bank.worst_gain,.25)
+        self.assertEqual(len(bank.worst_on),1)
+        with self.assertRaisesRegex(ValueError,"unsafe subset"):
+            bank.candidate({"A":1,"B":1})
+        self.assertFalse(prepare(*geometry(.8,-1),["A","B"],gain_limit=.1).admissible)
+        with self.assertRaisesRegex(ValueError,"conflicting"):
+            prepare(*geometry(1,1),["A","B"],gain_limit=.1)
+        for budget in (0,float("inf"),float("nan")):
+            with self.assertRaises(ValueError):
+                prepare(*geometry(.8,1),["A","B"],gain_limit=budget)
+
+    def test_corner_bound_against_dense_oracle(self):
+        import numpy as np
+        from itertools import product
+        from experiments.local_heart.revision import prepare
+        rng = np.random.default_rng(39)
+        x = rng.normal(size=(16,80))
+        a = rng.normal(size=(16,24))
+        b = a + rng.normal(size=a.shape)*.04
+        guards = rng.normal(size=(3,80))
+        bank = prepare(x,a,b,guards,[str(i//2) for i in range(16)],gain_limit=.2)
+        desired = .5*(b*np.linalg.norm(a,axis=1,keepdims=True)
+                      /np.linalg.norm(b,axis=1,keepdims=True)-a)
+        def check(levels):
+            edit = bank.candidate(dict(zip(bank.names,levels)))
+            if edit is None:
+                return 0.
+            dense = edit.left.astype(float) @ edit.right.astype(float)
+            np.testing.assert_allclose(x @ dense.T, desired*np.repeat(levels,2)[:,None],atol=2e-7)
+            np.testing.assert_allclose(guards @ dense.T,0,atol=2e-7)
+            return np.linalg.norm(dense,2)
+        peak = max(check(v) for v in product((0.,1.),repeat=8))
+        self.assertAlmostEqual(peak,bank.worst_gain,places=10)
+        for v in rng.random(size=(32,8)):
+            self.assertLessEqual(check(v),peak + bank.rounding_margin)
+        with self.assertRaisesRegex(ValueError,"group count"):
+            prepare(x,a,b,guards,list(map(str,range(16))),gain_limit=.2)
+
+
 @unittest.skipUnless(ml,"pinned CPU dependencies required")
 class TinyTest(unittest.TestCase):
     def test_cpu(self):
@@ -143,3 +211,30 @@ class TinyTest(unittest.TestCase):
                 print("HEART_CPU",json.dumps(dict(packed=packed,forecast_max=forecast_error,change_l2=(cold.logits-a.logits).norm().item(),
                     warm_max=(z.logits-cold.logits).abs().max().item(),drift_l2=drift,
                     exported_max=(y-cold.logits).abs().max().item())),flush=True)
+
+                # Synthetic changes on real tiny-model keys. No semantic teacher.
+                from experiments.local_heart.revision import prepare
+                keys = [plain,guard]
+                clean = [h.observe(ids) for ids in keys]
+                guard_sample = h.observe(trial_ids[-1])
+                before = torch.stack([s.residual for s in clean])
+                target = before.roll(1,dims=1)
+                bank = prepare(torch.stack([s.key for s in clean]).numpy(),
+                               before.numpy(),target.numpy(),guard_sample.key[None].numpy(),
+                               ["A","B"],strength=.02,gain_limit=1e6)
+                for level in (1,0):
+                    candidate = bank.candidate({"A":1,"B":level})
+                    forecast = h.preview(candidate,[h.observe(ids) for ids in keys])
+                    h.apply(candidate)
+                    actual = torch.stack([h.observe(ids).logits for ids in keys])
+                    torch.testing.assert_close(actual,forecast,atol=3e-5,rtol=1e-4)
+                    torch.testing.assert_close(h.observe(trial_ids[-1]).logits,
+                                               guard_sample.logits,atol=3e-5,rtol=1e-4)
+                    h.undo()
+                    if level:
+                        both = actual
+                        for row,source in zip(actual,clean):
+                            self.assertGreater((row-source.logits).norm().item(),1e-5)
+                    else:
+                        torch.testing.assert_close(actual[0],both[0],atol=3e-5,rtol=1e-4)
+                        torch.testing.assert_close(actual[1],clean[1].logits,atol=3e-5,rtol=1e-4)
