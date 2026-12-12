@@ -31,7 +31,7 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 ## Current route — 2026-12-10
 
-- [RESEARCH-003](active/RESEARCH-003.md) · isolated CPU prototype for prefix reuse and reversible final-layer edits. T5 matched contrasts and binary diagnostics tested. T6 observation budget pending.
+- [RESEARCH-003](active/RESEARCH-003.md) · isolated CPU prototype for prefix reuse and reversible final-layer edits. T6 replay path verified, random tiny transfer failed. T7 co-design conditional.
 
 
 - [RESEARCH-002](active/RESEARCH-002.md): Colab reference screen preparation; actual model and independent review not run.

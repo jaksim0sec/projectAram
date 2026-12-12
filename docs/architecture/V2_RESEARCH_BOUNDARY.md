@@ -1,5 +1,7 @@
 # Aram V2 research handoff
 
+2026-12-12 · [RESEARCH-003/T6](../tasks/active/RESEARCH-003.md) · Separate the focal history effect from the comparison context's effect. A T5 interaction can have the opposite sign to the focal change. Use the same candidate from identification through measurement. Random tiny replay only checks transport and failure modes. Stop scaling that setup after failed transfer. T7 is a hypothesis, not a training or data contract.
+
 2026-12-12 · [RESEARCH-003/T5](../tasks/active/RESEARCH-003.md) · Track history, explicit self-description, actual decisions, and experiential revision separately. The same frequency can arise from opposed motives. A matched residual difference can still be an artifact. Do not infer preference from token repetition, assume stable wording is a trait, or treat an edit's own effects as new evidence. An unexplained discrepancy warrants investigation before changing any weights.
 
 2026-12-12 · [RESEARCH-003/T3 연구 순서](../tasks/active/RESEARCH-003.md#t3--연구-재결정과-실행-순서) · 학습 전 장치 검증 → 학습 후 자발적 형성 → 선택적 내재화와 수정. 아래 동일 가중치 검사는 형성 단계에 적용한다.
