@@ -27,6 +27,9 @@ class FourThemeNotebookTest(unittest.TestCase):
                 ast.parse(c,filename=f"{NOTEBOOK.name}:cell-{i}")
         joined="\n".join(code)
         self.assertIn(PIN,joined)
+        self.assertIn("eb2aea502269630e44f7e837192915e63f862cba",joined)
+        self.assertIn("'training.aram_v2_four_theme_colab','run'",joined)
+        self.assertIn("'training.aram_v2_four_theme_colab','evaluate'",joined)
         self.assertIn("direct-run-bundle-v2",joined)
         self.assertIn("fp16-r16-s42-10steps-direct-v2",joined)
         for old in ("ACTION =","ACCEPT_CHECKPOINT_INTERVAL","--policy","--fault-receipt","--bindings"):
