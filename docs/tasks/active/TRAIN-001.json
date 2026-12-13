@@ -65,7 +65,9 @@
     "training/aram_v2_four_theme_evaluate.py",
     "tests/aram_v2_four_theme_evaluate_check.py",
     "tests/test_four_theme_notebook.py",
-    "docs/training/evidence/four-theme-shared-fit-fault-tests.json"
+    "docs/training/evidence/four-theme-shared-fit-fault-tests.json",
+    "training/aram_v2_four_theme_colab.py",
+    "tests/test_four_theme_colab.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -78,5 +80,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "Four-theme automatic notebook: run all cells with existing pinned implementation and paths; verified probe checkpoint resumes in new subprocess after Drive remount, then final adapter and open comparison. Drive checkpoint 5 observed; actual step 10 and evaluation not yet observed. Production/T8 unchanged."
+  "next": "Run updated one-pass Colab notebook on existing checkpoint 5. Mutable-report collision compatibility added; exact user traceback and actual GPU continuation unverified. Production/T8 unchanged."
 }
