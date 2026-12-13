@@ -35,6 +35,44 @@ class FourThemeNotebookTest(unittest.TestCase):
         for old in ("ACTION =","ACCEPT_CHECKPOINT_INTERVAL","--policy","--fault-receipt","--bindings"):
             self.assertNotIn(old,joined)
 
+    def test_stale_mountpoint_files_are_preserved(self):
+        from unittest.mock import patch
+        setup=next(c for c in cells() if "def ensure_drive_mounted(" in c)
+        node=next(n for n in ast.parse(setup).body if isinstance(n,ast.FunctionDef) and n.name=="ensure_drive_mounted")
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"drive"
+            p.mkdir()
+            (p/"local-file").write_bytes(b"keep")
+            mounts=[]
+            def mount(path):
+                self.assertEqual(list(Path(path).iterdir()),[])
+                mounts.append(path)
+            env=dict(Path=Path,os=os,drive=SimpleNamespace(mount=mount))
+            exec(compile(ast.Module(body=[node],type_ignores=[]),"mount-helper","exec"),env)
+            with patch("os.path.ismount",side_effect=lambda path:bool(mounts)):
+                env["ensure_drive_mounted"](str(p))
+                env["ensure_drive_mounted"](str(p))
+            self.assertEqual(mounts,[str(p)])
+            backups=list(p.parent.glob("drive-local-backup-*"))
+            self.assertEqual(len(backups),1)
+            self.assertEqual((backups[0]/"local-file").read_bytes(),b"keep")
+
+    def test_active_nested_mount_is_not_moved(self):
+        from unittest.mock import patch
+        setup=next(c for c in cells() if "def ensure_drive_mounted(" in c)
+        node=next(n for n in ast.parse(setup).body if isinstance(n,ast.FunctionDef) and n.name=="ensure_drive_mounted")
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"drive"
+            p.mkdir()
+            (p/"MyDrive").mkdir()
+            env=dict(Path=Path,os=os,drive=SimpleNamespace(mount=lambda path:self.fail("unexpected mount")))
+            exec(compile(ast.Module(body=[node],type_ignores=[]),"mount-helper","exec"),env)
+            with patch("os.path.ismount",return_value=False), patch.object(Path,"read_text",return_value=f"1 2 0:1 / {p}/MyDrive rw - fuse drive rw"):
+                with self.assertRaisesRegex(RuntimeError,"Active mount"):
+                    env["ensure_drive_mounted"](str(p))
+            self.assertTrue((p/"MyDrive").is_dir())
+            self.assertFalse(list(p.parent.glob("drive-local-backup-*")))
+
     def exercise(self,step=None,elapsed=118.764,valid=True,probe_rc=-9,expect_error=False):
         with tempfile.TemporaryDirectory() as tmp:
             run=Path(tmp)/"run"
@@ -78,7 +116,7 @@ class FourThemeNotebookTest(unittest.TestCase):
             from unittest.mock import patch
             env=dict(RUN=run,Path=Path,SOURCE=ROOT,SOURCE_SHA=PIN,TRAIN=["train"],EVAL=["eval"],
                      sys=SimpleNamespace(executable="python"),os=os,json=json,uuid=uuid,time=time,
-                     math=math,subprocess=fake,drive=drive)
+                     math=math,subprocess=fake,drive=drive,ensure_drive_mounted=lambda:calls.append('mount'))
             code=next(c for c in cells() if "def run_training():" in c)
             with patch("os.path.ismount",return_value=True):
                 if expect_error:
