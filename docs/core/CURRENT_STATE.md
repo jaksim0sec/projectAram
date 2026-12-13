@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-14 · [Four-theme automatic continuation](../training/ARAM_V2_FOUR_THEME_RUN.md): notebook run-all workflow implemented without manual ACTION or interval approval, preserving existing trainer pin and directories. Drive step 5 and elapsed 118.764s observed before this change; new notebook GPU continuation and post-training comparison not yet observed. No automatic reset of invalid progress; production/T8 unchanged.
+
 2026-12-14 · [Four-theme direct diagnostic](../training/ARAM_V2_FOUR_THEME_RUN.md): owner approved direct local opt-in for the initial 10-step experiment; signed experimental gates below are historical. Notebook probe triggers automatic GPU preflight then first 5 steps, fresh resume finishes and evaluates. Real CPU recovery receipt and actual tokenizer/direct opt-in/refusal controls PASS. Actual GPU and learning NOT RUN; production/T8 unchanged; no independent sealed scores.
 
 2026-12-14 · [Four-theme complete execution notebook](../training/ARAM_V2_FOUR_THEME_RUN.md): all cells through 5-step probe, fresh-kernel resume to 10, adapter verification and paired open base/adapted rollout implemented. CPU tokenizer and scripted rollout controls PASS. Real review and execution receipts, actual Colab GPU and training/evaluation still pending. No weights updated; no sealed scores.
