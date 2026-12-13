@@ -103,6 +103,8 @@ def tokenizer_test(output):
     four_theme_prepare(output / "four-theme-review-replay.json", snapshot, output / "four-theme-prepared")
     from aram_v2_four_theme_open_eval import run as four_theme_open_eval
     four_theme_open_eval(output, snapshot)
+    from aram_v2_four_theme_runner_check import run as four_theme_runner_check
+    four_theme_runner_check(output, snapshot)
     owner_cognition_fixture_test(output, snapshot)
     from test_cognition_author import pinned_control, flow_source, pilot_control, identity_control
     from training.aram_v2_author import check_batch, orders
