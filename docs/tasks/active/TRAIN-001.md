@@ -349,3 +349,7 @@ Owner reported the same second-cell error again. Commit e3c02149c9993ebbed03e061
 ## Four-theme · Drive lifecycle correction (2026-12-14)
 
 Notebook 7ec1919 removes all explicit Drive unmount/remount calls. Initial guarded mount remains; training resumes in a fresh child process with the same mounted Drive, os.sync and sealed-checkpoint revalidation. Local sync is not independent evidence of remote upload. Existing checkpoint, trainer pin and paths unchanged. Regression cfa78a6; actual Colab run not yet verified.
+
+## Four-theme · measured pilot and expansion review (2026-12-14)
+
+Four-theme pilot actual Drive evidence: checkpoint-5 resumed to step 10 and adapter saved; open paired rollout comparison persisted. Baseline loss 3.458411693572998, adapted 2.794602632522583. Both models committed 0/16 planned calls (5 attempted, 11 unattempted); adapted errors 2 missing/empty carry, 3 incomplete generation. No semantic acceptance or independent sealed evaluation. Expansion review draft: 40 source-linked concrete candidates (20 transfer/10 revision/10 continuity), 10 complete authored histories/22 turns, separate from frozen train/validation and formal T8. See docs/training/ARAM_V2_FOUR_THEME_EXPANSION_R1.md. Runtime structural replay tests added; tokenizer, semantic review, admission, and training not performed.
