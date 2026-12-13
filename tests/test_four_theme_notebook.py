@@ -27,6 +27,8 @@ class FourThemeNotebookTest(unittest.TestCase):
                 ast.parse(c,filename=f"{NOTEBOOK.name}:cell-{i}")
         joined="\n".join(code)
         self.assertIn(PIN,joined)
+        self.assertNotIn("flush_and_unmount",joined)
+        self.assertIn("sync_mounted_drive()",joined)
         self.assertIn("eb2aea502269630e44f7e837192915e63f862cba",joined)
         self.assertIn("'training.aram_v2_four_theme_colab','run'",joined)
         self.assertIn("'training.aram_v2_four_theme_colab','evaluate'",joined)
@@ -140,7 +142,7 @@ class FourThemeNotebookTest(unittest.TestCase):
                      sys=SimpleNamespace(executable="python"),os=os,json=json,uuid=uuid,time=time,
                      math=math,subprocess=fake,drive=drive,ensure_drive_mounted=lambda:calls.append('mount'))
             code=next(c for c in cells() if "def run_training():" in c)
-            with patch("os.path.ismount",return_value=True):
+            with patch("os.path.ismount",return_value=True), patch("os.sync",side_effect=lambda:calls.append("sync")):
                 if expect_error:
                     with self.assertRaises((AssertionError,subprocess.CalledProcessError)):
                         exec(compile(code,"notebook-training","exec"),env)
@@ -157,14 +159,25 @@ class FourThemeNotebookTest(unittest.TestCase):
                 exec(compile(eval_code,"notebook-evaluation","exec"),env)
                 return calls
 
+    def test_sync_refuses_disconnected_drive(self):
+        from unittest.mock import patch
+        code=next(c for c in cells() if "def sync_mounted_drive():" in c)
+        node=next(n for n in ast.parse(code).body if isinstance(n,ast.FunctionDef) and n.name=="sync_mounted_drive")
+        env=dict(os=os)
+        exec(compile(ast.Module(body=[node],type_ignores=[]),"sync-helper","exec"),env)
+        with patch("os.path.ismount",return_value=False), patch("os.sync") as sync:
+            with self.assertRaises(AssertionError):
+                env["sync_mounted_drive"]()
+            sync.assert_not_called()
+
     def test_fresh_probe_continues_and_evaluates(self):
-        self.assertEqual(self.exercise(),["probe","flush","mount","resume","seal","base","adapted","--compare","flush"])
+        self.assertEqual(self.exercise(),["probe","sync","resume","seal","base","adapted","--compare","sync"])
 
     def test_existing_five_steps_no_retraining(self):
-        self.assertEqual(self.exercise(5),["flush","mount","resume","seal","base","adapted","--compare","flush"])
+        self.assertEqual(self.exercise(5),["sync","resume","seal","base","adapted","--compare","sync"])
 
     def test_existing_ten_steps_no_probe(self):
-        self.assertEqual(self.exercise(10),["flush","mount","resume","seal","base","adapted","--compare","flush"])
+        self.assertEqual(self.exercise(10),["sync","resume","seal","base","adapted","--compare","sync"])
 
     def test_failed_probe_or_corrupt_checkpoint_stops(self):
         self.assertEqual(self.exercise(probe_rc=1,expect_error=True),["probe"])
