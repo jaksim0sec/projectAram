@@ -16,6 +16,10 @@ The previous Drive inspection observed checkpoint 5 and a probe elapsed record o
 
 New data path: /content/drive/MyDrive/AramV2/four-theme-20-5-5-r2/direct-run-bundle-v2. Run path: /content/drive/MyDrive/AramV2/four-theme-20-5-5-r2/runs/fp16-r16-s42-10steps-direct-v2. Older preparation/evidence paths are not overwritten.
 
+## Existing-file recovery
+
+Owner reported an existing-file error in Colab; exact traceback unavailable. Drive inspection still showed checkpoint 5, with no observed step 10. Existing mutable-report rename collisions are handled by a scoped Colab compatibility wrapper: identical bytes are reused and previous differing bytes are archived before installing a new report on EEXIST. Frozen trainer, data/run paths, identity and checkpoint seals are unchanged. Notebook checkout adds the wrapper at eb2aea502269630e44f7e837192915e63f862cba while retaining the original implementation/probe pin. Regression tests exercise simulated EEXIST; actual Colab continuation remains unverified.
+
 ## Requirements and checks
 
 - [Runner](../../training/aram_v2_four_theme_run.py) reconstructs exact native-tokenizer rows, loss masks, family/prompt/target isolation, hashes, fixed settings and source pins. The default never loads weights. --execute requires --approve-initial-diagnostic and exactly one of --recovery-probe or --resume; initial opt-in writes an immutable operator-approval.json binding the data, code, actual preflight receipt, recovery receipt and output. Resumption requires the identical record and a real sealed probe. This is local opt-in, not cryptographic proof of identity.
