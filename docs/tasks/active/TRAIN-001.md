@@ -339,3 +339,7 @@ Owner requested one-pass notebook execution, including existing saved progress. 
 ## Four-theme · Colab existing-file recovery (2026-12-14)
 
 Owner reported an existing-file error in Colab; exact traceback unavailable. Drive inspection still showed checkpoint 5, with no observed step 10. Existing mutable-report rename collisions are handled by a scoped Colab compatibility wrapper: identical bytes are reused and previous differing bytes are archived before installing a new report on EEXIST. Frozen trainer, data/run paths, identity and checkpoint seals are unchanged. Notebook checkout adds the wrapper at eb2aea502269630e44f7e837192915e63f862cba while retaining the original implementation/probe pin. Regression tests exercise simulated EEXIST; actual Colab continuation remains unverified.
+
+## Four-theme · Drive mountpoint recovery (2026-12-14)
+
+Owner traceback confirmed `ValueError: Mountpoint must not already contain files` at `drive.mount`, before checkout/training. Earlier report collision hypothesis did not explain this failure. Notebook now preserves nonempty unmounted local mountpoint directories by unique sibling rename, refuses nested active mounts, and uses the same helper for initial mount and remount. Trainer/data/checkpoint identity unchanged. Regression cases added; actual Colab execution not observed.
