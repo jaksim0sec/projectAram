@@ -5,6 +5,11 @@ on:
     paths:
       - 'tests/aram_v2_production_readiness.py'
       - 'tests/aram_v2_four_theme_replay.py'
+      - 'training/aram_v2_four_theme_prepare.py'
+      - 'training/aram_v2_four_theme_run.py'
+      - 'tests/aram_v2_four_theme_open_eval.py'
+      - 'tests/aram_v2_four_theme_runner_check.py'
+      - 'data/candidates/four-theme-eval/open-validation-r1.json'
       - 'docs/training/ARAM_V2_FOUR_THEME_CONTINUITY_REINFORCED.md'
       - 'training/aram_v2_author.py'
       - 'training/aram_v2_cognition_release.py'
