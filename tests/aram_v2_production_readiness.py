@@ -99,6 +99,8 @@ def tokenizer_test(output):
           "transformers":transformers.__version__,"eos":adapter.eos,"tokenizer_eos":tokenizer.eos_token_id}),flush=True)
     from aram_v2_four_theme_replay import run as four_theme_review_replay
     four_theme_review_replay(output, snapshot)
+    from training.aram_v2_four_theme_prepare import prepare as four_theme_prepare
+    four_theme_prepare(output / "four-theme-review-replay.json", snapshot, output / "four-theme-prepared")
     owner_cognition_fixture_test(output, snapshot)
     from test_cognition_author import pinned_control, flow_source, pilot_control, identity_control
     from training.aram_v2_author import check_batch, orders
