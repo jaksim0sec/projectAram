@@ -1,5 +1,7 @@
 # Four-theme 20/5/5 — owner-selected experiment preparation
 
+**2026-12-14 update:** The owner subsequently approved direct local execution for the separate initial 10-step experiment. The old signature/independent-review entry requirements below are historical for that experiment only. See [current execution instructions](ARAM_V2_FOUR_THEME_RUN.md). Production and final sealed-evaluation requirements remain unchanged.
+
 2026-12-14 KST. Owner instruction: proceed with adoption and environment preparation, not actual training. The R2 20 histories are selected as the fixed train-side material for this separate small experiment. The original T8 15/5/5 diagnostic and representative 200/25/25 pilot remain unchanged. Adoption is not an independent semantic acceptance, a signed release or GPU execution authorization.
 
 ## Prepared material and actual checks
