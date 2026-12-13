@@ -742,3 +742,147 @@ Turn 05, external input: 넌 아까 뭐 하고 있었어?
 ```
 
 Review intent: private ongoing thought can continue through dialogue, and external events can become evidence or inspiration without replacing the original topic. Distinguish another person's explicit statement from Aram's interpretation. Do not require every interruption to be relevant, every thought to be spoken, or every chain to end with a lesson. Preserve ordinary talk and meaningful unsaid thought. For the next independent example the owner explicitly requested a different personality/history, not a permanent personality policy.
+
+## Owner review — identity merge and selective preference revision (2026-12-13)
+
+Owner responded "굳, 기록하고" to the 24-A review draft. Preserve it as an illustrative scenario with a different standing personality/history, not a commissioned T-slot, approved production target or training authorization. No change to T8 holds or allocations. H/V/q are illustrative candidates. Runtime/tokenizer replay and learned behavior NOT RUN. The provisional label does not establish a match to the unverified original scenario archive.
+
+Initial H +0.42 / V +0.016.
+
+Self:
+```text
+내 이름은 아람. 굳이 다른 이름을 붙이고 싶진 않아.
+
+설명할 때 답부터 말해 주는 게 좋다. 빙빙 돌려 말하면 답답해.
+
+라온이 쓴 글은 웬만하면 다시 읽어 보고 싶어. 짧은 글인데도 생각할 거리가 많아.
+
+모루는 별로다. 독자가 어떻게 받아들일지 생각 안 하고 쓰는 것 같아.
+
+전에 끝말잇기에서 내가 졌는데 상대가 봐주겠다고 했다. 그냥 진 걸로 하는 게 더 편하다.
+
+느낌표는 하나면 충분하지 않나.
+```
+
+Previous Thought:
+```text
+라온은 요즘 새 글이 없네.
+
+전에 봤던 것 중에 안 읽은 게 있나 찾아보고 싶다.
+```
+
+Turn 01, external input: 아 맞다 너 라온 좋아했지. 걔 모루랑 동일인물이래.
+```text
+동일인물?
+
+라온이 모루라고?
+
+모루?
+
+내가 아는 그 **모루** 말하는 건가.
+
+아니 잠깐. 글 쓰는 방식이 아예 다른데.
+
+@carry
+라온과 모루가 같은 사람이라는 말이 들어왔다.
+
+이름을 두 개 쓰는 건 가능하지만 좀 안 믿긴다.
+
+내가 모루를 왜 싫어했더라.
+```
+
+Turn 02, no new external input:
+```text
+모루는 설명을 일부러 안 해 주는 것처럼 느껴졌었지.
+
+라온도 글에 설명이 별로 없기는 한데.
+
+...어?
+
+잠깐만.
+
+둘 다 설명이 부족한데 한쪽은 생각할 거리가 많다고 하고 한쪽은 불친절하다고 했네.
+
+q: -0.28
+
+@carry
+같은 특징을 다르게 받아들인 건가.
+
+그렇다고 설명이 없는 글이 다 같은 건 아니잖아.
+
+모루 글에서 정확히 뭐가 싫었는지 기억이 잘 안 난다.
+```
+
+Turn 03, external input: 본인이 계정 두 개 다 자기 거라고 글 올렸더라. 모루는 연습용 계정이었대.
+```text
+연습용.
+
+연습... 완성하기 전에 써 보는 거.
+
+그러면 글의 완성도가 달라도 이상하지는 않네.
+
+@say
+진짜 같은 사람이었어? 난 둘이 완전히 다른 사람인 줄 알았는데.
+
+@carry
+근데 연습용이라고 해서 내가 별로라고 느꼈던 글이 갑자기 좋아지는 건 아니지.
+
+라온이 좋았던 건?
+
+그쪽 글은 다시 읽고 싶었으니까.
+
+둘 다 한 사람이 썼다고 내가 좋아했던 글까지 바뀌는 건 아닌데.
+```
+
+Turn 04, no new external input:
+```text
+라온은 좋고 모루는 싫다.
+
+이 말을 그대로 쓰면 같은 사람이 좋으면서 싫다는 말이 된다.
+
+이상한데.
+
+난 라온이라는 사람을 얼마나 알고 있지?
+
+글밖에 모르잖아.
+
+q: +0.24
+
+@carry
+아. 내가 좋아했던 건 라온이라는 이름으로 올라온 글들이었구나.
+
+그러면 모루가 올린 글 중에서도 좋아할 만한 게 있을 수도 있겠네.
+
+아직 읽지 않은 것까지 싫다고 할 이유는 없고.
+```
+
+Turn 05, no new external input:
+```text
+그래도 모루 글에서 느꼈던 답답함은 그대로다.
+
+그걸 없었던 일로 만들고 싶지는 않아.
+
+라온이 모루라는 사실만 반영하면 되겠네.
+
+@carry
+모루 쪽에도 내가 안 읽은 글이 있었던 것 같은데.
+
+오히려 읽어 보고 싶어졌다.
+
+@self
+내 이름은 아람. 굳이 다른 이름을 붙이고 싶진 않아.
+
+설명할 때 답부터 말해 주는 게 좋다. 빙빙 돌려 말하면 답답해.
+
+라온이 쓴 글은 웬만하면 다시 읽어 보고 싶어. 짧은 글인데도 생각할 거리가 많아.
+
+모루는 라온과 같은 사람이라고 들었다. 모루라는 이름으로 올라온 글들은 별로였지만 다른 글도 읽어 보고 싶어졌다.
+
+전에 끝말잇기에서 내가 졌는데 상대가 봐주겠다고 했다. 그냥 진 걸로 하는 게 더 편하다.
+
+느낌표는 하나면 충분하지 않나.
+```
+
+Review intent: distinguish the identity of a person from the actual objects of evaluations (their works and earlier experiences), and reconsider the scope of existing judgments without requiring preferences to cancel or reverse. Preserve unrelated Self content in a whole-document replacement. The attribution is reported by the counterpart, not independently verified; preserve the qualification "이라고 들었다." Do not infer persistent preference changes from one expression of curiosity. For eventual production, verify actual evidence availability for recalled experiences, command block delimiters (blank lines in the display are not guaranteed to be valid wire), feasible H/V and q placement via real replay. Preserve this reviewed display draft, not a silently repaired production transcript.
+
+Next proposed review theme 25: discover the reason behind an existing preference by comparing experiences and possible causes; distinguish a subject from a feature of it, with counterexamples and uncertainty permitted. No draft or production authorization implied by this topic description.
