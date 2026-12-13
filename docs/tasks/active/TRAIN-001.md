@@ -343,3 +343,5 @@ Owner reported an existing-file error in Colab; exact traceback unavailable. Dri
 ## Four-theme · Drive mountpoint recovery (2026-12-14)
 
 Owner traceback confirmed `ValueError: Mountpoint must not already contain files` at `drive.mount`, before checkout/training. Earlier report collision hypothesis did not explain this failure. Notebook now preserves nonempty unmounted local mountpoint directories by unique sibling rename, refuses nested active mounts, and uses the same helper for initial mount and remount. Trainer/data/checkpoint identity unchanged. Regression cases added; actual Colab execution not observed.
+
+Owner reported the same second-cell error again. Commit e3c02149c9993ebbed03e061c7654338447d2726 adds a single guarded retry of the exact Colab ValueError, including files appearing after the initial directory check, and prints a v3 marker. Commit-specific Colab URL avoids ambiguity about the loaded revision. The actual repeated failure's underlying timing/cache state is not established. Regression added at 4ba0459; real Colab execution remains unverified.
