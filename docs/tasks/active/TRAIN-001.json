@@ -78,5 +78,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "Four-theme direct diagnostic: owner-approved local opt-in replaces signed experimental gates. Notebook ACTION=probe runs automatic GPU preflight and 5-step learning; fresh-kernel resume reaches 10 and evaluates. Pinned CPU checks PASS; actual Colab GPU, learning and model comparison NOT RUN. Production/T8 and independent sealed evaluation unchanged."
+  "next": "Four-theme automatic notebook: run all cells with existing pinned implementation and paths; verified probe checkpoint resumes in new subprocess after Drive remount, then final adapter and open comparison. Drive checkpoint 5 observed; actual step 10 and evaluation not yet observed. Production/T8 unchanged."
 }
