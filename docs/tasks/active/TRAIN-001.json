@@ -64,7 +64,8 @@
     "docs/training/ARAM_V2_FOUR_THEME_RUN.md",
     "training/aram_v2_four_theme_evaluate.py",
     "tests/aram_v2_four_theme_evaluate_check.py",
-    "tests/test_four_theme_notebook.py"
+    "tests/test_four_theme_notebook.py",
+    "docs/training/evidence/four-theme-shared-fit-fault-tests.json"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -77,5 +78,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "Four-theme: integrated Colab notebook with actual probe/resume and matched open rollout; CPU tokenizer and scripted runtime controls PASS. Real review/signatures, actual GPU preflight, approved 5-step probe and resume to 10, actual model evaluation pending. No learning or sealed evaluation yet. T8 preserved."
+  "next": "Four-theme direct diagnostic: owner-approved local opt-in replaces signed experimental gates. Notebook ACTION=probe runs automatic GPU preflight and 5-step learning; fresh-kernel resume reaches 10 and evaluates. Pinned CPU checks PASS; actual Colab GPU, learning and model comparison NOT RUN. Production/T8 and independent sealed evaluation unchanged."
 }
