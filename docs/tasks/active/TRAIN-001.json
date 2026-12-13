@@ -67,10 +67,7 @@
     "tests/test_four_theme_notebook.py",
     "docs/training/evidence/four-theme-shared-fit-fault-tests.json",
     "training/aram_v2_four_theme_colab.py",
-    "tests/test_four_theme_colab.py",
-    "data/candidates/four-theme-expansion/r1-review-draft.json",
-    "docs/training/ARAM_V2_FOUR_THEME_EXPANSION_R1.md",
-    "tests/test_four_theme_expansion_review.py"
+    "tests/test_four_theme_colab.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -83,5 +80,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "Review actual 10 authored expansion histories and 30 candidate briefs; verify native runtime/tokenizer and held split isolation before admission. Do not train automatically."
+  "next": "Owner rejected and discarded both expansion candidate pools. No further expansion or training without fresh explicit authorization. Preserve completed 10-step pilot, existing data, validation and adapter."
 }
