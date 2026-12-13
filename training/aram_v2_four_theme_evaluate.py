@@ -121,11 +121,9 @@ def evaluate(args):
     require(not root.is_relative_to(run) and not run.is_relative_to(root),"separate data and run")
     local=runner.snapshot()
     from training import aram_v2_production as production
-    from training import aram_v2_approval as approval
     tok=production.load_production_adapter(local)
-    plan,rows,_=runner.load_bundle(root,tok)
-    authority=approval.Authority(root,args.policy,args.policy_sha256)
-    binding=runner.authorize(root,authority,rows,run,Path(args.fault_receipt).resolve())
+    plan,_,_=runner.load_bundle(root,tok)
+    binding=runner.authorize(root,run)
     adapter_path=completed_adapter(run,plan,binding)
     identity=dict(plan_sha256=durable.digest(root/"run-plan.json"),
                   adapter_seal=durable.digest(adapter_path/durable.SEAL),
@@ -172,7 +170,7 @@ def evaluate(args):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for name in ("data","output","policy","policy-sha256","fault-receipt"):
+    for name in ("data","output"):
         p.add_argument("--"+name,required=True)
     group=p.add_mutually_exclusive_group(required=True)
     group.add_argument("--mode",choices=MODES)
