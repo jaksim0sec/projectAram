@@ -1,0 +1,90 @@
+{
+  "trainer_sha256": "8c694e5f6f4b75fb5b74804c77536f13aa05f7112cafd3b48aa3a000c4662ed9",
+  "persistence_sha256": "097caf4b502eac6d5dc0472f8839cd38feda896bb011f6c34bbdcf94cabb740e",
+  "status": "PASS",
+  "cases": {
+    "reference": "PASS",
+    "sigkill": "PASS",
+    "interrupted_save": "PASS",
+    "fresh_process_resume": "PASS",
+    "final_checkpoint_resume": "PASS",
+    "corruption": "PASS",
+    "all_corrupt": "PASS",
+    "completed_reopen": "PASS"
+  },
+  "scope": "CPU tiny model, synthetic tokenized rows, actual shared fit; no GPU or independent review",
+  "details": {
+    "reference": {
+      "pass": true,
+      "steps": 20,
+      "adapter_sha256": "a54c8f497393f641f1edd38f33f70e7ab14bc13be8f1694d8d6ef5f28d3fdb5f",
+      "eval_loss": [
+        4.130720615386963,
+        4.129559516906738
+      ]
+    },
+    "sigkill": {
+      "pass": true,
+      "mismatch_steps": [],
+      "adapter_equal": true,
+      "metrics_equal": true,
+      "final_step": 20,
+      "verified_checkpoints": [
+        "checkpoint-15",
+        "checkpoint-20"
+      ]
+    },
+    "interrupted_save": {
+      "pass": true,
+      "mismatch_steps": [],
+      "adapter_equal": true,
+      "metrics_equal": true,
+      "final_step": 20,
+      "verified_checkpoints": [
+        "checkpoint-15",
+        "checkpoint-20"
+      ]
+    },
+    "fresh_process_resume": {
+      "pass": true,
+      "mismatch_steps": [],
+      "adapter_equal": true,
+      "metrics_equal": true,
+      "final_step": 20,
+      "verified_checkpoints": [
+        "checkpoint-15",
+        "checkpoint-20"
+      ]
+    },
+    "final_checkpoint_resume": {
+      "pass": true,
+      "mismatch_steps": [],
+      "adapter_equal": true,
+      "metrics_equal": true,
+      "final_step": 20,
+      "verified_checkpoints": [
+        "checkpoint-15",
+        "checkpoint-20"
+      ]
+    },
+    "corruption": {
+      "pass": true,
+      "mismatch_steps": [],
+      "adapter_equal": true,
+      "metrics_equal": true,
+      "final_step": 20,
+      "verified_checkpoints": [
+        "checkpoint-15",
+        "checkpoint-20"
+      ]
+    },
+    "all_corrupt": {
+      "pass": true,
+      "returncode": 1
+    },
+    "completed_reopen": {
+      "pass": true,
+      "returncode": 0
+    }
+  }
+}
