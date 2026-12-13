@@ -57,6 +57,28 @@ class FourThemeNotebookTest(unittest.TestCase):
             self.assertEqual(len(backups),1)
             self.assertEqual((backups[0]/"local-file").read_bytes(),b"keep")
 
+    def test_retry_exact_colab_mountpoint_error(self):
+        from unittest.mock import patch
+        setup=next(c for c in cells() if "def ensure_drive_mounted(" in c)
+        node=next(n for n in ast.parse(setup).body if isinstance(n,ast.FunctionDef) and n.name=="ensure_drive_mounted")
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"drive"
+            mounts=[]
+            def mount(path):
+                self.assertEqual(list(Path(path).iterdir()),[])
+                mounts.append(path)
+                if len(mounts)==1:
+                    (p/"late-local-file").write_bytes(b"preserve")
+                    raise ValueError("Mountpoint must not already contain files")
+            env=dict(Path=Path,os=os,drive=SimpleNamespace(mount=mount))
+            exec(compile(ast.Module(body=[node],type_ignores=[]),"mount-helper","exec"),env)
+            with patch("os.path.ismount",side_effect=lambda path:len(mounts)==2):
+                env["ensure_drive_mounted"](str(p))
+            self.assertEqual(mounts,[str(p),str(p)])
+            backups=list(p.parent.glob("drive-local-backup-*"))
+            self.assertEqual(len(backups),1)
+            self.assertEqual((backups[0]/"late-local-file").read_bytes(),b"preserve")
+
     def test_active_nested_mount_is_not_moved(self):
         from unittest.mock import patch
         setup=next(c for c in cells() if "def ensure_drive_mounted(" in c)
