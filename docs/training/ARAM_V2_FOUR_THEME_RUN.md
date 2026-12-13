@@ -6,9 +6,13 @@
 
 [Colab notebook](../../notebooks/aram_v2_four_theme_run.ipynb), implementation pin a015cd1ed029620eb7c5d11c82a44e4e0bc750d3.
 
-1. Select GPU, mount Drive. Set ACTION = 'probe' and execute cells. The notebook reconstructs the 71 train and 16 open-validation rows, verifies pinned data/code and the real shared-fit CPU recovery receipt, automatically performs the GPU preflight, and explicitly opts into the first 5 optimizer steps. No separate review/signature/key files are required. The child process intentionally terminates with SIGKILL after sealing checkpoint 5. Verify checkpoint and flush Drive.
-2. Start a fresh runtime, set ACTION = 'resume', accept the recorded checkpoint interval after checking the elapsed evidence (ACCEPT_CHECKPOINT_INTERVAL = True), and execute cells. Same data, model, settings, environment identity and paths are required. Training resumes to 10 steps, verifies checkpoint and saved adapter, runs separate base/adapted open rollouts and saves comparison on Drive.
-3. ACTION = 'evaluate' reruns only the completed-run comparison; ACTION = 'prepare' is the non-training default. ENABLE_GPU_PREFLIGHT can enable forward-only GPU testing in prepare mode.
+Select a GPU runtime and run all cells. Running all cells explicitly opts into the bounded experiment. No ACTION or checkpoint-interval approval variable is needed. The notebook retains implementation pin a015cd1ed029620eb7c5d11c82a44e4e0bc750d3 and the existing data/run directories; it does not change the training or evaluation implementation.
+
+- Fresh run: verify data and GPU, run 5 steps in a child process, verify sealed checkpoint and intentional SIGKILL, persist elapsed evidence, flush/unmount/remount Drive, start a new child process to resume through step 10.
+- Existing run: inspect sealed checkpoints and probe record. Resume from the existing verified checkpoint; never rerun from step 0 over progress. If step 10 exists, validate or finalize the saved adapter rather than train again.
+- Finish: run the paired open evaluation and flush Drive. The original implementation's identity checks, checkpoint and corruption protection, exclusive fit lock and explicit opt-in record remain intact. The previous manual approval/restart sequence is superseded. The 300-second probe elapsed bound (including setup) implements the existing five-minute example conservatively. Missing or excessive timing evidence, missing/invalid checkpoint, or environment mismatch remains an error, not a request for routine approval. A new OS training process plus remounted storage is used instead of requiring a manual Colab kernel restart. This is not an actual fresh VM recovery test.
+
+The previous Drive inspection observed checkpoint 5 and a probe elapsed record of 118.764 seconds; no step 10 or post-training score was observed then. The automatic notebook workflow is implemented; actual target GPU continuation has not yet been observed for the new notebook.
 
 New data path: /content/drive/MyDrive/AramV2/four-theme-20-5-5-r2/direct-run-bundle-v2. Run path: /content/drive/MyDrive/AramV2/four-theme-20-5-5-r2/runs/fp16-r16-s42-10steps-direct-v2. Older preparation/evidence paths are not overwritten.
 
