@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-14 · [Four-theme complete execution notebook](../training/ARAM_V2_FOUR_THEME_RUN.md): all cells through 5-step probe, fresh-kernel resume to 10, adapter verification and paired open base/adapted rollout implemented. CPU tokenizer and scripted rollout controls PASS. Real review and execution receipts, actual Colab GPU and training/evaluation still pending. No weights updated; no sealed scores.
+
 2026-12-14 · [Four-theme initial runner](../training/ARAM_V2_FOUR_THEME_RUN.md): 71 train / 16 open-validation reference rows connected to shared LoRA fit; pinned CPU integration and temporary signature controls PASS. Colab preflight notebook pinned. Actual GPU, genuine signed execution authorization and sealed evaluation pending; no learning. T8 and existing successor execution refusal preserved.
 
 2026-12-14 · [TRAIN-001 four-theme experiment](../training/ARAM_V2_FOUR_THEME_EXPERIMENT_PREP.md). Owner selected separate 20/5/5 preparation; 20 histories/71 candidate rows frozen, exact native tokenizer and preparation CI PASS. Colab prep notebook registered, shared-fit CPU recovery evidence matches. Independent held data, signed admission, separate execution entry, and actual GPU/Drive checks pending. No learning. Existing T8 unchanged.
