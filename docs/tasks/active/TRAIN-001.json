@@ -47,8 +47,15 @@
     "data/candidates/cognition-v1/T01A.json",
     "data/candidates/cognition-v1/T17A.json",
     "data/candidates/cognition-v1/T29A.json",
-
-    "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md"
+    "docs/architecture/ARAM_V2_SUCCESSOR_PROFILE.md",
+    "training/aram_v2_four_theme_prepare.py",
+    "notebooks/aram_v2_four_theme_prepare.ipynb",
+    "docs/training/ARAM_V2_FOUR_THEME_EXPERIMENT_PREP.md",
+    "tests/aram_v2_four_theme_replay.py",
+    "docs/training/ARAM_V2_FOUR_THEME_CONTINUITY_REINFORCED.md",
+    "docs/training/ARAM_V2_FOUR_THEME_READINESS_REVIEW.md",
+    "docs/training/ARAM_V2_FOUR_THEME_REPLAY_RESULT.md",
+    "docs/training/ARAM_V2_FOUR_THEME_INTAKE.md"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -61,5 +68,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "T01A, T17A, T29A pending owner review. Do not expand production, train or change personal weights."
+  "next": "Preserve T8's pending three A drafts. Separate owner-selected four-theme 20/5/5: frozen train-side preparation PASS; independent held histories and signed admission, separate execution entry, actual environment checks pending. No learning yet."
 }
