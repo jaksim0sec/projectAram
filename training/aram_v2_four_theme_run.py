@@ -2,8 +2,9 @@
 
 Default: pinned tokenizer and fresh reference replay only. GPU preflight
 loads the frozen base/LoRA and tests a forward pass without optimization.
-Actual execution is disabled until independently signed experiment receipts
-bind the exact data, code, settings, recovery evidence and run directory.
+Owner-approved limited diagnostic: explicit local operator opt-in, frozen
+run identity and real recovery evidence. No production release or signed
+independent-review claim.
 """
 import argparse
 import hashlib
@@ -25,9 +26,11 @@ from training import aram_v2_four_theme_prepare as prep
 ROOT = Path(__file__).resolve().parents[1]
 VAL_SOURCE = ROOT / "data/candidates/four-theme-eval/open-validation-r1.json"
 VAL_IDS = ("V04","V05","V08","V09","V22")
-SCHEMA = "four-theme-initial-diagnostic-v1"
+SCHEMA = "four-theme-initial-diagnostic-direct-v2"
 FILES = ("train-candidate.jsonl","validation-reference.jsonl","run-plan.json")
-STAGES = (("source","author"),("review","reviewer"),("audit","auditor"),("execute","owner"))
+FAULT_RECEIPT = ROOT / "docs/training/evidence/four-theme-shared-fit-fault-tests.json"
+FAULT_SHA256 = "58bdb54036034c75b66a83439b7bcb3c2661e9d43e4dc2770fdcfc642fe82147"
+APPROVAL_NAME = "operator-approval.json"
 
 
 def hash_json(value):
@@ -38,7 +41,8 @@ def pins():
     paths = [Path(__file__),Path(prep.__file__),Path(trainer.__file__),
              Path(durable.__file__),Path(approval.__file__),Path(production.__file__),
              ROOT/"tests/aram_v2_four_theme_replay.py",
-             ROOT/"tests/aram_v2_four_theme_open_eval.py",production.CONTRACT_PATH]
+             ROOT/"tests/aram_v2_four_theme_open_eval.py",production.CONTRACT_PATH,
+             FAULT_RECEIPT, ROOT/"training/aram_v2_four_theme_evaluate.py"]
     return {p.relative_to(ROOT).as_posix():durable.digest(p) for p in paths}
 
 
@@ -109,7 +113,8 @@ def bundle(train_replay,val_replay,snapshot,root):
               train_sha256=prep.ROWS_HASH,validation_sha256=hashlib.sha256(val_bytes).hexdigest(),
               counts=counts,validation_type="open_reference_not_independently_authored",
               sealed_status="NOT CREATED; required before final evaluation, not claimed here",
-              production_release=False,training_authorized=False)
+              production_release=False,training_authorized=False,
+              approval_mode="explicit_local_operator",independent_review="NOT PERFORMED")
     root.mkdir(parents=True,exist_ok=True)
     for name,data in zip(FILES,(train_bytes,val_bytes,approval.canonical(plan)+b"\n"),strict=True):
         prep.write_once(root/name,data)
@@ -133,6 +138,8 @@ def load_bundle(root,adapter):
     plan=approval.read_json(root/"run-plan.json")
     require(plan["schema"]==SCHEMA and plan["training_authorized"] is False
             and plan["production_release"] is False and plan["settings"]==prep.SETTINGS
+            and plan["approval_mode"]=="explicit_local_operator"
+            and plan["independent_review"]=="NOT PERFORMED"
             and plan["code"]==pins() and plan["runtime"]==trainer.fingerprint(COGNITION_PROFILE)
             and plan["tokenizer_sha256"]==production.tokenizer_identity()
             and plan["train_source_sha256"]==prep.SOURCE_HASH
@@ -147,49 +154,58 @@ def load_bundle(root,adapter):
     return plan,train+val,encoded
 
 
-def check_review(path,rows):
-    review=approval.read_json(path)
-    require(set(review)=={"decision","reviewer","calls"} and review["decision"]=="accepted",
-            "independent review not accepted")
-    require(set(review["calls"])=={r["id"] for r in rows},"review coverage")
-    for row in rows:
-        entry=review["calls"][row["id"]]
-        require(set(entry)=={"row_sha256","criteria"} and entry["row_sha256"]==hash_json(row)
-                and set(entry["criteria"])==set(production.CONTRACT["required_criteria"]),"stale review")
-        require(all(set(x)=={"status","evidence"} and x["status"]=="PASS"
-                    and isinstance(x["evidence"],str) and x["evidence"].strip()
-                    for x in entry["criteria"].values()),"missing review evidence")
-    return review
+def fault_check():
+    require(durable.digest(FAULT_RECEIPT)==FAULT_SHA256,"CPU recovery receipt changed")
+    r=approval.read_json(FAULT_RECEIPT)
+    require(r["trainer_sha256"]==durable.digest(Path(trainer.__file__))
+            and r["persistence_sha256"]==durable.digest(Path(durable.__file__))
+            and r["status"]=="PASS"
+            and all(r["cases"].get(k)=="PASS" for k in
+                    ("sigkill","interrupted_save","corruption","fresh_process_resume",
+                     "final_checkpoint_resume","all_corrupt","completed_reopen")),
+            "shared fit or CPU recovery evidence changed; reverify before training")
 
 
-def fault_check(path):
-    r=approval.read_json(path)
-    require(r.get("trainer_sha256")==durable.digest(Path(trainer.__file__))
-            and r.get("persistence_sha256")==durable.digest(Path(durable.__file__))
-            and r.get("status")=="PASS"
-            and all(r.get("cases",{}).get(k)=="PASS" for k in
-                    ("sigkill","interrupted_save","corruption","fresh_process_resume","final_checkpoint_resume")),
-            "missing or stale fault-test evidence")
+def check_gpu_report(root,identity=None):
+    r=approval.read_json(root/"gpu-preflight.json")
+    require(r["status"]=="PASS" and r["scope"]=="load_and_forward_only_no_optimizer"
+            and r["plan_sha256"]==durable.digest(root/"run-plan.json")
+            and r["revision"]==trainer.REVISION
+            and (identity is None or r["identity"]==identity),
+            "GPU preflight missing, stale or environment changed")
+    return r
 
 
-def signing_binding(root,authority,rows,output,fault):
-    review=check_review(root/"review.json",rows)
-    fault_check(fault)
-    binding=dict(schema=SCHEMA,policy_sha256=authority.policy_hash,
-                 files={p:durable.digest(root/p) for p in FILES},
-                 review_sha256=durable.digest(root/"review.json"),
-                 fault_sha256=durable.digest(fault),
-                 gpu_preflight_sha256=durable.digest(root/"gpu-preflight.json"),
-                 output=str(Path(output).resolve()),settings=prep.SETTINGS,
-                 scope="initial_open_validation_diagnostic_only",sealed_evaluation=False)
-    return review,binding
+def direct_binding(root,output):
+    fault_check()
+    check_gpu_report(root)
+    return dict(schema=SCHEMA,
+                files={name:durable.digest(root/name) for name in FILES},
+                fault_sha256=FAULT_SHA256,
+                gpu_preflight_sha256=durable.digest(root/"gpu-preflight.json"),
+                output=str(Path(output).resolve()),settings=prep.SETTINGS,
+                scope="initial_open_validation_diagnostic_only",
+                approval_mode="explicit_local_operator",
+                independent_review="NOT PERFORMED",production_release=False,
+                sealed_evaluation=False)
 
 
-def authorize(root,authority,rows,output,fault):
-    review,binding=signing_binding(root,authority,rows,output,fault)
-    for stage,role in STAGES:
-        authority.verify(root/"approvals"/(stage+".json"),"four-theme-"+stage,role,binding,
-                         review["reviewer"] if role=="reviewer" else None)
+def authorize(root,output,*,approve=False,initial=False):
+    """Local explicit opt-in, not a cryptographic proof of operator identity.
+
+    Create once before the initial probe, then require exact identity on all
+    resumes and evaluations. Never writes a production release/approval.
+    """
+    binding=direct_binding(root,output)
+    path=root/APPROVAL_NAME
+    record=dict(binding=binding,operator_opt_in=True)
+    if initial:
+        require(approve,"explicit --approve-initial-diagnostic required")
+        require(not output.exists(),"existing run; refuse new probe")
+        prep.write_once(path,approval.canonical(record)+b"\n")
+    else:
+        require(path.is_file(),"initial operator approval missing")
+        require(approval.read_json(path)==record,"operator approval or run identity changed")
     return binding
 
 
@@ -262,12 +278,8 @@ def gpu_preflight(root,encoded,adapter):
 def execute(root,output,adapter,plan,encoded,binding,args):
     import fcntl
     from datasets import Dataset
-    report=approval.read_json(root/"gpu-preflight.json")
     identity=gpu_identity()
-    require(report["status"]=="PASS" and report["scope"]=="load_and_forward_only_no_optimizer"
-            and report["plan_sha256"]==durable.digest(root/"run-plan.json")
-            and report["identity"]==identity and report["revision"]==trainer.REVISION,
-            "GPU preflight missing or environment changed")
+    check_gpu_report(root,identity)
     # Hold a sibling lock throughout the shared fit path, including intentional SIGKILL.
     output.parent.mkdir(parents=True,exist_ok=True)
     with (output.parent/(output.name+".lock")).open("a") as lock:
@@ -292,20 +304,21 @@ def main():
     p.add_argument("--data",required=True)
     modes=p.add_mutually_exclusive_group()
     modes.add_argument("--gpu-preflight",action="store_true")
-    modes.add_argument("--bindings",action="store_true")
     modes.add_argument("--execute",action="store_true")
     p.add_argument("--output")
-    p.add_argument("--policy")
-    p.add_argument("--policy-sha256")
-    p.add_argument("--fault-receipt")
+    p.add_argument("--approve-initial-diagnostic",action="store_true",
+                   help="explicit opt-in to the limited 10-step diagnostic; not a production approval")
     p.add_argument("--recovery-probe",action="store_true")
     p.add_argument("--resume",action="store_true")
     args=p.parse_args()
     root=Path(args.data).resolve()
-    require(args.execute or not (args.recovery_probe or args.resume),"execution flags without execution")
-    if args.gpu_preflight or args.execute or args.bindings: mounted_path(root)
-    if args.execute or args.bindings:
-        require(all((args.output,args.policy,args.policy_sha256,args.fault_receipt)),"explicit authorization inputs required")
+    require(args.execute or not (args.recovery_probe or args.resume or args.approve_initial_diagnostic),
+            "execution flags without execution")
+    if args.gpu_preflight or args.execute: mounted_path(root)
+    if args.execute:
+        require(args.approve_initial_diagnostic and args.output,
+                "explicit --approve-initial-diagnostic and --output required")
+        require(args.recovery_probe != args.resume,"select initial probe or resume")
         output=mounted_path(args.output)
         require(not output.is_relative_to(root) and not root.is_relative_to(output),"separate run and data directories")
     local=snapshot()
@@ -315,17 +328,14 @@ def main():
     plan,rows,encoded=load_bundle(root,adapter)
     if args.gpu_preflight:
         gpu_preflight(root,encoded,adapter)
-    elif args.execute or args.bindings:
-        authority=approval.Authority(root,args.policy,args.policy_sha256)
-        fault=Path(args.fault_receipt).resolve()
-        if args.bindings:
-            _,binding=signing_binding(root,authority,rows,output,fault)
-            print(json.dumps({"stages":["four-theme-"+s for s,_ in STAGES],"binding":binding},indent=2))
-            return
-        binding=authorize(root,authority,rows,output,fault)
+    elif args.execute:
+        check_gpu_report(root,gpu_identity())
+        binding=authorize(root,output,approve=args.approve_initial_diagnostic,
+                          initial=args.recovery_probe)
         execute(root,output,adapter,plan,encoded,binding,args)
     else:
-        print("Prepared only. No weights loaded. Execution remains separately gated.")
+        fault_check()
+        print("Prepared only. No weights loaded. Explicit operator opt-in required to train.")
 
 
 if __name__=="__main__":
