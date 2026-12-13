@@ -55,7 +55,9 @@
     "docs/training/ARAM_V2_FOUR_THEME_CONTINUITY_REINFORCED.md",
     "docs/training/ARAM_V2_FOUR_THEME_READINESS_REVIEW.md",
     "docs/training/ARAM_V2_FOUR_THEME_REPLAY_RESULT.md",
-    "docs/training/ARAM_V2_FOUR_THEME_INTAKE.md"
+    "docs/training/ARAM_V2_FOUR_THEME_INTAKE.md",
+    "data/candidates/four-theme-eval/open-validation-r1.json",
+    "tests/aram_v2_four_theme_open_eval.py"
   ],
   "contracts": [
     "docs/architecture/COGNITIVE_CONTINUITY_CHARTER.md",
@@ -68,5 +70,5 @@
   "dependencies": [
     "CHAIN-002"
   ],
-  "next": "Preserve T8's pending three A drafts. Separate owner-selected four-theme 20/5/5: frozen train-side preparation PASS; independent held histories and signed admission, separate execution entry, actual environment checks pending. No learning yet."
+  "next": "Preserve T8's pending three A drafts. Four-theme 20/5/5: frozen train-side preparation PASS, five open-validation reference drafts created from unused scenario themes. Independent review, sealed histories, signed admission, execution entry and actual environment checks pending. No learning yet."
 }
