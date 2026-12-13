@@ -28,3 +28,7 @@ Only after these gates pass, use the same arguments with `--execute --recovery-p
 | R5 Learning | NOT RUN. Real signed authorization, actual target environment, initial probe and resume remain prerequisites. Final independent sealed evaluation not done. |
 
 CPU integration is tracked at [run 49130969089](https://github.com/jaksim0sec/projectAram/actions/runs/49130969089). Earlier actual CPU shared-fit recovery evidence [48973619555](https://github.com/jaksim0sec/projectAram/actions/runs/48973619555) remains separate from the new runner. Neither creates real execution authorization.
+
+## Recorded CPU acceptance (2026-12-14)
+
+At implementation commit 594a6eb67e93bd29269fd035da10fe2c1f7f5d55, [readiness 49130969089](https://github.com/jaksim0sec/projectAram/actions/runs/49130969089) passed. Train: 71 rows, 44,747 input / 6,291 target tokens, max sequence 999. Open validation: 16 rows, 9,894 input / 1,103 target tokens, max sequence 751. Native encoding and split isolation passed. Temporary signature binding passed; unsigned, stale, tampered and wrong-run attempts were rejected. [TRACE 49130969124](https://github.com/jaksim0sec/projectAram/actions/runs/49130969124) passed (315 tests, 31 skipped). GPU NOT RUN; actual training false. New runner's real GPU fit, genuine approvals, and independent sealed data remain outstanding. No model changes.
