@@ -1,5 +1,7 @@
 # Aram 현재 상태
 
+2026-12-14 · [TRAIN-001 four-theme experiment](../training/ARAM_V2_FOUR_THEME_EXPERIMENT_PREP.md). Owner selected separate 20/5/5 preparation; 20 histories/71 candidate rows frozen, exact native tokenizer and preparation CI PASS. Colab prep notebook registered, shared-fit CPU recovery evidence matches. Independent held data, signed admission, separate execution entry, and actual GPU/Drive checks pending. No learning. Existing T8 unchanged.
+
 2026-12-13 · [TRAIN-001/T2](../tasks/active/TRAIN-001.md) Current cognition-v1 authoring documentation reconciled through the [single source route](../training/COGNITION_AUTHORING.md). Earlier examples, case IDs and allocation values preserved; obsolete wire/scoring rules historically scoped. Educational conflicts and ratio approval provenance unresolved. Three existing drafts remain pending review; no runtime, data or training change.
 
 2026-12-13 · [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) T01A, T17A and T29A only. Ten authored calls passed pinned replay. Await owner review before expansion.
