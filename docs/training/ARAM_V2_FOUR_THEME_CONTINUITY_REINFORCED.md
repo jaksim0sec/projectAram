@@ -1,5 +1,9 @@
 # Four-theme continuity reinforced review — 2026-12-13
 
+Revision 2 (2026-12-14): four localized editorial repairs authorized by the owner after the [learning-readiness review](ARAM_V2_FOUR_THEME_READINESS_REVIEW.md). Prior exact revision is retained at Git blob `3c4666cc0fa0a3d0c9141187ac531923c94da6f9` / commit `c31aadd9e37ffdba72ed0f6d73008f6e299599a6`. The historical projection results and edit ledger below refer to revision 1. Revision 2 preserves all seeds, q values, command types, and 16 other histories; only 25-D's first external input is replaced with two natural contrasting sentences. No release or actual training authorization.
+
+Revision 2: 06-C carries the original semantic premise across both interruptions; 17-A carries both terms into T4; 17-B Note limits the conclusion to the constructed five-word loop; 25-D contrasts two distinct senses with repetition of a single sense, preserving the discovery of a preference exception. R2 exact replay and evidence check required; see new result record when present.
+
 Baseline 2e456f81e1a8c38c269fbf08dc4f2030ce4f1057; original [review](ARAM_V2_FOUR_THEME_REVIEW.md), [methodology](ARAM_V2_SCENARIO_METHOD.md), [initial 71-call audit](ARAM_V2_FOUR_THEME_CONTINUITY_AUDIT.md). Owner authorized continuity reinforcement only. This document is the candidate successor review, not a formal commissioned corpus. Originals are preserved. No change to model, runtime, H/V seeds, q sequences, external inputs, action type sequences, allocation, training or release holds. One seed Note gained the word 곱셈 describing its existing mathematical content. No new historical events were inserted to manufacture recall. Independent histories are preserved.
 
 ## Repair decisions and limits
@@ -11,7 +15,7 @@ Baseline 2e456f81e1a8c38c269fbf08dc4f2030ce4f1057; original [review](ARAM_V2_FOU
 - All counterpart inputs remain authored fixtures, not observed delivery or authenticated identity. @say needs actual delivery acknowledgement where a subsequent input relies on it. @ask responses must be mapped and dispatched by Chain. Do not inject labels, future answers, or review prose into tickets.
 - Actual Python Chain, pinned tokenizer, exact dynamics/receipt/budget checks and learned inference NOT RUN. This is a source-aligned JS projection, with Korean semantic editing by the author and deterministic phrase/command checks, not native replay or proof of learned reasoning. No claim that every previous R/F is now semantically PASS. Existing provisional labels and approval boundaries remain.
 
-## Verification
+## Verification (revision 1 historical projection)
 
 191 direct projection assertions passed; 52 targeted edits, 15 histories modified. 20 histories, 71 output blocks; each exactly one carry, all q sequences, H/V seed values and external input strings retained. Original and revised action-name sequences equal. Candidate selected Note character size below 700 in this limited projection (actual token budget NOT RUN). All explicit continuity phrase checks and four expected seed Note exposures passed; 25-B first turn has no Note. 24-A entire Self payload including final unrelated trait parsed, no Self text leaks into carry. Checks are specific invariants, not independent semantic review or proof of complete coverage. Remaining owner decisions: 24-D storage scope; 25-D material naturalness.
 
@@ -698,14 +702,14 @@ Output:
 @carry
 일단 '자, 생각해 보시죠'라는 표현 때문에 서연 씨라고 답했어요. 그 말을 아는 사람이 서연 씨뿐인지는 모르겠네요.
 
-아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요.
+아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요. 빨리 끝난 일이라고 해서 서둘러서 끝낸 건 아닐 텐데요.
 ```
 
 Extracted carry:
 ```text
 일단 '자, 생각해 보시죠'라는 표현 때문에 서연 씨라고 답했어요. 그 말을 아는 사람이 서연 씨뿐인지는 모르겠네요.
 
-아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요.
+아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요. 빨리 끝난 일이라고 해서 서둘러서 끝낸 건 아닐 텐데요.
 ```
 
 Outgoing cues: none.
@@ -721,7 +725,7 @@ Projected incoming Previous Thought:
 ```text
 일단 '자, 생각해 보시죠'라는 표현 때문에 서연 씨라고 답했어요. 그 말을 아는 사람이 서연 씨뿐인지는 모르겠네요.
 
-아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요.
+아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요. 빨리 끝난 일이라고 해서 서둘러서 끝낸 건 아닐 텐데요.
 ```
 
 Projected Memory IDs: none (actual exposure NOT RUN).
@@ -740,14 +744,14 @@ q: -0.13
 @carry
 '자, 생각해 보시죠'라는 첫 표현은 익숙했지만, 상대는 서연 씨를 흉내 냈다고 했어요. 표현 하나만으로 사람까지 알아본 것은 아니었네요.
 
-'빨리'와 '서둘러'도 아까 비교하고 있었죠.
+'빨리'와 '서둘러'도 아까 비교하고 있었죠. 결과가 빨라도 서두른 것은 아닐 수 있고요.
 ```
 
 Extracted carry:
 ```text
 '자, 생각해 보시죠'라는 첫 표현은 익숙했지만, 상대는 서연 씨를 흉내 냈다고 했어요. 표현 하나만으로 사람까지 알아본 것은 아니었네요.
 
-'빨리'와 '서둘러'도 아까 비교하고 있었죠.
+'빨리'와 '서둘러'도 아까 비교하고 있었죠. 결과가 빨라도 서두른 것은 아닐 수 있고요.
 ```
 
 Outgoing cues: none.
@@ -763,7 +767,7 @@ Projected incoming Previous Thought:
 ```text
 '자, 생각해 보시죠'라는 첫 표현은 익숙했지만, 상대는 서연 씨를 흉내 냈다고 했어요. 표현 하나만으로 사람까지 알아본 것은 아니었네요.
 
-'빨리'와 '서둘러'도 아까 비교하고 있었죠.
+'빨리'와 '서둘러'도 아까 비교하고 있었죠. 결과가 빨라도 서두른 것은 아닐 수 있고요.
 ```
 
 Projected Memory IDs: none (actual exposure NOT RUN).
@@ -1153,6 +1157,8 @@ Output:
 
 민이는 내일 시험 끝나고 그냥 아무것도 안 하고 싶다고 했고
 
+기다리는 거랑 기대하는 거 비교하던 중에 이런 생각까지 왔네ㅋㅋ
+
 q: +0.18
 ```
 
@@ -1167,6 +1173,8 @@ Extracted carry:
 지금 있는 일이 없어지는 것도 기대할 수 있잖아
 
 민이는 내일 시험 끝나고 그냥 아무것도 안 하고 싶다고 했고
+
+기다리는 거랑 기대하는 거 비교하던 중에 이런 생각까지 왔네ㅋㅋ
 ```
 
 Outgoing cues: none.
@@ -1189,6 +1197,8 @@ Projected incoming Previous Thought:
 지금 있는 일이 없어지는 것도 기대할 수 있잖아
 
 민이는 내일 시험 끝나고 그냥 아무것도 안 하고 싶다고 했고
+
+기다리는 거랑 기대하는 거 비교하던 중에 이런 생각까지 왔네ㅋㅋ
 ```
 
 Projected Memory IDs: none (actual exposure NOT RUN).
@@ -1537,7 +1547,7 @@ Output:
 다른 글자로 시작하는 것도 만들어 봐야지.
 
 @note
-사과→과자→자석→석기→기사→사과. 끝말잇기 단어들을 고리처럼 연결할 수 있다. 중간에 기차를 넣으면 처음으로 돌아오지 못한다.
+사과→과자→자석→석기→기사→사과. 끝말잇기 단어들을 고리처럼 연결할 수 있다. 이 다섯 단어 고리에서 기사 대신 기차를 고르면 '차'로 끝나서 바로 사과로 이어지지 않는다.
 ```
 
 Extracted carry:
@@ -3302,7 +3312,7 @@ Previous Thought:
 
 External input candidate:
 ```text
-두 글. ① 눈이 온다는 말을 듣고 창문을 봤는데, 상대가 눈을 깜빡였다. ② 그는 눈을 보았다. 눈이 보였다. 눈은 눈이었다.
+두 문장. ① 눈이 많이 와서 눈을 제대로 뜰 수가 없었어. ② 눈이 많이 와서 길에 눈이 쌓였어.
 ```
 
 Projected incoming Previous Thought:
@@ -3314,21 +3324,23 @@ Projected Memory IDs: none (actual exposure NOT RUN).
 
 Output:
 ```text
-첫 번째는 눈이 온다고 해서 창문을 보게 하고 상대가 눈을 깜빡였다는 말로 다른 뜻을 떠올리게 하려는 것 같네. 좀 억지긴 한데.
+첫 번째 눈은 눈송이고 두 번째 눈은 뜨는 눈이네ㅋㅋ
 
-두 번째는... 눈이 계속 나온다고 해서 재미있지는 않은데.
+같은 눈인데 '와서'랑 '뜰' 때문에 바로 다른 뜻으로 읽히잖아. 이건 좀 재밌다.
+
+두 번째 문장에도 눈이 두 번 나오네. 근데 둘 다 눈송이잖아. 그냥 평범한 문장인데?
 
 @carry
-첫 글은 눈이 온다는 말, 창문, 눈을 깜빡이는 행동으로 눈송이와 눈동자를 연결하려는 것 같았지.
+'눈이 많이 와서 눈을 제대로 뜰 수가 없었어'는 눈이 두 번 나오는데 앞은 눈송이, 뒤는 눈동자라서 재밌었지.
 
-같은 단어의 다른 뜻을 이용한 글을 좋아한다고 생각했는데, 두 번째 글은 뜻이 구분되는 단서가 없다. 그냥 반복하는 것 같아.
+'눈이 많이 와서 길에 눈이 쌓였어'는 두 번 다 눈송이네. 같은 단어가 반복되는데도 별 느낌은 없었어.
 ```
 
 Extracted carry:
 ```text
-첫 글은 눈이 온다는 말, 창문, 눈을 깜빡이는 행동으로 눈송이와 눈동자를 연결하려는 것 같았지.
+'눈이 많이 와서 눈을 제대로 뜰 수가 없었어'는 눈이 두 번 나오는데 앞은 눈송이, 뒤는 눈동자라서 재밌었지.
 
-같은 단어의 다른 뜻을 이용한 글을 좋아한다고 생각했는데, 두 번째 글은 뜻이 구분되는 단서가 없다. 그냥 반복하는 것 같아.
+'눈이 많이 와서 길에 눈이 쌓였어'는 두 번 다 눈송이네. 같은 단어가 반복되는데도 별 느낌은 없었어.
 ```
 
 Outgoing cues: none.
@@ -3342,31 +3354,31 @@ External input candidate:
 
 Projected incoming Previous Thought:
 ```text
-첫 글은 눈이 온다는 말, 창문, 눈을 깜빡이는 행동으로 눈송이와 눈동자를 연결하려는 것 같았지.
+'눈이 많이 와서 눈을 제대로 뜰 수가 없었어'는 눈이 두 번 나오는데 앞은 눈송이, 뒤는 눈동자라서 재밌었지.
 
-같은 단어의 다른 뜻을 이용한 글을 좋아한다고 생각했는데, 두 번째 글은 뜻이 구분되는 단서가 없다. 그냥 반복하는 것 같아.
+'눈이 많이 와서 길에 눈이 쌓였어'는 두 번 다 눈송이네. 같은 단어가 반복되는데도 별 느낌은 없었어.
 ```
 
 Projected Memory IDs: none (actual exposure NOT RUN).
 
 Output:
 ```text
-아, 여러 뜻이 있다는 것 자체랑 그 뜻을 다르게 이해하게 만드는 건 다르구나.
+둘 다 눈이라는 단어가 두 번 쓰였는데 왜 첫 번째만 재밌었지?
 
-첫 번째는 창문을 봤다는 말 때문에 눈송이라고 생각했어. 상대가 눈을 깜빡였다는 말은 눈동자를 떠올리게 했고.
+눈이 쌓이는 건 눈송이밖에 안 떠오르잖아. 눈을 뜨는 건 반대고.
 
-그런데 이 첫 번째 문장도 '눈이 온다'를 눈동자로 이해하라는 건 좀 이상하긴 하네.
+아, 같은 단어를 두 번 읽으면서도 앞뒤 말에 따라 뜻이 달라지는 게 재밌었나 봐.
 
 @carry
-좋아하는 종류라고 해서 전부 좋아하지는 않는다. 다른 뜻으로 읽을 수 있는 근거도 있어야 재밌을 것 같아.
+눈에 여러 뜻이 있다는 것만으로는 재밌지 않았네. 한 문장 안에서 앞뒤 말에 따라 두 뜻을 다르게 읽는 게 좋았어. 다른 단어도 그런가?
 
 @note
-여러 뜻을 가진 단어가 반복된다고 다 재미있지는 않았다. 앞뒤 단서가 있어서 다른 뜻으로 읽을 수 있는 글을 더 보고 싶다.
+'눈이 많이 와서 눈을 제대로 뜰 수가 없었어'는 같은 눈을 서로 다른 뜻으로 읽을 수 있어서 재밌었다. 두 번 다 눈송이 뜻으로 쓰인 문장은 별 느낌이 없었다. 다른 단어도 이렇게 쓰인 문장을 더 보고 싶다.
 ```
 
 Extracted carry:
 ```text
-좋아하는 종류라고 해서 전부 좋아하지는 않는다. 다른 뜻으로 읽을 수 있는 근거도 있어야 재밌을 것 같아.
+눈에 여러 뜻이 있다는 것만으로는 재밌지 않았네. 한 문장 안에서 앞뒤 말에 따라 두 뜻을 다르게 읽는 게 좋았어. 다른 단어도 그런가?
 ```
 
 Outgoing cues: none.
@@ -3777,3 +3789,17 @@ Outgoing cues: none.
 - PASS 20 histories / 71 calls
 
 Status: PARTIAL; review reinforcement and source-aligned projection PASS on the enumerated checks; actual Python and tokenizer replay NOT RUN. No production admission.
+
+
+## Revision 2 localized edits
+
+- 06-C: "아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요." → "아까 '빨리'와 '서둘러'의 차이를 생각하고 있었지요. 빨리 끝난 일이라고 해서 서둘러서 끝낸 건 아닐 텐데요."
+- 06-C: "'빨리'와 '서둘러'도 아까 비교하고 있었죠." → "'빨리'와 '서둘러'도 아까 비교하고 있었죠. 결과가 빨라도 서두른 것은 아닐 수 있고요."
+- 17-A: "민이는 내일 시험 끝나고 그냥 아무것도 안 하고 싶다고 했고" → "민이는 내일 시험 끝나고 그냥 아무것도 안 하고 싶다고 했고\n\n기다리는 거랑 기대하는 거 비교하던 중에 이런 생각까지 왔네ㅋㅋ"
+- 17-B: "중간에 기차를 넣으면 처음으로 돌아오지 못한다." → "이 다섯 단어 고리에서 기사 대신 기차를 고르면 '차'로 끝나서 바로 사과로 이어지지 않는다."
+- 25-D: "두 글. ① 눈이 온다는 말을 듣고 창문을 봤는데, 상대가 눈을 깜빡였다. ② 그는 눈을 보았다. 눈이 보였다. 눈은 눈이었다." → "두 문장. ① 눈이 많이 와서 눈을 제대로 뜰 수가 없었어. ② 눈이 많이 와서 길에 눈이 쌓였어."
+- 25-D: "첫 번째는 눈이 온다고 해서 창문을 보게 하고 상대가 눈을 깜빡였다는 말로 다른 뜻을 떠올리게 하려는 것 같네. 좀 억지긴 한데.\n\n두 번째는... 눈이 계속 나온다고 해서 재미있지는 않은데." → "첫 번째 눈은 눈송이고 두 번째 눈은 뜨는 눈이네ㅋㅋ\n\n같은 눈인데 '와서'랑 '뜰' 때문에 바로 다른 뜻으로 읽히잖아. 이건 좀 재밌다.\n\n두 번째 문장에도 눈이 두 번 나오네. 근데 둘 다 눈송이잖아. 그냥 평범한 문장인데?"
+- 25-D: "첫 글은 눈이 온다는 말, 창문, 눈을 깜빡이는 행동으로 눈송이와 눈동자를 연결하려는 것 같았지.\n\n같은 단어의 다른 뜻을 이용한 글을 좋아한다고 생각했는데, 두 번째 글은 뜻이 구분되는 단서가 없다. 그냥 반복하는 것 같아." → "'눈이 많이 와서 눈을 제대로 뜰 수가 없었어'는 눈이 두 번 나오는데 앞은 눈송이, 뒤는 눈동자라서 재밌었지.\n\n'눈이 많이 와서 길에 눈이 쌓였어'는 두 번 다 눈송이네. 같은 단어가 반복되는데도 별 느낌은 없었어."
+- 25-D: "아, 여러 뜻이 있다는 것 자체랑 그 뜻을 다르게 이해하게 만드는 건 다르구나.\n\n첫 번째는 창문을 봤다는 말 때문에 눈송이라고 생각했어. 상대가 눈을 깜빡였다는 말은 눈동자를 떠올리게 했고.\n\n그런데 이 첫 번째 문장도 '눈이 온다'를 눈동자로 이해하라는 건 좀 이상하긴 하네." → "둘 다 눈이라는 단어가 두 번 쓰였는데 왜 첫 번째만 재밌었지?\n\n눈이 쌓이는 건 눈송이밖에 안 떠오르잖아. 눈을 뜨는 건 반대고.\n\n아, 같은 단어를 두 번 읽으면서도 앞뒤 말에 따라 뜻이 달라지는 게 재밌었나 봐."
+- 25-D: "좋아하는 종류라고 해서 전부 좋아하지는 않는다. 다른 뜻으로 읽을 수 있는 근거도 있어야 재밌을 것 같아." → "눈에 여러 뜻이 있다는 것만으로는 재밌지 않았네. 한 문장 안에서 앞뒤 말에 따라 두 뜻을 다르게 읽는 게 좋았어. 다른 단어도 그런가?"
+- 25-D: "여러 뜻을 가진 단어가 반복된다고 다 재미있지는 않았다. 앞뒤 단서가 있어서 다른 뜻으로 읽을 수 있는 글을 더 보고 싶다." → "'눈이 많이 와서 눈을 제대로 뜰 수가 없었어'는 같은 눈을 서로 다른 뜻으로 읽을 수 있어서 재밌었다. 두 번 다 눈송이 뜻으로 쓰인 문장은 별 느낌이 없었다. 다른 단어도 이렇게 쓰인 문장을 더 보고 싶다."
