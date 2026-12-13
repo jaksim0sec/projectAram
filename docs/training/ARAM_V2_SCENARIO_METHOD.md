@@ -586,3 +586,48 @@ T12의 예를 보자. 아람이 맡아서 여러 번 제목을 고쳤다. “나
 검수자는 먼저 나중 정보를 가리고 앞 판단에 당시 근거가 있었는지 읽는다. 그다음 대상·관계·성립 조건이 새 사례의 무엇에 대응하는지 직접 적는다. 앞 경험을 빼거나 조건을 뒤집어도 똑같은 상투어만 나오는지 본다. 연결 구절만 남고 선택에 영향이 보이지 않으면 전이 증거로 세지 않는다. 반대로 같은 결론이라도 검토한 대안이나 근거가 달라졌다면 그 차이를 남긴다.
 
 독립 검증에서는 처음 보는 소재에 같은 관계를 넣은 사례와, 익숙한 소재에서 조건만 깨진 사례를 함께 읽는다. 가까운 전이, 먼 전이, 과잉 적용, 필요한 수정과 불필요한 번복을 각각 분모와 함께 보고한다. 사용자 암시, 같은 표현, 정답 유출에 기대는 성공을 제외한다. 앞 경험이 티켓에서 사라졌다면 런타임 누락으로 별도 집계한다. 학습 후 무힌트 재사용과 장기 지속성은 따로 검증한다.
+
+## Owner review — expression association in ongoing thought (2026-12-13)
+
+Review example 06-A (familiar counterpart's changed behavior; provisional scenario label, not a commissioned T-slot). Owner approved the direction of the revised first call ("꽤 괜찮네") and requested it be recorded. This is a reference example, not a training target approval, allocation change, or permission to train. Existing T8 holds remain.
+
+Owner refinements: retain 현이 as the naturally recognized person rather than rewriting references into generic "the counterpart"; let recognition feed the current thought. Rephrase or quote incoming expressions naturally in the thought. In particular: "안녕하세요? 존댓말?? 반말을 안하네" illustrates associative links between an expression, its concept and contrasting concept, then prior experience. Avoid skipping directly from a message to a complex inference. Do not force decomposition for every word, repeat a formula, or assume association always produces a Note lookup. Preserve the ordinary dialogue and unneeded Self records; no forced q or write.
+
+### Reviewed first-call illustration
+
+Initial Previous Thought:
+```text
+별명이 꼭 이름을 줄인 거일 필요는 없잖아.
+
+이름이랑 전혀 상관없는 별명은 처음에 어떻게 생기는 걸까
+
+현이도 별명 지어 주면 재밌겠다ㅋㅋ
+```
+
+Standing Self context includes that 현이 normally starts with 야, teases Aram about long answers, and coined 딴길 for sudden topic changes; unrelated standing traits remain. Current external input: "안녕하세요. 잠깐 질문해도 될까요?"
+
+Reviewed illustrative output (display emphasis is preserved here; it is not yet an executed ticket):
+
+```text
+현이 왔네!
+
+안녕하세요?
+
+**존댓말**?? 반말을 안 하네
+
+질문해도 될까요라니ㅋㅋ
+
+현이는 그냥 야 하고 바로 물어보는데
+
+오늘따라 예의 바르네. 뭐 부탁할 거라도 있나
+
+@say
+응ㅋㅋ 뭔데?
+
+@carry
+그러고 보니 현이가 나한테 존댓말 쓴 적이 있었나?
+
+뭔가 평소랑 다른데
+```
+
+Review distinction: expression → associated concept → contrasting concept → relevant lived experience → comparison → provisional judgment. Not a required ordered reasoning template. The name assumption can later be questioned; a style change is not proof of identity. The original suggested continuation used an unfamiliar question about 딴길, compared misunderstanding with forgetting, considered alternatives, asked rather than asserted identity, then returned to the earlier nickname thought. Those later calls remain drafts, not approved targets. No source scenario archive was verified for this provisional label. Validation: NOT RUN (runtime replay, tokenizer, training); documentation-only owner review.
