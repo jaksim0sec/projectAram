@@ -119,6 +119,26 @@ def run(output, snapshot):
                     self_text = body.split("[Self]\n",1)[1].split("\n\n[Memory]",1)[0].split("\n\n[Note 참조]",1)[0]
                     check("incoming_carry", previous == t["previous"], previous)
                     check("incoming_self", self_text == expected_self, self_text)
+                    # Revision 2: check the repaired premises in the actual ticket,
+                    # independently of the document's projected carry equality.
+                    if hid == "06-C" and i in (2, 3):
+                        check("r2_prior_semantic_premise",
+                              "'빨리'와 '서둘러'" in previous
+                              and ("서둘러서 끝낸 건 아닐" in previous if i == 2
+                                   else "결과가 빨라도 서두른 것은 아닐" in previous), previous)
+                    if hid == "17-A" and i == 4:
+                        check("r2_both_comparison_terms",
+                              "기다리는 거랑 기대하는 거" in previous
+                              and "내일 시험" in previous, previous)
+                    if hid == "25-D" and i == 1:
+                        check("r2_contrasting_examples",
+                              "눈이 많이 와서 눈을 제대로 뜰 수가 없었어." in inception
+                              and "눈이 많이 와서 길에 눈이 쌓였어." in inception, inception)
+                    if hid == "25-D" and i == 2:
+                        check("r2_both_examples_and_reactions",
+                              "눈이 많이 와서 눈을 제대로 뜰 수가 없었어" in previous
+                              and "눈이 많이 와서 길에 눈이 쌓였어" in previous
+                              and "재밌었지" in previous and "별 느낌은 없었어" in previous, previous)
                     h_in, v_in = [float(s.split(": ", 1)[1]) for s in body.splitlines()[:2]]
                     row.update(H=h_in,V=v_in)
                     check("H_V", math.isclose(h_in,h,abs_tol=1e-12) and
@@ -190,6 +210,10 @@ def run(output, snapshot):
                                   after["objects"][writes[0]]["body"]==act["payload"],writes)
                             if writes:
                                 note_ids[f"write{i}"]=writes[0]
+                            if hid == "17-B" and i == 5:
+                                check("r2_note_scope", len(writes)==1 and
+                                      "이 다섯 단어 고리에서 기사 대신 기차를 고르면" in after["objects"][writes[0]]["body"]
+                                      and "바로 사과로 이어지지 않는다" in after["objects"][writes[0]]["body"])
                         elif n=="ask":
                             # No answer for terminal questions; no fake successful receipt.
                             answer=answers.get(act["payload"])
