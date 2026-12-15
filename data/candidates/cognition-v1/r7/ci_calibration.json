@@ -1,0 +1,980 @@
+{
+  "scope": "Historical real CI reference cross-check; no new R7 runtime or tokenizer execution",
+  "ci_run": 49138504919,
+  "ci_artifact": 16686471553,
+  "ci_commit": "a015cd1ed029620eb7c5d11c82a44e4e0bc750d3",
+  "target_commit": "ef018c442af36cd4380a1a2522e5367c33e77212",
+  "same_git_blobs_at_both_commits": {
+    "__init__.py": "dd10d93dd94455d6768b534f2fdbeb7e92d170ce",
+    "model.py": "998ebafa34ee701aebdf4846eba4f4160580239e",
+    "appraisal.py": "2b1d53c640808bc38619b184ceab85a55a7f67bf",
+    "episode.py": "527ef6babe0faad89eec3c209182999926c7c965",
+    "experience.py": "c3aa994b6ce28ab727ef801ac3bf590f23e9b287",
+    "dynamics.py": "f34355907501cd43460c111eafd303e8fcdcc23f",
+    "personal_state.py": "acdadc5b02bb7df6a4ddcdacb9db231109ea2ffe",
+    "successor.py": "9534547404c475c05c35d3a82a3f2b81613419be"
+  },
+  "ci_artifact_sha256": "c8b1bee54911fb3c47bddd92e1d7bab64b5b351f088d988857299e192babf46d",
+  "runtime_sha256": {
+    "aram_chain/__init__.py": "b43686c0103987ed64747bf3f52fe286339708bba1cade950e550600311d6432",
+    "aram_chain/model.py": "337ac7b0255a7a9e47e65d652242f0156cb0daf3d0b1c386858b3d2ec0e1be17",
+    "aram_chain/appraisal.py": "77f2be97a11848737e2755a7192f808fc87e9bfc1e7dd623e9ba81a7b5103a98",
+    "aram_chain/episode.py": "f08397491c5ed437b28dd08622bc99b5d59ecf3d92d06bfec1b00b631a933e59",
+    "aram_chain/experience.py": "d70c554f73cc3a24e92adcd073200dae4c2467b06360e1691384456244d539e8",
+    "aram_chain/dynamics.py": "aa5e2d3f740c80d5e458d5a33c53811f9ac2e70cd34e82a8f369cbecceb37bf1",
+    "aram_chain/personal_state.py": "9996febddd3c19d5d49d1753ac4d1650d670b820b1a5ee6749e95eee97e8ec39",
+    "aram_chain/successor.py": "1d53135dc439f94c45f10ad831cc24a24f60d04fc1a04acebe9ecf26b1242e5b"
+  },
+  "tokenizer_files_sha256": {
+    "chat_template.jinja": "b8ee6b31575eada17ebbe73d3f1ac65d3efde64f0a25ff922031dec7e1cae3e3",
+    "config.json": "b20745cf6680cab720a708142b99d995455780d270783c9bbd7496443a8697a3",
+    "generation_config.json": "8fb800a4ed31f6042adf130656f096b03af97fc935d8e360e93c01353d42262e",
+    "tokenizer.json": "1c4be9ecf77c926456fb82d4cf07ff1218a91907f3408f44895d2b01e0f2b5ab",
+    "tokenizer_config.json": "1cdee8fcd4f6209e07e6d9966c8a3ff2d738830d79475193e94e448e153ae2d5"
+  },
+  "tokenizer_revision": "6a5d7889964c4c590299d16e309eabab1f73f8a9",
+  "reference_calls": 71,
+  "reference_check_counts": {
+    "carry": 71,
+    "cues": 71,
+    "q": 71,
+    "actions": 71,
+    "H_after": 71,
+    "V_after": 71
+  },
+  "reference_failures": [],
+  "reference_details": [
+    {
+      "history": "06-A",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-A",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-A",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-A",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-A",
+      "turn": 5,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-B",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-B",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-B",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-B",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-B",
+      "turn": 5,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-C",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-C",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-C",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-D",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-D",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-D",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-E",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "06-E",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-A",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-A",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-A",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-A",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-A",
+      "turn": 5,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-B",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-B",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-B",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-B",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-B",
+      "turn": 5,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-C",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-C",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-C",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-D",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-D",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-D",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-D",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-E",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "17-E",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-A",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-A",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-A",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-A",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-A",
+      "turn": 5,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-B",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-B",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-C",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-C",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-C",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-D",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-D",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-D",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-E",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "24-E",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-A",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-A",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-A",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-A",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-A",
+      "turn": 5,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-A",
+      "turn": 6,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-A",
+      "turn": 7,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-B",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-B",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-B",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-C",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-C",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-C",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-D",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-D",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-E",
+      "turn": 1,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-E",
+      "turn": 2,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-E",
+      "turn": 3,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    },
+    {
+      "history": "25-E",
+      "turn": 4,
+      "checks": {
+        "carry": true,
+        "cues": true,
+        "q": true,
+        "actions": true,
+        "H_after": true,
+        "V_after": true
+      }
+    }
+  ],
+  "reference_real_token_statistics": {
+    "input_total": 44747,
+    "target_total": 6291,
+    "max_input": 804,
+    "max_target": 206,
+    "max_sequence": 999,
+    "max_target_characters": 569,
+    "max_memory_character_upper_bound": 356
+  },
+  "candidate_sha256": "cb1e77722e7ded65021db5224aaef96094a11451793d9aa66f4e22f5f0c3796c",
+  "expected_trace_sha256": "a3d7201f4423e735441f5137155e7c31320e7da996536da0ff6a6a159b0a5f04",
+  "candidate_calls": 173,
+  "supervised": 159,
+  "priority_output_lengths": [
+    {
+      "history": "E-01-R5",
+      "turn": 5,
+      "characters": 885
+    },
+    {
+      "history": "T-01-R5",
+      "turn": 6,
+      "characters": 717
+    },
+    {
+      "history": "O-01-R5",
+      "turn": 7,
+      "characters": 589
+    },
+    {
+      "history": "D-01-R5",
+      "turn": 6,
+      "characters": 552
+    },
+    {
+      "history": "O-01-R5",
+      "turn": 4,
+      "characters": 535
+    },
+    {
+      "history": "K-01-R5",
+      "turn": 5,
+      "characters": 511
+    }
+  ],
+  "priority_memory_lengths": [
+    {
+      "history": "O-01-R5",
+      "turn": 8,
+      "character_upper_bound": 532
+    },
+    {
+      "history": "J-01-R5",
+      "turn": 7,
+      "character_upper_bound": 485
+    },
+    {
+      "history": "F-01-R5",
+      "turn": 3,
+      "character_upper_bound": 412
+    },
+    {
+      "history": "F-01-R5",
+      "turn": 4,
+      "character_upper_bound": 412
+    },
+    {
+      "history": "F-01-R5",
+      "turn": 5,
+      "character_upper_bound": 412
+    },
+    {
+      "history": "F-01-R5",
+      "turn": 6,
+      "character_upper_bound": 412
+    }
+  ],
+  "candidate_sqlite": "NOT RUN",
+  "candidate_tokenizer": "NOT RUN",
+  "training_authorized": false
+}
