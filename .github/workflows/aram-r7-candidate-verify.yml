@@ -1,0 +1,42 @@
+name: Aram R7 candidate integration (no training)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/aram-r7-candidate-verify.yml'
+      - 'data/candidates/cognition-v1/r7/A-Y_R7_*.json'
+      - 'data/candidates/cognition-v1/r7/verify_first25.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  r7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: ef018c442af36cd4380a1a2522e5367c33e77212
+          persist-credentials: false
+          path: pinned-runtime
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install tokenizer-only dependencies
+        run: python -m pip install transformers==4.57.6 jinja2==3.1.6
+      - name: Verify all R7 calls against pinned real runtime and tokenizer
+        run: |
+          python candidate/data/candidates/cognition-v1/r7/verify_first25.py --repo pinned-runtime --output first25_actual_report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r7-actual-report
+          path: first25_actual_report.json
+          if-no-files-found: warn
