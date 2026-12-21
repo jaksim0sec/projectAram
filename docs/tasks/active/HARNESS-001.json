@@ -1,0 +1,15 @@
+{
+  "id": "HARNESS-001",
+  "status": "in_progress",
+  "baseline": "edc3072ebe658e716c84b44816382f4e6a0cdc4e",
+  "detail": "docs/tasks/active/HARNESS-001.md",
+  "scope": [
+    "aram_v3",
+    "tests/test_harness_v3.py",
+    "docs/tasks/active/HARNESS-001.md",
+    "docs/tasks/active/HARNESS-001.json"
+  ],
+  "contracts": [],
+  "dependencies": [],
+  "next": "HARNESS-001/T2: Gemma transport and bounded context integration"
+}

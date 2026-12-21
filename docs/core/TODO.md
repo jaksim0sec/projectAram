@@ -1,5 +1,7 @@
 # Aram 전역 TODO
 
+- [HARNESS-001/T2](../tasks/active/HARNESS-001.md) V3 실험 엔진 T1 모의 시험 통과. 다음은 Gemma 연결과 문맥 보존 검증.
+
 - [ ] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Await owner review of three discovery drafts. No other histories or training authorized.
 
 - [x] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Implement the approved education revision through TRAIN-001/T2. Keep actual commissioning, evaluation and training held.

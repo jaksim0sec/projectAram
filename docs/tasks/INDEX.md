@@ -18,6 +18,10 @@ JSON 필수 필드: `id`, `status`, `baseline` (40자리 커밋 SHA), `detail`, 
 
 `node tools/check-infra.mjs`가 JSON 규격, 동일 ID 중복, 파일 링크, 경로 점유 충돌을 검사한다.
 
+## 진행 중인 V3 작업
+
+- [HARNESS-001](active/HARNESS-001.md) 자율 실행과 사고 연속성
+
 ## 보관된 작업
 
 - [CHAIN-004/T1](archive/CHAIN-004.md) Stage 0 delayed Note continuity, bounded read handles and relative q diagnostics.
