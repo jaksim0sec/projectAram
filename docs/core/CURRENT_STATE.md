@@ -1,6 +1,6 @@
 # Aram 현재 상태
 
-- [HARNESS-001/T2](../tasks/active/HARNESS-001.md) V3 실험 엔진 T1 모의 시험 통과. 다음은 Gemma 연결과 문맥 보존 검증.
+- [HARNESS-001/T2](../tasks/active/HARNESS-001.md) V3 Ollama CLI 및 경계 시험 18건 통과. Windows 실기기 도구 지원과 첫 자연 호출 확인은 남아 있음.
 
 2026-12-16 · [R7 actual learning failure analysis](../training/ARAM_R7_LEARNING_FAILURE_ANALYSIS.md): Drive evidence confirms 20 steps and adapter saved, validation loss 2.5719414 vs base 3.4584117; 5/16 planned calls committed, 5 rejected, 6 unattempted. No complete history or semantic acceptance. Exposure bias, shortcut learning, data repetition, limited supervision and decoding are hypotheses; controlled diagnostics NOT RUN. Combined 230-row candidate registered separately; native revalidation and training NOT RUN. Owner requested documentation only; existing holds preserved.
 

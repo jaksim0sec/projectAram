@@ -1,6 +1,6 @@
 # Aram 전역 TODO
 
-- [HARNESS-001/T2](../tasks/active/HARNESS-001.md) V3 실험 엔진 T1 모의 시험 통과. 다음은 Gemma 연결과 문맥 보존 검증.
+- [HARNESS-001/T2](../tasks/active/HARNESS-001.md) V3 Ollama CLI 및 경계 시험 18건 통과. Windows 실기기 도구 지원과 첫 자연 호출 확인은 남아 있음.
 
 - [ ] [RESEARCH-003/T8](../tasks/active/RESEARCH-003.md) Await owner review of three discovery drafts. No other histories or training authorized.
 

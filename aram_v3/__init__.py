@@ -15,6 +15,8 @@ class Action:
     text: str = ""
     delay: int = 0
     tokens: int = 1
+    status: str = ""
+    wire: dict | None = None
 
 
 def key(s):
@@ -47,6 +49,8 @@ class Engine:
             """)
         if db.execute("pragma user_version").fetchone()[0] != 1:
             raise ValueError("schema")
+        db.execute("create index if not exists note_norm on events(norm) where kind='note'")
+        db.execute("create index if not exists event_kind_id on events(kind,id)")
         row = db.execute("select payload from checkpoint").fetchone()
         initial = dict(mode="ready", due=None, left=budget, budget=budget,
                        continuous=continuous, steps=0, seen=[], status="", cursor=0)
@@ -105,6 +109,10 @@ class Engine:
             where kind in ('input','say','note') and (kind!='input' or id<=?) and instr(norm,?)>0
             order by id desc limit 5""", (cursor,q)).fetchall()
 
+    def exchanges(self):
+        for (body,) in self.db.execute("select body from events where kind='exchange' order by id desc"):
+            yield json.loads(body)
+
     def advance(self, model):
         if self.busy:
             raise RuntimeError("recursive inference")
@@ -121,14 +129,17 @@ class Engine:
         if s["mode"] != "ready":
             return None
         # Pending inputs belong after the previous generation, even if received mid-stream.
-        history = self.db.execute("""select id,actor,kind,body from (
-          select id,actor,kind,body,id as pos from events
-          where kind in ('say','result','silent','request')
-          union all select id,actor,kind,body,boundary from events
-          join delivered on input_id=id)
-          order by pos desc,id desc limit 16""").fetchall()[::-1]
-        if history and history[0][2] == "result":
-            history = history[1:]
+        if getattr(model, "uses_exchanges", False):
+            history = self.exchanges()
+        else:
+            history = self.db.execute("""select id,actor,kind,body from (
+              select id,actor,kind,body,id as pos from events
+              where kind in ('say','result','silent','request')
+              union all select id,actor,kind,body,boundary from events
+              join delivered on input_id=id)
+              order by pos desc,id desc limit 16""").fetchall()[::-1]
+            if history and history[0][2] == "result":
+                history = history[1:]
         final = not s["continuous"] and s["steps"] >= 2
         self.busy = True
         try:
@@ -144,7 +155,10 @@ class Engine:
                 self.db.execute("insert into delivered values(?,?)", (idx,boundary))
             s["left"] -= a.tokens
             s["steps"] += 1
-            self._log("aram", "action" if a.name in ("say","silent") else "request", json.dumps(vars(a), ensure_ascii=False))
+            self._log("aram", "action" if a.name in ("say","silent") else "request", json.dumps({k:v for k,v in vars(a).items() if k!="wire"}, ensure_ascii=False))
+            if a.status:
+                s["status"] = a.status
+                self._log("aram", "status", a.status)
             name, body = a.name, a.text
             sig = [name, key(body)]
             invalid = (name not in {"say","silent","search","note","continue","defer"}
@@ -157,7 +171,9 @@ class Engine:
             elif name in ("say", "silent"):
                 self._log("aram", name, body if name == "say" else "")
                 s["mode"] = "rest"
-            elif sig in s["seen"]:
+            elif sig in s["seen"] or (name=="note" and self.db.execute(
+                    "select 1 from events where kind='note' and norm=? limit 1",
+                    (sig[1],)).fetchone()):
                 s["mode"] = "repeat"
                 self._log("system", "flag", "repeat")
             else:
@@ -173,6 +189,19 @@ class Engine:
                         s["status"] = body
                     if name == "defer":
                         s.update(mode="scheduled", due=self.clock()+a.delay)
+            if a.wire is not None:
+                wire = a.wire
+                msgs = wire["messages"]
+                if s["mode"] == "repeat":
+                    msgs.pop()  # never replay a rejected tool call
+                if s["mode"] not in ("repeat", "invalid") and msgs[-1].get("tool_calls"):
+                    fn = msgs[-1]["tool_calls"][0]["function"]["name"]
+                    result = "ok"
+                    if name in ("search", "note"):
+                        result = self.db.execute("select body from events where kind='result' order by id desc limit 1").fetchone()[0]
+                    msgs.append(dict(role="tool", tool_name=fn, content=result))
+                wire.update(mode=s["mode"], status=s["status"])
+                self._log("system","exchange",json.dumps(wire,ensure_ascii=False))
             if not s["left"] and s["mode"] in ("ready","scheduled"):
                 s["mode"] = "budget"
             self._save(s)

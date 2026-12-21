@@ -7,9 +7,10 @@
     "aram_v3",
     "tests/test_harness_v3.py",
     "docs/tasks/active/HARNESS-001.md",
-    "docs/tasks/active/HARNESS-001.json"
+    "docs/tasks/active/HARNESS-001.json",
+    "tests/test_ollama_v3.py"
   ],
   "contracts": [],
   "dependencies": [],
-  "next": "HARNESS-001/T2: Gemma transport and bounded context integration"
+  "next": "HARNESS-001/T2: confirm installed model capabilities and one natural tool exchange on Windows"
 }
