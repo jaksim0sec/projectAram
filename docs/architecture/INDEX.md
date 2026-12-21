@@ -1,5 +1,7 @@
 # Aram 모델 아키텍처 색인
 
+2026-12-21 — [V3.2 하네스 재설계](ARAM_V3_HARNESS.md). 사용자 제공 V3 명세와 Ollama 로컬 환경에 맞춘 실행 엔진. 구조 검증 PASS, 실모델 품질 NOT RUN. 기존 V2 연구 및 가중치 작업은 별도.
+
 2026-12-12 — [Current opt-in cognition profile](ARAM_V2_SUCCESSOR_PROFILE.md) implemented in [CHAIN-003](../tasks/archive/CHAIN-003.md) and refined in [CHAIN-004](../tasks/archive/CHAIN-004.md). Earlier design-time implementation status below is historical. Learned capability remains open.
 
 ## 2026-12-11 사용자 확정 1차 방향

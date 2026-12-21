@@ -1,84 +1,110 @@
-"""Run with python -m aram_v3 from the repository root."""
+"""Windows-friendly local console; inputs are durable even while generating."""
 import argparse
+import json
+import sqlite3
 from pathlib import Path
 from queue import Queue, Empty
 from threading import Thread
-import sqlite3
 from urllib.error import URLError
 
-from . import Engine
+from .runtime import Engine
 from .ollama import Ollama, MODEL
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--db", type=Path, default=Path.home()/".aram"/"sandbox-v3.sqlite")
-    parser.add_argument("--think", action="store_true")
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    client = Ollama(think=args.think, notify=lambda s: print("[상태]",s))
-    caps = client.check()
-    print(MODEL, caps)
+    parser=argparse.ArgumentParser(description="Aram V3 local research harness")
+    parser.add_argument("--db",type=Path,default=Path.home()/".aram"/"sandbox-v3.sqlite")
+    parser.add_argument("--model",default=MODEL)
+    parser.add_argument("--ctx",type=int,default=8192)
+    parser.add_argument("--history",type=int,default=3500)
+    parser.add_argument("--threads",type=int,default=6)
+    parser.add_argument("--budget",type=int,default=2000)
+    parser.add_argument("--step-tokens",type=int,default=512)
+    parser.add_argument("--bounded",action="store_true")
+    parser.add_argument("--keep-think",action="store_true")
+    parser.add_argument("--check",action="store_true")
+    parser.add_argument("--audit",action="store_true")
+    args=parser.parse_args()
+    import sys
+    for out in (sys.stdout,sys.stderr):
+        if hasattr(out,"reconfigure"):
+            out.reconfigure(errors="replace")
+    if args.audit:
+        from .audit import report
+        print(json.dumps(report(args.db),ensure_ascii=False,indent=2))
+        return
+    client=Ollama(model=args.model,window=args.ctx,threads=args.threads)
+    caps=client.check()
+    print(args.model,caps)
     if args.check:
         return
     args.db.parent.mkdir(parents=True,exist_ok=True)
-    engine = Engine(args.db,continuous=True)
-    print(args.db, "실험용 | /status /stats /pause /resume /continuous on|off /refill /quit")
-    queue = Queue()
+    def notify(event):
+        kind=event["kind"]
+        if kind=="say":
+            print("\n아람 >",event["text"],flush=True)
+        elif kind=="status":
+            print("[상태]",event["text"],flush=True)
+        elif kind=="silent":
+            print("[침묵]",flush=True)
+        elif kind=="error":
+            print("[오류]",event["text"],flush=True)
+        elif kind=="boundary" and event["mode"]!="ready":
+            print("[실행 상태]",event["mode"],flush=True)
+    engine=Engine(args.db,model=client,continuous=not args.bounded,budget=args.budget,
+                  window=args.ctx,history=args.history,step_tokens=args.step_tokens,
+                  keep_think=args.keep_think,notify=notify)
+    print(args.db,"| /status /stats /pause /resume /refill /budget N /continuous on|off "
+          "/keep_think on|off /reasoning on|off /experience on|off /feedback 내용 /memory 검색어 /notes /slots /threads /context /quit")
+    queue=Queue()
 
     def reader():
         while True:
             try:
-                line = input()
+                line=input()
             except EOFError:
-                line = "/quit"
-            queue.put(line)
-            if line == "/quit":
-                return
+                line="/quit"
+            if line.startswith("/"):
+                queue.put(line)
+                if line=="/quit":
+                    return
+            elif line.strip():
+                try:
+                    engine.send(line)
+                    queue.put(None)
+                except (RuntimeError,sqlite3.Error) as exc:
+                    print("[입력 저장 실패]",exc,flush=True)
 
     def wait(timeout):
         try:
-            line = queue.get(timeout=timeout)
+            line=queue.get(timeout=timeout)
         except Empty:
             return True
         while True:
-            if line == "/quit":
+            if line=="/quit":
                 return False
-            if line == "/stats":
-                print(next(engine.exchanges(),{}).get("stats",{}))
-            elif line.startswith("/"):
+            if line:
                 try:
-                    print(engine.command(line) or engine.state["mode"])
-                except ValueError:
-                    print("알 수 없는 명령")
-            elif line.strip():
-                engine.send(line)
+                    value=engine.command(line)
+                    print(json.dumps(value,ensure_ascii=False) if isinstance(value,(dict,list)) else value,flush=True)
+                except (ValueError,RuntimeError) as exc:
+                    print("[명령 오류]",exc,flush=True)
             try:
-                line = queue.get_nowait()
+                line=queue.get_nowait()
             except Empty:
                 return True
 
-    def observe(timeout):
-        if timeout == 0:
-            mode = engine.state["mode"]
-            if mode == "rest":
-                last = engine.db.execute("select kind,body from events where kind in ('silent','say') order by id desc limit 1").fetchone()
-                print(last[1] if last[0]=="say" else "[침묵]")
-            elif mode != "ready":
-                print("[실행 상태]",mode)
-        return wait(timeout)
-
     Thread(target=reader,daemon=True).start()
     try:
-        engine.drive(client,observe)
+        engine.drive(wait)
+    except KeyboardInterrupt:
+        print("\n중단됨. 기록은 유지됨.")
     finally:
-        engine.db.close()
+        engine.sleep()
 
 
 if __name__=="__main__":
     try:
         main()
-    except (ConnectionError, URLError):
-        raise SystemExit("Ollama 연결 실패. 로컬 서버 127.0.0.1:11434를 확인해줘.")
-    except (RuntimeError, OSError, OverflowError, ValueError, sqlite3.Error) as e:
-        raise SystemExit(str(e))
+    except (RuntimeError,OSError,ValueError,sqlite3.Error,URLError) as exc:
+        raise SystemExit(str(exc))

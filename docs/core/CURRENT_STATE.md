@@ -1,6 +1,6 @@
 # Aram 현재 상태
 
-- [HARNESS-001/T2](../tasks/active/HARNESS-001.md) V3 Ollama CLI 및 경계 시험 18건 통과. Windows 실기기 도구 지원과 첫 자연 호출 확인은 남아 있음.
+- [HARNESS-001/T4](../tasks/active/HARNESS-001.md) V3.2 전면 재설계. SQLite 원시 로그, 실행 경계, 문맥 이동, 모델 주도 기억 및 교훈, Ollama 연결 구현. Linux 구조 시험 23건 PASS. Windows 실모델의 자연 도구 사용, 캐시 효율 및 판단 개선은 NOT RUN.
 
 2026-12-16 · [R7 actual learning failure analysis](../training/ARAM_R7_LEARNING_FAILURE_ANALYSIS.md): Drive evidence confirms 20 steps and adapter saved, validation loss 2.5719414 vs base 3.4584117; 5/16 planned calls committed, 5 rejected, 6 unattempted. No complete history or semantic acceptance. Exposure bias, shortcut learning, data repetition, limited supervision and decoding are hypotheses; controlled diagnostics NOT RUN. Combined 230-row candidate registered separately; native revalidation and training NOT RUN. Owner requested documentation only; existing holds preserved.
 

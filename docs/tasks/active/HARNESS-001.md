@@ -61,3 +61,20 @@ CLI는 /stats로 최근 완료 요청의 실제 계측값을 출력한다. /quit
 실제 실패가 발생한 경우에만 해당 경험을 참조한 후속 선택과 미참조 대조를 격리된 재생 환경에서 비교한다. 정답 문구 암기를 피하기 위해 표면 조건을 바꾸고 근거가 뒤집힌 경우도 포함한다. 진전당 실제 처리 토큰, 수정 성공, 잘못된 기억과 불필요한 호출을 비교한다. 효과가 없으면 상시 주입하지 않는다. LoRA나 벡터 학습은 별도 결정이다.
 
 다음 주소 HARNESS-001/T2. 전체 완료 조건은 V3 명세의 재시작·도구·주체·침묵·캐시 기준과 위 T3 및 T4의 행동 검증이다.
+
+## T3 및 T4 — 2026-12-21 전면 재설계
+
+T1/T2 기술 내용과 18개 시험은 이전 커밋 05d8a1c의 역사 기록이다. 사용자가 전체 엔진 재개발을 승인하였다. [새 V3.2 설계 및 실행 안내](../../architecture/ARAM_V3_HARNESS.md)가 현재 구현의 기준이다. 상태 INTEGRATED(커밋 반영 후)/PARTIAL. 기존 V1 DB 원시 이벤트는 보존하며 V2 모델·학습 작업에 변경 없음.
+
+| 요구 | 검증 명령 및 근거 | 결과 |
+|---|---|---|
+| 실제 원시 로그 보존, 모델 교체, DB 이관, 프로세스 종료, 트랜잭션 중단 | tests/test_harness_v3.py의 legacy, new_model, kill_and_restart, transaction_death, projection_recovery | PASS |
+| 단일 모델, 상태 출력, 주체별 입력 순서 및 도구 결과 | tests/test_ollama_v3.py의 tool_prefix, split_status, malformed, real_loopback 및 runtime boundary 시험 | PASS |
+| 부팅/휴식/예약, bounded, 예산 및 실패 처리 | test_silence_and_deferred, test_bounded, test_failure_reserved_budget, test_large_input | PASS |
+| 컨텍스트 유지와 캐시 계측 | test_rollover, test_no_rollover, test_tool_prefix | 구조 PASS, 실제 토큰/KV NOT RUN |
+| 노트 수정·슬롯 유지·한국어 검색·반복 감지 | test_slots_notes_and_projection_recovery, test_equivalent_search, test_repeat_progress | PASS |
+| 교훈 근거와 조회 ablation, 정정 및 계측 | test_experience_ablation_without_training, test_audit_and_lesson_revision | 전달 구조 PASS, 모델 행동 개선 NOT RUN |
+| 실제 Windows 및 Gemma | python -m aram_v3 --check (현재 작업 VM 127.0.0.1:11434 연결 거부) | NOT RUN |
+
+검증 환경 Linux Python 3.12, 단일 프로세스 및 별도 강제 종료 프로세스, 실제 loopback HTTP 서버. `python -m unittest discover -s tests -p '*_v3.py' -v` 23건 PASS. `python -m compileall -q aram_v3` PASS. 실모델 생성 0회.
+다음 T4 검증은 사용자 장비에서 --check 후 자연스러운 검색/수정/재개 한 흐름과 --audit의 실제 수치를 비교한다. 이전 학습된 모델의 성능으로 오인하지 않도록 별도 기록한다. 실제 모델 자체의 판단 개선 및 물리 KV 연속성은 미검증이다.

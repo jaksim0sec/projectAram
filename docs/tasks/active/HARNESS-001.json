@@ -8,9 +8,12 @@
     "tests/test_harness_v3.py",
     "docs/tasks/active/HARNESS-001.md",
     "docs/tasks/active/HARNESS-001.json",
-    "tests/test_ollama_v3.py"
+    "tests/test_ollama_v3.py",
+    "docs/architecture/ARAM_V3_HARNESS.md"
   ],
-  "contracts": [],
+  "contracts": [
+    "docs/architecture/ARAM_V3_HARNESS.md"
+  ],
   "dependencies": [],
-  "next": "HARNESS-001/T2: confirm installed model capabilities and one natural tool exchange on Windows"
+  "next": "HARNESS-001/T4: Windows one natural memory/revision exchange and audit; verify learned behavior and actual KV"
 }
